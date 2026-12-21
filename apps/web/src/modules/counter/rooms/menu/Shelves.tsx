@@ -107,9 +107,9 @@ export function ShelvesView({
 
   const list = (
     <section className={R.jarList} aria-label="قفسه‌ها">
-      <button type="button" className={R.jarNew} onClick={() => pick(0)} aria-current={isNew || undefined}>
+      <Button surface="staff" tile variant="cream" onClick={() => pick(0)} aria-current={isNew || undefined}>
         + قفسه تازه
-      </button>
+      </Button>
       {shelves.map((s) => {
         const n = items.filter((i) => i.choices.includes(s.id)).length
         return (
@@ -127,10 +127,10 @@ export function ShelvesView({
     <section className={`${R.jarPaper} ${kit.night}`} aria-label={isNew ? 'قفسه تازه' : `قفسه «${editing.name}»`}>
       <header className={R.jarHead}>
         {!wide && (
-          <button type="button" className={R.jarBack} onClick={() => (dirty ? onError('اول ذخیره کن یا «رها کن» را بزن.') : (setPicked(null), setDraft(null)))}>
+          <Button surface="staff" tile onClick={() => (dirty ? onError('اول ذخیره کن یا «رها کن» را بزن.') : (setPicked(null), setDraft(null)))}>
             <Icon name="arrowRight" size={18} stroke={2.2} />
             همه قفسه‌ها
-          </button>
+          </Button>
         )}
         <h3>{isNew ? 'قفسه تازه' : editing.name || 'بی‌نام'}</h3>
       </header>
@@ -182,9 +182,9 @@ export function ShelvesView({
           })}
         </ol>
         {editing.options.length < 8 && (
-          <button type="button" className={R.optAdd} onClick={() => edit({ options: [...editing.options, newOption()] })}>
+          <Button surface="staff" tile variant="dashed" className={R.optAdd} onClick={() => edit({ options: [...editing.options, newOption()] })}>
             + گزینه دیگر
-          </button>
+          </Button>
         )}
       </div>
 
@@ -219,9 +219,9 @@ export function ShelvesView({
         ) : (
           <>
             {!isNew && (
-              <button type="button" className={R.jarDelete} onClick={() => setSure(true)} disabled={busy}>
+              <Button surface="staff" variant="textDanger" onClick={() => setSure(true)} disabled={busy}>
                 برداشتن قفسه
-              </button>
+              </Button>
             )}
             <span>{busy ? 'در حال ذخیره…' : dirty ? 'تغییرها ذخیره نشده' : isNew ? 'نام و گزینه‌ها را بنویس' : 'همه چیز ذخیره است'}</span>
             {dirty && (

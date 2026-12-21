@@ -313,10 +313,10 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
 
         {/* ─────────── the part in hand */}
         <section className={styles.pane} aria-label="ویرایش">
-          <button type="button" className={styles.back} onClick={() => setInPane(false)}>
+          <Button surface="staff" tile className={styles.back} onClick={() => setInPane(false)}>
             <Icon name="chevronRight" size={18} stroke={2.4} />
             همه بخش‌ها
-          </button>
+          </Button>
 
           {pane === 'about' && (
             <div className={styles.split}>
@@ -569,16 +569,14 @@ function Options({ q, error, answered, onChange }: { q: Q; error?: string; answe
         ))}
       </ol>
       {q.options.length < 12 && (
-        <button
-          type="button"
-          className={styles.addOpt}
+        <Button surface="staff" tile variant="dashed" className={styles.addOpt}
           onClick={() => {
             onChange([...q.options, { value: '', label: '' }])
             focus(q.options.length)
           }}
         >
           + گزینه
-        </button>
+        </Button>
       )}
       <small className={error ? styles.err : styles.hint}>{error ?? (answered ? 'گزینه‌ای که جواب گرفته را برندار؛ متنش را فقط درست کن.' : 'دکمه Enter گزینه بعدی را باز می‌کند.')}</small>
     </Field>

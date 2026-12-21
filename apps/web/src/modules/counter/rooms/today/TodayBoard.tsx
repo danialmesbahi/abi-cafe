@@ -681,9 +681,9 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
       </div>
       <div className={styles.sheetKeys}>
         {text && (
-          <button type="button" className={styles.wipe} onClick={() => onSave('')}>
+          <Button surface="staff" tile variant="danger" onClick={() => onSave('')}>
             پاک کردن
-          </button>
+          </Button>
         )}
         <Button surface="staff" variant="cream" onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
           بنویس

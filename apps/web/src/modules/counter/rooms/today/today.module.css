@@ -702,7 +702,6 @@ img.mark {
   --cat: var(--lit-walnut);
 }
 
-
 /* ─────────── for the guests: the announcement and the specials */
 
 /* the announcement is the one paper note on the night wall (the counter's receipt paper, navy ink),
@@ -1049,14 +1048,4 @@ img.slot,
 .sheetKeys > * {
   flex: 1 1 0;
 }
-.wipe {
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1.5px solid color-mix(in oklab, var(--red-lit) 70%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--red-lit);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
+

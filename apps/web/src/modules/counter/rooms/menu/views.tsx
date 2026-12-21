@@ -17,6 +17,7 @@ import { Toggle } from '@/ui/Toggle'
 import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Stepper } from '@/ui/Stepper'
+import { Button } from '@/ui/Button'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
@@ -136,9 +137,9 @@ function Hours({ from, to, label, onSave }: { from: string; to: string; label: s
       <span aria-hidden="true">تا</span>
       <TimePick value={b} label={`پایان ${label}`} onChange={setB} />
       {changed && (
-        <button type="submit" className={R.hoursSave}>
+        <Button surface="staff" tile size="small" variant="cream" type="submit">
           ذخیره
-        </button>
+        </Button>
       )}
     </form>
   )
@@ -399,9 +400,9 @@ export function FlavorView({
               ) : (
                 <>
                   <p className={R.inHandCall}>بکشش روی نقشه، یا جایش را روی نقشه بزن.</p>
-                  <button type="button" className={R.inHandMid} onClick={() => onPlace(picked, { strength: 5, sweetness: 5 })}>
+                  <Button surface="staff" tile onClick={() => onPlace(picked, { strength: 5, sweetness: 5 })}>
                     وسط نقشه بگذارش
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -653,9 +654,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
                 <Input bare value={unit} maxLength={80} onChange={(e) => setUnit(e.target.value)} placeholder="مثلاً قیمت‌ها به تومان است." />
                 <small>{faNum(unit.length)} / ۸۰ • پای فهرست قیمت‌ها</small>
               </label>
-              <button type="submit" className={R.signSave} disabled={busy || unit.trim() === kept.unit.trim()}>
+              <Button surface="staff" tile variant="cream" className={R.signSave} type="submit" disabled={busy || unit.trim() === kept.unit.trim()}>
                 ذخیره
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -681,9 +682,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
                 <Textarea bare value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
                 <small>{faNum(off.length)} / ۶۰۰ • ته منو، روی برگه‌ای با عنوان «خارج از منو»</small>
               </label>
-              <button type="submit" className={R.signSave} disabled={busy || off.trim() === kept.off.trim()}>
+              <Button surface="staff" tile variant="cream" className={R.signSave} type="submit" disabled={busy || off.trim() === kept.off.trim()}>
                 ذخیره
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -716,9 +717,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
                 <Input bare value={line} maxLength={70} onChange={(e) => setLine(e.target.value)} placeholder="مثلاً امشب ساعت ۸ موسیقی زنده داریم" />
                 <small>{faNum(line.length)} / ۷۰ • بالای منو و روی تخته جلوی کافه</small>
               </label>
-              <button type="submit" className={R.signSave} disabled={busy || line.trim() === kept.line.trim()}>
+              <Button surface="staff" tile variant="cream" className={R.signSave} type="submit" disabled={busy || line.trim() === kept.line.trim()}>
                 {line.trim() || !kept.line ? 'ذخیره' : 'پاک کردن اعلان'}
-              </button>
+              </Button>
             </>
           ) : (
             <>

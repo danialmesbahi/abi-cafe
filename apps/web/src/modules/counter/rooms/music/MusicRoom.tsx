@@ -15,6 +15,7 @@ import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { MoveKeys } from '@/ui/MoveKeys'
+import { ThumbKey } from '@/ui/ThumbKey'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -465,9 +466,9 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
       )}
 
       {!open && (
-        <button type="button" className={styles.fab} onClick={() => fileInput.current?.click()} aria-label="افزودن آهنگ">
+        <ThumbKey label="افزودن آهنگ" onClick={() => fileInput.current?.click()}>
           <Icon name="plus" size={18} stroke={2.6} /> <span className={styles.fabWord}>افزودن</span> آهنگ
-        </button>
+        </ThumbKey>
       )}
       {toast.view}
     </div>
@@ -600,10 +601,10 @@ function TrackPage({
     <div className={styles.editCol}>
       <article className={styles.panel} aria-label={`صفحه «${rec.title}»`}>
         <div className={styles.panelTop}>
-          <button type="button" className={styles.back} onClick={close}>
+          <Button surface="staff" tile className={styles.back} onClick={close}>
             <Icon name="chevronRight" size={18} stroke={2.4} />
             همه صفحه‌ها
-          </button>
+          </Button>
           <span className={styles.panelName}>
             <b>{d.title || 'بی‌نام'}</b>
             <small>
@@ -641,9 +642,9 @@ function TrackPage({
                 {faNum(d.note.length)} / {faNum(200)}
               </FieldCount>
             </Field>
-            <button type="button" className={styles.fromFile} onClick={fromFile} disabled={reading}>
+            <Button surface="staff" tile className={styles.fromFile} onClick={fromFile} disabled={reading}>
               {reading ? 'در حال خواندن فایل…' : 'خواندن دوباره نام، هنرمند و جلد از خود فایل'}
-            </button>
+            </Button>
           </section>
 
           <section className={styles.sec} aria-label="روی گرامافون">
@@ -673,9 +674,7 @@ function TrackPage({
             {sure ? (
               <>
                 <span>«{rec.title}» و فایلش برای همیشه پاک شود؟</span>
-                <button
-                  type="button"
-                  className={styles.quiet}
+                <Button surface="staff" variant="text"
                   disabled={busy}
                   onClick={() =>
                     start(async () => {
@@ -686,15 +685,15 @@ function TrackPage({
                   }
                 >
                   بله، پاک شود
-                </button>
-                <button type="button" className={styles.keep} onClick={() => setSure(false)}>
+                </Button>
+                <Button surface="staff" tile variant="quiet" onClick={() => setSure(false)}>
                   نه
-                </button>
+                </Button>
               </>
             ) : (
-              <button type="button" className={styles.quiet} onClick={() => setSure(true)}>
+              <Button surface="staff" variant="text" onClick={() => setSure(true)}>
                 پاک کردن این صفحه
-              </button>
+              </Button>
             )}
           </div>
         </div>

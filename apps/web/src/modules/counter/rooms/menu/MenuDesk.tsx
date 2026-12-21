@@ -31,6 +31,7 @@ import { Segment, Segmented } from '@/ui/Segmented'
 import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Stepper } from '@/ui/Stepper'
+import { ThumbKey } from '@/ui/ThumbKey'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -701,9 +702,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       </section>
 
       {cats.length > 0 && (
-        <button type="button" className={R.fab} onClick={newItem} aria-label="آیتم تازه">
-          <span aria-hidden="true">+</span> آیتم
-        </button>
+        <ThumbKey label="آیتم تازه" onClick={newItem}>
+          <Icon name="plus" size={18} stroke={2.6} /> آیتم
+        </ThumbKey>
       )}
 
       <aside className={`${L.editCol} ${R.editCol}`} aria-label="آیتم باز" ref={aside}>
@@ -1158,9 +1159,9 @@ function ItemPanel({
             </button>
           ))}
           {!isNew && (
-            <button type="button" className={L.jumpDelete} onClick={() => setSure(true)}>
+            <Button surface="staff" tile variant="danger" className={L.jumpDelete} onClick={() => setSure(true)}>
               حذف این آیتم
-            </button>
+            </Button>
           )}
         </nav>
         <div className={L.body} ref={body} data-peek={peek || undefined}>
@@ -1320,10 +1321,10 @@ function ItemPanel({
           )}
 
           {nextSection && (
-            <button type="button" className={L.nextPart} onClick={() => goTo(nextSection.id)}>
+            <Button surface="staff" tile className={L.nextPart} onClick={() => goTo(nextSection.id)}>
               بخش بعدی: {nextSection.label}
               <Icon name="arrowLeft" size={18} stroke={2.2} />
-            </button>
+            </Button>
           )}
 
         </div>
@@ -1443,9 +1444,9 @@ function ScaleField({ label, low, high, value, onChange }: { label: string; low:
       <FieldLabel surface="staff">
         {label}: <b>{value === null ? 'نامشخص' : faNum(value)}</b>
         {value !== null && (
-          <button type="button" className={styles.unset} onClick={() => onChange(null)}>
+          <Button surface="staff" variant="text" className={styles.unset} onClick={() => onChange(null)}>
             پاک
-          </button>
+          </Button>
         )}
       </FieldLabel>
       <div className={styles.slider}>
@@ -1593,9 +1594,9 @@ function CategoryEditor({
           <div key={k} className={styles.noteBox}>
             <Input surface="staff" value={n.title} maxLength={60} placeholder="عنوان" aria-label="عنوان کادر" onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)))} />
             <Textarea surface="staff" value={n.body} maxLength={300} placeholder="متن" aria-label="متن کادر" rows={2} onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, body: e.target.value } : x)))} />
-            <button type="button" className={styles.unset} onClick={() => set('notes', d.notes.filter((_, j) => j !== k))}>
+            <Button surface="staff" variant="text" className={styles.unset} onClick={() => set('notes', d.notes.filter((_, j) => j !== k))}>
               برداشتن این کادر
-            </button>
+            </Button>
           </div>
         ))}
         {d.notes.length < 4 && (

@@ -1024,40 +1024,6 @@
 }
 
 /* the key at the thumb (phones) */
-.fab {
-  position: fixed;
-  z-index: 29;
-  inset-inline-start: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 56px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.95rem;
-  box-shadow:
-    0 16px 32px -8px rgb(0 0 0 / 0.9),
-    0 4px 10px -2px rgb(0 0 0 / 0.5);
-  cursor: pointer;
-}
-.fab span {
-  font-size: 1.35rem;
-  line-height: 1;
-}
-.fab:active {
-  transform: scale(0.95);
-}
-@media (min-width: 1024px) {
-  .fab {
-    display: none;
-  }
-}
 
 /* ─────────── meals and categories */
 .mealHead .lineKey {
@@ -1134,18 +1100,7 @@
   gap: 8px;
   font-size: 0.86rem;
 }
-.hoursSave {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
+
 .catLine {
   display: flex;
   align-items: center;
@@ -1621,8 +1576,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.inHandKeys button,
-.inHandMid {
+.inHandKeys button{
   min-height: 44px;
   padding: 0 10px;
   border: 0;
@@ -1634,8 +1588,7 @@
   font-size: 0.82rem;
   cursor: pointer;
 }
-.inHandKeys button[data-quiet],
-.inHandMid {
+.inHandKeys button[data-quiet]{
   background: none;
   box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
   color: var(--abi-100);
@@ -2022,17 +1975,6 @@
   background: var(--c-item);
   box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
-.jarNew {
-  min-height: 46px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
 .jarCard {
   position: relative;
   display: grid;
@@ -2104,21 +2046,7 @@
   font-weight: 400;
   font-size: 1.35rem;
 }
-.jarBack {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
+
 .optBlock {
   display: grid;
   gap: 8px;
@@ -2204,17 +2132,6 @@
 }
 .optAdd {
   justify-self: start;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.86rem;
-  cursor: pointer;
 }
 .jarUsers {
   display: flex;
@@ -2250,17 +2167,6 @@
 }
 .jarBar > span[data-warn] {
   color: var(--red-lit);
-}
-.jarDelete {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--red-lit);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.84rem;
-  cursor: pointer;
 }
 
 /* ─────────── the item page: a wide screen gives it the whole room, side menu and all, so nothing else asks for attention */
@@ -2310,20 +2216,6 @@
 }
 .signSave {
   justify-self: start;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.86rem;
-  cursor: pointer;
-}
-.signSave:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .signCard .signLock {
   margin: 0;

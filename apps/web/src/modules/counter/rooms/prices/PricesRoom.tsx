@@ -531,9 +531,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                     </li>
                   ))}
               </ul>
-              <button type="button" className={styles.fill} onClick={fillMissing}>
+              <Button surface="staff" tile variant="cream" className={styles.fill} onClick={fillMissing}>
                 پر کردن، از اولی
-              </button>
+              </Button>
             </>
           )}
         </section>
@@ -558,9 +558,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
           ) : (
             <Empty surface="staff" line className={styles.quiet}>هنوز قیمتی عوض نشده.</Empty>
           )}
-          <button type="button" className={styles.link} onClick={() => setHistory(true)}>
+          <Button surface="staff" tile size="small" className={styles.link} onClick={() => setHistory(true)}>
             همه دفتر قیمت‌ها
-          </button>
+          </Button>
         </section>
         <p className={styles.keys}>
           <span>

@@ -161,7 +161,6 @@
   }
 }
 
-
 /* ─────────── the little player */
 
 .deck {
@@ -646,39 +645,10 @@ span.rowMain {
 }
 
 /* the key at the thumb (phones) */
-.fab {
-  position: fixed;
-  z-index: 29;
-  inset-inline-start: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 56px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.95rem;
-  box-shadow:
-    0 16px 32px -8px rgb(0 0 0 / 0.9),
-    0 4px 10px -2px rgb(0 0 0 / 0.5);
-  cursor: pointer;
-}
+
 /* a small phone: «+ آهنگ», clear of the counter's own key in the middle */
 @media (max-width: 399px) {
   .fabWord {
-    display: none;
-  }
-}
-.fab:active {
-  transform: scale(0.95);
-}
-@media (min-width: 1024px) {
-  .fab {
     display: none;
   }
 }
@@ -743,19 +713,6 @@ span.rowMain {
 }
 .back {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 44px;
-  padding: 0 12px 0 14px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--c-raise);
-  color: var(--abi-100);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.86rem;
-  cursor: pointer;
 }
 .panelName {
   flex: 1;
@@ -841,21 +798,6 @@ span.rowMain {
 }
 .fromFile {
   justify-self: start;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--c-raise);
-  color: var(--abi-100);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.84rem;
-  text-align: start;
-  cursor: pointer;
-}
-.fromFile:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 .place {
   display: flex;
@@ -920,25 +862,7 @@ span.rowMain {
   font-weight: 700;
   font-size: 0.88rem;
 }
-.quiet,
-.keep {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.88rem;
-  text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.3);
-  text-underline-offset: 5px;
-  cursor: pointer;
-}
-.keep {
-  text-decoration: none;
-  color: var(--abi-200);
-}
+
 .saveBar {
   display: flex;
   flex-wrap: wrap;

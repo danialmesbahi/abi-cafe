@@ -148,15 +148,6 @@
 }
 .unset {
   margin-inline-start: 8px;
-  border: 0;
-  background: none;
-  color: var(--abi-600);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 .layers {
   padding: 8px;
@@ -512,9 +503,6 @@
 }
 .night .slider input {
   accent-color: var(--abi-300);
-}
-.night .unset {
-  color: var(--abi-300);
 }
 .night .layers,
 .night .noteBox,

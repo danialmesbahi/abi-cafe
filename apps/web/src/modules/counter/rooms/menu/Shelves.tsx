@@ -8,6 +8,7 @@ import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { faMoney, faNum } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { MoveKeys } from '@/ui/MoveKeys'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
 import type { DeskItem, DeskShelf } from './data'
@@ -173,15 +174,9 @@ export function ShelvesView({
                     }}
                   />
                 </span>
-                <span className={R.optKeys}>
-                  <button type="button" onClick={() => moveOpt(n, -1)} disabled={n === 0} aria-label={`«${o.label || 'گزینه'}» یکی بالاتر`}>
-                    <Icon name="chevronUp" size={18} stroke={2.2} />
-                  </button>
-                  <button type="button" onClick={() => moveOpt(n, 1)} disabled={n === editing.options.length - 1} aria-label={`«${o.label || 'گزینه'}» یکی پایین‌تر`}>
-                    <Icon name="chevronDown" size={18} stroke={2.2} />
-                  </button>
+                <MoveKeys name={o.label || 'گزینه'} first={n === 0} last={n === editing.options.length - 1} onMove={(d) => moveOpt(n, d)} className={R.optKeys}>
                   <CloseKey variant="bare" small label={`حذف گزینه «${o.label || faNum(n + 1)}»`} onClick={() => edit({ options: editing.options.filter((_, k) => k !== n) })} disabled={editing.options.length <= 2} />
-                </span>
+                </MoveKeys>
               </li>
             )
           })}

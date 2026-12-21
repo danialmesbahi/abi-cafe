@@ -28,6 +28,8 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Chip } from '@/ui/Chip'
+import { MoveKeys } from '@/ui/MoveKeys'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -604,18 +606,18 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   </span>
                   <span className={R.catKeys}>
                     {!narrowed && list.length > 1 && (
-                      <button type="button" aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
+                      <Chip surface="staff" on={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
                         <Icon name={arranging === c.id ? 'check' : 'arrange'} size={16} stroke={2.2} />
                         <span className={R.keyWord}>{arranging === c.id ? 'تمام شد' : 'چیدن ترتیب'}</span>
-                      </button>
+                      </Chip>
                     )}
-                    <button type="button" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
+                    <Button surface="staff" tile size="small" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
                       <Icon name="plus" size={16} stroke={2.4} />
                       آیتم
-                    </button>
-                    <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
+                    </Button>
+                    <Button surface="staff" tile size="small" round onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
                       <Icon name="pen" size={17} />
-                    </button>
+                    </Button>
                   </span>
                 </header>
                 {list.length ? (
@@ -895,14 +897,7 @@ function Row({
         </span>
       )}
       {arranging ? (
-        <span className={R.move}>
-          <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`«${i.title}» یک خانه بالاتر`}>
-            <Icon name="chevronUp" size={18} stroke={2.2} />
-          </button>
-          <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`«${i.title}» یک خانه پایین‌تر`}>
-            <Icon name="chevronDown" size={18} stroke={2.2} />
-          </button>
-        </span>
+        <MoveKeys name={i.title} first={first} last={last} onMove={onMove} className={R.move} />
       ) : (
         <Toggle bare on={shown} onChange={() => onShown()} label={`«${i.title}» روی منوی مهمان‌ها`} />
       )}

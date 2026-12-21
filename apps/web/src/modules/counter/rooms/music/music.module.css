@@ -880,26 +880,6 @@ span.rowMain {
   font-weight: 600;
   font-size: 0.78rem;
 }
-.placeKeys {
-  display: flex;
-  gap: 6px;
-}
-.placeKeys button {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-.placeKeys button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 .tones {
   display: flex;
   flex-wrap: wrap;

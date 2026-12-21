@@ -14,6 +14,8 @@ import { Icon } from '@/ui/Icon'
 import { Input, Textarea } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Toggle } from '@/ui/Toggle'
+import { Chip } from '@/ui/Chip'
+import { MoveKeys } from '@/ui/MoveKeys'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
@@ -80,9 +82,9 @@ export function MealsView({
                 <h3 id={`meal-${m.k}`}>{m.label}</h3>
                 {m.k === 'always' ? <small>{m.line}</small> : list.length ? <Hours key={`${list[0]!.servedFrom}-${list[0]!.servedTo}`} from={list[0]!.servedFrom} to={list[0]!.servedTo} label={m.label} onSave={(a, b) => onHours(m.k, a, b)} /> : <small>سرو نمی‌شود</small>}
                 {list.length > 1 && (
-                  <button type="button" className={R.lineKey} aria-pressed={ordering} onClick={() => setArranging(ordering ? null : m.k)}>
+                  <Chip surface="staff" className={R.lineKey} on={ordering} onClick={() => setArranging(ordering ? null : m.k)}>
                     {ordering ? 'تمام' : 'چیدن'}
-                  </button>
+                  </Chip>
                 )}
               </header>
               {list.map((c, n) => (
@@ -98,14 +100,7 @@ export function MealsView({
                     </span>
                   </button>
                   {ordering ? (
-                    <span className={R.move}>
-                      <button type="button" onClick={() => onMove(c.id, -1)} disabled={n === 0} aria-label={`«${c.title}» یکی بالاتر`}>
-                        <Icon name="chevronUp" size={18} stroke={2.2} />
-                      </button>
-                      <button type="button" onClick={() => onMove(c.id, 1)} disabled={n === list.length - 1} aria-label={`«${c.title}» یکی پایین‌تر`}>
-                        <Icon name="chevronDown" size={18} stroke={2.2} />
-                      </button>
-                    </span>
+                    <MoveKeys name={c.title} first={n === 0} last={n === list.length - 1} onMove={(d) => onMove(c.id, d)} />
                   ) : (
                     <Toggle bare on={c.visible} onChange={() => onShown(c, !c.visible)} label={`دسته «${c.title}» روی منوی مهمان‌ها`} />
                   )}

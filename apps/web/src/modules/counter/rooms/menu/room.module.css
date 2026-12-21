@@ -762,35 +762,6 @@
 .catKeys {
   gap: 6px !important;
 }
-.catKeys button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
-  color: var(--abi-200);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-.catKeys button[aria-pressed='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-}
-@media (hover: hover) {
-  .catKeys button:not([aria-pressed='true']):hover {
-    background: var(--c-raise);
-    color: var(--cream);
-  }
-}
 /* phones add from the key at the thumb */
 .wideKey {
   display: none !important;
@@ -1008,27 +979,6 @@
   }
 }
 
-.move {
-  flex: none;
-  display: flex;
-  gap: 4px;
-}
-.move button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  cursor: pointer;
-}
-.move button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
 .catList {
   display: grid;
   gap: 12px;
@@ -1110,6 +1060,12 @@
 }
 
 /* ─────────── meals and categories */
+.mealHead .lineKey {
+  margin-inline-start: auto;
+}
+.mealHead .hours + .lineKey {
+  margin-inline-start: 0;
+}
 
 .mealGrid {
   display: grid;
@@ -1153,12 +1109,7 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
-.mealHead .lineKey {
-  margin-inline-start: auto;
-}
-.mealHead .hours + .lineKey {
-  margin-inline-start: 0;
-}
+
 .mealHead .hours {
   margin-inline-start: auto;
 }
@@ -1244,36 +1195,6 @@
   color: var(--c-label);
   font-size: 0.74rem;
   font-weight: 700;
-}
-.catLine .move button {
-  width: 36px;
-  height: 40px;
-  background: none;
-}
-.lineKey[aria-pressed='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-}
-.lineKey {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
-  color: var(--abi-200);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .lineKey:hover,
-  .catLine .move button:not(:disabled):hover {
-    background: var(--c-raise);
-    color: var(--cream);
-  }
 }
 .addLine {
   display: block;
@@ -2280,24 +2201,7 @@
 .optKeys {
   grid-column: 3;
   grid-row: 1;
-  display: flex;
-  gap: 4px;
   justify-content: flex-end;
-}
-.optKeys button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 40px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--c-raise);
-  color: var(--cream);
-  cursor: pointer;
-}
-.optKeys button:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 @container jar (min-width: 760px) {
   .optRow {

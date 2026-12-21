@@ -15,6 +15,7 @@ import { useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
+import { MoveKeys } from '@/ui/MoveKeys'
 import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction } from './actions'
@@ -371,17 +372,11 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   <h3 className={styles.paneTitle}>
                     پرسش {faNum(qIndex + 1)} <small>از {faNum(w.questions.length)}</small>
                   </h3>
-                  <span className={styles.tools}>
-                    <button type="button" onClick={() => move(q.k, -1)} disabled={qIndex === 0} aria-label="بالاتر بردن پرسش">
-                      <Icon name="arrowUp" size={18} stroke={2.4} />
-                    </button>
-                    <button type="button" onClick={() => move(q.k, 1)} disabled={qIndex === w.questions.length - 1} aria-label="پایین‌تر بردن پرسش">
-                      <Icon name="arrowDown" size={18} stroke={2.4} />
-                    </button>
-                    <button type="button" data-tone="red" onClick={() => (answeredOf(q) > 0 && asking !== 'delete' ? setAsking('delete') : remove(q.k))} aria-label="برداشتن پرسش">
+                  <MoveKeys name={`پرسش ${faNum(qIndex + 1)}`} first={qIndex === 0} last={qIndex === w.questions.length - 1} onMove={(d) => move(q.k, d)}>
+                    <Button surface="staff" tile round variant="danger" onClick={() => (answeredOf(q) > 0 && asking !== 'delete' ? setAsking('delete') : remove(q.k))} aria-label="برداشتن پرسش">
                       <Icon name="trash" size={18} stroke={2.2} />
-                    </button>
-                  </span>
+                    </Button>
+                  </MoveKeys>
                 </div>
                 {asking === 'delete' && (
                   <div className={styles.ask} role="alert">

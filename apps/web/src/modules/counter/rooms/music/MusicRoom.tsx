@@ -14,6 +14,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { MoveKeys } from '@/ui/MoveKeys'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -653,14 +654,7 @@ function TrackPage({
                 جای {faNum(index + 1)} از {faNum(total)}
                 <small>{index < ON_GRAMOPHONE ? 'جزو ۱۲ صفحه اول' : 'بعد از ۱۲ صفحه اول'}</small>
               </span>
-              <span className={styles.placeKeys}>
-                <button type="button" onClick={() => onMove(-1)} disabled={index <= 0}>
-                  جلوتر
-                </button>
-                <button type="button" onClick={() => onMove(1)} disabled={index >= total - 1}>
-                  عقب‌تر
-                </button>
-              </span>
+              <MoveKeys name="این صفحه" words={['جلوتر', 'عقب‌تر']} small first={index <= 0} last={index >= total - 1} onMove={onMove} />
             </div>
             <Field surface="staff">
               <FieldLabel surface="staff">رنگ برچسب وسط صفحه</FieldLabel>

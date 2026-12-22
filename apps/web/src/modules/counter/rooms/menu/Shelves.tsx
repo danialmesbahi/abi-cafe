@@ -10,6 +10,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
 import type { DeskItem, DeskShelf } from './data'
@@ -107,7 +108,7 @@ export function ShelvesView({
   }
 
   const list = (
-    <section className={R.jarList} aria-label="قفسه‌ها">
+    <Card as="section" className={R.jarList} aria-label="قفسه‌ها">
       <Button surface="staff" tile variant="cream" onClick={() => pick(0)} aria-current={isNew || undefined}>
         + قفسه تازه
       </Button>
@@ -121,7 +122,7 @@ export function ShelvesView({
           </Press>
         )
       })}
-    </section>
+    </Card>
   )
 
   const editor = editing && (

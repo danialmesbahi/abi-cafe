@@ -11,7 +11,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input, Textarea } from '@/ui/Field'
 import { faNum } from '@/lib/persian'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
@@ -19,6 +19,7 @@ import { MoveKeys } from '@/ui/MoveKeys'
 import { Kicker } from '@/ui/Kicker'
 import { Press } from '@/ui/Press'
 import { Dropdown } from '@/ui/Dropdown'
+import { Glyph } from '@/ui/Glyph'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction } from './actions'
 import type { DraftQuestion, NoteSurvey, QType } from './data'
@@ -146,7 +147,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
     return () => removeEventListener('keydown', onKey)
   })
 
-  if (!w) return <dialog ref={dialog.ref} className={styles.composer} aria-label="نظرسنجی" />
+  if (!w) return <Dialog ref={dialog.ref} className={styles.composer} aria-label="نظرسنجی" />
 
   const set = (p: Partial<Words>) => setW((x) => (x ? { ...x, ...p } : x))
   const setQ = (k: string, p: Partial<DraftQuestion>) => setW((x) => (x ? { ...x, questions: x.questions.map((q) => (q.k === k ? { ...q, ...p } : q)) } : x))
@@ -210,7 +211,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
   const answers = editing?.results.total ?? 0
 
   return (
-    <dialog ref={dialog.ref} className={`${kit.night} ${styles.composer}`} onCancel={dialog.onCancel} onClick={dialog.onClick} aria-labelledby={titleId} data-in-pane={inPane || undefined}>
+    <Dialog ref={dialog.ref} className={`${kit.night} ${styles.composer}`} onCancel={dialog.onCancel} onClick={dialog.onClick} aria-labelledby={titleId} data-in-pane={inPane || undefined}>
       <header className={styles.bar}>
         <CloseKey variant="tile" onClick={requestClose} />
         <div className={styles.barText}>
@@ -249,9 +250,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
         {/* ─────────── the outline */}
         <nav className={styles.outline} aria-label="بخش‌های نظرسنجی">
           <Press className={styles.part} aria-current={pane === 'about' || undefined} data-bad={(tried && problems.has('title')) || undefined} onClick={() => open('about')}>
-            <span className={styles.glyph} aria-hidden="true">
+            <Glyph>
               ✉
-            </span>
+            </Glyph>
             <span className={styles.partText}>
               <b>شروع</b>
               <small>{w.title.trim() || 'عنوان و جمله آغاز'}</small>
@@ -269,9 +270,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 return (
                   <li key={x.k}>
                     <Press className={styles.part} aria-current={pane === x.k || undefined} data-bad={bad || undefined} onClick={() => open(x.k)}>
-                      <span className={styles.glyph} aria-hidden="true">
+                      <Glyph>
                         {TYPE[x.type].glyph}
-                      </span>
+                      </Glyph>
                       <span className={styles.partText}>
                         <b data-empty={!x.prompt.trim() || undefined}>
                           {faNum(n + 1)}. {x.prompt.trim() || 'بی‌متن'}
@@ -300,9 +301,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
 
           <p className={styles.groupName}>پایان</p>
           <Press className={styles.part} aria-current={pane === 'end' || undefined} onClick={() => open('end')}>
-            <span className={styles.glyph} aria-hidden="true">
+            <Glyph>
               ✓
-            </span>
+            </Glyph>
             <span className={styles.partText}>
               <b>پیام پایان و قاعده‌ها</b>
               <small>
@@ -332,14 +333,14 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   {(p) => <Textarea {...p} surface="staff" rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه؛ کمتر از یک دقیقه." />}
                 </Field>
               </div>
-              <Card>
+              <GuestPreview>
                 <Kicker>{faNum(w.questions.length)} پرسش، کمتر از یک دقیقه</Kicker>
                 <h4 className={`display ${guest.title}`}>{w.title.trim() || 'عنوان نظرسنجی'}</h4>
                 {w.intro.trim() && <p className={guest.intro}>{w.intro}</p>}
                 <Button as="span" variant="clay" size="big" aria-hidden="true">
                   شروع
                 </Button>
-              </Card>
+              </GuestPreview>
             </div>
           )}
 
@@ -351,9 +352,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 <div className={styles.types}>
                   {TYPES.map((t) => (
                     <Press key={t.v} className={styles.type} onClick={() => add(t.v)}>
-                      <span className={styles.glyph} aria-hidden="true">
+                      <Glyph className={styles.typeGlyph}>
                         {t.glyph}
-                      </span>
+                      </Glyph>
                       <span>
                         <b>{t.label}</b>
                         <small>{t.hint}</small>
@@ -400,9 +401,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   <FieldLabel surface="staff">نوع</FieldLabel>
                   {q.id ? (
                     <p className={styles.fixed}>
-                      <span className={styles.glyph} aria-hidden="true">
+                      <Glyph>
                         {TYPE[q.type].glyph}
-                      </span>
+                      </Glyph>
                       {TYPE[q.type].label}
                       <small>نوع پرسش ذخیره‌شده عوض نمی‌شود.</small>
                     </p>
@@ -519,17 +520,17 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   </div>
                 )}
               </div>
-              <Card>
+              <GuestPreview>
                 <h4 className={`display ${guest.title}`}>رسید. ممنون!</h4>
                 <p className={guest.intro}>{w.outro.trim() || 'نظرت به دست ما رسید.'}</p>
-              </Card>
+              </GuestPreview>
             </div>
           )}
         </section>
       </div>
 
       {toast.view}
-    </dialog>
+    </Dialog>
   )
 }
 
@@ -607,7 +608,7 @@ function DeleteSurvey({ id, disabled, onDeleted, onError }: { id: number; disabl
 
 
 /** the guest's postcard, in the site's own paper, beside the fields */
-function Card({ children }: { children: React.ReactNode }) {
+function GuestPreview({ children }: { children: React.ReactNode }) {
   return (
     <figure className={styles.preview}>
       <figcaption>مهمان این‌طور می‌بیند</figcaption>
@@ -635,7 +636,7 @@ function QuestionPreview({ q, n, count }: { q: Q; n: number; count: number }) {
     placeholder: q.placeholder || undefined,
   }
   return (
-    <Card>
+    <GuestPreview>
       <p className={guest.count}>
         {faNum(n)} / {faNum(count)} {!q.required && <span>(اختیاری)</span>}
       </p>
@@ -650,6 +651,6 @@ function QuestionPreview({ q, n, count }: { q: Q; n: number; count: number }) {
       ) : (
         <Question q={pq} value={value} onChange={(v) => setValue(v)} surveySlug="preview" />
       )}
-    </Card>
+    </GuestPreview>
   )
 }

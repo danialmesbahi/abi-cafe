@@ -5,16 +5,12 @@
    the thumb and an open record covers the list. Red is only for time. */
 
 .room {
+  --side-w: minmax(280px, 330px);
   --panel: var(--c-panel);
   --panel-edge: var(--c-edge);
   --hair: var(--c-hair);
   --time: var(--red-lit);
-  display: grid;
   gap: 12px;
-  min-width: 0;
-}
-.side {
-  display: contents;
 }
 .find {
   order: 1;
@@ -30,26 +26,7 @@
 }
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: minmax(280px, 330px) minmax(0, 1fr);
     gap: 22px;
-    align-items: start;
-  }
-  .side {
-    grid-column: 1;
-    grid-row: 1;
-    position: sticky;
-    top: 16px;
-    display: grid;
-    gap: 12px;
-    max-height: calc(100dvh - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  .side::-webkit-scrollbar {
-    display: none;
   }
   .side > * {
     min-width: 0;
@@ -95,9 +72,6 @@
   align-items: center;
   gap: 4px 12px;
   padding: 10px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 /* a phone shows the player only while something is on it */
 .deck[data-idle] {
@@ -287,10 +261,6 @@
   display: grid;
   margin: 0;
   padding: 0;
-  border-radius: 18px;
-  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the finder held over it */
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   list-style: none;
 }
 .row {
@@ -619,30 +589,12 @@ span.rowMain {
   .body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .body > .sec:nth-child(2) {
+  .body > section:nth-child(2) {
     grid-row: span 2;
   }
   .danger {
     grid-column: 1 / -1;
   }
-}
-.sec {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  min-width: 0;
-  padding: 16px;
-  border-radius: 18px;
-  background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
-  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.14);
-}
-.secName {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.15rem;
-  line-height: 1.4;
-  color: var(--cream);
 }
 .pair {
   display: grid;

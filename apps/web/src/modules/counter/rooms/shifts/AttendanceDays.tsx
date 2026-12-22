@@ -7,6 +7,7 @@ import type { AttendanceGap } from '@/modules/shifts/attendance/punctuality'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import { Empty } from '@/ui/Empty'
 import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { AttendanceEntry } from './AttendanceEntry'
 import { dayLabel, elapsed, type Person } from './attendanceView'
 import { dateLabel, duration, spanLabel } from './timelineLogic'
@@ -99,7 +100,7 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
     target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' })
     handledReceipt.current = { key: receiptKey, day: receiptDayKey, exact: !!exact }
   }, [receiptDayKey, receiptId, receiptKey, targetDayVisible])
-  return <section className={s.breakdown} aria-labelledby="work-days">
+  return <Card as="section" className={s.breakdown} aria-labelledby="work-days">
     <header className={s.panelHead}>
       <div>
         <h2 id="work-days" tabIndex={-1}>کارکرد روزها</h2>
@@ -187,5 +188,5 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
         </div>
       </details>
     })}
-  </section>
+  </Card>
 }

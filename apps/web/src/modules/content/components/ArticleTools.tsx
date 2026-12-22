@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { ChipLink } from '@/ui/Chip'
 import styles from './article.module.css'
 
 /** Records a "read" when the reader reaches the end of the article (not merely opens it). */
@@ -109,14 +110,12 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
 export function BackToJournal({ category }: { category?: { title: string; slug: string } | null }) {
   return (
     <nav className={styles.topRow} aria-label="مسیر">
-      <Link href="/journal" className={styles.backPill}>
+      <Button variant="ghost" size="small" href="/journal">
         <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
         مجله
-      </Link>
+      </Button>
       {category && (
-        <Link href={`/journal/category/${category.slug}`} className={styles.catChip}>
-          {category.title}
-        </Link>
+        <ChipLink href={`/journal/category/${category.slug}`}>{category.title}</ChipLink>
       )}
     </nav>
   )

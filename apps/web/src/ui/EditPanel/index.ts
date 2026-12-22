@@ -1,1 +1,1 @@
-export { EditColumn, EditPanel, PanelName } from './EditPanel'
+export { EditColumn, EditPanel, PanelName, EditSection } from './EditPanel'

@@ -1,2 +1,2 @@
-export { Segment, Segmented } from './Segmented'
+export { Segment, SegmentLink, Segmented } from './Segmented'
 export { roam } from './roam'

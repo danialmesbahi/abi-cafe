@@ -9,6 +9,8 @@ import { Field, FieldCount, FieldLabel, Input, NumberInput, Textarea } from '@/u
 import { Toggle } from '@/ui/Toggle'
 import { Button } from '@/ui/Button'
 import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'
@@ -123,10 +125,10 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
   const ig = b.instagram.trim()
 
   return (
-    <div className={`${kit.night} ${styles.room}`}>
-      <aside className={styles.side} aria-label="کارت کافه و ذخیره">
+    <SideDesk className={`${kit.night} ${styles.room}`}>
+      <DeskSide as="aside" aria-label="کارت کافه و ذخیره">
         {/* the café's card, as Google and the maps show it */}
-        <section className={styles.card} aria-labelledby="card-name">
+        <Card as="section" className={styles.card} aria-labelledby="card-name">
           <div className={styles.map} data-placed={placed || undefined} data-lit={lit === 'map' || undefined}>
             <span className={styles.drop} aria-hidden="true" />
             <span className={styles.sea} aria-hidden="true">
@@ -199,7 +201,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
               </span>
             </div>
           </div>
-        </section>
+        </Card>
 
         {/* saving: in the side on wide screens; on phones, a bar over the page while something is unsaved */}
         <section className={styles.save} data-dirty={dirty || undefined} aria-label="ذخیره تغییرها">
@@ -224,7 +226,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
             </Button>
           </div>
         </section>
-      </aside>
+      </DeskSide>
 
       <div className={styles.list} onFocus={onFocus} onBlur={onBlur}>
         <Box icon={I.pen} title="نام و تماس" note="روی کارت کافه">
@@ -390,14 +392,14 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
         </Box>
       </div>
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
 function Box({ icon, title, note, children }: { icon: ReactNode; title: string; note: string; children: ReactNode }) {
   const id = `box-${title.replace(/\s/g, '-')}`
   return (
-    <section className={styles.box} aria-labelledby={id}>
+    <Card as="section" className={styles.box} aria-labelledby={id}>
       <div className={styles.boxHead}>
         <span className={styles.boxKey} aria-hidden="true">
           {icon}
@@ -406,7 +408,7 @@ function Box({ icon, title, note, children }: { icon: ReactNode; title: string; 
         <small>{note}</small>
       </div>
       {children}
-    </section>
+    </Card>
   )
 }
 

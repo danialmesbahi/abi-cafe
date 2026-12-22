@@ -6,9 +6,10 @@ import { GAMES, avatarSrc, type GameName, type HallGuest } from '@abi/contracts/
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import { Empty } from '@/ui/Empty'
 import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -67,7 +68,7 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
 
   return (
     <div className={styles.page}>
-      <header className={styles.me}>
+      <Card as="header" tone="paper" className={styles.me}>
         <img src={avatarSrc(pass.avatar)} alt="" width={72} height={72} className={styles.meAvatar} />
         <div className={styles.meWords}>
           <p className={styles.meHi}>سلام {pass.name}</p>
@@ -78,7 +79,7 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
         <Button variant="ghost" round className={styles.meEdit} onClick={onRename} aria-label="عوض کردن اسم و نوشیدنی">
           <Icon name="pen" size={20} stroke={2.2} />
         </Button>
-      </header>
+      </Card>
 
       {hall.line === 'replaced' && (
         <div className={styles.notice} role="status">
@@ -104,7 +105,7 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
           <ul className={styles.guests}>
             {others.map((g) => (
               <li key={g.id}>
-                <Press className={`lift-card ${styles.guest}`} data-status={g.status} disabled={g.status !== 'free' || hall.line !== 'online'} onClick={() => setPicking(g)}>
+                <Press className={`lift-card ${cardClass('paper', styles.guest)}`} data-status={g.status} disabled={g.status !== 'free' || hall.line !== 'online'} onClick={() => setPicking(g)}>
                   <img src={avatarSrc(g.avatar)} alt="" width={64} height={64} />
                   <span className={styles.guestName}>{g.name}</span>
                   <span className={styles.guestStatus}>{g.status === 'free' ? 'آزاد' : 'در بازی'}</span>
@@ -220,7 +221,7 @@ function PickGame({
 }) {
   const dialog = useDialog(Boolean(guest), onClose)
   return (
-    <dialog {...dialog} className={styles.sheet} aria-labelledby="pick-title">
+    <Dialog {...dialog} className={styles.sheet} aria-labelledby="pick-title">
       {guest && (
         <div className={styles.sheetIn}>
           <div className={styles.sheetTop}>
@@ -242,7 +243,7 @@ function PickGame({
             <ul className={styles.pick}>
               {GAMES.map((g) => (
                 <li key={g.game}>
-                  <Press className={`lift-card ${styles.pickGame}`} disabled={!g.ready} onClick={() => onPick(g.game)}>
+                  <Press className={`lift-card ${cardClass('paper', styles.pickGame)}`} disabled={!g.ready} onClick={() => onPick(g.game)}>
                     <GameGlyph game={g.game} />
                     <b>{g.label}</b>
                     <small>{g.ready ? `${g.players.toLocaleString('fa-IR')} نفره` : 'به‌زودی'}</small>
@@ -253,6 +254,6 @@ function PickGame({
           )}
         </div>
       )}
-    </dialog>
+    </Dialog>
   )
 }

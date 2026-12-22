@@ -7,6 +7,7 @@ import type { PerksByRank } from '../ranks'
 import { fa } from './memberDates'
 import h from './home.module.css'
 import { Icon } from '@/ui/Icon'
+import { Card } from '@/ui/Card'
 
 /**
  * «پنج لیگ آبی»: three numbers first (what a صدف costs, the window, the stamp that keeps a league), then
@@ -40,7 +41,7 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
           const ahead = at != null && r.tier > at
           const left = ahead && held != null && r.enter != null ? Math.max(0, r.enter - held) : null
           return (
-            <li key={r.tier} data-now={now || undefined} data-ahead={ahead || undefined} aria-current={now ? 'step' : undefined}>
+            <Card as="li" tone="paper" key={r.tier} data-now={now || undefined} data-ahead={ahead || undefined} aria-current={now ? 'step' : undefined}>
               <span className={h.tideArt} data-tide-on="">
                 <Image src={r.art} alt="" width={1200} height={800} sizes="176px" />
                 {ahead && (
@@ -72,7 +73,7 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
                   </ul>
                 )}
               </div>
-            </li>
+            </Card>
           )
         })}
       </ol>

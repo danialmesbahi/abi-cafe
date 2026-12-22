@@ -8,6 +8,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Press } from '@/ui/Press'
 import { Face } from '@/ui/Face'
+import { Card } from '@/ui/Card'
 import { KeyChip } from '../components/KeyArt'
 import { personProfileAction } from './actions'
 import { PhotoZoom } from './PhotoZoom'
@@ -106,7 +107,7 @@ export function PersonHost() {
       <Sheet open={Boolean(peek)} onClose={close} title={person?.isMe ? 'پروفایل من' : 'پروفایل همکار'} tone="night" className={styles.sheet}>
         {peek && (
           <div className={styles.profile} aria-busy={!person && !error} data-person-profile="">
-            <div className={styles.tag} style={{ '--tag': ink } as React.CSSProperties}>
+            <Card className={styles.tag} style={{ '--tag': ink } as React.CSSProperties}>
               {canZoom ? (
                 <Press className={styles.bigFace} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${name} در اندازه بزرگ`}>
                   <Face name={name} ink={ink} photo={photo} size={112} className={styles.face} />
@@ -125,26 +126,26 @@ export function PersonHost() {
               <p className={styles.title}>{title || 'همکار کافه آبی'}</p>
               {person?.isMe && <span className={styles.badge}>خودت</span>}
               {person && !person.active && <span className={styles.badge} data-tone="away">دیگر در کافه نیست</span>}
-            </div>
+            </Card>
 
             {error ? (
-              <div className={styles.box}>
+              <Card className={styles.box}>
                 <p className={styles.note} role="alert">
                   {error}
                 </p>
                 <Button surface="staff" tile onClick={() => void load(peek)}>
                   دوباره
                 </Button>
-              </div>
+              </Card>
             ) : !person ? (
-              <div className={styles.box}>
+              <Card className={styles.box}>
                 <span className="skel-line" style={{ inlineSize: '40%' }} />
                 <span className="skel-block" style={{ blockSize: 64 }} />
-              </div>
+              </Card>
             ) : (
               <>
                 {person.score && (
-                  <section className={styles.box} aria-labelledby="person-score">
+                  <Card as="section" className={styles.box} aria-labelledby="person-score">
                     <h4 id="person-score" className={styles.group}>
                       کارها
                     </h4>
@@ -162,11 +163,11 @@ export function PersonHost() {
                         <small>همه امتیازها</small>
                       </p>
                     </div>
-                  </section>
+                  </Card>
                 )}
 
                 {person.rooms && (
-                  <section className={styles.box} aria-labelledby="person-rooms">
+                  <Card as="section" className={styles.box} aria-labelledby="person-rooms">
                     <h4 id="person-rooms" className={styles.group}>
                       بخش‌هایی که باز می‌کند
                       <small>{person.rooms.length ? `${faNum(person.rooms.length)} بخش` : 'هیچ بخشی'}</small>
@@ -184,7 +185,7 @@ export function PersonHost() {
                     <Button surface="staff" tile href="/counter/keys" onClick={close}>
                       تغییر دسترسی‌ها در «کارکنان»
                     </Button>
-                  </section>
+                  </Card>
                 )}
 
                 {person.isMe && (

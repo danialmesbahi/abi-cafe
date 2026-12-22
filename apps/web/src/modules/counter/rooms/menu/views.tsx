@@ -24,6 +24,7 @@ import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
 import R from './room.module.css'
 import { TimePick } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 
 /**
  * The sections of the menu room beside the items: the meals and their categories, the flavour
@@ -80,7 +81,7 @@ export function MealsView({
           const list = cats.filter((c) => (c.meal || 'always') === m.k)
           const ordering = arranging === m.k
           return (
-            <section key={m.k} className={R.mealCol} aria-labelledby={`meal-${m.k}`}>
+            <Card as="section" key={m.k} className={R.mealCol} aria-labelledby={`meal-${m.k}`}>
               <header className={R.mealHead}>
                 <h3 id={`meal-${m.k}`}>{m.label}</h3>
                 {m.k === 'always' ? <small>{m.line}</small> : list.length ? <Hours key={`${list[0]!.servedFrom}-${list[0]!.servedTo}`} from={list[0]!.servedFrom} to={list[0]!.servedTo} label={m.label} onSave={(a, b) => onHours(m.k, a, b)} /> : <small>سرو نمی‌شود</small>}
@@ -112,7 +113,7 @@ export function MealsView({
               <Press className={R.addLine} onClick={() => onNew(m.k)}>
                 + دسته تازه در {m.label}
               </Press>
-            </section>
+            </Card>
           )
         })}
       </div>
@@ -411,7 +412,7 @@ export function FlavorView({
           )}
         </section>
 
-        <div ref={offRef} className={R.offMap} data-target={(drag?.from === 'map' && drag.moved) || undefined} data-over={drag?.overOff || undefined}>
+        <Card ref={offRef} className={R.offMap} data-target={(drag?.from === 'map' && drag.moved) || undefined} data-over={drag?.overOff || undefined}>
           <h3>
             بیرون از نقشه <i>{faNum(off.length)}</i>
           </h3>
@@ -438,7 +439,7 @@ export function FlavorView({
           ) : (
             <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
           )}
-        </div>
+        </Card>
       </div>
 
       {/* what is carried off the map or in from the list, under the hand (outside the room, whose
@@ -487,7 +488,7 @@ export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[];
         <span className={R.headMeta}>سال {toFaDigits(String(nowJ.jy))}؛ هر آیتم فصلی فقط در ماه‌های خودش روی منو و در صفحه اول می‌آید</span>
       </header>
       {list.length ? (
-        <div className={R.year}>
+        <Card className={R.year}>
           <div className={R.yearHead} aria-hidden="true">
             <span />
             {JALALI_MONTHS.map((m, n) => (
@@ -523,7 +524,7 @@ export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[];
               )
             })}
           </ul>
-        </div>
+        </Card>
       ) : (
         <p className={R.lead}>هنوز آیتم فصلی ندارید. هر آیتمی را باز کنید و در بخش «فصلی» ماهش را انتخاب کنید، مثل «فقط تیرماه».</p>
       )}
@@ -556,7 +557,7 @@ export function BadgesView({
       <p className={R.lead}>
         «پیشنهاد باریستا» و «ویژه امروز» آیتم را به «پیشنهاد این ساعت» بالای منو می‌برند و «تازه» یک برچسب کنار اسمش می‌گذارد. ویژه امروز و یادداشتش در <Link href="/counter/today">امروز</Link> زده می‌شود.
       </p>
-      <div className={R.marks}>
+      <Card className={R.marks}>
         <div className={R.marksHead} aria-hidden="true">
           <span>آیتم</span>
           <span>ویژه امروز</span>
@@ -583,7 +584,7 @@ export function BadgesView({
             </li>
           ))}
         </ul>
-      </div>
+      </Card>
     </>
   )
 }
@@ -625,7 +626,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
         <span className={R.headMeta}>چیزهایی که بالای همه منو و پای آن دیده می‌شوند؛ همین‌جا عوض می‌شوند</span>
       </header>
       <div className={R.signGrid}>
-        <section className={R.signCard} aria-labelledby="sign-prices">
+        <Card as="section" className={R.signCard} aria-labelledby="sign-prices">
           <h3 id="sign-prices">قیمت‌ها روی منو</h3>
           {sign.canSettings ? (
             <Toggle on={shown} onChange={() => flipPrices()} label={shown ? 'دیده می‌شوند' : 'پنهان‌اند'} hint={shown ? 'کنار هر آیتم قیمتش آمده' : 'منو بی‌قیمت دیده می‌شود'} disabled={busy} />
@@ -635,9 +636,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('settings')}
             </>
           )}
-        </section>
+        </Card>
 
-        <form
+        <Card as="form"
           className={R.signCard}
           aria-labelledby="sign-unit"
           onSubmit={(e) => {
@@ -663,9 +664,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('settings')}
             </>
           )}
-        </form>
+        </Card>
 
-        <form
+        <Card as="form"
           className={R.signCard}
           aria-labelledby="sign-off"
           onSubmit={(e) => {
@@ -691,9 +692,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('settings')}
             </>
           )}
-        </form>
+        </Card>
 
-        <form
+        <Card as="form"
           className={R.signCard}
           aria-labelledby="sign-line"
           onSubmit={(e) => {
@@ -726,7 +727,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('today')}
             </>
           )}
-        </form>
+        </Card>
       </div>
     </>
   )

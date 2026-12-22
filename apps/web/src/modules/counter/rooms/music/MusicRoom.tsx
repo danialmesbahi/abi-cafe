@@ -20,7 +20,9 @@ import { Chip, ChipRow } from '@/ui/Chip'
 import { ColorDot } from '@/ui/Swatches'
 import { Press } from '@/ui/Press'
 import { Finder } from '@/ui/Finder'
-import { EditColumn, EditPanel, PanelName } from '@/ui/EditPanel'
+import { EditColumn, EditPanel, EditSection, PanelName } from '@/ui/EditPanel'
+import { Card } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -289,7 +291,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
   }
 
   const rows = (
-    <ol ref={listRef} className={styles.rows} aria-label="صفحه‌های گرامافون" data-settle-off>
+    <Card as="ol" ref={listRef} className={styles.rows} aria-label="صفحه‌های گرامافون" data-settle-off>
       {shown.map((r) => {
         const n = records.indexOf(r)
         const playing = deck.id === r.id && deck.playing
@@ -361,11 +363,11 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
           )}
         </li>
       ))}
-    </ol>
+    </Card>
   )
 
   return (
-    <div
+    <SideDesk
       className={styles.room}
       data-open={open ? '' : undefined}
       onDragOver={(e) => {
@@ -383,7 +385,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
         take(e.dataTransfer.files)
       }}
     >
-      <div className={styles.side} data-settle-off>
+      <DeskSide className={styles.side} data-settle-off>
         <Finder className={styles.find}>
           <SearchField as="label" surface="staff" onClear={q ? () => (setQ(''), field.current?.focus()) : undefined} slash>
             <Icon name="search" size={18} stroke={2.2} />
@@ -420,7 +422,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
             e.target.value = ''
           }}
         />
-      </div>
+      </DeskSide>
 
       <section className={styles.stage} aria-labelledby="music-list-title">
         <div className={styles.head}>
@@ -470,7 +472,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
         </ThumbKey>
       )}
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -479,7 +481,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
 function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: CrateRecord | null; live: number }) {
   if (!rec)
     return (
-      <div className={styles.deck} data-idle>
+      <Card className={styles.deck} data-idle>
         <span className={styles.deckArt} aria-hidden="true">
           <span className={styles.blank} />
         </span>
@@ -487,11 +489,11 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
           <b>{faNum(Math.min(live, ON_GRAMOPHONE))} صفحه روی گرامافون سایت</b>
           <small>{live > ON_GRAMOPHONE ? `${faNum(live - ON_GRAMOPHONE)} صفحه روشن بعد از ۱۲ صفحه اول دیده نمی‌شود.` : 'جلد هر صفحه را بزن تا همین‌جا بشنوی.'}</small>
         </span>
-      </div>
+      </Card>
     )
   const total = deck.length || rec.duration || 0
   return (
-    <div className={styles.deck} role="region" aria-label="پخش در پیشخوان">
+    <Card className={styles.deck} role="region" aria-label="پخش در پیشخوان">
       <span className={styles.deckArt} aria-hidden="true">
         <Cover rec={rec} />
       </span>
@@ -517,7 +519,7 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
       <span className={styles.time}>
         {formatDuration(deck.at * 1000)} <span>از {formatDuration(total * 1000)}</span>
       </span>
-    </div>
+    </Card>
   )
 }
 
@@ -619,13 +621,11 @@ function TrackPage({
         </div>
 
         <div className={`${styles.body} ${NIGHT}`}>
-          <section className={styles.sec} aria-label="جلد">
-            <h3 className={styles.secName}>جلد</h3>
+          <EditSection title="جلد">
             <PicturePicker image={d.sleeve} onChange={(img) => set('sleeve', img)} alt={`جلد ${d.title}`} shape="square" hint="مربعی بهتر است؛ روی گرامافون سایت روی صفحه می‌نشیند." />
-          </section>
+          </EditSection>
 
-          <section className={styles.sec} aria-label="نام و هنرمند">
-            <h3 className={styles.secName}>نام و هنرمند</h3>
+          <EditSection title="نام و هنرمند">
             <div className={styles.pair}>
               <Field surface="staff" as="label">
                 <FieldLabel surface="staff">نام آهنگ</FieldLabel>
@@ -646,10 +646,9 @@ function TrackPage({
             <Button surface="staff" tile className={styles.fromFile} onClick={fromFile} disabled={reading}>
               {reading ? 'در حال خواندن فایل…' : 'خواندن دوباره نام، هنرمند و جلد از خود فایل'}
             </Button>
-          </section>
+          </EditSection>
 
-          <section className={styles.sec} aria-label="روی گرامافون">
-            <h3 className={styles.secName}>روی گرامافون</h3>
+          <EditSection title="روی گرامافون">
             <Toggle tone="paper" on={d.published} onChange={() => set('published', !d.published)} label="روی گرامافون سایت" hint={d.published ? 'مهمان‌ها این صفحه را می‌بینند و می‌شنوند.' :'در جعبه می‌ماند ولی مهمان‌ها نمی‌بینند.'} />
             <div className={styles.place}>
               <span>
@@ -669,7 +668,7 @@ function TrackPage({
                 ))}
               </ChipRow>
             </Field>
-          </section>
+          </EditSection>
 
           <div className={styles.danger}>
             {sure ? (

@@ -4,16 +4,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CloseKey } from '@/ui/CloseKey'
 import { Icon, type IconName } from '@/ui/Icon'
-import { useDialog, windowLook as pop } from '@/ui/Sheet'
+import { Dialog, useDialog, windowLook as pop } from '@/ui/Sheet'
 import { Kicker } from '@/ui/Kicker'
 import { Press } from '@/ui/Press'
+import { cardClass } from '@/ui/Card'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
 /** A white site card: an icon chip, a Lalezar title and one line on what the box is for. */
 export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: IconName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={`${s.card}${className ? ` ${className}` : ''}`} aria-label={title}>
+    <section id={id} className={`${cardClass('paper', s.card)}${className ? ` ${className}` : ''}`} aria-label={title}>
       <header className={s.cardHead} data-lead={lead ? '' : undefined}>
         {icon && (
           <span className={s.cardIcon}>
@@ -37,7 +38,7 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
   // from the moment it opens and never rises on hover
   const dialog = useDialog(open, onClose, { focus: 'dialog' })
   return (
-    <dialog {...dialog} className={pop.pop} tabIndex={-1} aria-label={title} data-no-swipe={noSwipe ? '' : undefined}>
+    <Dialog {...dialog} className={pop.pop} tabIndex={-1} aria-label={title} data-no-swipe={noSwipe ? '' : undefined}>
       {open && (
         <div className={s.sheet}>
           <header className={s.sheetHead}>
@@ -47,7 +48,7 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
           {children}
         </div>
       )}
-    </dialog>
+    </Dialog>
   )
 }
 

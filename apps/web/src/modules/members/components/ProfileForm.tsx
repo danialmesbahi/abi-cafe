@@ -12,6 +12,7 @@ import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Press } from '@/ui/Press'
+import { cardClass } from '@/ui/Card'
 
 /** Writes the card: name and character always, a new photo or none only when asked. */
 export async function sendProfile(change: { name: string; avatar: string; photo?: Blob | null }): Promise<MemberView> {
@@ -37,7 +38,7 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
   return (
     <div className={s.stackSm}>
       <div className={s.drinks} role="group" aria-label="چهره کارت">
-        <Press className={s.drink} data-own="" aria-pressed={hasPhoto} onClick={() => file.current?.click()}>
+        <Press className={cardClass('paper', s.drink)} data-own="" aria-pressed={hasPhoto} onClick={() => file.current?.click()}>
           {hasPhoto && photoUrl ? (
             <Face name="" photo={photoUrl} size={52} className={s.face} />
           ) : (
@@ -48,7 +49,7 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
           <span>{hasPhoto ? 'عکس دیگر' : 'عکس خودم'}</span>
         </Press>
         {CHARACTERS.map((c) => (
-          <Press key={c.slug} className={s.drink} aria-pressed={!hasPhoto && avatar === c.slug} onClick={() => onAvatar(c.slug)}>
+          <Press key={c.slug} className={cardClass('paper', s.drink)} aria-pressed={!hasPhoto && avatar === c.slug} onClick={() => onAvatar(c.slug)}>
             <CharacterFace slug={c.slug} motion="full" size={64} />
             <span>{c.label}</span>
           </Press>

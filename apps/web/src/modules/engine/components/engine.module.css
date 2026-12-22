@@ -187,12 +187,8 @@
   display: grid;
   gap: 6px;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 .leverName {
-  padding: 0;
   font-size: 0.8rem;
   font-weight: 900;
   color: color-mix(in oklab, var(--abi-950) 80%, transparent);
@@ -228,30 +224,23 @@
 .stop:active {
   transform: scale(0.96);
 }
-.stopInput {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.stop:has(.stopInput:focus-visible) {
+.stop:focus-visible {
   outline: 3px solid var(--focus, var(--sky));
   outline-offset: 2px;
 }
 /* the lit stop: the lever's brass knob sits here, its lamp colour on the edge */
-.stop:has(.stopInput:checked) {
+.stop[aria-checked='true'] {
   background: linear-gradient(var(--brass-hi), var(--brass));
   color: var(--abi-950);
   box-shadow: inset 0 -3px 0 var(--palm);
 }
-.stop[data-mode='readonly']:has(.stopInput:checked) {
+.stop[data-mode='readonly'][aria-checked='true'] {
   box-shadow: inset 0 -3px 0 var(--sky);
 }
-.stop[data-mode='maintenance']:has(.stopInput:checked) {
+.stop[data-mode='maintenance'][aria-checked='true'] {
   box-shadow: inset 0 -3px 0 var(--saffron);
 }
-.stop[data-mode='off']:has(.stopInput:checked) {
+.stop[data-mode='off'][aria-checked='true'] {
   background: linear-gradient(color-mix(in oklab, var(--red) 70%, var(--cream)), var(--red));
   color: var(--cream);
   box-shadow: none;
@@ -489,13 +478,4 @@
 }
 .closedLine {
   font-weight: 700;
-}
-.closedHome {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--abi-100);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }

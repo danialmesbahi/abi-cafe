@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { Button } from '@/ui/Button'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import type { PublicVoice } from '../queries'
 import { nameOf, titleOf } from './TapeDeck'
 import styles from './photo.module.css'
@@ -18,7 +18,7 @@ export function PhotoView({ voice, playing, onPlay, onClose }: { voice: PublicVo
   const dialog = useDialog(true, onClose, { restoreFocus: true })
   if (!voice.photo) return null
   return (
-    <dialog {...dialog} className={styles.view} aria-label={`عکس «${titleOf(voice)}»`}>
+    <Dialog {...dialog} className={styles.view} aria-label={`عکس «${titleOf(voice)}»`}>
       <figure className={styles.print}>
         <span className={styles.frame}>
           <svg width="0" height="0" aria-hidden="true" focusable="false" className={styles.defs}>
@@ -47,6 +47,6 @@ export function PhotoView({ voice, playing, onPlay, onClose }: { voice: PublicVo
           بستن
         </Button>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

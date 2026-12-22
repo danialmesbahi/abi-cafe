@@ -17,7 +17,7 @@ import {
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import { Slider } from '@/ui/Field'
 import { Kicker } from '@/ui/Kicker'
 import { Press } from '@/ui/Press'
@@ -719,7 +719,7 @@ const Crate = memo(function Crate({
         </div>
       )}
 
-      <dialog
+      <Dialog
         {...sheet}
         className={styles.sheet}
         aria-labelledby="crate-all-title"
@@ -757,7 +757,7 @@ const Crate = memo(function Crate({
             })}
           </ul>
         </div>
-      </dialog>
+      </Dialog>
     </div>
   )
 })

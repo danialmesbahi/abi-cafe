@@ -31,6 +31,7 @@ import { useToast } from '@/ui/Toast'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
+import { Card } from '@/ui/Card'
 import { AbsenceEditor } from './AbsenceEditor'
 import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
 import { RequestsDesk, type RequestReturnPoint, type RequestSelection } from './RequestsDesk'
@@ -632,7 +633,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
           {tool !== 'reselect' && draft.segments.length > 1 && <div className={styles.tools} aria-label="انتخاب پاره">
             {draft.segments.map((_, i) => <Button surface="staff" tile key={i} aria-pressed={selected === i}
               onClick={() => { setSelected(i); setTool(null) }}>پاره {toFaDigits(i + 1)}</Button>)}</div>}
-          {tool !== 'reselect' && currentPart && <section className={styles.timeSection} aria-label="زمان شیفت">
+          {tool !== 'reselect' && currentPart && <Card as="section" className={styles.timeSection} aria-label="زمان شیفت">
             <div className={styles.timeHead}>
               <h3>زمان شیفت</h3>
               {completeTime && !timingIssue && <span>{duration(spanDuration(currentPart))}</span>}
@@ -662,7 +663,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
             {draft.segments.length > 1 && <Button surface="staff" tile onClick={() => {
               setSelected(0); setTool(null); edit(removeDraftPart(draft, selected))
             }}>حذف این پاره</Button>}
-          </section>}
+          </Card>}
           {creating && <ShiftMembers board={editorBoard} ids={members} segments={draft.segments}
             change={ids=>edit({...draft,memberIds:ids,personId:ids[0]})}/>}
           {invalidMembers && <p role="status" className={styles.hint}>

@@ -1,0 +1,16 @@
+@layer reset, ui;
+
+@layer ui {
+  .glyph {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 30px;
+    block-size: 30px;
+    border-radius: 9px;
+    background: color-mix(in oklab, var(--abi-400) 22%, transparent);
+    color: var(--abi-300);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+}

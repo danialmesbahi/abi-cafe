@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { pushPopupStep, useDialog, windowLook as p } from '@/ui/Sheet'
+import { Dialog, pushPopupStep, useDialog, windowLook as p } from '@/ui/Sheet'
 import { Press } from '@/ui/Press'
 import s from './dieTable.module.css'
 import type { MenuItemVM } from '../queries'
@@ -141,7 +141,7 @@ export function DieCard({
   }
 
   return (
-    <dialog {...sheet} className={`${p.pop} ${s.die}`} aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}>
+    <Dialog {...sheet} className={`${p.pop} ${s.die}`} aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}>
       {rolled && (
         <>
           <div className={s.table} data-rolling={rolling || undefined}>
@@ -227,6 +227,6 @@ export function DieCard({
           </div>
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }

@@ -58,9 +58,6 @@
 }
 .workbook, .breakdown {
   min-inline-size: 0;
-  border: 1px solid var(--c-item-edge);
-  border-radius: 18px;
-  background: var(--c-item);
 }
 .summary, .breakdown { padding: clamp(.85rem, 2vw, 1.35rem); }
 .summary { display: grid; align-content: start; gap: .8rem; }

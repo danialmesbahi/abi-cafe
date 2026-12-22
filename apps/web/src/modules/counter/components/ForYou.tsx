@@ -15,6 +15,7 @@ import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Button } from '@/ui/Button'
 import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
 import { markNoteAction } from '../rooms/tasks/actions'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
@@ -242,7 +243,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
   )
 
   return (
-    <section ref={section} className={styles.box} aria-labelledby="for-you">
+    <Card as="section" ref={section} className={styles.box} aria-labelledby="for-you">
       <div className={styles.head}>
         <h2 id="for-you" className={styles.title} tabIndex={-1}>برای تو</h2>
         <Link href="/counter/me#me-score" className={styles.scoreLink}>امتیازها و سابقه</Link>
@@ -282,7 +283,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
         </div>
       )}
       {toast.view ?? <div className="sr-only" role="status" />}
-    </section>
+    </Card>
   )
 }
 

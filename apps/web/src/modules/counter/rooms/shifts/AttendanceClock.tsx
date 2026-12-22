@@ -7,6 +7,7 @@ import type { ReceiptPointer } from '@/modules/shifts/attendance/contract'
 import { overdue } from '@/modules/shifts/attendance/recordState'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Card } from '@/ui/Card'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView'
@@ -199,7 +200,7 @@ export function AttendanceClock({
   </form>
 
   return <div className={s.clockRoom}>
-    <section className={s.punchCard} aria-labelledby="clock-task">
+    <Card as="section" className={s.punchCard} aria-labelledby="clock-task">
       <header className={s.punchHeader}>
         <div className={s.clockMeta}><span>{name}</span><span>{dayLabel(today)}</span></div>
         {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open && !needsCheckoutReview}>
@@ -235,15 +236,15 @@ export function AttendanceClock({
             onClick={() => changeMode(true)}>خروج قبلی را فراموش کردی؟</Button>}
         </>}
       </div>
-    </section>
+    </Card>
 
     <div className={s.clockSummary}>
-      {priorPending && priorPending.id !== feedback?.followUp?.receipt.id && <section className={s.clockLog} aria-labelledby="clock-follow-up">
+      {priorPending && priorPending.id !== feedback?.followUp?.receipt.id && <Card as="section" className={s.clockLog} aria-labelledby="clock-follow-up">
         <h2 id="clock-follow-up">پیگیری نوبت قبلی</h2>
         <p>منتظر بررسی مدیر • ورود {at(priorPending.start)}</p>
         <Button surface="staff" tile variant="quiet" href={receiptHref(priorPending)}>دیدن رسید قبلی</Button>
-      </section>}
-      <section className={s.clockLog} aria-labelledby="clock-schedule">
+      </Card>}
+      <Card as="section" className={s.clockLog} aria-labelledby="clock-schedule">
         <h2 id="clock-schedule">برنامه امروز</h2>
         {!shifts.length ? <p>{afterToday ? 'شیفتی برای امروز ثبت نشده.' : 'شیفتی از امروز به بعد ثبت نشده.'}</p> : <ul className={s.clockShifts} role="list">
           {shifts.map(part => {
@@ -261,13 +262,13 @@ export function AttendanceClock({
         </ul>}
         {!upcomingToday && (afterToday
           ? <UpcomingShift part={afterToday} today={today} personId={clock.meId} />
-          : <p>{shifts.length > 0 && 'شیفت بعدی هنوز در برنامه نیست. '}<Link className={s.clockLink} href={calendarHref}>دیدن تقویم</Link></p>)}
-      </section>
-      <section className={s.clockLog} aria-labelledby="clock-receipts">
+          : <p>{shifts.length > 0 && 'شیفت بعدی هنوز در برنامه نیست. '}<Button surface="staff" variant="text" size="small" href={calendarHref}>دیدن تقویم</Button></p>)}
+      </Card>
+      <Card as="section" className={s.clockLog} aria-labelledby="clock-receipts">
         <header><h2 id="clock-receipts">رسیدهای امروز</h2><Button surface="staff" tile variant="quiet" href={reportHref}>کارکرد این ماه</Button></header>
         {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
           <AttendanceEntry key={row.id} row={row} asOf={asOf} />)}
-      </section>
+      </Card>
     </div>
 
     <ShiftSheet open={restart} tone="night" title="ورود تازه بعد از خروج فراموش‌شده" onClose={() => changeMode(false)}>

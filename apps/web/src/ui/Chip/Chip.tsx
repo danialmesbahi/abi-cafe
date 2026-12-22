@@ -1,6 +1,7 @@
 'use client'
 
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
+import Link from 'next/link'
+import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, ReactNode } from 'react'
 import { roam } from '@/ui/Segmented/roam'
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
@@ -22,6 +23,15 @@ export function Chip({ on, kind = 'press', surface = 'site', className, children
     <button type="button" className={cx('chip', surface === 'staff' && 'chip--staff', className)} {...state} {...rest}>
       {children}
     </button>
+  )
+}
+
+/** A chip that is a link (a section of the journal, an article's category): the open one is current, and looks pressed. */
+export function ChipLink({ on, surface = 'site', className, children, ...rest }: { on?: boolean; surface?: 'site' | 'staff'; children: ReactNode } & Omit<ComponentProps<typeof Link>, 'aria-current' | 'children'>) {
+  return (
+    <Link aria-current={on ? 'page' : undefined} className={cx('chip', surface === 'staff' && 'chip--staff', className)} {...rest}>
+      {children}
+    </Link>
   )
 }
 

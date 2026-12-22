@@ -5,10 +5,9 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
 import { Icon } from '@/ui/Icon'
-import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input } from '@/ui/Field'
-import { useDialog } from '@/ui/Sheet'
+import { Sheet } from '@/ui/Sheet'
 import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Swatch, Swatches } from '@/ui/Swatches'
@@ -234,7 +233,6 @@ function PersonSheet({
   onSaved: (id: number, p: Partial<PersonVM>) => void
   onError: (text: string) => void
 }) {
-  const dialog = useDialog(Boolean(person), onClose)
   const [name, setName] = useState('')
   const [title, setTitle] = useState('')
   const [ink, setInk] = useState('sky')
@@ -253,29 +251,29 @@ function PersonSheet({
     setZoom(false)
   }, [person?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!person) return <dialog className={styles.sheet} {...dialog} aria-label="دسترسی‌ها" />
+  if (!person) return <Sheet open={false} onClose={onClose} title="دسترسی‌ها" tone="night" className={styles.sheet}>{null}</Sheet>
   const p = person
   const dirty = name.trim() !== p.name || title.trim() !== (p.title ?? '') || ink !== p.tagInk
   const current = presetOf(p.keys)
 
   return (
     <>
-      <dialog className={styles.sheet} {...dialog} aria-labelledby="person-title">
-        <div className={styles.sheetIn}>
-          <div className={styles.sheetTop}>
-            {p.photo ? (
-              <Press className={`${pp.faceKey} ${styles.sheetFace}`} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${p.name} در اندازه بزرگ`}>
-                <Face name={p.name} photo={p.photo} ink={TAG_FACE[ink] ?? TAG_FACE.sky} size={52} className={styles.memberFace} />
-              </Press>
-            ) : (
+      <Sheet
+        open
+        onClose={onClose}
+        tone="night"
+        className={styles.sheet}
+        title={`دسترسی‌های ${p.name}`}
+        lead={
+          p.photo ? (
+            <Press className={`${pp.faceKey} ${styles.sheetFace}`} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${p.name} در اندازه بزرگ`}>
               <Face name={p.name} photo={p.photo} ink={TAG_FACE[ink] ?? TAG_FACE.sky} size={52} className={styles.memberFace} />
-            )}
-            <h2 id="person-title" className={styles.sheetTitle}>
-              دسترسی‌های {p.name}
-            </h2>
-            <CloseKey variant="tile" className={styles.sheetClose} onClick={onClose} />
-          </div>
-
+            </Press>
+          ) : (
+            <Face name={p.name} photo={p.photo} ink={TAG_FACE[ink] ?? TAG_FACE.sky} size={52} className={styles.memberFace} />
+          )
+        }
+      >
           <div className={styles.rowFields}>
             <Field>
               <label htmlFor="person-name">نام</label>
@@ -379,8 +377,7 @@ function PersonSheet({
                 </Button>
               ))}
           </div>
-        </div>
-      </dialog>
+      </Sheet>
       <PhotoZoom open={zoom} onClose={() => setZoom(false)} src={p.photoLarge ?? p.photo ?? null} placeholder={p.photo} name={p.name} />
     </>
   )
@@ -391,7 +388,6 @@ function PersonSheet({
 function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (created: boolean) => void; loginUrl: string }) {
   const [done, setDone] = useState<{ username: string; password: string } | null>(null)
   const close = () => onClose(Boolean(done))
-  const dialog = useDialog(open, close)
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [title, setTitle] = useState('')
@@ -412,14 +408,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
   }, [open])
 
   return (
-    <dialog className={styles.sheet} {...dialog} aria-labelledby="new-title">
-      <div className={styles.sheetIn}>
-        <div className={styles.sheetTop}>
-          <h2 id="new-title" className={styles.sheetTitle}>
-            {done ? 'حساب آماده است' : 'نفر تازه'}
-          </h2>
-          <CloseKey variant="tile" className={styles.sheetClose} onClick={close} />
-        </div>
+    <Sheet open={open} onClose={close} tone="night" className={styles.sheet} title={done ? 'حساب آماده است' : 'نفر تازه'}>
 
         {done ? (
           <>
@@ -498,8 +487,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
             </Button>
           </form>
         )}
-      </div>
-    </dialog>
+    </Sheet>
   )
 }
 

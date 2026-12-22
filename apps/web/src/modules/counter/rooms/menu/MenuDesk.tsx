@@ -37,7 +37,9 @@ import { Press } from '@/ui/Press'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from '@/ui/Dropdown'
 import { Finder } from '@/ui/Finder'
-import { EditColumn, EditPanel, PanelName } from '@/ui/EditPanel'
+import { EditColumn, EditPanel, EditSection, PanelName } from '@/ui/EditPanel'
+import { Card } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
@@ -495,9 +497,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   )
 
   return (
-    <div className={R.room} data-open={open ? '' : undefined}>
+    <SideDesk className={R.room} data-open={open ? '' : undefined}>
       {/* the room's own side menu, like the guest menu's: short enough never to scroll */}
-      <aside className={R.side} aria-label="منوی اتاق">
+      <DeskSide as="aside" className={R.side} aria-label="منوی اتاق">
         <Finder className={R.find} ref={findRef}>
           <div className={R.findRow}>
             <SearchField as="label" surface="staff" className={R.search} onClear={q ? () => (setQ(''), searchRef.current?.focus()) : undefined} slash>
@@ -546,12 +548,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               + آیتم تازه
             </Button>
           )}
-          <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
+          <Button surface="staff" variant="text" size="small" href="/menu" external target="_blank" rel="noreferrer" className={R.guestLink}>
             دیدن منوی مهمان
             <Icon name="external" size={14} stroke={2.2} />
-          </a>
+          </Button>
         </div>
-      </aside>
+      </DeskSide>
 
       <section className={R.stage} aria-label={viewLabel}>
         {view === 'items' && (
@@ -591,7 +593,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               </div>
             <div className={R.catList}>
             {groups.map(({ c, items: list }) => (
-              <section key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
+              <Card as="section" key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
                 <header className={R.catHead}>
                   <span className={R.catMark} aria-hidden="true">
                     <Emblem name={c.emblem as EmblemKey} size={18} />
@@ -642,7 +644,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                     این دسته هنوز آیتمی ندارد. <b>+ آیتم تازه در «{c.title}»</b>
                   </Press>
                 )}
-              </section>
+              </Card>
             ))}
             </div>
             {!cats.length && (
@@ -753,9 +755,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
 
       <Sheet open={sectionsOpen} onClose={() => setSectionsOpen(false)} title="بخش‌های منو" tone="night">
         {nav}
-        <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
+        <Button surface="staff" variant="text" size="small" href="/menu" external target="_blank" rel="noreferrer" className={R.guestLink}>
           دیدن منوی مهمان
-        </a>
+        </Button>
       </Sheet>
       <CategoryEditor
         category={catEditing}
@@ -779,7 +781,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         onError={toast.fail}
       />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -1164,8 +1166,7 @@ function ItemPanel({
         </nav>
         <div className={L.body} ref={body} data-peek={peek || undefined}>
           {at === 'words' && (
-          <section data-sec="words" className={L.sec} aria-label="نام و توضیح">
-            <h3 className={L.secName}>نام و توضیح</h3>
+          <EditSection data-sec="words" title="نام و توضیح">
             <div className={L.pair}>
             <Field surface="staff" as="label">
               <FieldLabel surface="staff">نام</FieldLabel>
@@ -1189,12 +1190,11 @@ function ItemPanel({
               <FieldLabel surface="staff">ترکیبات</FieldLabel>
               <Words values={d.ingredients} onChange={(v) => set('ingredients', v)} placeholder="مثلاً شیر، زعفران، اسپرسو" />
             </Field>
-          </section>
+          </EditSection>
           )}
 
           {at === 'price' && (
-          <section data-sec="price" className={L.sec} aria-label="قیمت و انتخاب‌ها">
-            <h3 className={L.secName}>قیمت و انتخاب‌ها</h3>
+          <EditSection data-sec="price" title="قیمت و انتخاب‌ها">
             {lockedPrices ? (
               <div className={L.priceBox}>
                 <span>
@@ -1251,12 +1251,11 @@ function ItemPanel({
                 </Button>
               </div>
             </Field>
-          </section>
+          </EditSection>
           )}
 
           {at === 'card' && (
-          <section data-sec="card" className={L.sec} aria-label="روی کارت">
-            <h3 className={L.secName}>روی کارت</h3>
+          <EditSection data-sec="card" title="روی کارت">
             <Check surface="staff" checked={d.isRecommended} onChange={(e) => set('isRecommended', e.target.checked)} hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید">
               پیشنهاد باریستا
             </Check>
@@ -1291,31 +1290,28 @@ function ItemPanel({
                 })}
               </div>
             </Field>
-          </section>
+          </EditSection>
           )}
 
           {at === 'picture' && (
-          <section data-sec="picture" className={L.sec} aria-label="تصویر">
-            <h3 className={L.secName}>تصویر</h3>
+          <EditSection data-sec="picture" title="تصویر">
             <PicturePicker image={d.image} onChange={(img) => set('image', img)} alt={d.title} hint="بهترین نتیجه: نقاشی یا عکس تکی نوشیدنی روی پس‌زمینه شفاف (PNG یا WebP)." />
-          </section>
+          </EditSection>
           )}
 
           {at === 'taste' && (
-          <section data-sec="taste" className={L.sec} aria-label="طعم و فنجان">
-            <h3 className={L.secName}>طعم و فنجان</h3>
+          <EditSection data-sec="taste" title="طعم و فنجان">
             <ScaleField label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
             <ScaleField label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
             <FieldHint surface="staff" as="p">این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</FieldHint>
             <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
-          </section>
+          </EditSection>
           )}
 
           {at === 'season' && (
-          <section data-sec="season" className={L.sec} aria-label="فصلی">
-            <h3 className={L.secName}>فصلی</h3>
+          <EditSection data-sec="season" title="فصلی">
             <SeasonPicker d={d} onChange={(patch) => setD((x) => ({ ...x, ...patch }))} />
-          </section>
+          </EditSection>
           )}
 
           {nextSection && (

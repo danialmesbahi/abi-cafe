@@ -10,7 +10,7 @@ import { Pending } from '@/ui/Pending'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import { Press } from '@/ui/Press'
 import { Face } from '@/ui/Face'
 import { RING_ORDER, type Room } from '../roomList'
@@ -267,7 +267,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
 
       {!inlineSections && sectionsKey}
 
-      <dialog {...sheet} className={styles.ringSheet} aria-label="بخش‌ها">
+      <Dialog {...sheet} className={styles.ringSheet} aria-label="بخش‌ها">
         <div className={styles.ringSheetIn}>
           <span className={styles.ringHandle} aria-hidden="true" />
           <div className={styles.ringSheetTop}>
@@ -303,7 +303,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
             )
           })}
         </div>
-      </dialog>
+      </Dialog>
     </>
   )
 }

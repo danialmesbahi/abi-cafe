@@ -1,11 +1,9 @@
 .box {
+  --card-r: 22px;
   display: grid;
   gap: 14px;
   margin-block: 18px 6px;
   padding: clamp(12px, 3vw, 20px);
-  border: 1px solid var(--c-item-edge);
-  border-radius: 22px;
-  background: var(--c-item);
 }
 
 .head,

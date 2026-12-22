@@ -7,7 +7,7 @@ import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { sheetFrame, useDialog } from '@/ui/Sheet'
+import { Dialog, sheetFrame, useDialog } from '@/ui/Sheet'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Press } from '@/ui/Press'
@@ -200,7 +200,7 @@ export function Deck({
   const count = !v ? '' : waiting ? `${faNum(list.length - at)} نوار مانده` : `${faNum(at + 1)} از ${faNum(list.length)}`
 
   return (
-    <dialog className={`${sheetFrame} ${deck.sheet}`} data-tone="night" {...dialog} aria-labelledby={titleId}>
+    <Dialog className={`${sheetFrame} ${deck.sheet}`} data-tone="night" {...dialog} aria-labelledby={titleId}>
       {open && (
         <>
           <div className={deck.head}>
@@ -403,7 +403,7 @@ export function Deck({
           {toast && <div className={deck.toast}>{toast}</div>}
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }
 

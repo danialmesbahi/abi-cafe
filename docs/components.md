@@ -8,7 +8,11 @@ is almost right, extend it (a variant, a prop) instead of copying it.
 `tests/unit/components.test.ts` guards the rule. It fails on:
 
 - an icon pasted as an `<svg viewBox="0 0 24 24">` outside `ui/Icon`;
-- a `<dialog>` opened with `showModal()` outside `ui/Sheet`;
+- a `<dialog>` opened with `showModal()` outside `ui/Sheet`, or any bare `<dialog>` outside `ui/`
+  (a popup is `Sheet`, or `Dialog` when it draws its own frame);
+- a card face drawn by hand in a module sheet: the night card (`background: var(--c-item)` with
+  the `--c-item-edge` line) or the paper card (`--bg-raised` with the `1.5px` rule); use `Card`;
+- a one-of-several choice built from native radio inputs (`type="radio"`);
 - a hand-written `btn`, `pill`, `field`, `input`, `searchfield`, `check`, `chip`, `notice`,
   `empty`, `toggle`, `kicker` or `staff-…` class in a `className` (only the components write them);
 - a raw `<input>`, `<textarea>` or `<select>` outside `ui/Field`;
@@ -70,8 +74,8 @@ becomes a `ui/` component the moment a second place needs it.
 
 | Component | Import | What it is | Use it for |
 |---|---|---|---|
-| `Chip`, `ChipRow` | `@/ui/Chip` | the small key that stays down. `on` (leave out for a chip that only acts), `kind` press, radio, check; `surface="staff"` for the counter. `ChipRow` labels a group: one scrolling line, `wrap`, or `grid` (its context sets the columns); `radio` makes it a radio group (arrows move and choose; `moves` when an answer moves the page on: arrows only move) | filters, tags, a survey's answers, a few words to pick from |
-| `Segmented`, `Segment` | `@/ui/Segmented` | two or more keys in a well, one chosen. `look` well or track (a list's rail with `count`, `alert`), `inline`; `tabs` (a tab list) or `radio` (one answer of a form), both with arrows | views, a sheet's tabs, a two- or three-way choice |
+| `Chip`, `ChipRow`, `ChipLink` | `@/ui/Chip` | the small key that stays down. `on` (leave out for a chip that only acts), `kind` press, radio, check; `surface="staff"` for the counter. `ChipRow` labels a group: one scrolling line, `wrap`, or `grid` (its context sets the columns); `radio` makes it a radio group (arrows move and choose; `moves` when an answer moves the page on: arrows only move). `ChipLink` is a chip that is a link (`on` = the open page, drawn pressed) | filters, tags, a survey's answers, a few words to pick from |
+| `Segmented`, `Segment`, `SegmentLink` | `@/ui/Segmented` | two or more keys in a well, one chosen (`nav`: links to the views of a page, each a `SegmentLink`, the open one current, as the numbers' range). `look` well or track (a list's rail with `count`, `alert`), `inline`; `tabs` (a tab list) or `radio` (one answer of a form), both with arrows | views, a sheet's tabs, a two- or three-way choice |
 | `Swatches`, `Swatch` | `@/ui/Swatches` | a radio group chosen by sight: a colour dot (`color`, `size`), a picture in a tile (children), or `bare` (the picture is its own face); `named` shows the name under it. Ring colour `--swatch-ring`, gap `--swatch-gap`, tile `--swatch-tile` | inks, emblems, a card's dress, a name tag's colour |
 | `ColorDot` | `@/ui/Swatches` | a small dot of a colour beside words (decoration) | a chip's colour (a label's tone, a cup's ingredient) |
 | `ChoiceCards`, `ChoiceCard` | `@/ui/ChoiceCards` | a few big choices side by side, each an icon, a word and a line (`tone` colours the chosen one) | a task or a note; done by each or by the first |
@@ -91,7 +95,7 @@ becomes a `ui/` component the moment a second place needs it.
 | `SearchField` | `@/ui/Field` | the search pill with its glass (`surface="staff"` for a room's search) and its own clear key: `onClear` while there is something to clear (`clearLabel`), else `slash` for the «/» a keyboard jumps with | search boxes |
 | `Dropdown`, `TimePick` | `@/ui/Dropdown` | the counter's own pull-down: a key (`look="key"`, a filter that reads «وضعیت: پنهان») or a form slot (`look="field"`) that opens a night card under it, a sheet on a phone; arrows, Enter, Esc. `TimePick` is its hour and minute pair | every choice from a list behind the counter |
 | `Check` | `@/ui/Field` | a checkbox with its words on one tappable line (`hint`, `surface="staff"`) | consent lines, a form's yes/no kept with «ذخیره» |
-| `Checkbox`, `Radio`, `Slider` | `@/ui/Field` | the bare controls, for a room that draws the choice around them | a person's card, a volume |
+| `Checkbox`, `Slider` | `@/ui/Field` | the bare controls, for a room that draws the control around them (a one-of-several choice is never native radios: it is a choice component above) | a person's card, a volume |
 | `FieldLabel`, `FieldHint`, `FieldCount` | `@/ui/Field` | the field's parts, for a layout `Field` does not cover | rare; prefer `Field` |
 | `Icon` | `@/ui/Icon` | every icon, from one set (`ui/Icon/glyphs.tsx`, 24-unit grid, round line). `name`, `size`, `stroke`, `filled`, `label` (only when the icon alone is the content). `glyphs` for a drawing that needs the raw paths | any icon. A new icon is drawn once in `glyphs.tsx` |
 
@@ -99,8 +103,9 @@ becomes a `ui/` component the moment a second place needs it.
 
 | Component | Import | What it is |
 |---|---|---|
-| `Sheet`, `SheetActions`, `sheetFrame` | `@/ui/Sheet` | the counter's sheet (paper or `tone="night"`): title row with its `CloseKey`, a sticky `bar`, a `footer`; `SheetActions` is its row of keys |
-| `useDialog(open, onClose, focus?)` | `@/ui/Sheet` | drives any native `<dialog>` from state: modal, Esc and backdrop close. Spread it on the dialog. Never call `showModal()` by hand |
+| `Sheet`, `SheetActions`, `sheetFrame` | `@/ui/Sheet` | the counter's sheet (paper or `tone="night"`): title row with its `CloseKey`, `lead` before the title (a person's face), a sticky `bar`, a `footer`; `SheetActions` is its row of keys |
+| `Dialog` | `@/ui/Sheet` | the one native `<dialog>`, for a popup that draws its own frame (the guest's windows with `windowLook.pop`, a night sheet with its own head on `sheetFrame`, a photo held up, a ticket, the record crate). Spread `useDialog` on it. Never write a bare `<dialog>` |
+| `useDialog(open, onClose, focus?)` | `@/ui/Sheet` | drives a `Dialog` from state: modal, Esc and backdrop close. Spread it on the dialog. Never call `showModal()` by hand |
 | `SheetSwipe`, `useFold`, `pushPopupStep`, `windowLook` | `@/ui/Sheet` | pull a bottom sheet down to close it; the guest windows' folding cloth; a popup's own step in the history (Back closes it); the guest window's styles |
 | `useToast()` | `@/ui/Toast` | `say(text, undo?)`, `fail(text)`, `clear()`, and `view` to render: the one toast with undo |
 | `Notice` | `@/ui/Notice` | a short message in a tinted box; `tone="error"` for what went wrong |
@@ -113,7 +118,12 @@ becomes a `ui/` component the moment a second place needs it.
 | `NavList`, `NavRow` | `@/ui/NavList` | a short framed list of places to go: each row a drawing, a name, a line under it and the ‹ | the guest card's «دفتر کارت»، «تنظیمات سایت»… |
 | `ListDesk`, `DeskPanel`, `DeskRows`, `DeskRow`, `DeskDot`, `DeskRecord`, `DeskCounts` | `@/ui/ListDesk` | a staff room as a list beside the record in hand: the list stays put on a wide screen, a record opens over it on a phone (`reading`) with its way back; rows with a state dot (`on`, `off`, `gone`), a name, a line and a number; the record's three counts | «نظرسنجی‌ها»، «میزها و QR» |
 | `Finder` | `@/ui/Finder` | a room's search strip: in the top bar's glass on a phone (sticky, under the bar or in its place), heading the side on a wide screen | the menu desk, the crate, the prices, the booth, today |
-| `EditColumn`, `EditPanel`, `PanelName` | `@/ui/EditPanel` | a room's open record: a page that rises over the list on a phone, a panel in the next column on a wide screen; `PanelName` its large name and line of facts | the menu desk's item, the crate's record |
+| `EditColumn`, `EditPanel`, `PanelName`, `EditSection` | `@/ui/EditPanel` | a room's open record: a page that rises over the list on a phone, a panel in the next column on a wide screen; `PanelName` its large name and line of facts | the menu desk's item, the crate's record |
+| `Card` (`cardClass`) | `@/ui/Card` | the one card face: `tone` night (the counter's listed box, `--c-item`, default) or paper (the site's raised card); `as` its element. Reshape or recolour it with `--card-r`, `--card-face`, `--card-edge`, `--card-edge-w`; `cardClass(tone, className)` for an element that must wear it (a `Press`) | every card, panel, tile and box in a room or on the guest card |
+| `SideDesk`, `DeskSide` | `@/ui/SideDesk` | a counter room with a side («امروز»'s frame): on a wide screen the side is one column held in place (`--side-w`, default `minmax(300px, 360px)`) and only the work beside it scrolls; on a phone the side's parts join the page in the room's own order, or stay one block (`keep`) | today, prices, tapes, numbers, shop window, signboard, menu, crate, points |
+| `AddressLine` | `@/ui/AddressLine` | a web address shown to be read or printed: its small label over it, left to right, cut with «…» | a table's card, a survey's poster |
+| `Glyph` | `@/ui/Glyph` | a small tinted tile holding one sign (decoration; the words say the same) | a survey question's kind |
+| `Facts`, `Fact` | `@/ui/Facts` | a row of quiet pill words that only tell (nothing to press; a `Chip` is the one you press). A `Fact` may start with an icon or a muted lead word in a `<span>` | an item's facts and ingredients, on its sheet and its page |
 | `Steam` | `@/ui/Steam` | steam over something hot (`look` rise or curl, `tall`); decorative |
 | `DockArt` | `@/ui/DockArt` | the painted signs of the menu's thumb keys (the die, the bell, the tray) |
 
@@ -138,8 +148,19 @@ becomes a `ui/` component the moment a second place needs it.
 
 ## What stays in its module
 
-Since December 2026 nothing you press, choose or type is drawn outside `ui/`. What a module
+Since December 2026 nothing you press, choose or type is drawn outside `ui/`, and since the zero-to-a-hundred audit (2026-12-22) neither is any card face, popup, room frame with a side, or link that looks like a key. What a module
 keeps is the look of its own objects: the menu's cards and item rows, the gramophone's sleeves,
 the cassette rows, the deck's swipe keys, the signboard's lines, the stats' view cards. Each of
 them is pressed through `Press`, chooses through a choice component and types through `Field`;
 only its drawing is its own. The day a second place needs that drawing, it moves into `ui/`.
+
+What the audit left in its module on purpose, and why:
+
+- **A scene's title.** Each guest page and hero sets its title in Lalezar at its own size in its
+  own scene (the menu's hero, the red phone, the hall of games); the shared parts are the type
+  scale and the font token. A counter room's title is `RoomHead`.
+- **Small layout lines** (a list without bullets, a flex row with a gap, a grid of two): CSS, not
+  elements. A component for `display: flex; gap: 8px` would hide the room's layout, not share it.
+- **Objects drawn once for their metaphor**: the menu's category rail with its painted discs, the
+  side panel's rows, the day's ran-out tokens, a calendar cell's shift label, the rows of a
+  schedule that are links. Each stands on `Press`, `Card` or a link, and is drawn only there.

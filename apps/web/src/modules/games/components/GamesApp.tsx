@@ -8,6 +8,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input } from '@/ui/Field'
 import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
 import { HallView } from './HallView'
 import styles from './games.module.css'
 
@@ -94,7 +95,7 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
         <h1 className={styles.h1}>بازی‌های آبی</h1>
         <p className={styles.lede}>دوز، و به‌زودی منچ و تخته‌نرد، با بقیه‌ی کسانی که الان در کافه‌اند.</p>
       </header>
-      <section className={styles.door} aria-labelledby="door-title">
+      <Card as="section" tone="paper" className={styles.door} aria-labelledby="door-title">
         <div className={styles.doorTicket} aria-hidden="true">
           <span className={styles.doorStub} />
           <span className={styles.doorLines}>
@@ -143,7 +144,7 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
             {error}
           </p>
         )}
-      </section>
+      </Card>
     </div>
   )
 }
@@ -206,7 +207,7 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
           <legend className={styles.nameLabel}>کدام نوشیدنی‌ای؟</legend>
           <div className={styles.drinkGrid}>
             {AVATARS.map((a) => (
-              <Press key={a.slug} className={styles.drink} aria-pressed={avatar === a.slug} onClick={() => setAvatar(a.slug)}>
+              <Press key={a.slug} className={cardClass('paper', styles.drink)} aria-pressed={avatar === a.slug} onClick={() => setAvatar(a.slug)}>
                 <img src={avatarSrc(a.slug)} alt="" width={64} height={64} />
                 <span>{a.label}</span>
               </Press>

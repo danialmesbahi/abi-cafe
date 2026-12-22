@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Press } from '@/ui/Press'
@@ -40,7 +40,7 @@ export function LogoutKey() {
           <small id="exit-hint">فقط همین گوشی یا کامپیوتر</small>
         </span>
       </Press>
-      <dialog className={styles.exitAsk} {...dialog} aria-labelledby="exit-title" aria-describedby="exit-text">
+      <Dialog className={styles.exitAsk} {...dialog} aria-labelledby="exit-title" aria-describedby="exit-text">
         {open && (
           <div className={styles.exitAskIn}>
             <span className={styles.exitAskMark} aria-hidden="true">
@@ -56,7 +56,7 @@ export function LogoutKey() {
             </div>
           </div>
         )}
-      </dialog>
+      </Dialog>
     </form>
   )
 }

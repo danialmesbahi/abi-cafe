@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Icon, type IconName } from '@/ui/Icon'
 import { readChoice, setChoice, type ModeChoice } from '@/lib/theme'
 import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
 import { ProfileSheet } from './ProfileParts'
 import s from './profile.module.css'
 
@@ -32,20 +33,20 @@ export function SiteSettings({ open, onClose, onPick }: { open: boolean; onClose
     <ProfileSheet open={open} title="تنظیمات سایت" onClose={onClose}>
       <div className={s.siteSet}>
         <p className={s.meta}>این‌ها فقط ظاهر سایت را روی همین گوشی عوض می‌کنند و ربطی به کارت ندارند.</p>
-        <section className={s.card} aria-labelledby="site-look">
+        <Card as="section" tone="paper" className={s.card} aria-labelledby="site-look">
           <h3 id="site-look" className={s.siteHead}>
             ظاهر
           </h3>
           <div className={s.modeRow} role="group" aria-label="ظاهر سایت">
             {MODES.map((m) => (
-              <Press key={m.value} className={s.modeKey} aria-pressed={choice === m.value} onClick={() => pick(m.value)}>
+              <Press key={m.value} className={cardClass('paper', s.modeKey)} aria-pressed={choice === m.value} onClick={() => pick(m.value)}>
                 <Icon name={m.icon} size={22} stroke={1.8} />
                 {m.label}
               </Press>
             ))}
           </div>
           <p className={s.meta}>«مثل گوشی» یعنی هر وقت گوشی‌ات شب شد، سایت هم شب می‌شود.</p>
-        </section>
+        </Card>
       </div>
     </ProfileSheet>
   )

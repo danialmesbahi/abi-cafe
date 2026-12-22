@@ -17,6 +17,7 @@ export function Sheet({
   wide,
   tone,
   bar,
+  lead,
   className,
   focusTitle,
   footer,
@@ -29,6 +30,8 @@ export function Sheet({
   tone?: 'paper' | 'night'
   /** what stays in the head under the title while the body scrolls (a search) */
   bar?: React.ReactNode
+  /** what stands before the title in the head (a person's face) */
+  lead?: React.ReactNode
   className?: string
   focusTitle?: boolean
   footer?: React.ReactNode
@@ -43,6 +46,7 @@ export function Sheet({
         <>
           <div className={styles.sheetHead}>
             <div className={styles.sheetTop}>
+              {lead}
               <h2 id={id} className={styles.sheetTitle} ref={heading} tabIndex={focusTitle ? -1 : undefined}>
                 {title}
               </h2>

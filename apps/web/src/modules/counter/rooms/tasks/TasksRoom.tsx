@@ -23,6 +23,7 @@ import { Segment, Segmented } from '@/ui/Segmented'
 import { MonthCalendar } from '@/ui/MonthCalendar'
 import { Press } from '@/ui/Press'
 import { Face } from '@/ui/Face'
+import { Card, cardClass } from '@/ui/Card'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
@@ -309,7 +310,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
     const winnerLate = Boolean(winner?.doneAt && taskDeadlineState(cutoff, asOf, winner.doneAt) === 'late')
 
     return (
-      <li key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}
+      <Card as="li" key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}
         data-urgent={(isUrgent(n) && status === 'open') || undefined}>
         <div className={styles.cardTop}>
           <span className={styles.cardIcon} aria-hidden="true">
@@ -444,7 +445,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           })}
           </ul>
         </details>}
-      </li>
+      </Card>
     )
   }
 
@@ -494,18 +495,18 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           ['overdue', 'مهلت گذشته', summary.overdue, null],
           ['done', 'انجام‌شده', summary.done, null],
         ] as const).map(([key, label, value, note]) => (
-          <Press key={key} className={styles.stat} data-stat={key} aria-pressed={statusFilter === key}
+          <Press key={key} className={cardClass('night', styles.stat)} data-stat={key} aria-pressed={statusFilter === key}
             onClick={() => setStatusFilter(statusFilter === key ? 'all' : key)}>
             <span>{label}</span>
             <b>{faNum(value)}</b>
             {note && <small>{note}</small>}
           </Press>
         ))}
-        <div className={styles.stat} data-stat="rate">
+        <Card className={styles.stat} data-stat="rate">
           <span>درصد انجام</span>
           <b>{summary.percent === null ? '—' : `${faNum(summary.percent)}٪`}</b>
           {summary.percent !== null && <span className={styles.rateBar} aria-hidden="true"><i style={{ inlineSize: `${summary.percent}%` }} /></span>}
-        </div>
+        </Card>
       </div>
       <section className={styles.list} aria-labelledby="sent-title">
         <div className={styles.listHead}>

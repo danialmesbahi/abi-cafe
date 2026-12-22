@@ -17,6 +17,7 @@ import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction }
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
 import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import s from './attendance.module.css'
@@ -229,7 +230,7 @@ export function AttendanceForms({
               {decision === 'approve' && (
                 <div className={s.reviewTimes}>
                   <div className={s.reviewEndpoints}>
-                    <div className={s.reviewEndpoint}>
+                    <Card className={s.reviewEndpoint}>
                       <small>روز ورود</small>
                       <Button surface="staff" tile aria-label="انتخاب روز ورود" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-start'}
@@ -240,8 +241,8 @@ export function AttendanceForms({
                         setStartTime(time)
                         if (!outdated) setError('')
                       }} />
-                    </div>
-                    <div className={s.reviewEndpoint}>
+                    </Card>
+                    <Card className={s.reviewEndpoint}>
                       <small>روز خروج{missingDeparture && <> • <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time></>}</small>
                       {missingDeparture ?
                         <div className={s.reviewDayChoice} role="group" aria-label="روز خروج" aria-describedby={reviewId + '-end'}>
@@ -259,7 +260,7 @@ export function AttendanceForms({
                         setEndTime(time)
                         if (!outdated) setError('')
                       }} />
-                    </div>
+                    </Card>
                   </div>
                   <small>ساعت‌ها به وقت تهران‌اند. مثلاً ۸ یا ۸۳۰ وارد کن.</small>
                   {inferredNext && <small role="status">با توجه به ساعت خروج، روز بعد انتخاب شد.</small>}

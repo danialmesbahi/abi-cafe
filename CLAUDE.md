@@ -87,10 +87,11 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - keys: `Button` (site keys; staff pills and `tile`s), `CloseKey`, `MoveKeys`, `Stepper`, `ThumbKey`; `Press` under every other thing you press (a card, a row, a sleeve); `Toolbar`;
   - choices: `Chip`/`ChipRow`, `Segmented`, `Swatches`, `ChoiceCards`, `OptionRows`, `Toggle`, `MonthCalendar`, `Dropdown`;
   - fields: `Field`/`Input`/`Check`, `NumberInput`, `ClockInput`, `SearchField` (its own clear key);
-  - surfaces: `Sheet`/`useDialog`, `useToast`, `Notice`, `Empty`, `Kicker`, `Skel`, `Icon`, `Face`, `NavList`;
-  - room layouts: `ListDesk` (a list beside the record in hand), `EditPanel` (the open record), `Finder` (the search strip).
+  - surfaces: `Card` (every card face, night or paper), `Sheet`/`Dialog`/`useDialog`, `useToast`, `Notice`, `Empty`, `Kicker`, `Skel`, `Icon`, `Face`, `NavList`, `Facts`, `Glyph`, `AddressLine`;
+  - room layouts: `SideDesk` (a room with a held side column), `ListDesk` (a list beside the record in hand), `EditPanel`/`EditSection` (the open record and its parts), `Finder` (the search strip);
+  - links that look like keys: `Button href`, `ChipLink`, `SegmentLink`.
 - Before building anything, find the existing component and use or extend it (a variant, a prop, a glyph in `ui/Icon/glyphs.tsx`). Never make a second version. A part that a second place needs moves into `ui/`.
-- Never write a raw `<button>` outside `ui/`, paste an `<svg>` icon, call `showModal()`, write the `btn`/`pill`/`field`/`chip`/`kicker`/`staff-…` classes by hand, draw a `role="radio"`/`"tab"`/`"switch"`/`"toolbar"` yourself, or map Persian digits inline (`lib/persian`). `tests/unit/components.test.ts` fails on these; its exception lists are empty and stay empty.
+- Never write a raw `<button>` or `<dialog>` outside `ui/`, draw a card face by hand, build a choice from native radios, paste an `<svg>` icon, call `showModal()`, write the `btn`/`pill`/`field`/`chip`/`kicker`/`staff-…` classes by hand, draw a `role="radio"`/`"tab"`/`"switch"`/`"toolbar"` yourself, or map Persian digits inline (`lib/persian`). `tests/unit/components.test.ts` fails on these; its exception lists are empty and stay empty.
 - CSS layers: `global.css` starts with `@layer reset, ui;`. The element reset is in `reset`, the components' CSS in `ui`, a room's module CSS is unlayered and wins. A sheet that writes `@layer ui {` starts with that same line. Recolour a component through its custom properties (`--pill-ink`, `--kicker-ink`, `--swatch-ring`…), never by copying it.
 
 **Design** (the user's bar is very high; see `docs/design-language.md`)

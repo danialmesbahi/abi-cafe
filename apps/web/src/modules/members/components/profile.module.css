@@ -29,9 +29,6 @@
   align-content: start;
   gap: var(--s2);
   padding: var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
 }
 @container panel (min-width: 40rem) {
   .card {
@@ -309,15 +306,13 @@
   gap: var(--s0);
 }
 .drink {
+  --card-r: var(--r-2);
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 0.15rem;
   min-height: var(--tap);
   padding: 0.4rem 0.2rem;
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-2);
-  background: var(--bg-raised);
   color: inherit;
   font: inherit;
   font-size: 0.76rem;
@@ -519,9 +514,6 @@
   display: grid;
   gap: var(--s2);
   padding: var(--s3) var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
 }
 @media (min-width: 640px) {
   .signin {
@@ -600,9 +592,6 @@
   gap: 0;
   margin: 0;
   padding: 0.2rem var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
   list-style: none;
 }
 .gives li {
@@ -698,14 +687,12 @@
   gap: var(--s0);
 }
 .modeKey {
+  --card-r: var(--r-2);
   display: grid;
   justify-items: center;
   gap: 0.3rem;
   min-height: 4.5rem;
   padding: 0.6rem 0.4rem;
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-2);
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   font-weight: 700;

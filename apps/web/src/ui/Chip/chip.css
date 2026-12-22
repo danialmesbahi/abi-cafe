@@ -23,6 +23,7 @@
   font-size: 0.84rem;
   font-weight: 800;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   box-shadow: 0 var(--tg-depth) 0 var(--tg-ink);
   transition:
@@ -41,7 +42,8 @@
 }
 .chip:active,
 .chip[aria-pressed='true'],
-.chip[aria-checked='true'] {
+.chip[aria-checked='true'],
+.chip[aria-current='page'] {
   transform: translateY(var(--tg-depth));
   box-shadow:
     0 0 0 var(--tg-ink),
@@ -50,7 +52,8 @@
 }
 /* a chip in a radio or checkbox group (a survey's answers) is on by aria-checked */
 .chip[aria-pressed='true'],
-.chip[aria-checked='true'] {
+.chip[aria-checked='true'],
+.chip[aria-current='page'] {
   background: var(--tg-ink);
   color: var(--cream);
 }
@@ -60,7 +63,8 @@
   --tg-ink: var(--cream);
 }
 :root[data-mode='dark'] .chip[aria-pressed='true'],
-:root[data-mode='dark'] .chip[aria-checked='true'] {
+:root[data-mode='dark'] .chip[aria-checked='true'],
+:root[data-mode='dark'] .chip[aria-current='page'] {
   color: var(--abi-950);
 }
 
@@ -83,7 +87,8 @@
     border-color var(--t-fast);
 }
 .chip--staff[aria-pressed='true'],
-.chip--staff[aria-checked='true'] {
+.chip--staff[aria-checked='true'],
+.chip--staff[aria-current='page'] {
   border-color: var(--cream);
   background: var(--cream);
   box-shadow: none;

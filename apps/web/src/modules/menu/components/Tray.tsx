@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { useDialog, useFold, windowLook as p } from '@/ui/Sheet'
+import { Dialog, useDialog, useFold, windowLook as p } from '@/ui/Sheet'
 import { DockArt } from '@/ui/DockArt'
 import { Press } from '@/ui/Press'
 import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
@@ -88,7 +88,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
         </Press>
       </div>
 
-      <dialog
+      <Dialog
         {...sheet}
         className={`${p.pop} ${p.tray}`}
         tabIndex={-1}
@@ -178,7 +178,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             </div>
           </>
         )}
-      </dialog>
+      </Dialog>
     </>
   )
 }

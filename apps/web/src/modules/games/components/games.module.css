@@ -94,13 +94,11 @@
 /* ─────────── the door */
 
 .door {
+  --card-r: 28px;
   display: grid;
   justify-items: center;
   gap: 0.7rem;
   padding: var(--s3) var(--s2) var(--s4);
-  border: 1.5px solid var(--rule);
-  border-radius: 28px;
-  background: var(--bg-raised);
   text-align: center;
 }
 .doorTicket {
@@ -187,13 +185,11 @@
   margin-top: 0.6rem;
 }
 .drink {
+  --card-r: 20px;
   display: grid;
   justify-items: center;
   gap: 0.2rem;
   padding: 0.6rem 0.3rem 0.5rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 20px;
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   font-size: 0.82rem;
@@ -232,14 +228,12 @@
 /* ─────────── the hall: you */
 
 .me {
+  --card-r: 26px;
   display: flex;
   align-items: center;
   gap: 0.9rem;
   margin-block-end: var(--s3);
   padding: 0.8rem 1rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 26px;
-  background: var(--bg-raised);
 }
 .meAvatar {
   flex: none;
@@ -352,14 +346,12 @@
   list-style: none;
 }
 .guest {
+  --card-r: 22px;
   display: grid;
   justify-items: center;
   gap: 0.15rem;
   width: 100%;
   padding: 0.4rem 0.5rem 0.75rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 22px;
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   cursor: pointer;
@@ -505,14 +497,12 @@
   list-style: none;
 }
 .pickGame {
+  --card-r: 20px;
   display: grid;
   justify-items: center;
   gap: 0.2rem;
   width: 100%;
   padding: 0.8rem 0.3rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 20px;
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   cursor: pointer;

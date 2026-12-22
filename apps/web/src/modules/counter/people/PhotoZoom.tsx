@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
-import { useDialog } from '@/ui/Sheet'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import { Stepper } from '@/ui/Stepper'
 import { Button } from '@/ui/Button'
 import styles from './people.module.css'
@@ -226,7 +226,7 @@ export function PhotoZoom({
   const percent = `${toFaDigits(Math.round(scale * 100))}٪`
 
   return (
-    <dialog
+    <Dialog
       ref={dialog.ref}
       onCancel={dialog.onCancel}
       className={styles.zoom}
@@ -281,6 +281,6 @@ export function PhotoZoom({
           </p>
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }

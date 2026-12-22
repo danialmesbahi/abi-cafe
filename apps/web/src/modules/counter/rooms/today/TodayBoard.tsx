@@ -14,6 +14,8 @@ import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Press } from '@/ui/Press'
 import { Finder } from '@/ui/Finder'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
 import styles from './today.module.css'
@@ -248,7 +250,7 @@ export function TodayBoard({ board }: { board: Board }) {
     const used = e.kind === 'opt' ? (uses.get(e.shelf) ?? 0) : 0
     return (
       <li key={e.key}>
-        <Press className={styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
+        <Press className={withGroup ? cardClass('night', styles.row) : styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
           {/* a shelf option has no drawing: its shelf is the head above it */}
           {e.kind === 'item' && (
             <span className={styles.frame}>
@@ -298,25 +300,25 @@ export function TodayBoard({ board }: { board: Board }) {
   }
 
   return (
-    <div className={styles.room}>
+    <SideDesk className={styles.room}>
       {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
           wide screens: one column that stays put while only the menu beside it scrolls */}
-      <div className={styles.side}>
+      <DeskSide>
       {/* the day at a glance: what is on, what ran out, what is pinned (the date sits in the head) */}
       <p className={styles.tally} aria-live="polite">
-        <span>
+        <Card as="span">
           <b>{faNum(entries.length - outList.length)}</b> هست
-        </span>
-        <span data-out={outList.length > 0 || undefined}>
+        </Card>
+        <Card as="span" data-out={outList.length > 0 || undefined}>
           <b>{faNum(outList.length)}</b> تموم شد
-        </span>
-        <span>
+        </Card>
+        <Card as="span">
           <b>{faNum(pinned.length)}</b> ویژه
-        </span>
+        </Card>
       </p>
 
       {/* the tray: everything that ran out today, one tap brings it back */}
-      <section className={styles.tray} data-empty={!outList.length || undefined} aria-labelledby="tray-title">
+      <Card as="section" className={styles.tray} data-empty={!outList.length || undefined} aria-labelledby="tray-title">
         <div className={styles.panelHead}>
           <h2 id="tray-title" className={styles.panelTitle}>
             امروز نداریم
@@ -344,7 +346,7 @@ export function TodayBoard({ board }: { board: Board }) {
         ) : (
           <Empty surface="staff" line className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پیدایش کن و بزن.</Empty>
         )}
-      </section>
+      </Card>
 
       {/* the day's line for the guests: a paper note on the night wall, so nobody misses that it exists */}
       {board.canAnnounce && (
@@ -382,7 +384,7 @@ export function TodayBoard({ board }: { board: Board }) {
           </SearchField>
         </Finder>
 
-        <div className={styles.specials}>
+        <Card className={styles.specials}>
           <div className={styles.panelHead}>
             <h2 className={styles.panelTitle}>ویژه‌ها</h2>
             <small className={styles.panelNote}>{faNum(pinned.length)} از ۴</small>
@@ -407,8 +409,8 @@ export function TodayBoard({ board }: { board: Board }) {
               {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
             </Press>
           )}
-        </div>
-      </div>
+        </Card>
+      </DeskSide>
 
       {/* the menu: what the field found, or every category folded */}
       <section ref={menu} className={styles.menu} aria-label="منوی امروز">
@@ -447,7 +449,7 @@ export function TodayBoard({ board }: { board: Board }) {
               )
               return (
                 <Fragment key={g.key}>
-                <section className={styles.group} data-ink={g.ink} data-open={isOpen || undefined} aria-label={g.title}>
+                <Card as="section" className={styles.group} data-ink={g.ink} data-open={isOpen || undefined} aria-label={g.title}>
                   {wide ? (
                     <h3 className={styles.groupHead}>{head}</h3>
                   ) : (
@@ -458,7 +460,7 @@ export function TodayBoard({ board }: { board: Board }) {
                     </h3>
                   )}
                   {isOpen && <ul className={styles.rows}>{g.entries.map((e) => row(e))}</ul>}
-                </section>
+                </Card>
                 </Fragment>
               )
             })}
@@ -480,7 +482,7 @@ export function TodayBoard({ board }: { board: Board }) {
       <NoteSheet item={noteFor} note={noteFor ? specials[noteFor.id]!.note : ''} onClose={() => setNoteFor(null)} onSave={(i, note) => (setNoteFor(null), setSpecial(i, true, note))} />
       <AnnounceSheet open={writing} text={announcement} onClose={() => setWriting(false)} onSave={announce} />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -574,7 +576,7 @@ function PinSheet({
       {panels.length ? (
         <div className={styles.pickPanels}>
           {panels.map(({ group, rows }) => (
-            <section key={group || 'found'} className={styles.pickPanel} aria-label={group || 'نتیجه‌ها'}>
+            <Card as="section" key={group || 'found'} className={styles.pickPanel} aria-label={group || 'نتیجه‌ها'}>
               {group && <h3 className={styles.pickGroup}>{group}</h3>}
               <ul className={styles.pickList}>
                 {rows.map(({ item, group: g, out }) => {
@@ -613,7 +615,7 @@ function PinSheet({
                   )
                 })}
               </ul>
-            </section>
+            </Card>
           ))}
         </div>
       ) : (

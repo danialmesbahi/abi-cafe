@@ -6,18 +6,14 @@
    on the one you are in, the category's ink as a soft tile). */
 
 .room {
+  --side-w: 272px;
   --paper-ink: var(--abi-900);
   --panel: var(--c-panel);
   --panel-edge: var(--c-edge);
   --hair: var(--c-hair);
   --lit-red: color-mix(in oklab, var(--red) 60%, #fff);
   --lit-teal: color-mix(in oklab, var(--siniz) 45%, #fff);
-  display: grid;
   gap: 12px;
-  min-width: 0;
-}
-.side {
-  display: contents;
 }
 .find {
   order: 1;
@@ -37,24 +33,12 @@
 }
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: 272px minmax(0, 1fr);
     gap: 22px;
-    align-items: start;
   }
   .side {
-    grid-column: 1;
-    grid-row: 1;
     /* held in the room's frame (HeldPage.tsx): its first card 19px below the top, level with the
        board over the list (its 3px rim goes above) */
-    position: sticky;
-    top: 16px;
-    display: grid;
     gap: 10px;
-    max-height: calc(var(--screen, 100dvh) - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     scrollbar-width: thin;
   }
   .stage,
@@ -260,22 +244,7 @@
   transform: scale(0.97);
 }
 .guestLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  border-radius: 12px;
-  color: var(--abi-300);
-  font-weight: 700;
-  font-size: 0.84rem;
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .guestLink:hover {
-    background: var(--c-raise);
-    color: var(--cream);
-  }
 }
 
 /* ─────────── a section's head */
@@ -435,10 +404,6 @@
 }
 
 .cat {
-  border-radius: 18px;
-  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the board held over it */
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
 }
 .catHead {
@@ -788,9 +753,6 @@
   }
 }
 .mealCol {
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
 }
 .mealHead {
@@ -1313,9 +1275,6 @@
   display: grid;
   gap: 8px;
   padding: 12px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   transition:
     box-shadow var(--t-fast),
     background-color var(--t-fast);
@@ -1413,9 +1372,6 @@
   display: grid;
   gap: 6px;
   padding: 12px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow-x: auto;
 }
 .yearHead,
@@ -1530,9 +1486,6 @@
 /* ─────────── the marks */
 
 .marks {
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
 }
 .marksHead,
@@ -1635,9 +1588,6 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .signCard h3 {
   margin: 0;
@@ -1685,9 +1635,6 @@
   display: grid;
   gap: 6px;
   padding: 6px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .jarCard {
   position: relative;

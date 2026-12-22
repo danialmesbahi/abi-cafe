@@ -16,11 +16,6 @@ export function Checkbox({ indeterminate, ref, ...rest }: Control & { indetermin
   return <input ref={mergeRefs(own, ref)} type="checkbox" {...rest} />
 }
 
-/** One choice of a radio group, bare: its room draws the choice around it. */
-export function Radio({ ref, ...rest }: Control) {
-  return <input ref={ref} type="radio" {...rest} />
-}
-
 /** A slider (a volume, a zoom, a strength), bare: its room draws the track. */
 export function Slider({ ref, ...rest }: Control) {
   return <input ref={ref} type="range" {...rest} />

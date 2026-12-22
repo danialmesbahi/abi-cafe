@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/ui/Button'
+import { Card } from '@/ui/Card'
 import { KeyGlyph } from '../../components/KeyArt'
 import { deniedSteps, onePosition, readGeoPermission, type GeoPermission } from './position'
 import s from './attendance.module.css'
@@ -74,19 +75,19 @@ export function LocationPermission({ variant, onGranted }: { variant: 'room' | '
 
   if (variant === 'home') {
     return (
-      <aside className={s.geoNote} aria-label="مکان گوشی">
+      <Card as="aside" className={s.geoNote} aria-label="مکان گوشی">
         <span className={s.geoPin} aria-hidden="true"><KeyGlyph name="attendance" size={20} /></span>
         <p>{state === 'denied' ? 'مکان گوشی برای پیشخوان بسته است؛ ورود و خروج بدون آن ثبت نمی‌شود.' : 'برای ثبت ورود و خروج، پیشخوان باید مکان گوشی را بداند.'}</p>
         {state === 'denied'
           ? <Button surface="staff" tile variant="quiet" href="/counter/attendance">راه باز کردن</Button>
           : <Button surface="staff" tile variant="quiet" disabled={asking} onClick={() => void ask()}>{asking ? 'منتظر جواب گوشی…' : 'اجازه دادن'}</Button>}
-      </aside>
+      </Card>
     )
   }
 
   const blocked = state === 'denied' || refused
   return (
-    <section className={s.geoCard} aria-labelledby="geo-title" data-blocked={blocked || undefined}>
+    <Card as="section" className={s.geoCard} aria-labelledby="geo-title" data-blocked={blocked || undefined}>
       <span className={s.geoPin} aria-hidden="true"><KeyGlyph name="attendance" size={20} /></span>
       <div className={s.geoText}>
         <h3 id="geo-title">{blocked ? 'مکان گوشی برای پیشخوان بسته است' : 'اجازه مکان لازم است'}</h3>
@@ -103,6 +104,6 @@ export function LocationPermission({ variant, onGranted }: { variant: 'room' | '
           </div>
         )}
       </div>
-    </section>
+    </Card>
   )
 }

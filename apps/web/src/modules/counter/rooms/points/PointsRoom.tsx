@@ -14,6 +14,8 @@ import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import kit from '../rooms.module.css'
 import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
@@ -142,8 +144,8 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
   const given = live.reduce((n, s) => n + s.points, 0)
 
   return (
-    <div className={styles.room}>
-      <section className={`${kit.night} ${styles.desk}`} aria-label="مهر کارت">
+    <SideDesk className={styles.room}>
+      <section className={`${kit.night} ${cardClass('night', styles.desk)}`} aria-label="مهر کارت">
         {!card ? (
           <form
             className={styles.read}
@@ -292,7 +294,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               </Button>
             </div>
             {renewing ? (
-              <div className={styles.renew} role="group" aria-label="کد تازه">
+              <Card className={styles.renew} role="group" aria-label="کد تازه">
                 <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی دارد باید دوباره چاپ شود.</p>
                 <div className={styles.keys}>
                   <Button surface="staff" tile variant="quiet" disabled={busy} onClick={() => void renew()}>
@@ -302,7 +304,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     نه
                   </Button>
                 </div>
-              </div>
+              </Card>
             ) : (
               <Button surface="staff" variant="ghost" className={styles.rulesKey} onClick={() => setRenewing(true)}>
                 کارت گم شده؟ کد تازه بساز
@@ -322,7 +324,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
         )}
       </section>
 
-      <aside className={styles.side} aria-labelledby="spike-h">
+      <DeskSide as="aside" keep className={styles.side} aria-labelledby="spike-h">
         <header className={styles.sideHead}>
           <h2 id="spike-h">سیخ فیش امروز</h2>
           <p>
@@ -332,7 +334,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
         {stamps.length ? (
           <ol className={styles.spike}>
             {stamps.map((s) => (
-              <li key={s.id} className={styles.slip} data-undone={s.undone || undefined}>
+              <Card as="li" key={s.id} className={styles.slip} data-undone={s.undone || undefined}>
                 <div className={styles.slipWho}>
                   <b>{s.name}</b>
                   <span>
@@ -349,14 +351,14 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     برگردون
                   </Button>
                 )}
-              </li>
+              </Card>
             ))}
           </ol>
         ) : (
           <Empty surface="staff">امروز هنوز کارتی مهر نخورده.</Empty>
         )}
         {board.prints.length > 0 && (
-          <section className={styles.prints} aria-labelledby="prints-h">
+          <Card as="section" className={styles.prints} aria-labelledby="prints-h">
             <h2 id="prints-h">درخواست کارت چاپی</h2>
             <ul>
               {board.prints.map((p) => (
@@ -385,9 +387,9 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         )}
-      </aside>
+      </DeskSide>
 
       {scanning && (
         <Scanner
@@ -402,7 +404,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
       {board.canRule && <RulesSheet open={ruling} rules={board.rules} missions={board.missions} perks={board.perks} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
       {board.canRule && <ManualSheet open={gifting} onClose={() => setGifting(false)} initial={card} onCard={(c) => setCard((now) => (now && now.grant === c.grant ? c : now))} lines={board.manual} onDone={() => start(() => router.refresh())} say={toast.say} fail={toast.fail} />}
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -469,7 +471,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
           ))}
         </Segmented>
         {tasks[forRank]!.map((m) => (
-          <fieldset key={m.kind} className={styles.mission}>
+          <fieldset key={m.kind} className={cardClass('night', styles.mission)}>
             <legend className="sr-only">{m.label}</legend>
             <label className={styles.missionOn}>
               <Checkbox checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
@@ -497,7 +499,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
             </Segment>
           ))}
         </Segmented>
-        <fieldset className={styles.mission}>
+        <fieldset className={cardClass('night', styles.mission)}>
           <legend className="sr-only">مزیت‌های {RANKS[perkRank]!.name}</legend>
           <Field surface="staff">
             <FieldLabel as="label" surface="staff" htmlFor="perk-gift">

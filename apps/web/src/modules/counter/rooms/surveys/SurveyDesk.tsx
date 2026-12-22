@@ -12,6 +12,9 @@ import { Input, SearchField } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { DeskCounts, DeskDot, DeskPanel, DeskRecord, DeskRow, DeskRows, ListDesk, type DeskState } from '@/ui/ListDesk'
+import { Card } from '@/ui/Card'
+import { AddressLine } from '@/ui/AddressLine'
+import { Glyph } from '@/ui/Glyph'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
 import { Composer, TYPE } from './Composer'
@@ -188,7 +191,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
   return (
     <DeskRecord labelledBy="survey-title" back="همه نظرسنجی‌ها" onBack={onBack}>
 
-      <section className={styles.card}>
+      <Card as="section" className={styles.card}>
         <header className={styles.top}>
           <div className={styles.titleBox}>
             <h2 id="survey-title" className={styles.title}>
@@ -219,12 +222,9 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
 
         <div className={styles.share}>
           {qr && <span className={styles.qr} dangerouslySetInnerHTML={{ __html: qr }} />}
-          <div className={styles.shareText}>
-            <span className={styles.shareLabel}>نشانی کوتاه برای میزها و پوستر</span>
-            <span className={styles.link} dir="ltr">
-              {url.replace(/^https?:\/\//, '')}
-            </span>
-          </div>
+          <AddressLine label="نشانی کوتاه برای میزها و پوستر" className={styles.shareText}>
+            {url.replace(/^https?:\/\//, '')}
+          </AddressLine>
         </div>
         <div className={styles.keys}>
           <Button surface="staff" tile onClick={() => (navigator.clipboard?.writeText(url), onCopied())}>
@@ -244,7 +244,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
             </Button>
           )}
         </div>
-      </section>
+      </Card>
 
       <DeskCounts
         label="در یک نگاه"
@@ -263,9 +263,9 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
           <ol className={styles.preview}>
             {s.questions.map((x, n) => (
               <li key={x.id ?? n}>
-                <span className={styles.glyph} aria-hidden="true">
+                <Glyph>
                   {TYPE[x.type].glyph}
-                </span>
+                </Glyph>
                 <span>{x.prompt}</span>
                 <small>{TYPE[x.type].label}</small>
               </li>
@@ -287,11 +287,11 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
   const [more, setMore] = useState(false)
   const t = TYPE[q.type]
   return (
-    <section className={styles.q} data-wide={q.type === 'text' || undefined} aria-labelledby={`q-${q.id}`}>
+    <Card as="section" className={styles.q} data-wide={q.type === 'text' || undefined} aria-labelledby={`q-${q.id}`}>
       <header className={styles.qHead}>
-        <span className={styles.glyph} aria-hidden="true">
+        <Glyph>
           {t?.glyph}
-        </span>
+        </Glyph>
         <h3 id={`q-${q.id}`} className={styles.qTitle}>
           <span className={styles.qNum}>{faNum(n + 1)}.</span> {q.prompt}
         </h3>
@@ -357,6 +357,6 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
           {faNum(q.answered)} صدا رسیده؛ در «صداها» شنیده می‌شوند. <Link href="/counter/voices">رفتن به صداها</Link>
         </p>
       )}
-    </section>
+    </Card>
   )
 }

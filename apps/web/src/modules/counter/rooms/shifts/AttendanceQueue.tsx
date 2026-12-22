@@ -10,6 +10,7 @@ import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Button } from '@/ui/Button'
 import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
@@ -77,7 +78,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
       href={tab => href({ tab, page })} />
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
-    <section className={s.breakdown} aria-labelledby="work-queue" aria-busy={refreshing}>
+    <Card as="section" className={s.breakdown} aria-labelledby="work-queue" aria-busy={refreshing}>
       <div className={s.panelHead}>
         <h2 id="work-queue" ref={heading} tabIndex={-1}>{queueName}</h2>
       </div>
@@ -109,7 +110,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
           صفحه بعد <Icon name="chevronLeft" size={18} stroke={2.2} />
         </Button>}
       </nav>}
-    </section>
+    </Card>
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)} saved={(message, receipt) => {
       setNotice({ message, href: receipt ? receiptHref(receipt) : undefined })

@@ -1,0 +1,34 @@
+@layer reset, ui;
+/* Facts.tsx: pill words on the guest's paper, ruled in the strong rule's ink. */
+
+@layer ui {
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 34px;
+    padding: 0.2rem 0.85rem;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--r-pill);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .fact span {
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+  .fact svg {
+    flex: none;
+    inline-size: 15px;
+    block-size: 15px;
+  }
+}

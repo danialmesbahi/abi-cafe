@@ -1,4 +1,5 @@
 export { Sheet, SheetActions, sheetFrame } from './Sheet'
+export { Dialog } from './Dialog'
 export { useDialog } from './useDialog'
 export { SheetSwipe } from './SheetSwipe'
 export { useFold } from './useFold'

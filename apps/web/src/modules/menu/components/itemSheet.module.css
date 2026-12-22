@@ -313,36 +313,6 @@ dialog.sheet {
 }
 
 /* its taste and tags: one row of outlined chips, words only */
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.facts li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-block-size: 34px;
-  padding: 0.2rem 0.8rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  font-size: 0.86rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-.facts li span {
-  font-weight: 600;
-  color: var(--fg-muted);
-}
-.facts svg {
-  flex: none;
-  inline-size: 15px;
-  block-size: 15px;
-}
-
 /* ─── the season's card: its own sky and leaves (seasonThemes.module.css), its time */
 .season {
   position: relative;
@@ -698,21 +668,6 @@ dialog.sheet {
   font-size: 0.86rem;
   font-weight: 800;
   color: var(--fg-muted);
-}
-.ings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ings li {
-  padding: 0.25rem 0.85rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  font-size: 0.88rem;
-  font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
   .layer {

@@ -14,6 +14,8 @@ import { useToast } from '@/ui/Toast'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
 import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
 import type { Pick, Shelf, Window } from './data'
@@ -179,14 +181,14 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
   )
 
   const away = (p: HomeSection, href: string, room: string, line: string) => (
-    <section key={p} ref={pane(p)} data-part={p} className={`${styles.pane} ${styles.away}`} aria-label={sectionLabel(p)} style={{ viewTransitionName: `abi-pane-${p}` } as React.CSSProperties}>
+    <section key={p} ref={pane(p)} data-part={p} className={`${cardClass('night', styles.pane)} ${styles.away}`} aria-label={sectionLabel(p)} style={{ viewTransitionName: `abi-pane-${p}` } as React.CSSProperties}>
       {head(p, sectionLabel(p), line, <Button surface="staff" tile href={href}>{room}</Button>)}
     </section>
   )
 
   const parts: Record<HomeSection, React.ReactNode> = {
     today: (
-      <section key="today" ref={pane('today')} data-part="today" className={styles.pane} aria-label="پیشنهاد امروز" style={{ viewTransitionName: 'abi-pane-today' } as React.CSSProperties}>
+      <Card as="section" key="today" ref={pane('today')} data-part="today" className={styles.pane} aria-label="پیشنهاد امروز" style={{ viewTransitionName: 'abi-pane-today' } as React.CSSProperties}>
         {head(
           'today',
           sectionLabel('today'),
@@ -233,10 +235,10 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         <p className={styles.hint}>
           آیتم‌های فصلی (مثل «فقط تیرماه») هر کدام روی یک کارت بالای این بشقاب‌ها می‌آیند، با شمارش معکوس و طرح ماه یا فصل خودشان؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
         </p>
-      </section>
+      </Card>
     ),
     wall: (
-      <section key="wall" ref={pane('wall')} data-part="wall" className={styles.pane} aria-label="روی دیوار" style={{ viewTransitionName: 'abi-pane-wall' } as React.CSSProperties}>
+      <Card as="section" key="wall" ref={pane('wall')} data-part="wall" className={styles.pane} aria-label="روی دیوار" style={{ viewTransitionName: 'abi-pane-wall' } as React.CSSProperties}>
         {head('wall', sectionLabel('wall'), 'نقاشی‌هایی که این روزها روی دیوار کافه است، و حرف هنرمندش.')}
         <div className={styles.wall}>
           <span className={styles.wallArt}>
@@ -257,10 +259,10 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             </div>
           </div>
         </div>
-      </section>
+      </Card>
     ),
     journal: (
-      <section key="journal" ref={pane('journal')} data-part="journal" className={styles.pane} aria-label="از مجله" style={{ viewTransitionName: 'abi-pane-journal' } as React.CSSProperties}>
+      <Card as="section" key="journal" ref={pane('journal')} data-part="journal" className={styles.pane} aria-label="از مجله" style={{ viewTransitionName: 'abi-pane-journal' } as React.CSSProperties}>
         {head(
           'journal',
           sectionLabel('journal'),
@@ -286,10 +288,10 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             )
           })}
         </ul>
-      </section>
+      </Card>
     ),
     visit: (
-      <section key="visit" ref={pane('visit')} data-part="visit" className={styles.pane} aria-label="به آبی بگو" style={{ viewTransitionName: 'abi-pane-visit' } as React.CSSProperties}>
+      <Card as="section" key="visit" ref={pane('visit')} data-part="visit" className={styles.pane} aria-label="به آبی بگو" style={{ viewTransitionName: 'abi-pane-visit' } as React.CSSProperties}>
         {head('visit', sectionLabel('visit'), 'کدام نظرسنجی روی کارت‌پستال این بخش باشد.')}
         <ChipRow wrap label="نظرسنجی این بخش">
           <Chip surface="staff" on={w.survey === null} onClick={() => set('survey', null)}>
@@ -305,7 +307,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         <p className={styles.hint}>
           سه کاشی برای گفتن به خود کافه: این نظرسنجی با کارت‌پستال (پرسش اولش همان‌جا با یک ضربه جواب داده می‌شود، اگر حال، تک‌گزینه یا امتیاز باشد)، پیام صوتی با تلفن قرمز، و دایرکت اینستاگرام. زیرشان نوار «در گوگل مپ برای آبی بنویس» (پیوندش در اتاق <Link href="/counter/settings">تنظیمات کافه</Link>). هر راهی که نباشد، کاشی‌اش هم نیست.
         </p>
-      </section>
+      </Card>
     ),
     music: away('music', '/counter/music', 'اتاق گرامافون', 'صفحه‌های گرامافون در اتاق خودش گذاشته می‌شوند؛ اینجا فقط جایش در صفحه است.'),
     phone: away('phone', '/counter/voices', 'اتاق صداها', 'تلفن قرمز با صداهایی زنگ می‌زند که در اتاق صداها برای همه گذاشته شده‌اند.'),
@@ -326,8 +328,8 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
   const waitLine = dirty ? `${faNum(changes.length)} تغییر هنوز روی سایت نرفته` : 'ویترین همان است که روی سایت است'
 
   return (
-    <div className={styles.room}>
-      <aside className={styles.side}>
+    <SideDesk className={styles.room}>
+      <DeskSide as="aside" keep>
         <PageMap order={w.sections} onChange={(next) => set('sections', next)} say={toast.say} current={current} onJump={jump} changed={changed} status={status} open={mapOpen} onOpen={setMapOpen} />
         <section className={styles.keep} aria-label="چیدن ویترین">
           <p className={styles.keepLine} data-dirty={dirty || undefined} aria-live="polite">
@@ -342,11 +344,11 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           )}
           <p className={styles.keepHint}>میان‌بر: ⌘S یا Ctrl+S</p>
         </section>
-      </aside>
+      </DeskSide>
 
       <div className={`${styles.main} ${kit.night}`}>
         {/* 1 · the harbour: the words in the sky, the café below, the day's line on the sidewalk chalkboard */}
-        <section ref={pane('hero')} data-part="hero" className={styles.pane} aria-label="بندر آبی">
+        <Card as="section" ref={pane('hero')} data-part="hero" className={styles.pane} aria-label="بندر آبی">
           {head('hero', 'بندر آبی', 'بالای صفحه، همیشه اول: همان که مهمان اول می‌بیند.')}
           <figure className={styles.harbour} aria-label="پیش‌نمایش بالای صفحه اول">
             <div className={styles.sky}>
@@ -375,7 +377,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
               'یک خط؛ روی تخته جلوی کافه و بالای منو (همان اعلان اتاق «امروز»). خالی باشد، تخته نیست.',
             )}
           </div>
-        </section>
+        </Card>
 
         {w.sections.map((k) => parts[k])}
       </div>
@@ -413,7 +415,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         }}
       />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 

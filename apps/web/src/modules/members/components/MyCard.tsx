@@ -10,6 +10,7 @@ import { Field, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Press } from '@/ui/Press'
 import { NavList, NavRow } from '@/ui/NavList'
+import { Card } from '@/ui/Card'
 import { LeagueSteps } from './LeagueSteps'
 import type { ClubView, MemberCard } from '../card'
 import { CardFront } from './CardFront'
@@ -65,7 +66,7 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
   const [sheet, setSheet] = useState<'leagues' | 'site' | null>(null)
   return (
     <div className={s.signin}>
-      <section className={s.signinBox} aria-labelledby="signin-title">
+      <Card as="section" tone="paper" className={s.signinBox} aria-labelledby="signin-title">
         <span className={s.signinArt}>
           <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="208px" />
         </span>
@@ -84,10 +85,10 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
           <p className={s.fine}>{lead}</p>
         </header>
         {children}
-      </section>
+      </Card>
       <aside className={s.signinAside} aria-label="کارت آبی و سایت">
         {at === 0 && (
-          <ul className={s.gives} aria-label="کارت آبی چه می‌دهد">
+          <Card as="ul" tone="paper" className={s.gives} aria-label="کارت آبی چه می‌دهد">
             <li>
               <Icon name="stamp" size={18} stroke={1.9} />
               <span>
@@ -109,7 +110,7 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
                 <small>فقط شماره موبایل و یک اسم.</small>
               </span>
             </li>
-          </ul>
+          </Card>
         )}
         <NavList label="بدون کارت هم">
           <NavRow art={<LeagueSteps at={0} />} name="پنج لیگ آبی" note="خط هر لیگ، مزیت‌ها و قاعده‌ها" onClick={() => setSheet('leagues')} />

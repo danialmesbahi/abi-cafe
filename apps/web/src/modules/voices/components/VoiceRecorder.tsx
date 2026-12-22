@@ -1,15 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { MOODS, VOICE_LIMITS, VOICE_THEMES, isAllowedAudioMime, type Mood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
-import { Check, Field, Input, Radio } from '@/ui/Field'
+import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Press } from '@/ui/Press'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Swatch, Swatches } from '@/ui/Swatches'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
 import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
 import { RotaryDial } from './RotaryDial'
@@ -49,6 +51,8 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const [take, setTake] = useState<Take | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [level, setLevel] = useState(0)
+  const themesId = useId()
+  const moodsId = useId()
   const [theme, setTheme] = useState<VoiceTheme>(embedded ? 'feedback' : 'experience')
   const [mood, setMood] = useState<Mood | null>(null)
   const [displayName, setDisplayName] = useState('')
@@ -299,15 +303,14 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
 
       {!take && !embedded && (
         <fieldset className={styles.themes} disabled={recording}>
-          <legend className={styles.legend}>درباره چه می‌خواهی بگویی؟</legend>
-          <div className={styles.chips}>
+          <legend id={themesId} className={styles.legend}>درباره چه می‌خواهی بگویی؟</legend>
+          <ChipRow radio wrap aria-labelledby={themesId}>
             {VOICE_THEMES.map((t) => (
-              <label key={t} className={styles.chip}>
-                <Radio name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
-                <span>{THEME_LABELS[t]}</span>
-              </label>
+              <Chip key={t} kind="radio" on={theme === t} onClick={() => setTheme(t)}>
+                {THEME_LABELS[t]}
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
         </fieldset>
       )}
 
@@ -395,16 +398,14 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           </Button>
 
           <fieldset className={styles.moods} disabled={phase.k === 'uploading'}>
-            <legend className={styles.legend}>حالت را با یک رنگ بگو</legend>
-            <div className={styles.moodGrid}>
+            <legend id={moodsId} className={styles.legend}>حالت را با یک رنگ بگو</legend>
+            <Swatches labelledBy={moodsId} className={styles.moodGrid}>
               {MOODS.map((m) => (
-                <label key={m} className={styles.mood} style={{ '--m': MOOD_INK[m] } as React.CSSProperties}>
-                  <Radio name="mood" value={m} checked={mood === m} onChange={() => setMood(m)} />
-                  <span className={styles.blot} aria-hidden="true" />
-                  <span>{MOOD_LABELS[m]}</span>
-                </label>
+                <Swatch key={m} on={mood === m} label={MOOD_LABELS[m]} named bare className={styles.mood} style={{ '--m': MOOD_INK[m] } as React.CSSProperties} onClick={() => setMood(m)}>
+                  <span className={styles.blot} />
+                </Swatch>
               ))}
-            </div>
+            </Swatches>
           </fieldset>
 
           {!embedded && (

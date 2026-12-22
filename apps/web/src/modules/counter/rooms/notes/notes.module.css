@@ -48,12 +48,10 @@
 }
 
 .sent {
+  --card-r: 22px;
   display: grid;
   gap: 10px;
   padding: clamp(12px, 3vw, 20px);
-  border: 1px solid var(--c-item-edge);
-  border-radius: 22px;
-  background: var(--c-item);
 }
 
 .sentTitle {

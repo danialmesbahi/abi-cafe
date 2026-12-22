@@ -1766,30 +1766,8 @@
   cursor: zoom-in;
 }
 
-/* ─────────── sheets (a person, someone new, a one-time password): «من»'s night box (--c-item),
-   risen from below on a phone and a card in the middle on a wide screen; the site's white fields,
-   the counter's night keys */
-
-.sheet {
-  position: fixed;
-  inset: auto 0 0 0;
-  width: 100%;
-  max-width: 560px;
-  max-height: 92dvh;
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: 28px 28px 0 0;
-  background: var(--c-item);
-  color: var(--cream);
-  overflow: auto;
-  overscroll-behavior: contain;
-  box-shadow:
-    inset 0 0 0 1px var(--c-item-edge),
-    0 -20px 60px -20px rgb(0 0 0 / 0.7);
-}
-
-/* the site's keys, said in the night's words inside the sheet */
+/* ─────────── the keys board's sheets (a person, someone new, a one-time password) are ui/Sheet
+   at tone night; here only the site's keys and hints, said in the night's words inside them */
 .sheet .hint {
   color: var(--c-text-3);
 }
@@ -1801,47 +1779,11 @@
 .sheet :global(.btn--ghost):hover {
   background: var(--c-raise-2);
 }
-.sheet::backdrop {
-  background: color-mix(in oklab, var(--night-deep) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[open] {
-    animation: up 420ms var(--ease-slide);
-  }
-}
 @keyframes up {
   from {
     transform: translateY(100%);
   }
 }
-@media (min-width: 760px) {
-  .sheet {
-    inset: 0;
-    margin: auto;
-    border-radius: 28px;
-    max-height: 88dvh;
-  }
-}
-.sheetIn {
-  display: grid;
-  gap: 16px;
-  padding: 22px 20px calc(env(safe-area-inset-bottom) + 22px);
-}
-.sheetTop {
-  display: flex;
-  align-items: start;
-  gap: 12px;
-}
-.sheetTitle {
-  flex: 1;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.8rem;
-  line-height: 1.2;
-}
-
 .rowFields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3154,9 +3096,6 @@ button.faceCam:focus-visible {
   }
 }
 
-.sheetClose {
-  flex: none;
-}
 /* the site's fields on the staff space: dark text in a white field wherever it sits */
 
 @keyframes sheetRise {

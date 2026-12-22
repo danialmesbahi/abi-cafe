@@ -8,6 +8,7 @@ import { Button } from '@/ui/Button'
 import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Card } from '@/ui/Card'
 import kit from '../rooms.module.css'
 import { findManualCardAction, manualPointsAction, undoManualAction, type FoundCard } from './actions'
 import type { ManualLine } from './data'
@@ -155,7 +156,7 @@ export function ManualSheet({
           </form>
         ) : (
           <form className={styles.manualForm} onSubmit={give} noValidate>
-            <div className={styles.manualWho}>
+            <Card className={styles.manualWho}>
               <span className={styles.face}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={card.face} alt={`چهره ${card.name}`} width={56} height={56} />
@@ -170,7 +171,7 @@ export function ManualSheet({
               <Button surface="staff" tile variant="quiet" size="small" onClick={() => setCard(null)} disabled={busy}>
                 کارت دیگر
               </Button>
-            </div>
+            </Card>
 
             <ChipRow label="نوع خط">
               <Chip surface="staff" on={kind === 'gift'} onClick={() => setKind('gift')}>

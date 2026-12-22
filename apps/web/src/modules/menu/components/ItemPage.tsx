@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Emblem } from '@/ui/Emblem'
 import { Button } from '@/ui/Button'
+import { Fact, Facts } from '@/ui/Facts'
 import { DIET_TAGS, type DietTag } from '../constants'
 import { strengthWord, sweetnessWord } from '../optionLook'
 import { itemPath, priceLine, servedLine } from '../itemPage'
@@ -59,21 +60,21 @@ export function ItemPage({ item, category, showPrices, place }: { item: MenuItem
         {item.description && <p className={s.desc}>{item.description}</p>}
 
         {facts.length > 0 && (
-          <ul className={s.chips} aria-label="ویژگی‌ها">
+          <Facts label="ویژگی‌ها">
             {facts.map((f) => (
-              <li key={f}>{f}</li>
+              <Fact key={f}>{f}</Fact>
             ))}
-          </ul>
+          </Facts>
         )}
 
         {item.ingredients.length > 0 && (
           <section className={s.part} aria-labelledby="ing-title">
             <h2 id="ing-title">ترکیبات</h2>
-            <ul className={s.chips}>
+            <Facts>
               {item.ingredients.map((g) => (
-                <li key={g}>{g}</li>
+                <Fact key={g}>{g}</Fact>
               ))}
-            </ul>
+            </Facts>
           </section>
         )}
 

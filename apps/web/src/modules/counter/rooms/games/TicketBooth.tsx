@@ -8,7 +8,7 @@ import { faNum, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { Sheet, SheetActions, useDialog } from '@/ui/Sheet'
+import { Dialog, Sheet, SheetActions, useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import type { Ticket } from './data'
@@ -294,7 +294,7 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
     if (n) onMove(n.id)
   }
   return (
-    <dialog className={styles.show} {...dialog} aria-label={`بلیت نفر ${faNum(t.seat)} از ${faNum(batch.tickets.length)}`}>
+    <Dialog className={styles.show} {...dialog} aria-label={`بلیت نفر ${faNum(t.seat)} از ${faNum(batch.tickets.length)}`}>
       <div className={styles.showIn}>
         <div className={styles.showTop}>
           <span className={styles.showCount}>
@@ -333,7 +333,7 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
           </Button>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
 

@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { Notice } from '@/ui/Notice'
 import { Press } from '@/ui/Press'
 import { NavList, NavRow } from '@/ui/NavList'
+import { Card } from '@/ui/Card'
 import { LeagueSteps } from './LeagueSteps'
 
 /** What the manager left as the placeholder reward says nothing to a guest: it isn't shown. */
@@ -41,7 +42,7 @@ export function Down({ card }: { card: MemberCard }) {
       <h2 id="down-title" className={h.head} tabIndex={-1}>
         صدف و لیگت چطور پایین می‌آیند
       </h2>
-      <div className={h.down}>
+      <Card tone="paper" className={h.down}>
         <div className={h.downPart}>
           <h3 className={h.downHead}>صدف‌ها</h3>
           <p>
@@ -91,7 +92,7 @@ export function Down({ card }: { card: MemberCard }) {
             </>
           )}
         </div>
-      </div>
+      </Card>
     </section>
   )
 }
@@ -127,7 +128,7 @@ function Missions({ card, onSettings }: { card: MemberCard; onSettings: () => vo
     <section className={h.block} aria-label={`کارهای لیگ ${to}`}>
       <h2 className={h.head}>کارهای لیگ {to}</h2>
       <p className={h.sub}>برای {to} صدف کافی نیست؛ این کارها را هم باید انجام بدهی.</p>
-      <ul className={h.list}>
+      <Card as="ul" tone="paper" className={h.list}>
         {tasks.map((t) => (
           <li key={t.kind} className={h.task} data-done={t.done || undefined}>
             <span className={h.tick} aria-hidden="true">
@@ -166,7 +167,7 @@ function Missions({ card, onSettings }: { card: MemberCard; onSettings: () => vo
             )}
           </li>
         ))}
-      </ul>
+      </Card>
     </section>
   )
 }
@@ -177,13 +178,13 @@ function Perks({ card, rank }: { card: MemberCard; rank: string }) {
   return (
     <section className={h.block} aria-label={`مزیت‌های لیگ ${rank}`}>
       <h2 className={h.head}>مزیت‌های لیگ {rank}</h2>
-      <ul className={h.list}>
+      <Card as="ul" tone="paper" className={h.list}>
         {card.perks.now.map((p) => (
           <li key={p} className={h.perk}>
             {p}
           </li>
         ))}
-      </ul>
+      </Card>
     </section>
   )
 }
@@ -193,11 +194,11 @@ function HowTo({ card }: { card: MemberCard }) {
   return (
     <section className={h.block} aria-label="کارت آبی چطور کار می‌کند">
       <h2 className={h.head}>کارت آبی چطور کار می‌کند</h2>
-      <ol className={h.how}>
+      <Card as="ol" tone="paper" className={h.how}>
         <li>هر بار خرید، کدت را به صندوق نشان بده.</li>
         <li>هر {fa(card.rules.tomansPerPoint)} تومان خرید، یک صدف روی کارتت می‌نشیند.</li>
         <li>با صدف‌ها از موج تا نهنگ بالا برو؛ هر لیگ مزیت و هدیه خودش را دارد.</li>
-      </ol>
+      </Card>
     </section>
   )
 }
@@ -208,7 +209,7 @@ function LastStamp({ card }: { card: MemberCard }) {
   return (
     <section className={h.block} aria-label="آخرین مهر">
       <h2 className={h.head}>آخرین مهر</h2>
-      <div className={h.stamp}>
+      <Card tone="paper" className={h.stamp}>
         <span className={h.taskText}>
           <b>{REASON[l.reason] ?? ''}</b>
           {l.note && <small>«{l.note}»</small>}
@@ -224,7 +225,7 @@ function LastStamp({ card }: { card: MemberCard }) {
           </span>{' '}
           صدف
         </b>
-      </div>
+      </Card>
     </section>
   )
 }

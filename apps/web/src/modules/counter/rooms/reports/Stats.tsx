@@ -6,6 +6,9 @@ import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
+import { SegmentLink, Segmented } from '@/ui/Segmented'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import type { ItemRow, Pair, Ranked, Rate, Stats as Data } from './data'
 import { RANGES, VIEWS, type RangeKey, type ViewKey } from './ranges'
 import styles from './stats.module.css'
@@ -53,7 +56,7 @@ function Delta({ now, prev, kind = 'count', better = 'up', vs }: { now: number |
   return (
     <span className={styles.delta} data-good={up === (better === 'up') ? '' : undefined} data-bad={up !== (better === 'up') ? '' : undefined}>
       <Icon name="caret" size={10} className={up ? undefined : styles.down} />
-      <span className={styles.sr}>{up ? 'بیشتر از' : 'کمتر از'} {vs}: </span>
+      <span className="sr-only">{up ? 'بیشتر از' : 'کمتر از'} {vs}: </span>
       {said}
       {unit}
     </span>
@@ -62,24 +65,24 @@ function Delta({ now, prev, kind = 'count', better = 'up', vs }: { now: number |
 
 function Kpi({ label, value, hint, children, tone }: { label: string; value: string; hint?: string; children?: React.ReactNode; tone?: 'voice' }) {
   return (
-    <div className={styles.kpi} data-tone={tone}>
+    <Card className={styles.kpi} data-tone={tone}>
       <span className={styles.kpiLabel}>{label}</span>
       <b className={styles.kpiValue}>{value}</b>
       {children}
       {hint && <span className={styles.kpiHint}>{hint}</span>}
-    </div>
+    </Card>
   )
 }
 
-function Card({ title, note, children, wide }: { title: string; note?: React.ReactNode; children: React.ReactNode; wide?: boolean }) {
+function Report({ title, note, children, wide }: { title: string; note?: React.ReactNode; children: React.ReactNode; wide?: boolean }) {
   return (
-    <section className={styles.card} data-wide={wide ? '' : undefined}>
+    <Card as="section" className={styles.card} data-wide={wide ? '' : undefined}>
       <header className={styles.cardHead}>
         <h2>{title}</h2>
         {note && <span>{note}</span>}
       </header>
       {children}
-    </section>
+    </Card>
   )
 }
 
@@ -310,20 +313,20 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
   const span = data.range === 'today' ? `امروز، ${dayFmt.format(from)}` : `${dayFmt.format(from)} تا ${dayFmt.format(new Date(data.window.to))}`
 
   return (
-    <div className={styles.room}>
-      <aside className={styles.side} aria-label="بازه و بخش‌ها">
+    <SideDesk className={styles.room}>
+      <DeskSide as="aside" aria-label="بازه و بخش‌ها">
         <section className={styles.rangePanel}>
           <header className={styles.panelHead}>
             <h2>بازه</h2>
             <span>{span}</span>
           </header>
-          <nav className={styles.seg} aria-label="بازه">
+          <Segmented nav label="بازه" className={styles.seg}>
             {(Object.keys(RANGES) as RangeKey[]).map((r) => (
-              <Link key={r} href={rangeHref(r)} replace scroll={false} aria-current={data.range === r ? 'page' : undefined} className={styles.segKey}>
+              <SegmentLink key={r} on={data.range === r} href={rangeHref(r)} replace scroll={false} className={styles.segKey}>
                 {RANGES[r].label}
-              </Link>
+              </SegmentLink>
             ))}
-          </nav>
+          </Segmented>
           <p className={styles.vs}>هر عدد با {vs} سنجیده می‌شود.</p>
         </section>
         <nav className={styles.views} aria-label="بخش‌های آمار">
@@ -337,10 +340,10 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
             </Press>
           ))}
         </nav>
-      </aside>
+      </DeskSide>
 
       <div className={styles.main} aria-live="polite">
-        <h2 className={styles.sr}>{VIEW_LABEL[view]}</h2>
+        <h2 className="sr-only">{VIEW_LABEL[view]}</h2>
         {view === 'overview' && (
           <>
             <div className={styles.kpis} data-n="6">
@@ -363,11 +366,11 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                 <Delta {...data.games.issued} vs={vs} />
               </Kpi>
             </div>
-            <Card title={g.trend.hourly ? 'مهمان در هر ساعت' : 'مهمان در هر روز'} note={`${fa(g.views.now)} بازدید`} wide>
+            <Report title={g.trend.hourly ? 'مهمان در هر ساعت' : 'مهمان در هر روز'} note={`${fa(g.views.now)} بازدید`} wide>
               <Trend trend={g.trend} vs={vs} />
-            </Card>
+            </Report>
             <div className={styles.cols}>
-              <Card title="مسیر منو" note="از مهمان‌ها">
+              <Report title="مسیر منو" note="از مهمان‌ها">
                 <Funnel
                   of="همه"
                   steps={[
@@ -376,10 +379,10 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                     ['چیدن در سینی', m.traySessions.now],
                   ]}
                 />
-              </Card>
-              <Card title="در یک نگاه">
+              </Report>
+              <Report title="در یک نگاه">
                 <Highlights data={data} />
-              </Card>
+              </Report>
             </div>
           </>
         )}
@@ -400,25 +403,25 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                 <Delta {...m.mapSessions} vs={vs} />
               </Kpi>
             </div>
-            <Card title="پربازدیدترین آیتم‌ها" note="باز شد، و انتخاب پس از باز کردن" wide>
+            <Report title="پربازدیدترین آیتم‌ها" note="باز شد، و انتخاب پس از باز کردن" wide>
               <Items rows={m.items} />
-            </Card>
+            </Report>
             <div className={styles.cols}>
-              <Card title="بیشترین در سینی" note="بار">
+              <Report title="بیشترین در سینی" note="بار">
                 <Bars rows={m.onTray} empty="در این بازه چیزی در سینی نرفته." />
-              </Card>
-              <Card title="دیده شد، انتخاب نشد" note="دست‌کم ۵ بار باز شده">
+              </Report>
+              <Report title="دیده شد، انتخاب نشد" note="دست‌کم ۵ بار باز شده">
                 <Items rows={m.missed} empty="آیتمی که زیاد باز شده و کم انتخاب شده باشد نیست." />
-              </Card>
-              <Card title="جستجوی مهمان‌ها" note="بار">
+              </Report>
+              <Report title="جستجوی مهمان‌ها" note="بار">
                 <Bars rows={m.searches} empty="در این بازه کسی در منو جستجو نکرده." />
-              </Card>
-              <Card title="دسته‌ها" note="دیده شد">
+              </Report>
+              <Report title="دسته‌ها" note="دیده شد">
                 <Bars rows={m.categories} />
-              </Card>
-              <Card title="راه رسیدن به آیتم" note="بار" wide>
+              </Report>
+              <Report title="راه رسیدن به آیتم" note="بار" wide>
                 <Bars rows={m.ways} />
-              </Card>
+              </Report>
             </div>
           </>
         )}
@@ -439,24 +442,24 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                 <Delta {...g.qr} vs={vs} />
               </Kpi>
             </div>
-            <Card title="کی می‌آیند" note="روز هفته و ساعت" wide>
+            <Report title="کی می‌آیند" note="روز هفته و ساعت" wide>
               <Heat grid={g.heat} />
-            </Card>
+            </Report>
             <div className={styles.cols}>
-              <Card title="از کجا آمدند" note="مهمان">
+              <Report title="از کجا آمدند" note="مهمان">
                 <Bars rows={g.sources} />
-              </Card>
-              <Card title="QR میزها" note="اسکن">
+              </Report>
+              <Report title="QR میزها" note="اسکن">
                 <Bars rows={g.qrCodes} empty="در این بازه QRی اسکن نشده." />
-              </Card>
-              <Card title="صفحه‌ها" note="بازدید">
+              </Report>
+              <Report title="صفحه‌ها" note="بازدید">
                 <Bars rows={g.pages} />
-              </Card>
-              <Card title="دستگاه" note="مهمان">
+              </Report>
+              <Report title="دستگاه" note="مهمان">
                 <Bars rows={g.devices} />
-              </Card>
+              </Report>
               {g.reads.now > 0 && (
-                <Card title="مجله" note="خواندن نوشته">
+                <Report title="مجله" note="خواندن نوشته">
                   <dl className={styles.facts}>
                     <div>
                       <dt>نوشته خوانده شد</dt>
@@ -471,7 +474,7 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                       </div>
                     )}
                   </dl>
-                </Card>
+                </Report>
               )}
             </div>
           </>
@@ -494,7 +497,7 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
               <Kpi label="تا ته شنیدند" value={pct(data.voices.finished)} />
             </div>
             <div className={styles.cols}>
-              <Card title="از ضبط تا رسیدن" note="مهمان">
+              <Report title="از ضبط تا رسیدن" note="مهمان">
                 <Funnel
                   of="همه"
                   steps={[
@@ -502,12 +505,12 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                     ['فرستادن', data.voices.submits.now],
                   ]}
                 />
-              </Card>
-              <Card title="پرشنونده‌ترین صداها" note="بار">
+              </Report>
+              <Report title="پرشنونده‌ترین صداها" note="بار">
                 <Bars rows={data.voices.top} empty="در این بازه صدایی شنیده نشده." />
-              </Card>
+              </Report>
             </div>
-            <Link href="/counter/voices" className={styles.more}>
+            <Link href="/counter/voices" className={cardClass('night', styles.more)}>
               بررسی و گوش دادن در اتاق صداها
             </Link>
           </>
@@ -524,9 +527,9 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
               </Kpi>
               <Kpi label="پخش در هر شنونده" value={data.music.listeners.now ? fa1(data.music.plays.now / data.music.listeners.now) : '—'} />
             </div>
-            <Card title="پرپخش‌ترین صفحه‌ها" note="بار" wide>
+            <Report title="پرپخش‌ترین صفحه‌ها" note="بار" wide>
               <Bars rows={data.music.top} empty="در این بازه گرامافون پخش نشده." />
-            </Card>
+            </Report>
           </>
         )}
 
@@ -545,13 +548,13 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
               <Kpi label="زمان پاسخ" value={data.surveys.medianSec == null ? '—' : data.surveys.medianSec < 90 ? `${fa(data.surveys.medianSec)} ثانیه` : `${fa1(data.surveys.medianSec / 60)} دقیقه`} hint="میانه" />
             </div>
             <div className={styles.cols}>
-              <Card title="امتیازها" note="۱ تا ۵">
+              <Report title="امتیازها" note="۱ تا ۵">
                 <Bars rows={[5, 4, 3, 2, 1].map((s) => ({ label: `${fa(s)} از ۵`, count: data.surveys.ratingSpread[s - 1] ?? 0 }))} />
-              </Card>
-              <Card title="حال و هوای مهمان‌ها" note="بار">
+              </Report>
+              <Report title="حال و هوای مهمان‌ها" note="بار">
                 <Bars rows={data.surveys.moods.map((x) => ({ label: MOOD_LABELS[x.label as keyof typeof MOOD_LABELS] ?? x.label, count: x.count }))} empty="در این بازه کسی حالش را نگفته." />
-              </Card>
-              <Card title="هر نظرسنجی" note="پاسخ، رضایت" wide>
+              </Report>
+              <Report title="هر نظرسنجی" note="پاسخ، رضایت" wide>
                 {data.surveys.bySurvey.length ? (
                   <ol className={styles.bars}>
                     {data.surveys.bySurvey.map((s) => (
@@ -568,9 +571,9 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                 ) : (
                   <NoData />
                 )}
-              </Card>
+              </Report>
             </div>
-            <Link href="/counter/surveys" className={styles.more}>
+            <Link href="/counter/surveys" className={cardClass('night', styles.more)}>
               پاسخ‌ها و نمودار هر پرسش در دفتر نظرها
             </Link>
           </>
@@ -588,7 +591,7 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
               <Kpi label="منتظر اسکن" value={fa(data.games.waiting)} hint="همین حالا، هنوز معتبر" />
               <Kpi label="باطل شده" value={fa(data.games.revoked)} />
             </div>
-            <Link href="/counter/games" className={styles.more}>
+            <Link href="/counter/games" className={cardClass('night', styles.more)}>
               بلیت تازه در اتاق بازی‌ها
             </Link>
           </>
@@ -622,16 +625,16 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                 <Delta {...data.health.serverErrors} better="down" vs={vs} />
               </Kpi>
             </div>
-            <Card title="نشانی‌هایی که پیدا نشدند" note="بار" wide>
+            <Report title="نشانی‌هایی که پیدا نشدند" note="بار" wide>
               <Bars rows={data.health.missingPages} empty="در این بازه نشانی گمی نبود." />
-            </Card>
+            </Report>
             <p className={styles.foot}>عددهای سرعت همان سه معیاری است که گوگل روی گوشی‌ها می‌سنجد (صدک ۷۵). جزئیات خطاها در موتورخانه است.</p>
           </>
         )}
 
         {view === 'overview' && <p className={styles.foot}>سایت کوکی و حساب کاربری ندارد؛ «مهمان» یعنی یک بار باز شدن سایت در یک زبانه، نه یک آدم.</p>}
       </div>
-    </div>
+    </SideDesk>
   )
 }
 

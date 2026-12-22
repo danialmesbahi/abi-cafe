@@ -7,7 +7,7 @@ import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Icon, type IconName } from '@/ui/Icon'
-import { useDialog, windowLook as p } from '@/ui/Sheet'
+import { Dialog, useDialog, windowLook as p } from '@/ui/Sheet'
 import { DockArt } from '@/ui/DockArt'
 import { Press } from '@/ui/Press'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
@@ -313,7 +313,7 @@ export function TableBell() {
   return (
     <>
       {place.el ? createPortal(slot, place.el) : null}
-      <dialog {...sheet} className={`${p.pop} ${p.tray}`} tabIndex={-1} aria-label="صدا زدن از میز">
+      <Dialog {...sheet} className={`${p.pop} ${p.tray}`} tabIndex={-1} aria-label="صدا زدن از میز">
         <div className={`${p.paper} ${styles.paper}`}>
           <div className={styles.head}>
             <h2 className={p.title}>چی لازم دارید؟</h2>
@@ -354,7 +354,7 @@ export function TableBell() {
             })}
           </div>
         </div>
-      </dialog>
+      </Dialog>
     </>
   )
 }

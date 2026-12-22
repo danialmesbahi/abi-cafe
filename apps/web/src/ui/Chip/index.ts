@@ -1,1 +1,1 @@
-export { Chip, ChipRow } from './Chip'
+export { Chip, ChipLink, ChipRow } from './Chip'

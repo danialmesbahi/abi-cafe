@@ -247,7 +247,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
               inert={deck && pos > 0 ? true : undefined}
               onClick={deck && pos > 0 ? () => deal(i) : undefined}
             >
-              <Card pick={p} now={now} showPrices={showPrices} />
+              <SeasonCard pick={p} now={now} showPrices={showPrices} />
             </li>
           )
         })}
@@ -354,7 +354,7 @@ function useDepth(ref: React.RefObject<HTMLElement | null>) {
   }, [ref])
 }
 
-function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
+function SeasonCard({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
   const left = now === null ? null : timeLeft(pick.season.closesAt, now)
   const open = Date.parse(pick.season.opensAt)
   const close = Date.parse(pick.season.closesAt)

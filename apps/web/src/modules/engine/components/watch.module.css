@@ -24,16 +24,6 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-.refresh {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--abi-100);
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .grid {
   display: grid;
   gap: 14px;

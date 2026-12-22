@@ -30,6 +30,7 @@
     background: transparent;
     color: var(--c-label);
     font: 750 0.9rem var(--font-text);
+    text-decoration: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -38,7 +39,8 @@
   }
   .key[aria-pressed='true'],
   .key[aria-selected='true'],
-  .key[aria-checked='true'] {
+  .key[aria-checked='true'],
+  .key[aria-current='page'] {
     border-color: var(--c-line);
     background: var(--c-panel);
     color: var(--cream);
@@ -73,7 +75,8 @@
   }
   .track .key[aria-pressed='true'],
   .track .key[aria-selected='true'],
-  .track .key[aria-checked='true'] {
+  .track .key[aria-checked='true'],
+  .track .key[aria-current='page'] {
     background: var(--cream);
     color: var(--abi-900);
   }
@@ -90,7 +93,8 @@
   }
   .key[aria-pressed='true'] .count,
   .key[aria-selected='true'] .count,
-  .key[aria-checked='true'] .count {
+  .key[aria-checked='true'] .count,
+  .key[aria-current='page'] .count {
     background: var(--night);
   }
   .count[data-alert],

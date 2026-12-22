@@ -5,6 +5,7 @@ import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { formatWeekday, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Card } from '@/ui/Card'
 import { shiftWorkspaceHref } from './calendarContext'
 import { MyPersonPicker } from './MyPersonPicker'
 import type { DayPiece, MyScheduleVM } from './myScheduleData'
@@ -76,7 +77,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
         <Link href={href({ span: 'month' })} aria-current={v.span === 'month' ? 'page' : undefined} scroll={false}>ماه</Link>
       </nav>
 
-      <section className={m.workbook} aria-labelledby="my-schedule-title">
+      <Card as="section" className={m.workbook} aria-labelledby="my-schedule-title">
         <div className={m.filters} role="group" aria-label={v.span === 'week' ? 'هفته برنامه' : 'ماه برنامه'}>
           <div className={m.monthStep}>
             <Button surface="staff" tile href={href({ at: v.prev })} scroll={false}
@@ -190,7 +191,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
           <span data-kind="absence">عدم حضور</span>
           <span>روی هر روز بزن تا در تقویم شیفت‌ها باز شود.</span>
         </p>
-      </section>
+      </Card>
     </div>
   )
 }

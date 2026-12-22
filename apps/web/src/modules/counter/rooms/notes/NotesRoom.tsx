@@ -11,6 +11,7 @@ import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
 import rows from '../../components/forYou.module.css'
 import { setPeerNoteActiveAction } from '../tasks/peerActions'
 import { TaskComposer } from '../tasks/TaskComposer'
@@ -69,7 +70,7 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
         </p>
       </div>
 
-      <section className={styles.sent} aria-labelledby="peer-sent-title">
+      <Card as="section" className={styles.sent} aria-labelledby="peer-sent-title">
         <h2 id="peer-sent-title" className={styles.sentTitle}>
           یادداشت‌هایی که فرستادی
           <span className={rows.count}>{faNum(live.length)}</span>
@@ -115,7 +116,7 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
         ) : (
           <Empty surface="staff" line>هنوز یادداشتی نفرستادی. اولی را با «یادداشت تازه» بنویس.</Empty>
         )}
-      </section>
+      </Card>
 
       <TaskComposer key={version} variant="peer" open={open} onClose={() => setOpen(false)}
         others={desk.people} schedule={desk.schedule} asOf={serverNow}

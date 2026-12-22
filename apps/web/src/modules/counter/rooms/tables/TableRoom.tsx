@@ -13,6 +13,8 @@ import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { DeskCounts, DeskPanel, DeskRecord, DeskRow, DeskRows, ListDesk, type DeskState } from '@/ui/ListDesk'
+import { Card } from '@/ui/Card'
+import { AddressLine } from '@/ui/AddressLine'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
 import { blockTableAction, createTableAction, pauseTableAction, renameTableAction } from './actions'
@@ -183,9 +185,9 @@ export function TableRoom({ board }: { board: TablesBoard }) {
             </DeskPanel>
 
             {board.local && (
-              <p className={styles.warn} role="note">
+              <Card as="p" className={styles.warn} role="note">
                 این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
-              </p>
+              </Card>
             )}
           </>
         }
@@ -280,7 +282,7 @@ function Dossier({
   return (
     <DeskRecord labelledBy="table-title" back="همه میزها" onBack={onBack}>
 
-      <section className={styles.card}>
+      <Card as="section" className={styles.card}>
         <header className={styles.top}>
           <div className={styles.titleBox}>
             <h2 id="table-title" className={styles.title}>
@@ -311,12 +313,9 @@ function Dossier({
               </figure>
               <div className={styles.faceText}>
                 <Toggle on={t.state === 'active'} onChange={() => onPause(t.state === 'active')} label={t.state === 'active' ? 'QR روشن است' : 'QR خاموش است'} hint={STATE_HINT[t.state]} />
-                <div className={styles.share}>
-                  <span className={styles.shareLabel}>نشانی کارت</span>
-                  <span className={styles.link} dir="ltr">
-                    {link}
-                  </span>
-                </div>
+                <AddressLine label="نشانی کارت" className={styles.share}>
+                  {link}
+                </AddressLine>
               </div>
             </div>
 
@@ -347,7 +346,7 @@ function Dossier({
             )}
           </>
         )}
-      </section>
+      </Card>
 
       <DeskCounts
         label="اسکن‌های این کارت"
@@ -360,7 +359,7 @@ function Dossier({
       <p className={styles.note}>{t.guests ? `${faNum(t.guests)} مهمان در ۳۰ روز گذشته منو را از این میز باز کرده‌اند.` : 'در ۳۰ روز گذشته کسی منو را از این میز باز نکرده.'}</p>
 
       {!blocked && (
-        <section className={styles.danger} aria-labelledby="tb-block">
+        <Card as="section" className={styles.danger} aria-labelledby="tb-block">
           <div className={styles.dangerHead}>
             <span className={styles.dangerText}>
               <b id="tb-block">مسدود کردن برای همیشه</b>
@@ -389,7 +388,7 @@ function Dossier({
               </div>
             </form>
           )}
-        </section>
+        </Card>
       )}
     </DeskRecord>
   )

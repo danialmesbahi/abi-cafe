@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { Radio } from '@/ui/Field'
 import { Press } from '@/ui/Press'
 import { useToast } from '@/ui/Toast'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { lockAction, setModeAction } from '../actions'
 import { counterModesFor, guestModesFor, MODE_LABEL, SECTIONS, type CounterMode, type GuestMode, type Modes, type Section, type SectionId } from '../sections'
 import type { LogLine } from '../server'
@@ -119,7 +119,6 @@ export function EngineRoom({
               </div>
               {s.guest && (
                 <Lever
-                  name={`${id}-guest`}
                   legend={SIDE_LABEL.guest}
                   value={modeOf(modes, id, 'guest')}
                   options={guestModesFor(s).map((m) => ({ value: m, label: MODE_LABEL[m].label, hint: MODE_LABEL[m].hint }))}
@@ -128,7 +127,6 @@ export function EngineRoom({
               )}
               {s.counter && (
                 <Lever
-                  name={`${id}-counter`}
                   legend={SIDE_LABEL.counter}
                   value={modeOf(modes, id, 'counter')}
                   options={counterModesFor(s).map((m) => ({ value: m, label: MODE_LABEL[m].label, hint: COUNTER_HINT[m] }))}
@@ -184,13 +182,11 @@ export function EngineRoom({
 
 /** One brass lever: a row of stops (radio buttons), the one in force lit. */
 function Lever({
-  name,
   legend,
   value,
   options,
   onPick,
 }: {
-  name: string
   legend: string
   value: string
   options: { value: string; label: string; hint: string }[]
@@ -198,17 +194,18 @@ function Lever({
 }) {
   const current = options.find((o) => o.value === value)
   return (
-    <fieldset className={styles.lever}>
-      <legend className={styles.leverName}>{legend}</legend>
-      <div className={styles.stops} style={{ '--stops': options.length } as React.CSSProperties}>
+    <div className={styles.lever}>
+      <span className={styles.leverName} aria-hidden="true">
+        {legend}
+      </span>
+      <Segmented radio label={legend} className={styles.stops} style={{ '--stops': options.length } as React.CSSProperties}>
         {options.map((o) => (
-          <label key={o.value} className={styles.stop} data-mode={o.value}>
-            <Radio name={name} value={o.value} checked={value === o.value} onChange={() => onPick(o.value)} className={styles.stopInput} />
-            <span>{o.label}</span>
-          </label>
+          <Segment key={o.value} on={value === o.value} className={styles.stop} data-mode={o.value} onClick={() => onPick(o.value)}>
+            {o.label}
+          </Segment>
         ))}
-      </div>
+      </Segmented>
       {current && <p className={styles.leverHint}>{current.hint}</p>}
-    </fieldset>
+    </div>
   )
 }

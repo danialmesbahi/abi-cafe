@@ -91,8 +91,22 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => f.rel.endsWith('.tsx') && /<button\b/.test(f.text), {})).toEqual([])
   })
 
+  it('opens every popup through ui: Sheet or Dialog, never a raw <dialog>', () => {
+    expect(offenders((f) => f.rel.endsWith('.tsx') && /<dialog\b/.test(f.text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')), {})).toEqual([])
+  })
+
+  it('draws every card face with ui/Card (night or paper), never the card background and edge by hand', () => {
+    const face = /background:\s*var\(--c-item\);[^}]*?(box-shadow:\s*inset 0 0 0 1px var\(--c-item-edge\)|border:\s*1px solid var\(--c-item-edge\))/
+    const paper = /background:\s*var\(--bg-raised\);[^}]*?border:\s*1\.5px solid var\(--rule\);|border:\s*1\.5px solid var\(--rule\);[^}]*?background:\s*var\(--bg-raised\);/
+    expect(files.filter((f) => !f.rel.startsWith('ui/') && f.rel.endsWith('.module.css') && (face.test(f.text) || paper.test(f.text))).map((f) => f.rel)).toEqual([])
+  })
+
   it('draws every one-of-several choice and tab list with ui (Segmented, ChipRow, Swatches, ChoiceCards, OptionRows, Toolbar)', () => {
     expect(offenders((f) => CHOICE_ROLE.test(f.text), ALLOWED.choiceRole)).toEqual([])
+  })
+
+  it('never builds a one-of-several choice from native radio inputs (one radio family: Chip, Segmented, Swatches, ChoiceCards, OptionRows)', () => {
+    expect(code.filter((f) => /type=["']radio["']|<Radio\b/.test(f.text)).map((f) => f.rel)).toEqual([])
   })
 
   it('states the layer order first in every layered component sheet (else a sheet loaded before global.css puts the element base above it)', () => {

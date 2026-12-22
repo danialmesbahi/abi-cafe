@@ -8,7 +8,7 @@ import { Emblem } from '@/ui/Emblem'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
-import { useDialog, windowLook as p } from '@/ui/Sheet'
+import { Dialog, useDialog, windowLook as p } from '@/ui/Sheet'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
 import { DIET_ICON } from '../marks'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
@@ -19,6 +19,7 @@ import { skinVars } from '../skins'
 import { Steam } from '@/ui/Steam'
 import { Press } from '@/ui/Press'
 import { OptionRow, OptionRows } from '@/ui/OptionRows'
+import { Fact, Facts } from '@/ui/Facts'
 import { SeasonLayer } from './SeasonLayer'
 import { useDragRail } from './dragRail'
 import { ITEM_ART } from './itemArt'
@@ -124,7 +125,7 @@ export function ItemSheet({
   const railRef = useRef<HTMLUListElement>(null)
   const rail = useDragRail(railRef, item?.slug)
 
-  if (!item) return <dialog {...sheet} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
+  if (!item) return <Dialog {...sheet} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
 
   const rows = item.status === 'soldOut' ? [] : choiceRows(item)
   const groups = rows.map((r, n) => ({ ...r, n })).filter((r) => r.options.length > 1)
@@ -214,7 +215,7 @@ export function ItemSheet({
   }
 
   return (
-    <dialog
+    <Dialog
       {...sheet}
       className={`${p.pop} ${p.item} ${s.sheet} ${themes.theme}`}
       tabIndex={-1}
@@ -303,30 +304,30 @@ export function ItemSheet({
         )}
 
         {(temp || item.strength !== null || item.sweetness !== null || otherTags.length > 0) && (
-          <ul className={s.facts} aria-label="ویژگی‌ها">
+          <Facts label="ویژگی‌ها">
             {temp && (
-              <li>
+              <Fact>
                 <Icon name={DIET_ICON[temp]} stroke={2.4} />
                 {TAG_LABEL[temp]}
-              </li>
+              </Fact>
             )}
             {item.strength !== null && (
-              <li>
+              <Fact>
                 <span>قدرت:</span> {strengthWord(item.strength)}
-              </li>
+              </Fact>
             )}
             {item.sweetness !== null && (
-              <li>
+              <Fact>
                 <span>شیرینی:</span> {sweetnessWord(item.sweetness)}
-              </li>
+              </Fact>
             )}
             {otherTags.map((t) => (
-              <li key={t} data-tag={t}>
+              <Fact key={t} data-tag={t}>
                 <Icon name={DIET_ICON[t]} stroke={2.4} />
                 {TAG_LABEL[t]}
-              </li>
+              </Fact>
             ))}
-          </ul>
+          </Facts>
         )}
 
         {item.season && <SeasonCard season={item.season} />}
@@ -394,11 +395,11 @@ export function ItemSheet({
             {item.ingredients.length > 0 && (
               <div className={s.ingBlock}>
                 <h4 id="ing-title">ترکیبات</h4>
-                <ul className={s.ings} aria-labelledby="ing-title">
+                <Facts labelledBy="ing-title">
                   {item.ingredients.map((g) => (
-                    <li key={g}>{g}</li>
+                    <Fact key={g}>{g}</Fact>
                   ))}
-                </ul>
+                </Facts>
               </div>
             )}
           </section>
@@ -463,7 +464,7 @@ export function ItemSheet({
           )}
         </div>
       </article>
-    </dialog>
+    </Dialog>
   )
 }
 

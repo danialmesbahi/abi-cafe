@@ -12,6 +12,8 @@ import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Press } from '@/ui/Press'
 import { Finder } from '@/ui/Finder'
+import { Card } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { QuietPhone } from './QuietPhone'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
 import { useAudio } from './audio'
@@ -173,10 +175,10 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
   })
 
   return (
-    <div className={styles.room}>
+    <SideDesk className={styles.room}>
       {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
           wide screens: one column that stays put while only the list beside it scrolls */}
-      <div className={styles.side}>
+      <DeskSide>
         <Finder className={styles.finder}>
           <SearchField as="label" surface="staff" onClear={query ? () => (setQuery(''), field.current?.focus()) : undefined}>
             <Icon name="search" size={20} />
@@ -206,7 +208,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         <p className={styles.tips}>
           <kbd>فاصله</kbd> پخش و توقف • <kbd>/</kbd> جستجو
         </p>
-      </div>
+      </DeskSide>
 
       {/* the tapes are drawn already: their photos need no arrival (and the page script must not touch them before React does) */}
       <section className={styles.list} aria-label={SHELVES.find((s) => s.id === shelf)!.label} data-settle-off>
@@ -232,7 +234,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
               )}
               <ul className={styles.rows}>
                 {g.voices.map((v) => (
-                  <li key={v.id} className={styles.item} data-open={openId === v.id || undefined} data-playing={(audio.id === v.id && audio.playing) || undefined} style={{ '--mood': inkOf(v) } as React.CSSProperties}>
+                  <Card as="li" key={v.id} className={styles.item} data-open={openId === v.id || undefined} data-playing={(audio.id === v.id && audio.playing) || undefined} style={{ '--mood': inkOf(v) } as React.CSSProperties}>
                     <TapeCard
                       v={v}
                       playing={audio.id === v.id && audio.playing}
@@ -242,7 +244,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
                       showStatus={shelf === 'wall' || Boolean(query.trim())}
                       showDay={Boolean(query.trim())}
                     />
-                  </li>
+                  </Card>
                 ))}
               </ul>
             </div>
@@ -290,7 +292,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         onError={toast.fail}
       />
       {!deck && toast.view}
-    </div>
+    </SideDesk>
   )
 }
 

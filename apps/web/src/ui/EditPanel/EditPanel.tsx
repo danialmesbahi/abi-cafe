@@ -26,3 +26,13 @@ export function PanelName({ name, note, nameId, noteFirst }: { name: ReactNode; 
     </span>
   )
 }
+
+/** One part of the open record (its words, its price, its picture): a quiet night box under its name. */
+export function EditSection({ title, className, children, ...rest }: { title: string; children: ReactNode } & Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'>) {
+  return (
+    <section aria-label={title} className={className ? `${s.sec} ${className}` : s.sec} {...rest}>
+      <h3 className={s.secName}>{title}</h3>
+      {children}
+    </section>
+  )
+}

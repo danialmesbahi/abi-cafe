@@ -5,15 +5,13 @@
    left, what just changed) and, beside it, the categories on a board that stays at the top. */
 
 .room {
+  --side-w: minmax(290px, 330px);
   --row-edge: var(--c-hair);
   --tile: var(--c-raise);
   --tile-up: var(--c-raise-2);
   --muted: var(--c-text-3);
-  display: grid;
   gap: 14px;
   /* one column that never grows past the screen (the sliding strip would widen it) */
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
 }
 .main {
   container: ledger / inline-size;
@@ -25,9 +23,6 @@
 
 /* the counter's side, as in «امروز». Phones and tablets: its parts join the page in this order
    (what is left to do, the finder held at the top, the categories, the ledger, what just changed) */
-.side {
-  display: contents;
-}
 .card {
   order: 1;
 }
@@ -64,24 +59,7 @@
    the frame's top edge and only the rows move, ending at that edge */
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     gap: 22px;
-  }
-  .side {
-    /* its first card 19px below the top, level with the board (its 3px rim goes above) */
-    position: sticky;
-    top: 16px;
-    display: grid;
-    gap: 12px;
-    max-height: calc(var(--screen, 100dvh) - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  .side::-webkit-scrollbar {
-    display: none;
   }
   .finder {
     order: 0;
@@ -356,10 +334,6 @@
 /* ─────────── a category: one night card, its head on top and its rows under it (as the menu room's) */
 
 .group {
-  border-radius: 18px;
-  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the board held over it */
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
   /* under the phone's held finder (bar, field, filters and the strip) */
   scroll-margin-top: calc(env(safe-area-inset-top) + 236px);
@@ -699,12 +673,10 @@
 /* ─────────── the side's cards: what is left to do, what just changed */
 
 .card {
+  --card-r: 16px;
   display: grid;
   gap: 10px;
   padding: 14px;
-  border-radius: 16px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .card h2 {
   margin: 0;

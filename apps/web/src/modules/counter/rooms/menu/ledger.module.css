@@ -64,7 +64,7 @@
   font-size: 0.82rem;
   line-height: 1.8;
 }
-.sec .note {
+[data-sec] .note {
   margin: 0;
 }
 .note a {
@@ -182,24 +182,6 @@
   box-shadow: none;
 }
 /* each part of the item is a card of its own on the receipt */
-.sec {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-  padding: 16px;
-  border-radius: 18px;
-  background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
-  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.14);
-  scroll-margin-top: 12px;
-}
-.secName {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.15rem;
-  line-height: 1.4;
-  color: var(--cream);
-}
 /* name and Latin name side by side when there is room */
 .pair {
   display: grid;

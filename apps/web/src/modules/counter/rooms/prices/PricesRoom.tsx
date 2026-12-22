@@ -14,6 +14,8 @@ import { Segment, Segmented } from '@/ui/Segmented'
 import { Stepper } from '@/ui/Stepper'
 import { Press } from '@/ui/Press'
 import { Finder } from '@/ui/Finder'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
@@ -377,10 +379,10 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const empty = q.trim() ? 'قیمتی با این نام نیست.' : filter === 'missing' ? 'همه آیتم‌ها قیمت دارند.' : filter === 'fresh' ? 'امروز قیمتی عوض نشده.' : 'منو هنوز آیتمی ندارد.'
 
   return (
-    <div className={styles.room} data-bulk={bulk ? '' : undefined}>
+    <SideDesk className={styles.room} data-bulk={bulk ? '' : undefined}>
       {/* the counter's side of the page, as in «امروز». Phones: its parts sit in the page's own order
           (see the CSS); wide screens: one column that stays put while only the ledger beside it scrolls */}
-      <div className={styles.side}>
+      <DeskSide>
         {/* the finder: search, the tools and the filters */}
         <Finder className={styles.finder}>
           <div className={styles.searchRow}>
@@ -514,7 +516,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
         )}
 
         {/* what is left to do */}
-        <section className={styles.card} data-warn={missing.length ? '' : undefined} aria-labelledby="missing-title">
+        <Card as="section" className={styles.card} data-warn={missing.length ? '' : undefined} aria-labelledby="missing-title">
           <h2 id="missing-title">{missing.length ? `${faNum(missing.length)} آیتم بی‌قیمت` : 'همه آیتم‌ها قیمت دارند'}</h2>
           {missing.length > 0 && (
             <>
@@ -534,10 +536,10 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               </Button>
             </>
           )}
-        </section>
+        </Card>
 
         {/* what just changed */}
-        <section className={`${styles.card} ${styles.recentCard}`} aria-labelledby="recent-title">
+        <section className={`${cardClass('night', styles.card)} ${styles.recentCard}`} aria-labelledby="recent-title">
           <h2 id="recent-title">آخرین تغییرها</h2>
           {log.length ? (
             <ul className={styles.recent}>
@@ -571,7 +573,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
             <kbd>↑</kbd> ردیف قبل، <kbd>Esc</kbd> عدد قبلی
           </span>
         </p>
-      </div>
+      </DeskSide>
 
       {/* the ledger */}
       <div className={styles.main}>
@@ -589,7 +591,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
         {sections.map((s) => {
           const n = s.lines.filter((l) => isMissing(live[l.id]!)).length
           return (
-            <section key={s.id} id={`sec-${s.id}`} data-sec="" data-ink={s.ink} className={styles.group} aria-labelledby={`h-${s.id}`}>
+            <Card as="section" key={s.id} id={`sec-${s.id}`} data-sec="" data-ink={s.ink} className={styles.group} aria-labelledby={`h-${s.id}`}>
               <div className={styles.gHead}>
                 <span className={styles.ink} aria-hidden="true" />
                 <h2 id={`h-${s.id}`}>{s.title}</h2>
@@ -610,12 +612,12 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                   <Row key={l.id} line={l} prices={live[l.id]!} was={kept.get(l.id)} last={lastChange.get(l.id)} preview={bulk ? (preview.get(l.id) ?? null) : undefined} flash={flash === l.id} onSave={(p) => saveLine(l, p)} />
                 ))}
               </ul>
-            </section>
+            </Card>
           )
         })}
 
         {shelves.length > 0 && (
-          <section id="sec-choices" data-sec="" className={styles.group} aria-labelledby="h-choices">
+          <Card as="section" id="sec-choices" data-sec="" className={styles.group} aria-labelledby="h-choices">
             <div className={styles.gHead}>
               <span className={styles.ink} aria-hidden="true" />
               <h2 id="h-choices">فرق قیمت انتخاب‌ها</h2>
@@ -648,7 +650,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 </ul>
               ))}
             </div>
-          </section>
+          </Card>
         )}
 
         {!sections.length && !shelves.length && <Empty surface="staff" line className={styles.none}>{empty}</Empty>}
@@ -656,7 +658,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
 
       <LogSheet open={history} log={log} onClose={() => setHistory(false)} />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 

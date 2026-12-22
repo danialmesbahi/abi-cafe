@@ -12,6 +12,7 @@ import { Empty } from '@/ui/Empty'
 import { Button } from '@/ui/Button'
 import { Press } from '@/ui/Press'
 import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
@@ -156,7 +157,7 @@ export function AttendanceMonth({
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
     {section === 'report' && <>
-      <section className={s.workbook} aria-label="جمع کارکرد">
+      <Card as="section" className={s.workbook} aria-label="جمع کارکرد">
         {controls}
         <div className={s.summary}>
           <div className={s.panelHead}>
@@ -213,7 +214,7 @@ export function AttendanceMonth({
             </Button>}
           </div>
         </details>
-      </section>
+      </Card>
 
       <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} receiptDay={receiptDay} receiptId={receiptId}
         receiptHref={receipt => attendanceReceiptHref(currentQuery, receipt, today, { manager: clock.canManage, report: month })}
@@ -247,7 +248,7 @@ export function AttendanceMonth({
       } />
     </>}
 
-    {section === 'team' && <section className={s.workbook} aria-labelledby="work-team">
+    {section === 'team' && <Card as="section" className={s.workbook} aria-labelledby="work-team">
       {controls}
       <div className={s.summary}>
         <div className={s.panelHead}>
@@ -289,7 +290,7 @@ export function AttendanceMonth({
           })}
         </div>
       </div>
-    </section>}
+    </Card>}
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)}
       saved={(message, receipt) => {

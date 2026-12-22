@@ -72,4 +72,24 @@
     transform: translateY(24px);
     opacity: 0;
   }
+  /* a part of the open record: its name, and what it holds in a quiet night box */
+  .sec {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
+    box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.14);
+    scroll-margin-top: 12px;
+  }
+  .secName {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    color: var(--cream);
+  }
 }

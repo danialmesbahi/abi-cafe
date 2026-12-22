@@ -1,14 +1,13 @@
 import 'server-only'
 import { json } from '@/lib/security'
-import { membersEnabled } from '@/modules/members/sms'
-import { currentMember } from '@/modules/members/server'
+import { requireGuest } from '@/modules/members/guard'
 
 /**
- * Who is writing to the journal: the guest signed in on this phone, else the answer to send. With
- * the guest cards switched off on this server nobody can write here (every word needs a card).
+ * Who is writing to the journal: the guest signed in on this phone, else the answer to send. Every
+ * word here stands beside somebody's name, so while the cards are closed nobody can write.
  */
 export async function journalGuest(): Promise<{ id: number; name: string } | Response> {
-  if (!membersEnabled()) return json({ error: 'off' }, 503)
-  const me = await currentMember()
-  return me ? { id: me.id, name: me.view.name } : json({ error: 'signed_out' }, 401)
+  const guest = await requireGuest()
+  if (guest instanceof Response) return guest
+  return guest.id === null ? json({ error: 'off' }, 503) : { id: guest.id, name: guest.name }
 }

@@ -1131,10 +1131,76 @@ export interface SurveyResponse {
     | null;
   source?: string | null;
   elapsedSec?: number | null;
+  member?: (number | null) | Member;
   ipHash?: string | null;
   visitorKey?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  phoneKey: string;
+  phoneSealed: string;
+  phoneMasked?: string | null;
+  name?: string | null;
+  avatar?: string | null;
+  photo?: (number | null) | MemberPhoto;
+  status: 'active' | 'blocked';
+  consentAt?: string | null;
+  consentVersion?: string | null;
+  theme?: ('system' | 'light' | 'dark') | null;
+  marketingOptIn?: boolean | null;
+  lastSeenAt?: string | null;
+  seenTier?: number | null;
+  staffNote?: string | null;
+  memberNo?: number | null;
+  codeKey?: string | null;
+  codeSecret?: string | null;
+  rankGifts?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  unlockedTier?: number | null;
+  printedCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-photos".
+ */
+export interface MemberPhoto {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    face?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * Nothing is published automatically.
@@ -1414,6 +1480,7 @@ export interface TableCall {
   tableName: string;
   reason: 'order' | 'bill' | 'water' | 'other' | 'urgent';
   status: 'open' | 'coming' | 'canceled';
+  member?: (number | null) | Member;
   ackedBy?: (number | null) | User;
   ackedName?: string | null;
   ackedAt?: string | null;
@@ -2361,6 +2428,7 @@ export interface SurveyResponsesSelect<T extends boolean = true> {
   answers?: T;
   source?: T;
   elapsedSec?: T;
+  member?: T;
   ipHash?: T;
   visitorKey?: T;
   updatedAt?: T;
@@ -2628,6 +2696,7 @@ export interface TableCallsSelect<T extends boolean = true> {
   tableName?: T;
   reason?: T;
   status?: T;
+  member?: T;
   ackedBy?: T;
   ackedName?: T;
   ackedAt?: T;

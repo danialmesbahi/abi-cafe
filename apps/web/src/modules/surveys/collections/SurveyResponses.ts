@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { allow, nobody } from '@/modules/identity/access'
+import { allow, allowField, nobody } from '@/modules/identity/access'
 
 /**
  * Stored answers. Created only by the public route handler (validated + rate limited);
@@ -19,6 +19,8 @@ export const SurveyResponses: CollectionConfig = {
     { name: 'answers', type: 'json', required: true, label: { fa: 'پاسخ‌ها', en: 'Answers' } },
     { name: 'source', type: 'text', label: { fa: 'ورودی (وب / QR)', en: 'Source' } },
     { name: 'elapsedSec', type: 'number', label: { fa: 'مدت پاسخ‌گویی (ثانیه)', en: 'Elapsed (s)' } },
+    // the guest's card (every answer since 1405/10; none while the cards are off, or once the card is gone)
+    { name: 'member', type: 'relationship', relationTo: 'members', index: true, admin: { hidden: true }, access: { read: allowField('surveys', 'staff'), create: () => false, update: () => false } },
     { name: 'ipHash', type: 'text', index: true, access: { read: () => false }, admin: { hidden: true } },
     { name: 'visitorKey', type: 'text', index: true, access: { read: () => false }, admin: { hidden: true } },
   ],

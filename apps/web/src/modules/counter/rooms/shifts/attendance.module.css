@@ -241,7 +241,7 @@
 .punchKey[data-kind='out'] { background: var(--c-panel); color: var(--cream); box-shadow: inset 0 0 0 1px var(--c-line); }
 
 /* The phone's location: a pin that breathes while it waits for the phone's answer. */
-.geoCard, .geoNote {
+.geoCard {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: .8rem;
@@ -269,13 +269,10 @@
   background: color-mix(in srgb, var(--lit-palm) 18%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lit-palm) 50%, transparent);
 }
-.geoCard[data-blocked] .geoPin, .geoNote .geoPin { color: var(--lit-saffron); background: color-mix(in srgb, var(--lit-saffron) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lit-saffron) 50%, transparent); }
+.geoCard[data-blocked] .geoPin { color: var(--lit-saffron); background: color-mix(in srgb, var(--lit-saffron) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lit-saffron) 50%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .geoCard:not([data-blocked]) .geoPin { animation: geoBreathe 2.4s ease-in-out infinite; }
 }
 @keyframes geoBreathe { 50% { box-shadow: inset 0 0 0 1px var(--lit-palm), 0 0 0 6px color-mix(in srgb, var(--lit-palm) 14%, transparent); } }
 .geoSteps { display: grid; gap: .35rem; padding-block-start: .4rem; border-block-start: 1px dashed var(--c-hair); font-size: .86rem; }
 .geoSteps ol { list-style-type: persian; margin: 0; padding-inline-start: 1.2rem; display: grid; gap: .3rem; line-height: 1.7; }
-.geoNote { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin-block: .75rem; color: var(--cream); }
-.geoNote p { margin: 0; font-size: .88rem; line-height: 1.7; }
-@media (max-width: 520px) { .geoNote { grid-template-columns: auto minmax(0, 1fr); } .geoNote > :last-child { grid-column: 2; justify-self: start; } }

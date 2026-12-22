@@ -294,6 +294,7 @@ export async function deleteMember(memberId: number): Promise<void> {
   await payload.delete({ collection: 'member-sessions', where: { member: { equals: memberId } }, overrideAccess: true })
   await payload.delete({ collection: 'member-points', where: { member: { equals: memberId } }, overrideAccess: true })
   await payload.delete({ collection: 'member-print-requests', where: { member: { equals: memberId } }, overrideAccess: true })
+  await payload.delete({ collection: 'member-notes', where: { member: { equals: memberId } }, overrideAccess: true })
   // what the guest left stays, without a name on it
   await payload.update({ collection: 'voices', where: { member: { equals: memberId } }, data: { displayName: null, photoShown: false, member: null }, overrideAccess: true, depth: 0 })
   await payload.update({ collection: 'game-passes', where: { member: { equals: memberId } }, data: { guestName: null, avatar: null, member: null }, overrideAccess: true, depth: 0 })

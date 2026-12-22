@@ -15,18 +15,21 @@ export function RoomHead({
   keyName,
   title,
   line,
+  back,
   children,
   compactActions = false,
 }: {
   keyName: MarkName
   title: string
   line?: React.ReactNode
+  /** a page inside a room goes back to the room (on a wide screen too), not home */
+  back?: { href: string; label: string }
   children?: React.ReactNode
   compactActions?: boolean
 }) {
   return (
     <header className={styles.head} data-compact-actions={compactActions || undefined}>
-      <Link href="/counter" className={styles.back} aria-label="خانه" {...onHover}>
+      <Link href={back?.href ?? '/counter'} className={styles.back} aria-label={back?.label ?? 'خانه'} data-inside={back ? '' : undefined} {...onHover}>
         <Icon name="chevronRight" size={20} stroke={2.2} />
         <Pending />
       </Link>

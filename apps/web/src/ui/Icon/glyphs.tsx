@@ -548,6 +548,14 @@ export const glyphs = {
       <path d="M8.5 7.5h7v4.5h-7z" />
     </>
   ),
+  roomGuests: (
+    <>
+      <path d="M8 4.5V3.2h8v1.3" />
+      <rect x="4" y="4.5" width="16" height="15.5" rx="2" />
+      <circle cx="12" cy="10" r="2.3" />
+      <path d="M7.8 16.8c.5-2.3 2.1-3.5 4.2-3.5s3.7 1.2 4.2 3.5" />
+    </>
+  ),
   roomTables: (
     <>
       <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />

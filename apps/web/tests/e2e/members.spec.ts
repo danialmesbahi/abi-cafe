@@ -123,8 +123,8 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   // a fresh stamp on the same card, with the day's slot given back
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
-  await staff.getByLabel('مبلغ سفارش (تومان)').fill('1,200,000')
-  await expect(staff.locator('#points-earned')).toHaveText('۱۲۰ صدف')
+  await staff.getByLabel('مبلغ سفارش (تومان)').fill('2,500,000')
+  await expect(staff.locator('#points-earned')).toHaveText('۲۵۰ صدف')
   await staff.getByRole('button', { name: 'مهرش کن' }).click()
   await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
 
@@ -184,7 +184,7 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await expect(guest.getByRole('dialog', { name: 'کارتت مد شد' })).toBeHidden() // seen once is seen
   const history = book.getByRole('region', { name: 'مهرها' })
   await expect(history.locator('[data-line]')).toHaveCount(1) // the undone stamp cancels out
-  await expect(history).toContainText('۱٬۲۰۰٬۰۰۰ تومان')
+  await expect(history).toContainText('۲٬۵۰۰٬۰۰۰ تومان')
   const rest = book.getByRole('region', { name: 'صداها، بازی‌ها و لیگ‌ها' })
   await expect(rest).toContainText('بازی‌های آبی')
   await expect(rest).toContainText('کارتت مد شد')
@@ -193,20 +193,20 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await book.getByRole('button', { name: 'بستن' }).click()
 
   // one page: the صدف that count, the sea to the next league, and that league's missions
-  await expect(guest.getByText('۱۸۰ صدف تا لیگ توفان')).toBeVisible()
-  await expect(guest.getByRole('progressbar', { name: 'راه مد تا توفان' })).toHaveAttribute('aria-valuenow', '40')
+  await expect(guest.getByText('۲۵۰ صدف تا لیگ توفان')).toBeVisible()
+  await expect(guest.getByRole('progressbar', { name: 'راه مد تا توفان' })).toHaveAttribute('aria-valuenow', '50')
   const road = guest.getByRole('region', { name: 'کارهای لیگ توفان' })
   await expect(road).toContainText('یک صدا بگذار')
   await expect(road.getByRole('link', { name: 'بگذار' })).toBeVisible()
   await expect(road).not.toContainText('به‌زودی') // what can't be done yet isn't on the page
   await expect(road).not.toContainText('جایزه') // nor a reward nobody wrote
   await expect(road.getByText('نظرسنجی')).toHaveCount(0)
-  await expect(guest.getByRole('region', { name: 'آخرین مهر' })).toContainText('+۱۲۰')
+  await expect(guest.getByRole('region', { name: 'آخرین مهر' })).toContainText('+۲۵۰')
   await axe(guest)
   await guest.getByRole('button', { name: /پنج لیگ آبی/ }).click()
   const leagues = guest.getByRole('dialog', { name: 'پنج لیگ آبی' })
   await expect(leagues.locator('li[aria-current="step"]')).toContainText('لیگ مد')
-  await expect(leagues.locator('ol > li').filter({ hasText: 'لیگ توفان' })).toContainText('۱۸۰ صدف مانده')
+  await expect(leagues.locator('ol > li').filter({ hasText: 'لیگ توفان' })).toContainText('۲۵۰ صدف مانده')
   await axe(guest)
   await leagues.getByRole('button', { name: 'بستن' }).click()
 
@@ -331,8 +331,8 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await guest.getByRole('button', { name: /پنج لیگ آبی/ }).click()
   const club = guest.getByRole('dialog', { name: 'پنج لیگ آبی' })
   await expect(club.locator('li[aria-current="step"]')).toContainText('لیگ موج')
-  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ورود ۱۰۰ صدف')
-  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن ۷۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ورود ۲۰۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن ۱۴۰ صدف')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('هدیه رسیدن: هدیه مد آزمایشی')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('مزیت مد آزمایشی')
   await expect(club).toContainText('۷۰ درصد خط ورود لیگت')
@@ -353,14 +353,14 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await staff.getByRole('button', { name: 'هدیه و اصلاح دستی' }).click()
   const book = staff.getByRole('dialog', { name: 'هدیه و اصلاح دستی' })
   await expect(book).toContainText(name) // the card on the desk comes along
-  await book.getByLabel('چند صدف').fill('۱۲۰')
+  await book.getByLabel('چند صدف').fill('۲۵۰')
   await expect(book.getByRole('button', { name: 'هدیه را ثبت کن' })).toBeDisabled() // a line for the guest is required
   await book.getByLabel('نوشته برای مهمان').fill('تولدت مبارک')
   await axe(staff)
   await book.getByRole('button', { name: 'هدیه را ثبت کن' }).click()
-  await expect(staff.getByRole('status')).toContainText(`۱۲۰ صدف هدیه برای ${name}`)
+  await expect(staff.getByRole('status')).toContainText(`۲۵۰ صدف هدیه برای ${name}`)
   await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
-  await expect(book.locator('ol li').filter({ hasText: 'تولدت مبارک' }).first()).toContainText('+۱۲۰')
+  await expect(book.locator('ol li').filter({ hasText: 'تولدت مبارک' }).first()).toContainText('+۲۵۰')
 
   // the guest reads the gift's line, and the rank's gift and perk now wait for them
   await guest.reload({ waitUntil: 'load' })

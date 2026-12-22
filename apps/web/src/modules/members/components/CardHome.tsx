@@ -263,7 +263,7 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
             ))}
           </span>
           <span>پنج لیگ آبی</span>
-          <small>خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
+          <small>{card.perks.any ? 'خط هر لیگ، مزیت‌ها و قاعده‌ها' : 'خط هر لیگ و قاعده‌ها؛ مزیت‌ها به‌زودی'}</small>
           <span aria-hidden="true">‹</span>
         </button>
         <button type="button" onClick={onBook}>
@@ -289,7 +289,6 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
         <Glyph name="out" />
         {leaving ? 'در حال خروج…' : 'خروج از حساب'}
       </button>
-      {!card.perks.any && <p className={h.fine}>مزیت‌ها و هدیه‌های هر لیگ را کافه به‌زودی می‌نویسد.</p>}
     </div>
   )
 }

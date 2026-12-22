@@ -364,7 +364,11 @@
   background: var(--tint-1);
   font-weight: 700;
 }
-.block[data-falls] .downVerdict {
+:global(html[data-mode='dark']) .downVerdict {
+  background: color-mix(in srgb, var(--abi-700) 35%, var(--bg-raised));
+}
+.block[data-falls] .downVerdict,
+:global(html[data-mode='dark']) .block[data-falls] .downVerdict {
   background: color-mix(in srgb, var(--red) 10%, var(--bg-raised));
   color: var(--red-ink);
 }
@@ -463,12 +467,6 @@
 .signOut:disabled {
   opacity: 0.6;
   cursor: default;
-}
-.fine {
-  margin: 0;
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-  line-height: 1.8;
 }
 
 /* ---------------------------------------------------------------- settings, as a page of their own */

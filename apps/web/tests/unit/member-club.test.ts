@@ -3,7 +3,8 @@ import { fromJalali } from '@/lib/jalali'
 import { clubOf, clubRules, rungLines } from '@/modules/members/club'
 import { DEFAULT_RULES, cleanRules, earnedTier, keepLineOf, keepOf, rulesProblem } from '@/modules/members/ranks'
 
-const r = DEFAULT_RULES
+// fixed lines, so these cases read the same whatever the proposed defaults become
+const r = { ...DEFAULT_RULES, maddAt: 100, toofanAt: 300, omghAt: 800 }
 const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
 
 describe('the keep line', () => {

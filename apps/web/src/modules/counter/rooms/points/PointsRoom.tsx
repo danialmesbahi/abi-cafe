@@ -414,11 +414,21 @@ const RULE_ROWS: { k: keyof CardRules; label: string; hint: string }[] = [
   { k: 'windowDays', label: 'بازه شمردن صدف (روز)', hint: 'لیگ با صدف همین چند روز آخر سنجیده می‌شود.' },
   { k: 'maddAt', label: 'خط لیگ مد', hint: 'صدف لازم در بازه برای ورود' },
   { k: 'toofanAt', label: 'خط لیگ توفان', hint: 'صدف لازم در بازه برای ورود' },
-  { k: 'omghAt', label: 'خط لیگ عمق', hint: 'صدف لازم در بازه برای ورود؛ نهنگ‌ها هم از بالای همین خط انتخاب می‌شوند.' },
-  { k: 'nahangSeats', label: 'صندلی‌های نهنگ', hint: 'اول هر ماه، از روی ماه تمام‌شده' },
+  { k: 'omghAt', label: 'خط لیگ عمق', hint: 'صدف لازم در بازه برای ورود' },
+  { k: 'nahangSeats', label: 'صندلی‌های نهنگ', hint: 'اول هر ماه، از روی ماه تمام‌شده، از میان کارت‌های بالای خط عمق' },
   { k: 'absenceDays', label: 'غیبت پیش از افت لیگ (روز)', hint: 'اول هر ماه، کارتی که این‌قدر نیامده و زیر خط ماندن است، یک لیگ پایین می‌رود.' },
   { k: 'keepPercent', label: 'خط ماندن (درصد خط ورود)', hint: 'برای ماندن در هر لیگ، صدف بازه باید دست‌کم این درصد از خط ورودش باشد. ۱۰۰ یعنی همان خط.' },
 ]
+
+const LINE_KEYS = new Set<keyof CardRules>(['maddAt', 'toofanAt', 'omghAt'])
+const digitsOf = (v: string | undefined) => Number(toLatinDigits(v ?? '').replace(/[^\d]/g, ''))
+/** What a league line costs a guest in toman, read live from the form: «؛ یعنی ۲ میلیون تومان خرید». */
+function worth(line: string | undefined, rate: string | undefined) {
+  const t = digitsOf(line) * digitsOf(rate)
+  if (!t) return null
+  const words = t >= 1_000_000 ? `${faNum(Math.round(t / 100_000) / 10)} میلیون` : `${faNum(Math.round(t / 1_000))} هزار`
+  return `؛ یعنی ${words} تومان خرید`
+}
 
 function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: boolean; rules: CardRules; missions: MissionsByRank; perks: PerksByRank; onClose: () => void; onSaved: () => void }) {
   const [tasks, setTasks] = useState(missions)
@@ -445,7 +455,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
       <form className={`${kit.night} ${styles.rules}`} onSubmit={save} noValidate>
         <FieldHint as="p" surface="staff">این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</FieldHint>
         {RULE_ROWS.map((r) => (
-          <Field key={r.k} surface="staff" id={`rule-${r.k}`} label={r.label} hint={r.hint}>
+          <Field key={r.k} surface="staff" id={`rule-${r.k}`} label={r.label} hint={LINE_KEYS.has(r.k) ? <>{r.hint}{worth(form[r.k], form.tomansPerPoint)}</> : r.hint}>
             {(wire) => <Input surface="staff" {...wire} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} />}
           </Field>
         ))}

@@ -13,11 +13,11 @@ import { addMonths, daysBetween, fromJalali, toJalali } from '@/lib/jalali'
  *    The seats are dealt on the 1st of each month, from the month that just closed.
  */
 export const RANKS = [
-  { slug: 'mowj', name: 'موج', art: '/brand/cards/v4/mowj.webp' },
-  { slug: 'madd', name: 'مد', art: '/brand/cards/v4/madd.webp' },
-  { slug: 'toofan', name: 'توفان', art: '/brand/cards/v4/toofan.webp' },
-  { slug: 'omgh', name: 'عمق', art: '/brand/cards/v4/omgh.webp' },
-  { slug: 'nahang', name: 'نهنگ', art: '/brand/cards/v4/nahang.webp' },
+  { slug: 'mowj', name: 'موج', art: '/brand/cards/v5/mowj.webp' },
+  { slug: 'madd', name: 'مد', art: '/brand/cards/v5/madd.webp' },
+  { slug: 'toofan', name: 'توفان', art: '/brand/cards/v5/toofan.webp' },
+  { slug: 'omgh', name: 'عمق', art: '/brand/cards/v5/omgh.webp' },
+  { slug: 'nahang', name: 'نهنگ', art: '/brand/cards/v5/nahang.webp' },
 ] as const
 export const NAHANG = RANKS.length - 1
 const OMGH = NAHANG - 1
@@ -40,9 +40,9 @@ export const DEFAULT_RULES: CardRules = {
   tomansPerPoint: 10_000,
   dailyStamps: 3,
   windowDays: 90,
-  maddAt: 100,
-  toofanAt: 300,
-  omghAt: 800,
+  maddAt: 200,
+  toofanAt: 500,
+  omghAt: 1_200,
   nahangSeats: 40,
   absenceDays: 30,
   keepPercent: 100,

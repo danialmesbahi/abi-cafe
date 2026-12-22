@@ -5,7 +5,8 @@ import { DEFAULT_MISSIONS, DEFAULT_RULES, NAHANG, addDays, blockingMissions, cle
 import { cardQrPayload, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { relDay } from '@/modules/members/components/memberDates'
 
-const r = DEFAULT_RULES
+// fixed lines, so these cases read the same whatever the proposed defaults become
+const r = { ...DEFAULT_RULES, maddAt: 100, toofanAt: 300, omghAt: 800 }
 const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
 const stamp = (day: string, points: number): Line => ({ day, points })
 
@@ -24,7 +25,7 @@ describe('points of an order', () => {
 
 describe('the rules', () => {
   it('falls back to the proposals for anything missing or broken', () => {
-    expect(cleanRules({ tomansPerPoint: 5000, maddAt: -3, omghAt: null })).toEqual({ ...r, tomansPerPoint: 5000 })
+    expect(cleanRules({ tomansPerPoint: 5000, maddAt: -3, omghAt: null })).toEqual({ ...DEFAULT_RULES, tomansPerPoint: 5000 })
   })
   it('refuses lines out of order and a window under the absence', () => {
     expect(rulesProblem(r)).toBeNull()

@@ -20,18 +20,18 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
   const id = useId()
   return (
     <div className={h.club}>
-      <ul className={h.facts} aria-label="کارت آبی در سه عدد">
+      <ul className={h.facts} aria-label="کارت آبی در سه خط">
         <li>
           <b className="num">{fa(rules.tomansPerPoint)}</b>
-          <span>تومان خرید، یک صدف</span>
+          <span>تومان خرید، یه صدف می‌گیری</span>
         </li>
         <li>
           <b className="num">{fa(rules.windowDays)} روز</b>
-          <span>صدف‌های همین مدت حساب می‌شود</span>
+          <span>فقط صدف‌های این چند روز آخر حساب می‌شه</span>
         </li>
         <li>
           <b className="num">{fa(rules.absenceDays)} روز</b>
-          <span>یک مهر در این مدت، لیگت می‌ماند</span>
+          <span>توی این مدت یه بار بیای، لیگت نمیفته</span>
         </li>
       </ul>
       <ol className={h.tide} aria-label="لیگ‌ها">
@@ -43,7 +43,7 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
           return (
             <Card as="li" tone="paper" key={r.tier} data-now={now || undefined} data-ahead={ahead || undefined} aria-current={now ? 'step' : undefined}>
               <span className={h.tideArt} data-tide-on="">
-                <Image src={r.art} alt="" width={1200} height={800} sizes="176px" />
+                <Image src={r.art} alt="" width={1800} height={1200} sizes="176px" />
                 {ahead && (
                   <span className={h.lock}>
                     <Icon name="lock" size={14} stroke={1.9} />
@@ -82,7 +82,7 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
           <h3 id={id} className="display">
             قاعده‌ها
           </h3>
-          <p>همه چیز با عددهای همین کافه، هر کدام در یک جمله.</p>
+          <p>خیلی ساده، با عددهای خود کافه.</p>
         </header>
         <dl className={h.rules}>
           {clubRules(rules, missions).map((r) => (

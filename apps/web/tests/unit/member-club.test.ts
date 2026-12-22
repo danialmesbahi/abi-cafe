@@ -3,7 +3,8 @@ import { fromJalali } from '@/lib/jalali'
 import { clubOf, clubRules, rungLines } from '@/modules/members/club'
 import { DEFAULT_RULES, cleanRules, earnedTier, keepLineOf, keepOf, rulesProblem } from '@/modules/members/ranks'
 
-const r = DEFAULT_RULES
+// fixed lines, so these cases read the same whatever the proposed defaults become
+const r = { ...DEFAULT_RULES, maddAt: 100, toofanAt: 300, omghAt: 800 }
 const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
 
 describe('the keep line', () => {
@@ -51,7 +52,7 @@ describe('the club table', () => {
   it('writes five rules with the manager’s numbers in them', () => {
     const rules = clubRules({ ...r, keepPercent: 70 }, true)
     expect(rules.map((x) => x.key)).toEqual(['earn', 'up', 'keep', 'down', 'nahang'])
-    expect(rules[1]!.line).toContain('کارهایش')
+    expect(rules[1]!.line).toContain('کارهای اون لیگ')
     expect(rules[2]!.line).toContain('۷۰ درصد')
     expect(rules[3]!.line).toContain('۳۰ روز')
     expect(clubRules(r, false)[1]!.line).not.toContain('کارهای')

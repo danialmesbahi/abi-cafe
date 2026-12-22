@@ -1,0 +1,67 @@
+/* «به آبی بگو» on the home page: the head on the paper, then a patch of sea whose upper edge is the
+   water itself with the lenj on it, the question inside, and the other ways as a plain list. Wide
+   screens: the sea on one side, the head and the ways on the other. */
+.ask {
+  display: grid;
+  gap: var(--s3);
+}
+.head {
+  display: grid;
+  gap: 0.3rem;
+}
+.title {
+  margin: 0;
+  font-size: clamp(2.3rem, 9vw, 3.4rem);
+  line-height: 1.2;
+  color: var(--fg);
+}
+.lede {
+  margin: 0;
+  max-inline-size: 40ch;
+  color: var(--fg-muted);
+}
+.cove {
+  position: relative;
+  padding-block-start: clamp(6.4rem, 29vw, 9.5rem);
+  overflow: hidden;
+  border-end-start-radius: 32px;
+  border-end-end-radius: 32px;
+}
+.edge {
+  inset-block: clamp(5.6rem, calc(29vw - 0.8rem), 8.7rem) auto;
+}
+.edge img {
+  inset-inline-end: 7%;
+  inline-size: clamp(7.4rem, 31vw, 10.5rem);
+}
+.water {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--s2);
+  padding: 2.9rem clamp(1.1rem, 4vw, 2.4rem) clamp(1.2rem, 4vw, 2.2rem);
+}
+.prompt {
+  margin: 0;
+  font-size: clamp(1.75rem, 7.6vw, 2.5rem);
+  line-height: 1.35;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.ways {
+  min-inline-size: 0;
+}
+@media (min-width: 900px) {
+  .ask[data-survey] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+  .ask[data-survey] .head {
+    padding-block-start: 1.5rem;
+  }
+  .cove {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+}

@@ -1,0 +1,25 @@
+.wave {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 7.5rem;
+  block-size: auto;
+  overflow: visible;
+}
+.wave path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 100;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [aria-checked='true'] .wave path {
+    animation: draw 620ms var(--ease-light) both;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}

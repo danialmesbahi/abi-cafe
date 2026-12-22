@@ -4,9 +4,10 @@
 
 /* Chips and filters (ui/Chip): a small key that stays down while it is on. Off, a cream face
    with an ink rim standing on its ink base; pressed, it sinks onto the base and takes the ink.
-   Its ink is --tg-ink (navy by default). */
+   Its ink is --tg-ink (navy by default). A ground of its own (the surveys' water) recolours it with
+   --chip-ink, --chip-face, --chip-rim, --chip-base and --chip-on-ink. */
 .chip {
-  --tg-ink: var(--abi-900);
+  --tg-ink: var(--chip-ink, var(--abi-900));
   --tg-depth: 3px;
   position: relative;
   display: inline-flex;
@@ -15,9 +16,9 @@
   gap: 0.4em;
   min-height: 40px;
   padding: 0.25em 0.85em;
-  border: 1.5px solid var(--tg-ink);
+  border: 1.5px solid var(--chip-rim, var(--tg-ink));
   border-radius: 14px;
-  background: var(--bg-soft);
+  background: var(--chip-face, var(--bg-soft));
   color: var(--tg-ink);
   font: inherit;
   font-size: 0.84rem;
@@ -25,7 +26,7 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 var(--tg-depth) 0 var(--tg-ink);
+  box-shadow: 0 var(--tg-depth) 0 var(--chip-base, var(--tg-ink));
   transition:
     transform 140ms var(--ease-light),
     box-shadow 140ms var(--ease-light),
@@ -37,7 +38,7 @@
 @media (hover: hover) {
   .chip:hover {
     transform: translateY(-1px);
-    box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--tg-ink);
+    box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--chip-base, var(--tg-ink));
   }
 }
 .chip:active,
@@ -55,7 +56,7 @@
 .chip[aria-checked='true'],
 .chip[aria-current='page'] {
   background: var(--tg-ink);
-  color: var(--cream);
+  color: var(--chip-on-ink, var(--cream));
 }
 
 /* night: cream ink, the pressed chip takes the cream */

@@ -1,31 +1,35 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { MOODS, type AnswerValue } from '@abi/contracts/constants'
+import { useEffect, useRef, useState } from 'react'
+import type { AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
 import { toFaDigits } from '@/lib/persian'
-import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
-import { MOOD_LABELS } from '@/modules/voices/constants'
 import { fetchToken } from '@/modules/voices/components/audio'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
-import { Chip, ChipRow } from '@/ui/Chip'
-import { Kicker } from '@/ui/Kicker'
 import { Press } from '@/ui/Press'
+import { askFacts } from '../askTime'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
+import { Answers as AnswerKeys } from './Answers'
+import { Bubbles, Shore, underwater, Water } from './Sea'
+import sea from './sea.module.css'
 import styles from './survey.module.css'
 
 type Answers = Record<string, AnswerValue>
 type Stage = 'intro' | 'questions' | 'sending' | 'done' | 'already' | 'error'
 
+/** how long the surface takes to pass out of sight (sea.module.css: surface-goes) */
+const DIVE_MS = 1000
+
 /**
- * One question at a time: a large question, its answers as the site's own toggles and field,
- * a thin progress bar of one step per question at the top and the two keys at the bottom, within
- * reach of the thumb. A feeling, a single choice, a rating or a scale moves on by itself after the
- * tap (the guest can always come back). Answers survive a refresh (sessionStorage) and a failed send.
+ * A survey is a dive: it starts on the surface, under the harbour's sky, and every question lies
+ * a step deeper, down to the humpback at the end. One question a screen; the rope at the side is
+ * the way so far and the way left, and each of its knots goes to that question. A feeling, a
+ * single choice or a rating moves on by itself after the tap (the guest can always come back).
+ * Answers survive a refresh (sessionStorage) and a failed send.
  */
 export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   const storeKey = surveyStoreKey(survey.id)
@@ -34,6 +38,8 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   const [answers, setAnswers] = useState<Answers>({})
   const [error, setError] = useState<string | null>(null)
   const [dir, setDir] = useState<1 | -1>(1)
+  // the surface stays on screen while it passes out of sight
+  const [leaving, setLeaving] = useState(false)
   // nothing is written back until what was saved has been read (else the empty first state wins)
   const [restored, setRestored] = useState(false)
   const startedAt = useRef<number>(0)
@@ -79,23 +85,26 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   }, [i, stage])
 
   const begin = () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLeaving(true)
+      setTimeout(() => setLeaving(false), DIVE_MS)
+    }
     startedAt.current = Date.now()
     setStage('questions')
     track('survey_start', { survey: survey.slug })
   }
 
-  const setAnswer = (v: AnswerValue, autoAdvance = false, wait = 380) => {
+  const setAnswer = (v: AnswerValue, autoAdvance = false, wait = 460) => {
     if (!q) return
     setAnswers((a) => ({ ...a, [q.id]: v }))
     setError(null)
     if (autoAdvance && i < qs.length - 1) {
       // The answer was just given, so advance without re-validating against stale state.
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
       const from = i
       setTimeout(() => {
         setDir(1)
         setI((x) => (x === from ? Math.min(qs.length - 1, x + 1) : x))
-      }, reduce ? Math.min(wait, 900) : wait)
+      }, wait)
     }
   }
 
@@ -163,194 +172,118 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     }
   }
 
-  const answeredCount = useMemo(() => qs.filter(isAnswered).length, [qs, answers]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the humpback is waiting at the bottom: have its drawing in hand before the guest gets there
+  const near = stage === 'questions' && i >= qs.length - 2
+  useEffect(() => {
+    if (near) new Image().src = WHALE
+  }, [near])
 
-  /* ---------------------------------------------------------------- stages */
+  const answeredCount = qs.filter(isAnswered).length
+  const over = stage === 'done' || stage === 'already'
+  const depth = over ? 1 : stage === 'intro' ? 0 : 0.34 + 0.52 * (qs.length > 1 ? i / (qs.length - 1) : 0)
 
-  if (stage === 'already') return <Final title="پاسخت را قبلاً گرفته‌ایم." body="ممنون. هر نفر یک بار، تا نظرها از همه باشد." />
-  if (stage === 'done') return <Final title="رسید. ممنون!" body={survey.outro ?? 'نظرت به دست ما رسید.'} />
-
-  if (stage === 'intro')
-    return (
-      <div className={styles.intro} data-stage="intro">
-        <Kicker>{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</Kicker>
-        <h1 className={`display ${styles.title}`}>{survey.title}</h1>
-        {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
-        <Button className={styles.begin} onClick={begin}>
-          {answeredCount > 0 ? 'ادامه' : 'شروع'} <span className="arrow arrow--fwd" aria-hidden="true" />
-        </Button>
-        <p className={styles.fine}>بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.</p>
-      </div>
-    )
-
-  const last = i === qs.length - 1
   return (
-    <div className={styles.runner}>
-      <div className={styles.top}>
-        <ol className={styles.steps} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
-          {qs.map((x, k) => (
-            <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : 'todo'}>
-              <Press onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined} />
-            </li>
-          ))}
-        </ol>
-        <p className={styles.count} aria-hidden="true">
-          {toFaDigits(i + 1)} از {toFaDigits(qs.length)}
-        </p>
-      </div>
+    <div className={sea.scene} data-stage={stage}>
+      <Water depth={depth} />
+      {(stage === 'intro' || leaving) && (
+        <Shore
+          leaving={leaving}
+          sky={
+            <>
+              <h1 className={`display ${styles.title}`} data-long={survey.title.length > 34 || undefined}>
+                {survey.title}
+              </h1>
+              {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
+            </>
+          }
+        >
+          <div className={styles.start}>
+            <Button variant="cream" size="big" className={styles.begin} onClick={begin}>
+              {answeredCount > 0 ? 'ادامه' : 'شروع'}
+              <Icon name="arrowDown" size={22} stroke={2.6} />
+            </Button>
+            <p className={styles.facts}>{askFacts(qs)}</p>
+            <p className={styles.fine}>بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.</p>
+          </div>
+        </Shore>
+      )}
+      {over && (
+        <Final
+          title={stage === 'done' ? 'رسید. ممنون!' : 'پاسخت را قبلاً گرفته‌ایم.'}
+          body={stage === 'done' ? (survey.outro ?? 'نظرت به دست ما رسید.') : 'ممنون. هر نفر یک بار، تا نظرها از همه باشد.'}
+        />
+      )}
+      {!over && stage !== 'intro' && q && (
+        <div className={`${underwater} ${styles.dive}`} data-first={leaving || undefined}>
+          <Bubbles key={`b-${q.id}`} />
+          <ol className={styles.rope} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
+            {qs.map((x, k) => (
+              <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : k < i ? 'passed' : 'todo'}>
+                <Press onClick={() => (setDir(k > i ? 1 : -1), setError(null), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined}>
+                  <span>{k === i && toFaDigits(k + 1)}</span>
+                </Press>
+              </li>
+            ))}
+          </ol>
 
-      {q && (
-        <div key={q.id} ref={cardRef} tabIndex={-1} className={styles.q} data-dir={dir} aria-live="polite">
-          <h2 className={styles.prompt} id={`q-${q.id}`}>
-            {q.prompt}
-          </h2>
-          {(q.help || !q.required) && <p className={styles.help}>{[q.help, !q.required && !q.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
-          <Question q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} />
-          {error && (
-            <Notice tone="error" role="alert">
-              {error}
-            </Notice>
-          )}
+          <div key={q.id} ref={cardRef} tabIndex={-1} className={styles.q} data-dir={dir} aria-live="polite">
+            <div className={styles.ask}>
+              <h2 className={`display ${styles.prompt}`} id={`q-${q.id}`} data-long={q.prompt.length > 60 || undefined}>
+                {q.prompt}
+              </h2>
+              {(q.help || !q.required) && <p className={styles.help}>{[q.help, !q.required && !q.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
+            </div>
+            <div className={styles.answers}>
+              <AnswerKeys q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} />
+              {error && (
+                <Notice tone="error" role="alert">
+                  {error}
+                </Notice>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.nav}>
+            {i === qs.length - 1 ? (
+              <Button variant="cream" size="big" onClick={() => void send()} disabled={stage === 'sending'}>
+                {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
+              </Button>
+            ) : (
+              <Button variant={!isAnswered(q) && !q.required ? 'ghostLight' : 'cream'} size="big" onClick={() => go(1)}>
+                {!isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'}
+                <Icon name="arrowDown" size={20} stroke={2.6} />
+              </Button>
+            )}
+            {i > 0 && (
+              <Button variant="ghostLight" round aria-label="قبلی" onClick={() => go(-1)}>
+                <Icon name="arrowUp" size={22} stroke={2.4} />
+              </Button>
+            )}
+          </div>
         </div>
       )}
-
-      <div className={styles.nav}>
-        {last ? (
-          <Button onClick={() => void send()} disabled={stage === 'sending'}>
-            {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
-          </Button>
-        ) : (
-          <Button onClick={() => go(1)}>
-            {q && !isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'} <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Button>
-        )}
-        <Button variant="ghost" onClick={() => go(-1)} disabled={i === 0}>
-          قبلی
-        </Button>
-      </div>
     </div>
   )
 }
 
-/** One question's answers, with the site's own toggles and field. Also the staff Composer's preview. */
-export function Question({
-  q,
-  value,
-  onChange,
-  surveySlug,
-}: {
-  q: PublicQuestion
-  value: AnswerValue | undefined
-  onChange: (v: AnswerValue, auto?: boolean, wait?: number) => void
-  surveySlug: string
-}) {
-  const labelled = { 'aria-labelledby': `q-${q.id}` }
-  switch (q.type) {
-    case 'single':
-    case 'mood': {
-      const options = q.type === 'mood' && !q.options.length ? MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })) : q.options
-      const long = options.some((o) => o.label.length > 12)
-      return (
-        <ChipRow grid radio moves {...labelled} className={styles.choices} data-long={long || undefined}>
-          {options.map((o) => (
-            <Chip key={o.value} kind="radio" on={value === o.value} onClick={() => onChange(o.value, true)}>
-              {o.label}
-            </Chip>
-          ))}
-        </ChipRow>
-      )
-    }
-    case 'multiple': {
-      const arr = Array.isArray(value) ? value : []
-      const long = q.options.some((o) => o.label.length > 12)
-      return (
-        <ChipRow grid {...labelled} className={styles.choices} data-long={long || undefined}>
-          {q.options.map((o) => {
-            const on = arr.includes(o.value)
-            return (
-              <Chip key={o.value} kind="check" on={on} onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}>
-                {o.label}
-              </Chip>
-            )
-          })}
-        </ChipRow>
-      )
-    }
-    case 'rating': {
-      const max = q.max ?? 5
-      return (
-        <div>
-          <ChipRow grid radio moves {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
-            {Array.from({ length: max }, (_, k) => k + 1).map((n) => (
-              <Chip key={n} kind="radio" on={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} onClick={() => onChange(n, true)}>
-                {toFaDigits(n)}
-              </Chip>
-            ))}
-          </ChipRow>
-          <p className={styles.ends} aria-hidden="true">
-            <span>خوب نبود</span>
-            <span>عالی بود</span>
-          </p>
-        </div>
-      )
-    }
-    case 'scale': {
-      const min = q.min ?? 0
-      const max = q.max ?? 10
-      return (
-        <div>
-          <ChipRow grid radio moves {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
-            {Array.from({ length: max - min + 1 }, (_, k) => min + k).map((n) => (
-              <Chip key={n} kind="radio" on={value === n} onClick={() => onChange(n, true)}>
-                {toFaDigits(n)}
-              </Chip>
-            ))}
-          </ChipRow>
-          {(q.minLabel || q.maxLabel) && (
-            <p className={styles.ends}>
-              <span>{q.minLabel}</span>
-              <span>{q.maxLabel}</span>
-            </p>
-          )}
-        </div>
-      )
-    }
-    case 'text': {
-      const s = typeof value === 'string' ? value : ''
-      const limit = q.maxLength ?? 600
-      return (
-        <div className={styles.text}>
-          <Textarea aria-labelledby={`q-${q.id}`} className={styles.textarea} maxLength={limit} rows={5} value={s} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
-          <span className={styles.counter}>
-            {toFaDigits(s.length)} / {toFaDigits(limit)}
-          </span>
-        </div>
-      )
-    }
-    case 'voice':
-      return typeof value === 'string' && value ? (
-        <Notice>صدایت ثبت شد و کنار پاسخ‌ها می‌رود.</Notice>
-      ) : (
-        <VoiceRecorder embedded surveySlug={surveySlug} onSubmitted={(id) => onChange(id)} />
-      )
-  }
-}
+const WHALE = '/brand/footer/whale-1000.webp'
 
-function Final({ title, body }: { title: string; body: string }) {
+/** The bottom of the dive: the café's humpback swims in over the thanks. */
+export function Final({ title, body }: { title: string; body: string }) {
   return (
-    <div className={styles.final} data-stage="final" role="status">
-      <span className={styles.tick} aria-hidden="true">
-        <Icon name="check" stroke={2.4} />
-      </span>
-      <h1 className={`display ${styles.title}`}>{title}</h1>
-      <p className={styles.lede}>{body}</p>
-      <div className={styles.finalLinks}>
-        <Button href="/menu">
-          منو
-        </Button>
-        <Button href="/voices" variant="ghost">
-          صداهای آبی
-        </Button>
+    <div className={`${underwater} ${styles.final}`} role="status">
+      <img className={styles.whale} src={WHALE} alt="" width={1000} height={420} decoding="async" />
+      <div className={styles.finalWords}>
+        <h1 className={`display ${styles.title}`}>{title}</h1>
+        <p className={styles.lede}>{body}</p>
+        <div className={styles.finalLinks}>
+          <Button href="/menu" variant="cream" size="big">
+            منو
+          </Button>
+          <Button href="/voices" variant="ghostLight" size="big">
+            صداهای آبی
+          </Button>
+        </div>
       </div>
     </div>
   )

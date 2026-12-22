@@ -16,7 +16,7 @@ import { Icon } from '@/ui/Icon'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import { deleteStoryAction, openStoryAction, saveStoryAction } from './actions'
-import { newKey, type Block, type Run } from './blocks'
+import { newKey, type Block, type Run } from '@/modules/content/deskBlocks'
 import type { Desk, Sheet } from './data'
 import styles from './desk.module.css'
 

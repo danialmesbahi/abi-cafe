@@ -3,7 +3,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { relativeUrl } from '@/lib/media'
 import type { Staff } from '../../session'
 import { toDeskImage, type DeskImage } from '../menu/data'
-import { toBlocks, type Block } from './blocks'
+import { toBlocks, type Block } from '@/modules/content/deskBlocks'
 
 export interface Sheet {
   id: number

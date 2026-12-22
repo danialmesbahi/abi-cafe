@@ -38,7 +38,7 @@ export interface Section {
 }
 
 export const SECTIONS = [
-  { id: 'journal', label: 'مجله', hint: 'نوشته‌ها و بخش‌های مجله', guest: { paths: ['/journal'] }, counter: ['journal'] },
+  { id: 'journal', label: 'مجله', hint: 'نوشته‌ها، دفتر یادبود و نوشته‌های مهمان‌ها', guest: { paths: ['/journal'], api: 'journal', writes: true }, counter: ['journal'] },
   { id: 'menu', label: 'منو', hint: 'منوی QR، سینی و نقشه‌ی طعم', guest: { paths: ['/menu', '/m'] }, counter: ['menu'] },
   { id: 'voices', label: 'صداها', hint: 'شنیدن و گذاشتن صدا', guest: { paths: ['/voices'], api: 'voices', writes: true }, counter: ['voices'] },
   { id: 'surveys', label: 'نظرسنجی‌ها', hint: 'نظر بده و پاسخ‌ها', guest: { paths: ['/surveys', '/s'], api: 'surveys', writes: true }, counter: ['surveys'] },
@@ -66,8 +66,8 @@ export interface Modes {
   counter: Partial<Record<SectionId, CounterMode>>
 }
 
-/** Where the site starts before the panel was ever touched: the journal is not ready yet. */
-export const DEFAULT_MODES: Modes = { guest: { journal: 'off' }, counter: { journal: 'off' } }
+/** Where the site starts before the panel was ever touched: every section on. */
+export const DEFAULT_MODES: Modes = { guest: {}, counter: {} }
 
 export const counterModesFor = (s: Section) => COUNTER_MODES.filter(m => m !== 'readonly' || s.counterReadOnly)
 export const guestModesFor = (s: Section): readonly GuestMode[] => GUEST_MODES.filter((m) => m !== 'readonly' || s.guest?.writes)

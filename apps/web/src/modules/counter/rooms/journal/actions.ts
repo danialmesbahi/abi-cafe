@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { actor, logRoom, say, type Done } from '../server'
-import { toLexical, type Block } from './blocks'
+import { toLexical, type Block } from '@/modules/content/deskBlocks'
 import { getStoryBody } from './data'
 
 export async function openStoryAction(id: number): Promise<Done<{ blocks: Block[] }>> {

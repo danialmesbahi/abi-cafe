@@ -42,17 +42,16 @@ export interface ClubRule {
   line: string
 }
 
-/** The five rules of the club, each in one short sentence with the manager's numbers in it. */
+/** The five rules of the club, each a guest's own question answered in plain spoken Persian (Danial, 2026-12-22), with the manager's numbers in it. */
 export function clubRules(rules: ClubRules, missions: boolean): ClubRule[] {
   const n = formatNumber
-  const w = `${n(rules.windowDays)} روز اخیر`
   const same = rules.keepPercent >= 100
   const line = same ? 'خط لیگت' : `${n(rules.keepPercent)} درصد خط ورود لیگت`
   return [
-    { key: 'earn', title: 'صدف', line: `هر ${n(rules.tomansPerPoint)} تومان خرید، یک صدف. کدت را سر صندوق نشان بده؛ روزی تا ${n(rules.dailyStamps)} مهر.` },
-    { key: 'up', title: 'بالا رفتن', line: `لیگت با صدف‌های ${w} حساب می‌شود؛ هر صدف ${n(rules.windowDays)} روز بعد از مهرش از این حساب بیرون می‌رود. به خط لیگ بعد که برسی${missions ? ' و کارهایش را کرده باشی' : ''}، همان روز بالا می‌روی.` },
-    { key: 'keep', title: 'ماندن', line: `لیگ وسط ماه پایین نمی‌آید. اول هر ماه یکی از این دو کافی است تا بمانی: صدف‌های ${w} به ${line} برسد، یا در ${n(rules.absenceDays)} روز پیش از آن یک مهر خورده باشی.` },
-    { key: 'down', title: 'پایین آمدن', line: `اگر اول ماه هیچ‌کدام نباشد (صدف زیر ${line} و ${n(rules.absenceDays)} روز بی‌مهر)، فقط یک لیگ پایین می‌آیی و با صدف‌های تازه دوباره بالا می‌روی. موج هیچ‌وقت نمی‌افتد.` },
-    { key: 'nahang', title: 'نهنگ', line: `نهنگ خط ندارد: اول هر ماه، ${n(rules.nahangSeats)} کارتی که تا آخر ماه قبل پرصدف‌ترین بوده‌اند (دست‌کم ${n(rules.omghAt)} صدف) سر میز نهنگ می‌نشینند.` },
+    { key: 'earn', title: 'صدف چطور جمع می‌شه؟', line: `با هر ${n(rules.tomansPerPoint)} تومان خرید یه صدف می‌گیری. فقط کافیه سر صندوق کدت رو نشون بدی؛ روزی تا ${n(rules.dailyStamps)} بار.` },
+    { key: 'up', title: 'چطور برم لیگ بالاتر؟', line: `فقط صدف‌های ${n(rules.windowDays)} روز آخرت حساب می‌شه و صدف‌های قدیمی‌تر کم‌کم از حساب بیرون می‌رن. همین که به خط لیگ بعدی برسی${missions ? ' و کارهای اون لیگ رو هم انجام داده باشی' : ''}، همون روز می‌ری بالا.` },
+    { key: 'keep', title: 'لیگم می‌مونه؟', line: `وسط ماه هیچ‌وقت لیگت پایین نمیاد. اول هر ماه یه نگاه می‌کنیم: اگه صدف‌های ${n(rules.windowDays)} روز آخرت به ${line} برسه، یا توی ${n(rules.absenceDays)} روز قبلش حتی یه بار اومده باشی و مهر خورده باشی، سر جات می‌مونی.` },
+    { key: 'down', title: 'کی میفتم پایین؟', line: `فقط وقتی که هم صدفت زیر ${line} باشه و هم ${n(rules.absenceDays)} روز اصلاً نیومده باشی. اون موقع هم فقط یه لیگ میای پایین و با چندتا خرید دوباره برمی‌گردی. موج هیچ‌وقت نمیفته.` },
+    { key: 'nahang', title: 'نهنگ چیه؟', line: `نهنگ خط نداره: اول هر ماه، ${n(rules.nahangSeats)} نفری که ماه قبل از همه پرصدف‌تر بودن (دست‌کم ${n(rules.omghAt)} صدف) سر میز نهنگ می‌شینن.` },
   ]
 }

@@ -430,6 +430,11 @@
   justify-content: space-between;
   gap: var(--s1);
 }
+/* a head with a line under its title: the disc, the words and the × all start at the top */
+.sheetHead[data-lead] {
+  align-items: flex-start;
+  gap: 0.75rem;
+}
 .toastSpot {
   position: fixed;
   z-index: 31;
@@ -479,6 +484,10 @@
 .form {
   display: grid;
   gap: var(--s2);
+}
+/* what went wrong, between the field and its key; no room kept while there is nothing to say */
+.said:empty {
+  display: none;
 }
 .fine {
   margin: 0;

@@ -2,6 +2,7 @@ import * as migration_20261216_230000_v50_locales_parent_index from './20261216_
 import * as migration_20261217_000000_v51_card_finish from './20261217_000000_v51_card_finish';
 import * as migration_20261217_120000_v52_card_keep_line from './20261217_120000_v52_card_keep_line';
 import * as migration_20261222_220000_v53_card_lines from './20261222_220000_v53_card_lines';
+import * as migration_20261222_235500_v54_guest_actions from './20261222_235500_v54_guest_actions';
 import * as migration_20261223_010000_v57_guest_book from './20261223_010000_v57_guest_book';
 import * as migration_20261223_010001_v57a_guests_key from './20261223_010001_v57a_guests_key';
 import * as migration_20261212_160000_v47_task_priority from './20261212_160000_v47_task_priority';
@@ -314,6 +315,7 @@ export const migrations = [
   { up: migration_20261217_000000_v51_card_finish.up, down: migration_20261217_000000_v51_card_finish.down, name: '20261217_000000_v51_card_finish' },
   { up: migration_20261217_120000_v52_card_keep_line.up, down: migration_20261217_120000_v52_card_keep_line.down, name: '20261217_120000_v52_card_keep_line' },
   { up: migration_20261222_220000_v53_card_lines.up, down: migration_20261222_220000_v53_card_lines.down, name: '20261222_220000_v53_card_lines' },
+  { up: migration_20261222_235500_v54_guest_actions.up, down: migration_20261222_235500_v54_guest_actions.down, name: '20261222_235500_v54_guest_actions' },
   { up: migration_20261223_010000_v57_guest_book.up, down: migration_20261223_010000_v57_guest_book.down, name: '20261223_010000_v57_guest_book' },
   { up: migration_20261223_010001_v57a_guests_key.up, down: migration_20261223_010001_v57a_guests_key.down, name: '20261223_010001_v57a_guests_key' },
 ];

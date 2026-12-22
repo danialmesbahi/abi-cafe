@@ -1,7 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { CloseKey } from '@/ui/CloseKey'
 import { Icon, type IconName } from '@/ui/Icon'
 import { Dialog, useDialog, windowLook as pop } from '@/ui/Sheet'
@@ -11,20 +11,25 @@ import { cardClass } from '@/ui/Card'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
+const IconDisc = ({ icon }: { icon: IconName }) => (
+  <span className={s.cardIcon}>
+    <Icon name={icon} size={20} stroke={1.9} />
+  </span>
+)
+const TitleLead = ({ title, lead }: { title: string; lead?: React.ReactNode }) => (
+  <div className={s.cardTitle}>
+    <h2 className={`display ${s.h2}`}>{title}</h2>
+    {lead && <p className={s.cardLead}>{lead}</p>}
+  </div>
+)
+
 /** A white site card: an icon chip, a Lalezar title and one line on what the box is for. */
 export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: IconName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
   return (
     <section id={id} className={`${cardClass('paper', s.card)}${className ? ` ${className}` : ''}`} aria-label={title}>
       <header className={s.cardHead} data-lead={lead ? '' : undefined}>
-        {icon && (
-          <span className={s.cardIcon}>
-            <Icon name={icon} size={20} stroke={1.9} />
-          </span>
-        )}
-        <span className={s.cardTitle}>
-          <h2 className={`display ${s.h2}`}>{title}</h2>
-          {lead && <p className={s.cardLead}>{lead}</p>}
-        </span>
+        {icon && <IconDisc icon={icon} />}
+        <TitleLead title={title} lead={lead} />
         {side}
       </header>
       {children}
@@ -32,17 +37,22 @@ export function Section({ title, lead, icon, side, className, id, children }: { 
   )
 }
 
-/** The site's sheet: the menu's own window (from the bottom on a phone, centred on a desktop). */
-export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open: boolean; title: string; onClose: () => void; noSwipe?: boolean; children: React.ReactNode }) {
+/**
+ * The site's sheet: the menu's own window (from the bottom on a phone, centred on a desktop).
+ * With a `lead` its head reads as a Section's (icon disc, title, one line); `focus` is the field
+ * that takes the keyboard as it opens.
+ */
+export function ProfileSheet({ open, title, lead, icon, focus, onClose, noSwipe, children }: { open: boolean; title: string; lead?: React.ReactNode; icon?: IconName; focus?: RefObject<HTMLElement | null>; onClose: () => void; noSwipe?: boolean; children: React.ReactNode }) {
   // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted focus look
   // from the moment it opens and never rises on hover
-  const dialog = useDialog(open, onClose, { focus: 'dialog' })
+  const dialog = useDialog(open, onClose, { focus: focus ?? 'dialog' })
   return (
     <Dialog {...dialog} className={pop.pop} tabIndex={-1} aria-label={title} data-no-swipe={noSwipe ? '' : undefined}>
       {open && (
         <div className={s.sheet}>
-          <header className={s.sheetHead}>
-            <h2 className={`display ${s.h2}`}>{title}</h2>
+          <header className={s.sheetHead} data-lead={lead ? '' : undefined}>
+            {icon && <IconDisc icon={icon} />}
+            {lead ? <TitleLead title={title} lead={lead} /> : <h2 className={`display ${s.h2}`}>{title}</h2>}
             <CloseKey className={pop.close} onClick={onClose} />
           </header>
           {children}

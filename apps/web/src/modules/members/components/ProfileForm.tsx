@@ -4,13 +4,14 @@ import { useCallback, useRef, useState } from 'react'
 import { NAME_MAX } from '@abi/contracts/games'
 import { CHARACTERS, faceOf, type CharacterSlug, type MemberView } from '@abi/contracts/members'
 import { CharacterFace } from './CharacterFace'
-import { Face } from './ProfileParts'
+import { Face } from '@/ui/Face'
 import { PhotoCrop } from './PhotoCrop'
 import s from './profile.module.css'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
 
 /** Writes the card: name and character always, a new photo or none only when asked. */
 export async function sendProfile(change: { name: string; avatar: string; photo?: Blob | null }): Promise<MemberView> {
@@ -36,21 +37,21 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
   return (
     <div className={s.stackSm}>
       <div className={s.drinks} role="group" aria-label="چهره کارت">
-        <button type="button" className={s.drink} data-own="" aria-pressed={hasPhoto} onClick={() => file.current?.click()}>
+        <Press className={s.drink} data-own="" aria-pressed={hasPhoto} onClick={() => file.current?.click()}>
           {hasPhoto && photoUrl ? (
-            <Face photo={photoUrl} character="" size={52} />
+            <Face name="" photo={photoUrl} size={52} className={s.face} />
           ) : (
             <span className={s.camera} aria-hidden="true">
               <Icon name="camera" size={24} stroke={1.7} />
             </span>
           )}
           <span>{hasPhoto ? 'عکس دیگر' : 'عکس خودم'}</span>
-        </button>
+        </Press>
         {CHARACTERS.map((c) => (
-          <button key={c.slug} type="button" className={s.drink} aria-pressed={!hasPhoto && avatar === c.slug} onClick={() => onAvatar(c.slug)}>
+          <Press key={c.slug} className={s.drink} aria-pressed={!hasPhoto && avatar === c.slug} onClick={() => onAvatar(c.slug)}>
             <CharacterFace slug={c.slug} motion="full" size={64} />
             <span>{c.label}</span>
-          </button>
+          </Press>
         ))}
       </div>
       {hasPhoto && onNoPhoto && (

@@ -8,6 +8,9 @@ import h from './home.module.css'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
+import { NavList, NavRow } from '@/ui/NavList'
+import { LeagueSteps } from './LeagueSteps'
 
 /** What the manager left as the placeholder reward says nothing to a guest: it isn't shown. */
 const PLACEHOLDER_REWARD = 'جایزه'
@@ -252,40 +255,16 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
       <Perks card={card} rank={rank} />
       <LastStamp card={card} />
       {!falls && !fresh && <Down card={card} />}
-      <nav aria-label="بیشتر از کارت" className={h.nav}>
-        <button type="button" onClick={onLeagues}>
-          <span className={h.leaguesThumbs} aria-hidden="true">
-            {RANKS.map((r, i) => (
-              <i key={r.slug} data-at={i === card.standing.tier || undefined} data-past={i < card.standing.tier || undefined} />
-            ))}
-          </span>
-          <span>پنج لیگ آبی</span>
-          <small>خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" onClick={onBook}>
-          <Icon name="bullets" size={18} stroke={1.9} />
-          <span>دفتر کارت</span>
-          <small>مهرها، صداها و بازی‌ها</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" onClick={onSettings}>
-          <Icon name="person" size={18} stroke={1.9} />
-          <span>تنظیمات کارت</span>
-          <small>اسم و چهره، کد کارت، حساب</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" onClick={onSite}>
-          <Icon name="sun" size={18} stroke={1.9} />
-          <span>تنظیمات سایت</span>
-          <small>ظاهر روز و شب، روی همین گوشی</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-      </nav>
-      <button type="button" className={h.signOut} disabled={leaving} onClick={onSignOut}>
+      <NavList label="بیشتر از کارت">
+        <NavRow art={<LeagueSteps at={card.standing.tier} past={card.standing.tier} />} name="پنج لیگ آبی" note="خط هر لیگ، مزیت‌ها و قاعده‌ها" onClick={onLeagues} />
+        <NavRow art={<Icon name="bullets" size={18} stroke={1.9} />} name="دفتر کارت" note="مهرها، صداها و بازی‌ها" onClick={onBook} />
+        <NavRow art={<Icon name="person" size={18} stroke={1.9} />} name="تنظیمات کارت" note="اسم و چهره، کد کارت، حساب" onClick={onSettings} />
+        <NavRow art={<Icon name="sun" size={18} stroke={1.9} />} name="تنظیمات سایت" note="ظاهر روز و شب، روی همین گوشی" onClick={onSite} />
+      </NavList>
+      <Press className={h.signOut} disabled={leaving} onClick={onSignOut}>
         <Icon name="logout" size={18} stroke={1.9} />
         {leaving ? 'در حال خروج…' : 'خروج از حساب'}
-      </button>
+      </Press>
       {!card.perks.any && <p className={h.fine}>مزیت‌ها و هدیه‌های هر لیگ را کافه به‌زودی می‌نویسد.</p>}
     </div>
   )

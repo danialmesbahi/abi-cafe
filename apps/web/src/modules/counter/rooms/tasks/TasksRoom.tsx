@@ -21,7 +21,8 @@ import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { MonthCalendar } from '@/ui/MonthCalendar'
-import { Avatar } from '../../components/Rail'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
@@ -357,24 +358,24 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             }}>
               <summary aria-label={`گزینه‌های «${n.text}»`}>•••</summary>
               <div>
-                {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }} aria-label={`ویرایش «${n.text}»`}>ویرایش</button>}
-                {!archived && <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changePriority(n, isUrgent(n) ? 'normal' : 'urgent') }}>
+                {!archived && <Press onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }} aria-label={`ویرایش «${n.text}»`}>ویرایش</Press>}
+                {!archived && <Press disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changePriority(n, isUrgent(n) ? 'normal' : 'urgent') }}>
                   {isUrgent(n) ? 'برداشتن «فوری»' : 'فوری کن'}
-                </button>}
-                <button type="button" onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</button>
+                </Press>}
+                <Press onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</Press>
                 {archived ? (
-                  <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
+                  <Press disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
                     بازگرداندن
-                  </button>
+                  </Press>
                 ) : (
-                  <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
+                  <Press disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
                     بایگانی
-                  </button>
+                  </Press>
                 )}
                 {canDelete && (
-                  <button type="button" disabled={busy} data-danger onClick={(event) => { closeMenu(event.currentTarget); setRemoving(n) }} aria-label={`حذف کامل «${n.text}»`}>
+                  <Press disabled={busy} data-danger onClick={(event) => { closeMenu(event.currentTarget); setRemoving(n) }} aria-label={`حذف کامل «${n.text}»`}>
                     حذف کامل
-                  </button>
+                  </Press>
                 )}
               </div>
             </details>
@@ -385,7 +386,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           <div className={styles.completionBox}>
             {winner.person && (
               <PersonButton person={winner.person} className={pp.faceKey} label={`پروفایل ${winner.name}`}>
-                <Avatar me={winner.person} size={28} />
+                <Face name={winner.person.name} photo={winner.person.photo} ink={winner.person.ink} size={28} />
               </PersonButton>
             )}
             <div className={styles.completionText}>
@@ -434,7 +435,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             return (
               <li key={p.id} className={styles.whoRow} data-state={state}>
                 <PersonButton person={p} className={styles.whoName}>
-                  <Avatar me={p} size={28} />
+                  <Face name={p.name} photo={p.photo} ink={p.ink} size={28} />
                   <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
                 </PersonButton>
                 <span className={styles.state}>{stateLabel}{late && <small className={styles.lateTag}>با تأخیر</small>}</span>
@@ -493,12 +494,12 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           ['overdue', 'مهلت گذشته', summary.overdue, null],
           ['done', 'انجام‌شده', summary.done, null],
         ] as const).map(([key, label, value, note]) => (
-          <button key={key} type="button" className={styles.stat} data-stat={key} aria-pressed={statusFilter === key}
+          <Press key={key} className={styles.stat} data-stat={key} aria-pressed={statusFilter === key}
             onClick={() => setStatusFilter(statusFilter === key ? 'all' : key)}>
             <span>{label}</span>
             <b>{faNum(value)}</b>
             {note && <small>{note}</small>}
-          </button>
+          </Press>
         ))}
         <div className={styles.stat} data-stat="rate">
           <span>درصد انجام</span>

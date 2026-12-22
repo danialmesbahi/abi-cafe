@@ -5,14 +5,16 @@ import { faNum, toFaDigits } from '@/lib/persian'
 import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
-import { Input, NumberInput, Textarea } from '@/ui/Field'
+import { Field, FieldCount, FieldLabel, Input, NumberInput, Textarea } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'
 import { WeekBars } from './WeekBars'
 import type { Day } from './week'
+import kit from '../rooms.module.css'
 import styles from './signboard.module.css'
 
 /** what a field shows on the café's card beside the list (it lights up while you write in it) */
@@ -121,7 +123,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
   const ig = b.instagram.trim()
 
   return (
-    <div className={styles.room}>
+    <div className={`${kit.night} ${styles.room}`}>
       <aside className={styles.side} aria-label="کارت کافه و ذخیره">
         {/* the café's card, as Google and the maps show it */}
         <section className={styles.card} aria-labelledby="card-name">
@@ -135,9 +137,9 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                 دیدن روی نقشه
               </a>
             ) : (
-              <button type="button" className={styles.mapKey} data-miss="" onClick={() => jump('sb-locate')}>
+              <Press className={styles.mapKey} data-miss="" onClick={() => jump('sb-locate')}>
                 جای کافه روی نقشه نیست
-              </button>
+              </Press>
             )}
           </div>
           <div className={styles.cardBody}>
@@ -227,24 +229,24 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
       <div className={styles.list} onFocus={onFocus} onBlur={onBlur}>
         <Box icon={I.pen} title="نام و تماس" note="روی کارت کافه">
           <div className={styles.two}>
-            <Field label="نام" spot="name">
+            <Field as="label" surface="staff" className={styles.field} label="نام" data-spot="name">
               <Input bare className={styles.in} value={b.name} maxLength={60} onChange={(e) => set('name', e.target.value)} />
             </Field>
-            <Field label="نام لاتین" spot="name">
+            <Field as="label" surface="staff" className={styles.field} label="نام لاتین" data-spot="name">
               <Input bare className={styles.in} dir="ltr" value={b.latinName} maxLength={60} onChange={(e) => set('latinName', e.target.value)} />
             </Field>
           </div>
-          <Field label="معرفی یک‌جمله‌ای" spot="desc" count={[b.description.length, 300]} hint="همین جمله را گوگل و دستیارهای هوش مصنوعی درباره آبی می‌گویند.">
+          <Field as="label" surface="staff" className={styles.field} label="معرفی یک‌جمله‌ای" data-spot="desc" count={[b.description.length, 300]} hint="همین جمله را گوگل و دستیارهای هوش مصنوعی درباره آبی می‌گویند.">
             <Textarea bare id="sb-desc" className={styles.in} rows={2} value={b.description} maxLength={300} onChange={(e) => set('description', e.target.value)} placeholder="مثلاً: کافه‌ای هنری در بوشهر، با …" />
           </Field>
           <div className={styles.two}>
-            <Field label="اینستاگرام" spot="insta">
+            <Field as="label" surface="staff" className={styles.field} label="اینستاگرام" data-spot="insta">
               <span className={styles.prefixed}>
                 <span aria-hidden="true">@</span>
                 <Input bare className={styles.in} dir="ltr" value={b.instagram} maxLength={40} onChange={(e) => set('instagram', e.target.value.replace(/^@/, ''))} />
               </span>
             </Field>
-            <Field label="تلفن" spot="phone" hint="روی سایت دکمه «زنگ بزن» می‌شود.">
+            <Field as="label" surface="staff" className={styles.field} label="تلفن" data-spot="phone" hint="روی سایت دکمه «زنگ بزن» می‌شود.">
               <Input bare id="sb-phone" className={styles.in} dir="ltr" inputMode="tel" value={b.phone} maxLength={30} onChange={(e) => set('phone', e.target.value)} placeholder="077…" />
             </Field>
           </div>
@@ -261,14 +263,14 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
         </Box>
 
         <Box icon={I.pin} title="نشانی و نقشه" note="روی کارت کافه">
-          <Field label="نشانی کامل" spot="address" count={[b.address.length, 300]}>
+          <Field as="label" surface="staff" className={styles.field} label="نشانی کامل" data-spot="address" count={[b.address.length, 300]}>
             <Textarea bare id="sb-address" className={styles.in} rows={2} value={b.address} maxLength={300} onChange={(e) => set('address', e.target.value)} />
           </Field>
           <div className={styles.two}>
-            <Field label="شهر" spot="address">
+            <Field as="label" surface="staff" className={styles.field} label="شهر" data-spot="address">
               <Input bare className={styles.in} value={b.city} maxLength={40} onChange={(e) => set('city', e.target.value)} />
             </Field>
-            <Field label="پیوند نقشه (نشان، بلد یا گوگل)" spot="map">
+            <Field as="label" surface="staff" className={styles.field} label="پیوند نقشه (نشان، بلد یا گوگل)" data-spot="map">
               <Input bare className={styles.in} dir="ltr" value={b.mapUrl} onChange={(e) => set('mapUrl', e.target.value)} placeholder="https://" />
             </Field>
           </div>
@@ -297,14 +299,14 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
         </Box>
 
         <Box icon={I.quote} title="درباره آبی" note="صفحه «درباره آبی»">
-          <Field label="داستان کافه" count={[b.aboutStory.length, 1500]} hint="فقط واقعیت بنویس؛ همین را دستیارهای هوش مصنوعی نقل می‌کنند. بندها را با یک خط خالی جدا کن.">
+          <Field as="label" surface="staff" className={styles.field} label="داستان کافه" count={[b.aboutStory.length, 1500]} hint="فقط واقعیت بنویس؛ همین را دستیارهای هوش مصنوعی نقل می‌کنند. بندها را با یک خط خالی جدا کن.">
             <Textarea bare className={styles.in} rows={6} value={b.aboutStory} maxLength={1500} onChange={(e) => set('aboutStory', e.target.value)} placeholder="از کی، چه کسانی، چه چیزی آبی را آبی می‌کند." />
           </Field>
 
           <div className={styles.group}>
             <div className={styles.groupHead}>
-              <span className={styles.label}>پرسش‌های پرتکرار</span>
-              <span className={styles.count}>{`${faNum(b.faq.length)} از ۱۲`}</span>
+              <FieldLabel surface="staff">پرسش‌های پرتکرار</FieldLabel>
+              <FieldCount surface="staff">{`${faNum(b.faq.length)} از ۱۲`}</FieldCount>
             </div>
             {b.faq.length > 0 && (
               <ol className={styles.qas}>
@@ -334,8 +336,8 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
 
           <div className={styles.group}>
             <div className={styles.groupHead}>
-              <span className={styles.label}>صفحه کافه در جاهای دیگر</span>
-              <span className={styles.count}>{`${faNum(b.profiles.length)} از ۸`}</span>
+              <FieldLabel surface="staff">صفحه کافه در جاهای دیگر</FieldLabel>
+              <FieldCount surface="staff">{`${faNum(b.profiles.length)} از ۸`}</FieldCount>
             </div>
             {b.profiles.map((u, i) => (
               <div key={i} className={styles.linkRow}>
@@ -363,10 +365,10 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
 
         <Box icon={I.menu} title="منوی مهمان‌ها" note="صفحه منو">
           <Toggle on={b.showPrices} onChange={() => set('showPrices', !b.showPrices)} label="نمایش قیمت‌ها" hint={b.showPrices ? 'قیمت‌ها روی منو دیده می‌شوند' : 'منو بدون قیمت دیده می‌شود'} />
-          <Field label="یادداشت واحد قیمت" count={[b.priceUnitNote.length, 80]}>
+          <Field as="label" surface="staff" className={styles.field} label="یادداشت واحد قیمت" count={[b.priceUnitNote.length, 80]}>
             <Input bare className={styles.in} value={b.priceUnitNote} maxLength={80} onChange={(e) => set('priceUnitNote', e.target.value)} />
           </Field>
-          <Field
+          <Field as="label" surface="staff" className={styles.field}
             label="مالیات بر ارزش افزوده (درصد)"
             hint={
               b.taxPercent > 0
@@ -382,7 +384,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
               onValue={(n) => set('taxPercent', n ?? 0)}
             />
           </Field>
-          <Field label="یادداشت پایین منو" count={[b.offMenuNote.length, 600]} hint="ته منو، روی برگه‌ای با عنوان «خارج از منو» می‌آید.">
+          <Field as="label" surface="staff" className={styles.field} label="یادداشت پایین منو" count={[b.offMenuNote.length, 600]} hint="ته منو، روی برگه‌ای با عنوان «خارج از منو» می‌آید.">
             <Textarea bare className={styles.in} rows={3} value={b.offMenuNote} maxLength={600} onChange={(e) => set('offMenuNote', e.target.value)} placeholder="مثلاً: نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
           </Field>
         </Box>
@@ -408,27 +410,13 @@ function Box({ icon, title, note, children }: { icon: ReactNode; title: string; 
   )
 }
 
-/** a labelled field; `spot` is the line of the card it lights up, `count` its length and limit */
-function Field({ label, spot, count, hint, children }: { label: string; spot?: Spot; count?: [number, number]; hint?: string; children: ReactNode }) {
-  return (
-    <label className={styles.field} data-spot={spot}>
-      <span className={styles.labelRow}>
-        <span className={styles.label}>{label}</span>
-        {count && count[0] > count[1] * 0.6 && <span className={styles.count}>{`${faNum(count[0])} از ${faNum(count[1])}`}</span>}
-      </span>
-      {children}
-      {hint && <span className={styles.hint}>{hint}</span>}
-    </label>
-  )
-}
-
 /** a line of the card: a fact, or (saffron) a missing one that takes you to its field */
 function CardLine({ icon, lit, miss, ltr, onClick, children }: { icon: ReactNode; lit?: boolean; miss?: boolean; ltr?: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" className={styles.line} data-lit={lit || undefined} data-miss={miss || undefined} onClick={onClick}>
+    <Press className={styles.line} data-lit={lit || undefined} data-miss={miss || undefined} onClick={onClick}>
       {icon}
       <span dir={ltr ? 'ltr' : undefined}>{children}</span>
-    </button>
+    </Press>
   )
 }
 

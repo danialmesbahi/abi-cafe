@@ -7,6 +7,7 @@ import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input } from '@/ui/Field'
+import { Press } from '@/ui/Press'
 import { HallView } from './HallView'
 import styles from './games.module.css'
 
@@ -205,10 +206,10 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
           <legend className={styles.nameLabel}>کدام نوشیدنی‌ای؟</legend>
           <div className={styles.drinkGrid}>
             {AVATARS.map((a) => (
-              <button key={a.slug} type="button" className={styles.drink} aria-pressed={avatar === a.slug} onClick={() => setAvatar(a.slug)}>
+              <Press key={a.slug} className={styles.drink} aria-pressed={avatar === a.slug} onClick={() => setAvatar(a.slug)}>
                 <img src={avatarSrc(a.slug)} alt="" width={64} height={64} />
                 <span>{a.label}</span>
-              </button>
+              </Press>
             ))}
           </div>
         </fieldset>

@@ -8,6 +8,9 @@ import { formatNumber, toFaDigits } from '@/lib/persian'
 import { Button } from '@/ui/Button'
 import { Field, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
+import { NavList, NavRow } from '@/ui/NavList'
+import { LeagueSteps } from './LeagueSteps'
 import type { ClubView, MemberCard } from '../card'
 import { CardFront } from './CardFront'
 import { Leagues } from './Leagues'
@@ -17,7 +20,6 @@ import { ProfileHome } from './ProfileHome'
 import { ProfileSheet } from './ProfileParts'
 import { SiteSettings } from './SiteSettings'
 import type { Openable } from './openable'
-import h from './home.module.css'
 import s from './profile.module.css'
 
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
@@ -109,24 +111,10 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
             </li>
           </ul>
         )}
-        <nav className={h.nav} aria-label="بدون کارت هم">
-          <button type="button" onClick={() => setSheet('leagues')}>
-            <span className={h.leaguesThumbs} aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <i key={i} data-at={i === 0 || undefined} />
-              ))}
-            </span>
-            <span>پنج لیگ آبی</span>
-            <small>خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
-            <span aria-hidden="true">‹</span>
-          </button>
-          <button type="button" onClick={() => setSheet('site')}>
-            <Icon name="sun" size={18} stroke={1.9} />
-            <span>تنظیمات سایت</span>
-            <small>ظاهر روز و شب، روی همین گوشی</small>
-            <span aria-hidden="true">‹</span>
-          </button>
-        </nav>
+        <NavList label="بدون کارت هم">
+          <NavRow art={<LeagueSteps at={0} />} name="پنج لیگ آبی" note="خط هر لیگ، مزیت‌ها و قاعده‌ها" onClick={() => setSheet('leagues')} />
+          <NavRow art={<Icon name="sun" size={18} stroke={1.9} />} name="تنظیمات سایت" note="ظاهر روز و شب، روی همین گوشی" onClick={() => setSheet('site')} />
+        </NavList>
       </aside>
       <ProfileSheet open={sheet === 'leagues'} title="پنج لیگ آبی" onClose={() => setSheet(null)}>
         <Leagues rules={club.rules} perks={club.perks} missions={club.missions} />
@@ -293,9 +281,9 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
       lead={
         <>
           کد {toFaDigits(OTP_LENGTH)} رقمی به <span className="num" dir="ltr">{toFaDigits(maskMobile(mobile ?? ''))}</span> پیامک شد.{' '}
-          <button className={`link-ink ${s.inlineKey}`} type="button" onClick={() => (setStep('phone'), setError(null))}>
+          <Press className={`link-ink ${s.inlineKey}`} onClick={() => (setStep('phone'), setError(null))}>
             شماره را عوض کن
-          </button>
+          </Press>
         </>
       }
       club={club}

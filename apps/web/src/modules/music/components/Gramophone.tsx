@@ -20,6 +20,7 @@ import { Button } from '@/ui/Button'
 import { useDialog } from '@/ui/Sheet'
 import { Slider } from '@/ui/Field'
 import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import type { RecordVM } from '../queries'
 import { Bars } from './Bars'
 import styles from './gramophone.module.css'
@@ -674,7 +675,7 @@ const Crate = memo(function Crate({
             const side = i < at ? 'before' : i >= at + n ? 'after' : undefined
             return (
               <li key={rec.id} data-side={side} style={{ '--label': TONE[rec.tone].label, '--i': i } as React.CSSProperties}>
-                <button
+                <Press
                   onFocus={() => (i < at ? go(i) : i >= at + n ? go(i - n + 1) : undefined)}
                   type="button"
                   data-record={rec.id}
@@ -695,7 +696,7 @@ const Crate = memo(function Crate({
                   </span>
                   <span className={styles.sleeveTitle}>{rec.title}</span>
                   <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
-                </button>
+                </Press>
               </li>
             )
           })}
@@ -738,7 +739,7 @@ const Crate = memo(function Crate({
               const on = rec.id === placed
               return (
                 <li key={rec.id} style={{ '--label': TONE[rec.tone].label } as React.CSSProperties}>
-                  <button type="button" className={styles.sleeve} data-on={on || undefined} aria-pressed={on && playing} onClick={() => pickFromSheet(rec)}>
+                  <Press className={styles.sleeve} data-on={on || undefined} aria-pressed={on && playing} onClick={() => pickFromSheet(rec)}>
                     <span className={styles.sleeveArt}>
                       <span className={styles.peek} aria-hidden="true" />
                       <span className={styles.cover}>
@@ -750,7 +751,7 @@ const Crate = memo(function Crate({
                       </span>
                     <span className={styles.sleeveTitle}>{rec.title}</span>
                     <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
-                  </button>
+                  </Press>
                 </li>
               )
             })}

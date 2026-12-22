@@ -17,7 +17,8 @@ import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Kicker } from '@/ui/Kicker'
-import { Dropdown } from '../menu/Dropdown'
+import { Press } from '@/ui/Press'
+import { Dropdown } from '@/ui/Dropdown'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction } from './actions'
 import type { DraftQuestion, NoteSurvey, QType } from './data'
@@ -247,7 +248,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
       <div className={styles.body}>
         {/* ─────────── the outline */}
         <nav className={styles.outline} aria-label="بخش‌های نظرسنجی">
-          <button type="button" className={styles.part} aria-current={pane === 'about' || undefined} data-bad={(tried && problems.has('title')) || undefined} onClick={() => open('about')}>
+          <Press className={styles.part} aria-current={pane === 'about' || undefined} data-bad={(tried && problems.has('title')) || undefined} onClick={() => open('about')}>
             <span className={styles.glyph} aria-hidden="true">
               ✉
             </span>
@@ -255,7 +256,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
               <b>شروع</b>
               <small>{w.title.trim() || 'عنوان و جمله آغاز'}</small>
             </span>
-          </button>
+          </Press>
 
           <p className={styles.groupName}>
             پرسش‌ها <small>{faNum(w.questions.length)} از ۲۰</small>
@@ -267,7 +268,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 const got = answeredOf(x)
                 return (
                   <li key={x.k}>
-                    <button type="button" className={styles.part} aria-current={pane === x.k || undefined} data-bad={bad || undefined} onClick={() => open(x.k)}>
+                    <Press className={styles.part} aria-current={pane === x.k || undefined} data-bad={bad || undefined} onClick={() => open(x.k)}>
                       <span className={styles.glyph} aria-hidden="true">
                         {TYPE[x.type].glyph}
                       </span>
@@ -281,7 +282,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                           {got > 0 && ` • ${faNum(got)} جواب`}
                         </small>
                       </span>
-                    </button>
+                    </Press>
                   </li>
                 )
               })}
@@ -292,13 +293,13 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
             </Empty>
           )}
           {w.questions.length < 20 && (
-            <button type="button" className={styles.addKey} aria-current={pane === 'add' || undefined} onClick={() => open('add')}>
+            <Press className={styles.addKey} aria-current={pane === 'add' || undefined} onClick={() => open('add')}>
               <span aria-hidden="true">+</span> پرسش تازه
-            </button>
+            </Press>
           )}
 
           <p className={styles.groupName}>پایان</p>
-          <button type="button" className={styles.part} aria-current={pane === 'end' || undefined} onClick={() => open('end')}>
+          <Press className={styles.part} aria-current={pane === 'end' || undefined} onClick={() => open('end')}>
             <span className={styles.glyph} aria-hidden="true">
               ✓
             </span>
@@ -309,7 +310,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 {w.oncePerVisitor && ' • هر نفر یک بار'}
               </small>
             </span>
-          </button>
+          </Press>
         </nav>
 
         {/* ─────────── the part in hand */}
@@ -349,7 +350,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
               {w.questions.length < 20 ? (
                 <div className={styles.types}>
                   {TYPES.map((t) => (
-                    <button key={t.v} type="button" className={styles.type} onClick={() => add(t.v)}>
+                    <Press key={t.v} className={styles.type} onClick={() => add(t.v)}>
                       <span className={styles.glyph} aria-hidden="true">
                         {t.glyph}
                       </span>
@@ -357,7 +358,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                         <b>{t.label}</b>
                         <small>{t.hint}</small>
                       </span>
-                    </button>
+                    </Press>
                   ))}
                 </div>
               ) : (

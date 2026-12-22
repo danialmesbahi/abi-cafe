@@ -6,9 +6,9 @@ import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input, SearchField } from '@/ui/Field'
-import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -92,13 +92,10 @@ export function Browse({
         در نوارها بگرد
       </h2>
 
-      <SearchField as="label" className={styles.search}>
+      <SearchField as="label" className={styles.search} onClear={finding.q ? () => setFinding({ ...finding, q: '' }) : undefined}>
         <Icon name="search" size={20} stroke={2.2} />
         <span className="sr-only">جستجو در نوارها</span>
         <Input bare type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
-        {finding.q && (
-          <CloseKey variant="bare" small label="پاک کردن جستجو" className={styles.clear} onClick={() => setFinding({ ...finding, q: '' })} />
-        )}
       </SearchField>
 
       <ChipRow label="دسته‌ها" wrap className={styles.chips}>
@@ -117,9 +114,9 @@ export function Browse({
         {sortable && (
           <div className={styles.sort} role="group" aria-label="ترتیب">
             {(Object.keys(SORT_NAMES) as Sort[]).map((o) => (
-              <button key={o} type="button" aria-pressed={finding.sort === o} onClick={() => setFinding({ ...finding, sort: o })}>
+              <Press key={o} aria-pressed={finding.sort === o} onClick={() => setFinding({ ...finding, sort: o })}>
                 {SORT_NAMES[o]}
-              </button>
+              </Press>
             ))}
           </div>
         )}
@@ -140,8 +137,7 @@ export function Browse({
               const was = heard.has(v.id)
               return (
                 <li key={v.id} className={styles.item} data-voice={v.id}>
-                  <button
-                    type="button"
+                  <Press
                     className={styles.row}
                     data-on={on || undefined}
                     aria-pressed={on && playing}
@@ -149,13 +145,13 @@ export function Browse({
                     aria-label={`پخش نوار «${titleOf(v)}» از ${nameOf(v)}، ${MOOD_LABELS[v.mood]}${v.plays + (bumped[v.id] ?? 0) > 0 ? `، ${toFaDigits(v.plays + (bumped[v.id] ?? 0))} بار شنیده شده` : ''}${was ? '، شنیده‌ای' : marks ? '، هنوز نشنیده‌ای' : ''}`}
                   >
                     <RowFace voice={v} plays={v.plays + (bumped[v.id] ?? 0)} on={on} playing={on && playing} heard={was} marks={marks} />
-                  </button>
+                  </Press>
                   {v.photo && (
-                    <button type="button" className={styles.coverKey} onClick={() => onPhoto(v)} aria-label={`دیدن عکس «${titleOf(v)}» در اندازه بزرگ`}>
+                    <Press className={styles.coverKey} onClick={() => onPhoto(v)} aria-label={`دیدن عکس «${titleOf(v)}» در اندازه بزرگ`}>
                       <span className={styles.zoom} aria-hidden="true">
                         <Icon name="expand" size={12} stroke={2.4} />
                       </span>
-                    </button>
+                    </Press>
                   )}
                 </li>
               )

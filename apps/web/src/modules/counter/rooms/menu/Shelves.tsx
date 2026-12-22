@@ -9,6 +9,7 @@ import { faNum } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { MoveKeys } from '@/ui/MoveKeys'
+import { Press } from '@/ui/Press'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
 import type { DeskItem, DeskShelf } from './data'
@@ -113,11 +114,11 @@ export function ShelvesView({
       {shelves.map((s) => {
         const n = items.filter((i) => i.choices.includes(s.id)).length
         return (
-          <button key={s.id} type="button" className={R.jarCard} aria-current={(editing?.id === s.id && !isNew) || undefined} onClick={() => pick(s.id)}>
+          <Press key={s.id} className={R.jarCard} aria-current={(editing?.id === s.id && !isNew) || undefined} onClick={() => pick(s.id)}>
             <b>{s.name}</b>
             <span>{s.options.map((o) => o.label).join('، ')}</span>
             <small>{n ? `در ${faNum(n)} نوشیدنی` : 'هنوز روی هیچ نوشیدنی نیست'}</small>
-          </button>
+          </Press>
         )
       })}
     </section>
@@ -189,9 +190,9 @@ export function ShelvesView({
           {users.length ? (
             <div className={R.jarUsers}>
               {users.map((i) => (
-                <button key={i.id} type="button" onClick={() => onOpen(i)}>
+                <Press key={i.id} onClick={() => onOpen(i)}>
                   {i.title}
-                </button>
+                </Press>
               ))}
             </div>
           ) : (

@@ -9,7 +9,7 @@ import type { AttendanceQueue as QueueState } from '@/modules/shifts/attendance/
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Button } from '@/ui/Button'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'

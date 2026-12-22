@@ -6,6 +6,7 @@ import { Input } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Chip } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import { faShort, shiftEnd, toClock, toMin } from './hours'
 import { DAY_FA, WEEK, type Day, type Shift } from './week'
 import styles from './signboard.module.css'
@@ -128,9 +129,9 @@ export function WeekBars({ week, onChange, editing, setEditing }: { week: Week; 
                       {(['opens', 'text', 'closes'] as const).map((end) => {
                         if (end === 'text')
                           return (
-                            <button key={end} type="button" className={styles.segText} aria-expanded={editing === d} onClick={() => setEditing(editing === d ? null : d)} aria-label={`${DAY_FA[d]} ${toFaDigits(s.opens)} تا ${toFaDigits(s.closes)}: نوشتن دقیق ساعت`}>
+                            <Press key={end} className={styles.segText} aria-expanded={editing === d} onClick={() => setEditing(editing === d ? null : d)} aria-label={`${DAY_FA[d]} ${toFaDigits(s.opens)} تا ${toFaDigits(s.closes)}: نوشتن دقیق ساعت`}>
                               {faShort(s.opens)} تا {faShort(s.closes)}
-                            </button>
+                            </Press>
                           )
                         const { min: lo, max: hi } = bounds(shifts, k, end)
                         const now = end === 'closes' ? Math.min(shiftEnd(s), END) : toMin(s.opens)

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { Absence, Shift } from '@/modules/shifts/contract'
 import { CloseKey } from '@/ui/CloseKey'
 import { Icon, type IconName } from '@/ui/Icon'
+import { Press } from '@/ui/Press'
 import { describeCalendarEntry, type CalendarEntry } from './calendarLayout'
 import type { Draft } from './timelineLogic'
 import s from './planner.module.css'
@@ -247,7 +248,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
   }, [grouped, displayedKey])
 
   function action(icon: keyof typeof icons, label: string, run: () => void) {
-    return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icons[icon]} size={21.5} stroke={1.6} />{label}</button>
+    return <Press data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icons[icon]} size={21.5} stroke={1.6} />{label}</Press>
   }
   const detail = selected && describeCalendarEntry(selected, day)
   const absence = detail?.absence
@@ -259,9 +260,9 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
         <CloseKey variant="bare" className={s.barClose} data-bar-close label="بستن جزئیات بازه" onClick={dismiss} />
       </header>
       {selected && detail ? <>
-        {grouped && <button type="button" className={s.barBack} data-bar-back onClick={() => setSelectedKey(null)}>
+        {grouped && <Press className={s.barBack} data-bar-back onClick={() => setSelectedKey(null)}>
           <Icon name={icons.back} size={21.5} stroke={1.6} />همه بازه‌ها
-        </button>}
+        </Press>}
         <div className={s.barEntry} data-away={!!absence || undefined}>
           <div className={s.barTime}><span>{detail.type}</span><strong>{detail.time}</strong></div>
           {detail.continuesFrom && <p>{detail.continuesFrom}</p>}
@@ -281,7 +282,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
       </> : <ul className={s.barChoices} aria-label="بازه‌های هم‌پوشان" role="list">
         {entries.map(entry => {
           const description = describeCalendarEntry(entry, day)
-          return <li key={entry.key}><button type="button" data-bar-choice={entry.key} onClick={() => {
+          return <li key={entry.key}><Press data-bar-choice={entry.key} onClick={() => {
             returnTo.current = entry.key
             setSelectedKey(entry.key)
           }}>
@@ -291,7 +292,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
             {(description.continuesFrom || description.continuesUntil) && <small>
               {[description.continuesFrom, description.continuesUntil].filter(Boolean).join('، ')}
             </small>}
-          </button></li>
+          </Press></li>
         })}
       </ul>}
     </div>

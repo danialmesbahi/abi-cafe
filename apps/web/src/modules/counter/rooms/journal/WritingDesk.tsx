@@ -10,6 +10,9 @@ import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
+import { ToolGap, ToolKey, Toolbar } from '@/ui/Toolbar'
+import { Icon } from '@/ui/Icon'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import { deleteStoryAction, openStoryAction, saveStoryAction } from './actions'
@@ -143,7 +146,7 @@ export function WritingDesk({ desk }: { desk: Desk }) {
 
   const card = (s: Sheet, n: number) => (
     <li key={s.id} style={{ '--tilt': `${[-1.2, 0.8, -0.5, 1.4][n % 4]}deg` } as React.CSSProperties}>
-      <button type="button" className={styles.sheetCard} onClick={() => setOpen(s)}>
+      <Press className={styles.sheetCard} onClick={() => setOpen(s)}>
         {s.cover && <img src={s.cover.thumb} alt="" className={styles.sheetCover} />}
         <span className={styles.sheetTitle}>{s.title}</span>
         {s.excerpt && <span className={styles.sheetExcerpt}>{s.excerpt}</span>}
@@ -152,7 +155,7 @@ export function WritingDesk({ desk }: { desk: Desk }) {
           {s.readingTime ? ` • ${faNum(s.readingTime)} دقیقه خواندن` : ''}
         </span>
         {s.status === 'published' && <span className={styles.pubStamp}>{s.hasDraft ? 'تغییر منتظر' : 'منتشر شده'}</span>}
-      </button>
+      </Press>
     </li>
   )
 
@@ -165,10 +168,10 @@ export function WritingDesk({ desk }: { desk: Desk }) {
         </div>
         <ul className={styles.pile}>
           <li>
-            <button type="button" className={`${styles.sheetCard} ${styles.newSheet}`} onClick={() => setOpen('new')}>
+            <Press className={`${styles.sheetCard} ${styles.newSheet}`} onClick={() => setOpen('new')}>
               <span aria-hidden="true">+</span>
               برگ تازه
-            </button>
+            </Press>
           </li>
           {onDesk.map(card)}
         </ul>
@@ -296,9 +299,9 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           {dirty && ' • تغییر نگه‌داشته‌نشده'}
         </span>
         <span className={styles.barGrow} />
-        <button type="button" className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>
+        <Press className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>
           جزئیات
-        </button>
+        </Press>
         <Button surface="staff" variant="ghost" style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
           نگه دار
         </Button>
@@ -308,24 +311,22 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
       </header>
 
       {/* the formatting strip: acts on the line you are writing */}
-      <div className={styles.tools} role="toolbar" aria-label="ابزار نوشتن" onMouseDown={(e) => e.preventDefault()}>
+      <Toolbar label="ابزار نوشتن" keepFocus className={styles.tools}>
         {isText(focused) ? (
           <>
             {TEXT_KINDS.map((k) => (
-              <button key={k.v} type="button" className={styles.tool} aria-pressed={focused.kind === k.v} onClick={() => mutate((list) => list.map((b) => (b.key === focused.key && isText(b) ? { ...b, kind: k.v } : b)))}>
+              <ToolKey key={k.v} on={focused.kind === k.v} onClick={() => mutate((list) => list.map((b) => (b.key === focused.key && isText(b) ? { ...b, kind: k.v } : b)))}>
                 {k.label}
-              </button>
+              </ToolKey>
             ))}
-            <span className={styles.sep} />
-            <button type="button" className={styles.tool} onClick={() => (document.execCommand('bold'), touch())} aria-label="پررنگ">
+            <ToolGap />
+            <ToolKey label="پررنگ" onClick={() => (document.execCommand('bold'), touch())}>
               <b>ب</b>
-            </button>
-            <button type="button" className={styles.tool} onClick={() => (document.execCommand('italic'), touch())} aria-label="کج">
+            </ToolKey>
+            <ToolKey label="کج" onClick={() => (document.execCommand('italic'), touch())}>
               <i>ک</i>
-            </button>
-            <button
-              type="button"
-              className={styles.tool}
+            </ToolKey>
+            <ToolKey
               onClick={() => {
                 const url = prompt('نشانی پیوند (با https:// شروع شود):', 'https://')
                 if (url && /^(https?:\/\/|mailto:|\/)/.test(url)) document.execCommand('createLink', false, url)
@@ -334,24 +335,24 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
               }}
             >
               پیوند
-            </button>
+            </ToolKey>
           </>
         ) : (
           <span className={styles.toolHint}>{focused ? 'این بخش را با دکمه‌های خودش ویرایش کن.' : 'روی یک خط بزن تا ابزارها بیایند.'}</span>
         )}
         {focused && (
           <>
-            <span className={styles.sep} />
-            <button type="button" className={styles.tool} disabled={idx <= 0} onClick={() => mutate((l) => (([l[idx - 1], l[idx]] = [l[idx]!, l[idx - 1]!]), [...l]))} aria-label="بالاتر">
-              ↑
-            </button>
-            <button type="button" className={styles.tool} disabled={idx >= (blocks?.length ?? 0) - 1} onClick={() => mutate((l) => (([l[idx + 1], l[idx]] = [l[idx]!, l[idx + 1]!]), [...l]))} aria-label="پایین‌تر">
-              ↓
-            </button>
-            <CloseKey variant="bare" small label="حذف این بخش" className={styles.tool} onClick={() => (mutate((l) => l.filter((b) => b.key !== focused.key)), setFocus(null))} />
+            <ToolGap />
+            <ToolKey label="بالاتر" disabled={idx <= 0} onClick={() => mutate((l) => (([l[idx - 1], l[idx]] = [l[idx]!, l[idx - 1]!]), [...l]))}>
+              <Icon name="chevronUp" size={18} stroke={2.4} />
+            </ToolKey>
+            <ToolKey label="پایین‌تر" disabled={idx >= (blocks?.length ?? 0) - 1} onClick={() => mutate((l) => (([l[idx + 1], l[idx]] = [l[idx]!, l[idx + 1]!]), [...l]))}>
+              <Icon name="chevronDown" size={18} stroke={2.4} />
+            </ToolKey>
+            <CloseKey variant="bare" small label="حذف این بخش" onClick={() => (mutate((l) => l.filter((b) => b.key !== focused.key)), setFocus(null))} />
           </>
         )}
-      </div>
+      </Toolbar>
 
       <div className={styles.workArea}>
         <article className={styles.paper}>
@@ -488,16 +489,16 @@ function InsertMenu({ onPick, small }: { onPick: (k: Block['kind']) => void; sma
   const [open, setOpen] = useState(false)
   return (
     <span className={styles.insert} data-small={small || undefined}>
-      <button type="button" className={styles.insertBtn} aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label="افزودن بخش">
+      <Press className={styles.insertBtn} aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label="افزودن بخش">
         +{!small && ' ادامه'}
-      </button>
+      </Press>
       {open && (
         <span className={styles.insertMenu} role="menu">
           {INSERTS.map((i) => (
-            <button key={i.kind} type="button" role="menuitem" onClick={() => (setOpen(false), onPick(i.kind))}>
+            <Press key={i.kind} role="menuitem" onClick={() => (setOpen(false), onPick(i.kind))}>
               <span aria-hidden="true">{i.glyph}</span>
               {i.label}
-            </button>
+            </Press>
           ))}
         </span>
       )}

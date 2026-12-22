@@ -14,6 +14,7 @@ import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { markNoteAction } from '../rooms/tasks/actions'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
@@ -402,14 +403,13 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
           {raceState === 'open' && open && <p className={styles.raceHint}>اگر انجامش دادی، ثبت کن تا همکارها باخبر شوند.</p>}
         </div>
         {!settledRace && (
-          <button
-            type="button" className={styles.action} data-tone={done ? 'quiet' : undefined}
+          <Press className={styles.action} data-tone={done ? 'quiet' : undefined}
             data-task-action={done ? undefined : key} onClick={onAction}
             aria-disabled={busy || unavailable || undefined} aria-busy={busy || unavailable || undefined}
             aria-label={`${action} «${item.text}»`} data-short={short}
           >
             <span className={styles.long}>{action}</span>
-          </button>
+          </Press>
         )}
       </article>
     </li>

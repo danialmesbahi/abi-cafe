@@ -6,8 +6,9 @@ import { overlaps, tehranMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { ShiftSheet } from './ShiftSheet'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import { CalendarRow, type CalendarAdjustment } from './CalendarRow'
 import { CalendarBarActions, revealCalendarBar } from './CalendarBarActions'
 import { calendarDay, describeCalendarEntry, type CalendarEntry } from './calendarLayout'
@@ -264,11 +265,11 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
               <div className={s.headers}>
                 <div className={s.corner}>
                   <span className={s.cornerLabel} aria-hidden="true">همکار</span>
-                  {!!people.length && <button type="button" className={s.jumpTrigger} aria-haspopup="dialog"
+                  {!!people.length && <Press className={s.jumpTrigger} aria-haspopup="dialog"
                     aria-expanded={jumpOpen} onClick={() => {
                       closeBar()
                       setJumpOpen(true)
-                    }}>رفتن به ساعت</button>}
+                    }}>رفتن به ساعت</Press>}
                 </div>
                 <div className={s.axis} aria-hidden="true">
                   {Array.from({length:13}, (_, index) => <span key={index} data-hour={index * 2}
@@ -290,7 +291,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                 const fullName = [member.name, member.title].filter(Boolean).join(' • ')
                 return <div className={s.resourceRow} key={member.id}>
                   <div className={s.resource}>
-                    {memberEntries.length ? <button type="button" className={s.memberAgenda} title={fullName}
+                    {memberEntries.length ? <Press className={s.memberAgenda} title={fullName}
                       aria-label={'بازه‌های ' + member.name + '، ' + toFaDigits(memberEntries.length) + ' بازه'}
                       aria-describedby={showTotal ? dayTotalId : undefined}
                       aria-haspopup="dialog" onClick={event => {
@@ -299,11 +300,11 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                       }}>
                       {label}
                       <span className={s.memberAgendaCue}>{toFaDigits(memberEntries.length)} بازه <Icon name="chevronLeft" size={18} stroke={2.2} /></span>
-                    </button> : <div title={fullName}>{label}</div>}
-                    {create && board.canManage && <button type="button" className={s.addForMember} onClick={() => create('shift',day,coverageRange?.start,coverageRange?.end,member.id)}
+                    </Press> : <div title={fullName}>{label}</div>}
+                    {create && board.canManage && <Press className={s.addForMember} onClick={() => create('shift',day,coverageRange?.start,coverageRange?.end,member.id)}
                       aria-label={'افزودن شیفت برای ' + member.name} title={'افزودن شیفت برای ' + member.name}>
                       <Icon name="plus" size={18.5} stroke={2.3} />
-                    </button>}
+                    </Press>}
                   </div>
                   <CalendarRow member={member.name} date={day}
                     entries={memberEntries}
@@ -365,7 +366,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
           {visibleList.map(entry => {
             const detail = describeCalendarEntry(entry, day)
             const showName = board.canManage && !listPerson
-            return <li key={entry.key}><button type="button" data-away={detail.absence ? true : undefined} onClick={() => {
+            return <li key={entry.key}><Press data-away={detail.absence ? true : undefined} onClick={() => {
               setList(null)
               openEntry(entry.draft, entry.part)
             }}>
@@ -377,7 +378,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
               </small>}
               {detail.absence && entry.draft.reason && <small className={s.dayListDetail}>{entry.draft.reason}</small>}
               {entry.conflict && <small className={s.dayListConflict}>تداخل شیفت و عدم حضور</small>}
-            </button></li>
+            </Press></li>
           })}
         </ul>
       </>}

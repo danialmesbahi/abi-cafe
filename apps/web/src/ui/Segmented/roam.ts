@@ -4,10 +4,11 @@ import type { KeyboardEvent } from 'react'
  * Arrows, Home and End move between a tab list's tabs (or a radio group's answers) and choose the
  * one they land on. The one keyboard walk of every radio group and tab list (Segmented, ChipRow,
  * Swatches): put it on the group's onKeyDown. `choose: false` only moves the focus (Space or Enter
- * then chooses), for a group whose answer moves the page on (a survey).
+ * then chooses), for a group whose answer moves the page on (a survey). `items` widens the walk to
+ * other keys (a toolbar's tools).
  */
-export function roam(event: KeyboardEvent<HTMLDivElement>, choose = true) {
-  const keys = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled), [role="radio"]:not(:disabled)')]
+export function roam(event: KeyboardEvent<HTMLDivElement>, choose = true, items = '[role="tab"]:not(:disabled), [role="radio"]:not(:disabled)') {
+  const keys = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(items)]
   const at = keys.indexOf(document.activeElement as HTMLButtonElement)
   if (at < 0) return
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'

@@ -8,6 +8,7 @@ import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { removePhotoAction, setPhotoAction } from '../actions'
 import { PhotoZoom } from '../people/PhotoZoom'
 import styles from './counter.module.css'
@@ -94,22 +95,22 @@ export function PhotoPicker({ name, ink, photo, large }: { name: string; ink: st
     <div className={styles.face} data-busy={busy || undefined}>
       {url ? (
         <>
-          <button type="button" className={styles.faceRing} data-zoom="" onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label="دیدن عکس من در اندازه بزرگ">
+          <Press className={styles.faceRing} data-zoom="" onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label="دیدن عکس من در اندازه بزرگ">
             <img src={url} alt="" className={styles.facePhoto} />
-          </button>
-          <button type="button" className={styles.faceCam} onClick={() => input.current?.click()} aria-label="عوض کردن عکس من" disabled={busy}>
+          </Press>
+          <Press className={styles.faceCam} onClick={() => input.current?.click()} aria-label="عوض کردن عکس من" disabled={busy}>
             {CAMERA}
-          </button>
+          </Press>
         </>
       ) : (
-        <button type="button" className={styles.faceRing} onClick={() => input.current?.click()} aria-label="گذاشتن عکس من" disabled={busy}>
+        <Press className={styles.faceRing} onClick={() => input.current?.click()} aria-label="گذاشتن عکس من" disabled={busy}>
           <span className={styles.faceInitial} style={{ background: ink }} aria-hidden="true">
             {name.trim().charAt(0)}
           </span>
           <span className={styles.faceCam} aria-hidden="true">
             {CAMERA}
           </span>
-        </button>
+        </Press>
       )}
       {url && (
         <CloseKey variant="bare" small label="برداشتن عکس من" className={styles.faceOff} onClick={() => setAsking(true)} disabled={busy} />

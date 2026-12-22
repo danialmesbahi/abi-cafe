@@ -3,6 +3,7 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Field, Input } from '@/ui/Field'
 import { Icon } from '@/ui/Icon'
+import { Press } from '@/ui/Press'
 import { Eye } from './Eye'
 import styles from './counter.module.css'
 
@@ -64,9 +65,9 @@ export function PasswordInput({ described, invalid, ...props }: ComponentProps<'
         aria-invalid={invalid || undefined}
         aria-describedby={described ? `${props.id}-msg` : undefined}
       />
-      <button type="button" className={styles.nightEye} onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={show ? 'پنهان کردن رمز' : 'نمایش رمز'}>
+      <Press className={styles.nightEye} onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={show ? 'پنهان کردن رمز' : 'نمایش رمز'}>
         <Eye open={show} />
-      </button>
+      </Press>
     </>
   )
 }

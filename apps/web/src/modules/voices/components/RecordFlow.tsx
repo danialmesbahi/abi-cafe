@@ -11,6 +11,7 @@ import { Button } from '@/ui/Button'
 import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
 import { fetchToken, uploadWithProgress } from './audio'
@@ -221,10 +222,10 @@ export function RecordFlow() {
             return (
               <li key={label} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
                 {reachable ? (
-                  <button type="button" className={styles.stepKey} onClick={() => go(stages[0]!)}>
+                  <Press className={styles.stepKey} onClick={() => go(stages[0]!)}>
                     <span className={styles.stepNo}>{toFaDigits(i + 1)}</span>
                     <span className={styles.stepName}>{label}</span>
-                  </button>
+                  </Press>
                 ) : (
                   <>
                     <span className={styles.stepNo}>{toFaDigits(i + 1)}</span>
@@ -377,10 +378,10 @@ export function RecordFlow() {
                   </header>
                   <div className={styles.tiles} role="group" aria-labelledby="label-title">
                     {THEME_ORDER.map((th) => (
-                      <button key={th} type="button" className={styles.tile} aria-pressed={theme === th} onClick={() => setTheme(th)}>
+                      <Press key={th} className={styles.tile} aria-pressed={theme === th} onClick={() => setTheme(th)}>
                         <span className={styles.tileName}>{THEME_LABELS[th]}</span>
                         <span className={styles.tileHint}>{THEME_WORDS[th].about}</span>
-                      </button>
+                      </Press>
                     ))}
                   </div>
                 </>
@@ -397,9 +398,8 @@ export function RecordFlow() {
                   </header>
                   <div className={styles.moods} role="group" aria-labelledby="label-title">
                     {MOOD_ORDER.map((m) => (
-                      <button
+                      <Press
                         key={m}
-                        type="button"
                         className={styles.mood}
                         style={{ '--shell': MOOD_TAPE[m] } as React.CSSProperties}
                         aria-pressed={mood === m}
@@ -410,7 +410,7 @@ export function RecordFlow() {
                           <i />
                         </span>
                         {MOOD_LABELS[m]}
-                      </button>
+                      </Press>
                     ))}
                   </div>
                 </>
@@ -486,27 +486,27 @@ export function RecordFlow() {
                     <div>
                       <dt>موضوع</dt>
                       <dd>
-                        <button type="button" className={styles.change} onClick={() => go('about')}>
+                        <Press className={styles.change} onClick={() => go('about')}>
                           {theme ? THEME_LABELS[theme] : 'انتخاب نشده'}
-                        </button>
+                        </Press>
                       </dd>
                     </div>
                     <div>
                       <dt>حس</dt>
                       <dd>
-                        <button type="button" className={styles.change} onClick={() => go('mood')}>
+                        <Press className={styles.change} onClick={() => go('mood')}>
                           {mood && <span className={styles.dot} style={{ '--shell': MOOD_TAPE[mood] } as React.CSSProperties} aria-hidden="true" />}
                           {mood ? MOOD_LABELS[mood] : 'انتخاب نشده'}
-                        </button>
+                        </Press>
                       </dd>
                     </div>
                     <div>
                       <dt>برچسب</dt>
                       <dd>
-                        <button type="button" className={styles.change} onClick={() => go('label')}>
+                        <Press className={styles.change} onClick={() => go('label')}>
                           {title.trim() || (theme ? THEME_LABELS[theme] : 'بی‌عنوان')}، از {name.trim() || 'بی‌نام'}
                           {photo ? '، با عکس' : ''}
-                        </button>
+                        </Press>
                       </dd>
                     </div>
                   </dl>

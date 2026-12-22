@@ -2,11 +2,11 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CharacterFace } from './CharacterFace'
 import { CloseKey } from '@/ui/CloseKey'
 import { Icon, type IconName } from '@/ui/Icon'
 import { useDialog, windowLook as pop } from '@/ui/Sheet'
 import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
@@ -48,15 +48,6 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
         </div>
       )}
     </dialog>
-  )
-}
-
-/** A guest's face: their own photo, or the character they chose (`motion` says how much it moves). */
-export function Face({ photo, character, motion = 'idle', size = 64 }: { photo: string | null; character: string; motion?: 'idle' | 'full'; size?: number }) {
-  return (
-    <span className={s.face} style={{ '--face': `${size}px` } as React.CSSProperties}>
-      {photo ? <img src={photo} alt="" width={size} height={size} data-photo="" /> : <CharacterFace slug={character} motion={motion} size={size} />}
-    </span>
   )
 }
 
@@ -136,15 +127,14 @@ export function useProfileToast() {
         <p key={toast.id} className={s.toast} data-bad={toast.bad || undefined}>
           <span>{toast.text}</span>
           {toast.undo && (
-            <button
-              type="button"
+            <Press
               onClick={() => {
                 toast.undo!()
                 setToast(null)
               }}
             >
               برگردون
-            </button>
+            </Press>
           )}
         </p>
       )}

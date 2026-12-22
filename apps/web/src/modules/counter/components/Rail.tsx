@@ -11,6 +11,8 @@ import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { useDialog } from '@/ui/Sheet'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { RING_ORDER, type Room } from '../roomList'
 import { useBadges } from './FrameGate'
 import { KeyChip } from './KeyArt'
@@ -30,18 +32,6 @@ const here = (path: string, href: string) => (href === '/counter' ? path === '/c
 const DOORS_ICON = (
   <Icon name="doors" size={20} stroke={1.9} />
 )
-
-/** Your face behind the counter: your photo, or your initial on your tag's colour. */
-export function Avatar({ me, size = 36 }: { me: Me; size?: number }) {
-  const [failed, setFailed] = useState<string | null>(null)
-  return me.photo && me.photo !== failed ? (
-    <img className={styles.dot} src={me.photo} ref={img => { if (img?.complete && !img.naturalWidth) setFailed(me.photo ?? null) }} onError={() => setFailed(me.photo ?? null)} alt="" width={size} height={size} style={{ width: size, height: size }} />
-  ) : (
-    <span className={styles.dot} style={{ background: me.ink, width: size, height: size }} aria-hidden="true">
-      {me.name.trim().charAt(0)}
-    </span>
-  )
-}
 
 /** The café's own «آبی» mark and the name of the place. */
 function Brand({ path }: { path: string }) {
@@ -148,9 +138,9 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
       </Button>
       <nav className={styles.rail} aria-label="پشت پیشخوان">
         <div className={styles.railFrame} data-above={edges.above || undefined} data-below={edges.below || undefined}>
-          <button type="button" className={styles.moreUp} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: -180, behavior: 'smooth' })}>
+          <Press className={styles.moreUp} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: -180, behavior: 'smooth' })}>
             <Icon name="chevronUp" size={13.5} stroke={2.9} />
-          </button>
+          </Press>
           <div ref={list} className={styles.railList} onScroll={measure}>
             <Link href="/counter" className={styles.railItem} aria-current={here(path, '/counter') ? 'page' : undefined} {...tipProps('خانه')} {...onHover}>
               <span className={styles.railHome}>{DOORS_ICON}</span>
@@ -185,13 +175,13 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
               )
             })}
           </div>
-          <button type="button" className={styles.more} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: 180, behavior: 'smooth' })}>
+          <Press className={styles.more} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: 180, behavior: 'smooth' })}>
             <Icon name="chevronDown" size={13.5} stroke={2.9} />
-          </button>
+          </Press>
         </div>
         <NowWindow initial={now} />
         <Link href="/counter/me" className={styles.meChip} aria-current={path.startsWith('/counter/me') ? 'page' : undefined} {...tipProps(me.name)}>
-          <Avatar me={me} size={38} />
+          <Face name={me.name} photo={me.photo} ink={me.ink} size={38} className={styles.dot} />
           <span className={styles.meText}>
             <span>
               <span className="sr-only">من، </span>
@@ -249,7 +239,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
   const tiles: { key: string; short: string; href: string; ring: string }[] = [{ key: 'doors', short: 'خانه', href: '/counter', ring: '' }, ...rooms]
   const inlineSections = path === '/counter/shifts' || path === '/counter/attendance'
   const sectionsKey = (
-    <button type="button" className={styles.quick} data-inline={inlineSections || undefined}
+    <Press className={styles.quick} data-inline={inlineSections || undefined}
       data-away={(!inlineSections && away && !open) || undefined}
       aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
       <Icon name="doors" size={24} className={styles.quickIcon} />
@@ -259,7 +249,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
           <span className="sr-only"> منتظر</span>
         </span>
       )}
-    </button>
+    </Press>
   )
   return (
     <>
@@ -267,7 +257,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
         <Brand path={path} />
         <nav className={styles.topNav} aria-label="پشت پیشخوان">
           <Link href="/counter/me" className={styles.topMe} aria-current={path.startsWith('/counter/me') ? 'page' : undefined}>
-            <Avatar me={me} size={36} />
+            <Face name={me.name} photo={me.photo} ink={me.ink} size={36} className={styles.dot} />
             <span className="sr-only">من، {me.name}</span>
             <Pending />
           </Link>

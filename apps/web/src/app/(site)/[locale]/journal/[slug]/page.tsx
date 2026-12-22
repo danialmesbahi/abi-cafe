@@ -19,6 +19,7 @@ import type { Author, JournalCategory, Tag } from '@/payload-types'
 import { MediaImage } from '@/ui/MediaImage'
 import styles from '@/modules/content/components/article.module.css'
 import { Button } from '@/ui/Button'
+import { Face } from '@/ui/Face'
 
 export const revalidate = 3600
 
@@ -127,9 +128,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </p>
         )}
         <div className={styles.byline}>
-          <span className={styles.avatar} aria-hidden="true">
-            {(authors[0]?.name ?? 'آ').trim().charAt(0)}
-          </span>
+          <Face name={authors[0]?.name ?? 'آ'} ink="var(--abi-600)" size={36} className={styles.avatar} />
           <span className={styles.author}>{authors.length ? authors.map((a) => a.name).join('، ') : 'کافه آبی'}</span>
           {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
           {post.readingTime ? <span className={styles.readTime}>{toFaDigits(post.readingTime)} دقیقه مطالعه</span> : null}
@@ -182,9 +181,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           .filter((a) => a.bio)
           .map((a) => (
             <div key={a.id} className={styles.authorCard}>
-              <span className={styles.avatar} aria-hidden="true">
-                {a.name.trim().charAt(0)}
-              </span>
+              <Face name={a.name} ink="var(--abi-600)" size={36} className={styles.avatar} />
               <div>
                 <strong>{a.name}</strong>
                 {a.role && <span className={styles.role}> {a.role}</span>}

@@ -423,27 +423,14 @@
 
 /* fields on the night */
 .field {
-  display: grid;
   align-content: start;
-  gap: 6px;
   min-width: 0;
 }
-.labelRow,
 .groupHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-}
-.label {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--c-label);
-}
-.count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--c-text-3);
 }
 .hint {
   display: flex;

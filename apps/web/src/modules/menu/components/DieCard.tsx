@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { pushPopupStep, useDialog, windowLook as p } from '@/ui/Sheet'
+import { Press } from '@/ui/Press'
 import s from './dieTable.module.css'
 import type { MenuItemVM } from '../queries'
 
@@ -159,8 +160,7 @@ export function DieCard({
                   <span className={s.emblem}>{art}</span>
                 )}
               </span>
-              <button
-                type="button"
+              <Press
                 className={s.dice}
                 key={throwId}
                 onClick={again}
@@ -174,7 +174,7 @@ export function DieCard({
                 <span style={lieStyle(lies[1], 1)}>
                   <Die n={faces[1]} />
                 </span>
-              </button>
+              </Press>
               <p className={s.card}>
                 <span className={s.kicker}>{rolling ? 'تاس داره می‌چرخه…' : kicker}</span>
                 <span className={s.name} key={rolling ? 'flick' : rolled.slug}>

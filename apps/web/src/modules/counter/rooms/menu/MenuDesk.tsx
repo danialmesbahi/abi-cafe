@@ -33,8 +33,11 @@ import { MoveKeys } from '@/ui/MoveKeys'
 import { Stepper } from '@/ui/Stepper'
 import { ThumbKey } from '@/ui/ThumbKey'
 import { ColorDot, Swatch, Swatches } from '@/ui/Swatches'
+import { Press } from '@/ui/Press'
 import { ShelvesView } from './Shelves'
-import { Dropdown, TimePick, type Option } from './Dropdown'
+import { Dropdown, TimePick, type Option } from '@/ui/Dropdown'
+import { Finder } from '@/ui/Finder'
+import { EditColumn, EditPanel, PanelName } from '@/ui/EditPanel'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
@@ -476,9 +479,8 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const nav = (
     <div className={R.nav}>
       {SECTIONS_NAV.map((s) => (
-        <button
+        <Press
           key={s.v}
-          type="button"
 
           className={R.navKey}
           aria-current={(s.v === view && !open) || undefined}
@@ -487,7 +489,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           <Icon name={SECTION_GLYPH[s.v]} size={18} className={R.navIcon} />
           <span className={R.navName}>{s.label}</span>
           {s.count && <i>{s.count}</i>}
-        </button>
+        </Press>
       ))}
     </div>
   )
@@ -496,9 +498,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     <div className={R.room} data-open={open ? '' : undefined}>
       {/* the room's own side menu, like the guest menu's: short enough never to scroll */}
       <aside className={R.side} aria-label="منوی اتاق">
-        <div className={R.find} ref={findRef}>
+        <Finder className={R.find} ref={findRef}>
           <div className={R.findRow}>
-            <SearchField as="label" surface="staff" className={R.search}>
+            <SearchField as="label" surface="staff" className={R.search} onClear={q ? () => (setQ(''), searchRef.current?.focus()) : undefined} slash>
               <Icon name="search" size={20} />
               <span className="sr-only">جستجو در همه منو</span>
               <Input bare
@@ -517,19 +519,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 enterKeyHint="go"
                 autoComplete="off"
               />
-              {q ? (
-                <CloseKey variant="bare" small label="پاک کردن جستجو" className={R.clear} onClick={() => (setQ(''), searchRef.current?.focus())} />
-              ) : (
-                <kbd className={R.slash} aria-hidden="true">
-                  /
-                </kbd>
-              )}
             </SearchField>
             {/* phones: the sections are one key away */}
-            <button type="button" className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
+            <Press className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
               {viewLabel}
               <Icon name="chevronDown" size={16} stroke={2.4} />
-            </button>
+            </Press>
           </div>
           <Segmented radio label="وعده‌ها" className={R.meals}>
             {MEAL_TABS.map((m) => (
@@ -539,7 +534,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               </Segment>
             ))}
           </Segmented>
-        </div>
+        </Finder>
 
         <nav className={R.box} aria-label="بخش‌های منو">
           {nav}
@@ -586,10 +581,10 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               {!narrowed && mealCats.length > 1 && (
                 <nav className={R.catBar} data-cat-bar="" aria-label={`دسته‌های ${mealLabel}`}>
                   {mealCats.map((c) => (
-                    <button key={c.id} type="button" className={R.catChip} data-cat-chip={c.id} aria-current={spy === c.id || undefined} data-hidden={!c.visible || undefined} onClick={() => jump(c.id)} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
+                    <Press key={c.id} className={R.catChip} data-cat-chip={c.id} aria-current={spy === c.id || undefined} data-hidden={!c.visible || undefined} onClick={() => jump(c.id)} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
                       <span className={R.ink} aria-hidden="true" />
                       {c.title}
-                    </button>
+                    </Press>
                   ))}
                 </nav>
               )}
@@ -643,9 +638,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                     ))}
                   </ul>
                 ) : (
-                  <button type="button" className={R.emptyCat} onClick={() => go(blank(c.id))}>
+                  <Press className={R.emptyCat} onClick={() => go(blank(c.id))}>
                     این دسته هنوز آیتمی ندارد. <b>+ آیتم تازه در «{c.title}»</b>
-                  </button>
+                  </Press>
                 )}
               </section>
             ))}
@@ -708,7 +703,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         </ThumbKey>
       )}
 
-      <aside className={`${L.editCol} ${R.editCol}`} aria-label="آیتم باز" ref={aside}>
+      <EditColumn as="aside" className={R.editCol} aria-label="آیتم باز" ref={aside}>
         {open ? (
           <ItemPanel
             key={open.id || 'new'}
@@ -754,7 +749,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             onError={toast.fail}
           />
         ) : null}
-      </aside>
+      </EditColumn>
 
       <Sheet open={sectionsOpen} onClose={() => setSectionsOpen(false)} title="بخش‌های منو" tone="night">
         {nav}
@@ -864,7 +859,7 @@ function Row({
   const shown = i.status !== 'hidden'
   return (
     <li className={R.row} data-here={here || undefined} data-off={!shown || undefined}>
-      <button type="button" className={R.rowMain} onClick={onOpen} aria-current={here || undefined}>
+      <Press className={R.rowMain} onClick={onOpen} aria-current={here || undefined}>
         <span className={R.thumb} data-pic={i.image ? '' : undefined}>
           {i.image ? <img src={i.image.thumb} alt="" loading="lazy" /> : <Emblem name={emblem} size={24} />}
         </span>
@@ -889,7 +884,7 @@ function Row({
           ))}
           <span className="sr-only">{lacks.length ? `، ندارد: ${lacks.join('، ')}` : '، کامل'}</span>
         </span>
-      </button>
+      </Press>
       {canPrices ? (
         <Link href={`/counter/prices?item=${i.id}`} className={R.price} data-none={price ? undefined : ''} aria-label={`قیمت «${i.title}»: ${price ?? 'بی‌قیمت'}؛ عوض کردن در «قیمت‌ها»`}>
           {price ?? 'بی‌قیمت'}
@@ -1113,19 +1108,21 @@ function ItemPanel({
   )
 
   return (
-    <div className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
+    <EditPanel as="div" className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
       <header className={L.panelTop}>
-        <button type="button" className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
+        <Press className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
           <Icon name="arrowRight" size={20} stroke={2.2} />
           <span className={L.closeWord}>فهرست</span>
-        </button>
+        </Press>
         <span className={L.panelThumb} style={{ '--ink': INK_HEX[category?.ink ?? 'clay'] } as React.CSSProperties}>
           {d.image ? <img src={d.image.thumb} alt="" /> : <Emblem name={(category?.emblem ?? 'cup') as EmblemKey} size={26} />}
         </span>
-        <span className={L.panelName}>
-          <small>{[category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}`, category?.title].filter(Boolean).join(' • ')}</small>
-          <b id={titleId}>{isNew ? d.title || 'آیتم تازه' : d.title || item.title}</b>
-        </span>
+        <PanelName
+          noteFirst
+          nameId={titleId}
+          note={[category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}`, category?.title].filter(Boolean).join(' • ')}
+          name={isNew ? d.title || 'آیتم تازه' : d.title || item.title}
+        />
         {/* on the guests' menu or not: the same switch as on the list's rows */}
         {!isNew && (
           <Toggle className={L.statusSwitch} on={status !== 'hidden'} onChange={() => onShown()} label={status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'} hint={status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'} />
@@ -1133,12 +1130,12 @@ function ItemPanel({
         {(onPrev || onNext) && (
           <span className={L.walk}>
             {place && <small>{place}</small>}
-            <button type="button" onClick={onPrev} disabled={!onPrev} aria-label="آیتم قبلی">
+            <Press onClick={onPrev} disabled={!onPrev} aria-label="آیتم قبلی">
               <Icon name="chevronRight" size={18} stroke={2.2} />
-            </button>
-            <button type="button" onClick={onNext} disabled={!onNext} aria-label="آیتم بعدی">
+            </Press>
+            <Press onClick={onNext} disabled={!onNext} aria-label="آیتم بعدی">
               <Icon name="chevronLeft" size={18} stroke={2.2} />
-            </button>
+            </Press>
           </span>
         )}
       </header>
@@ -1151,13 +1148,13 @@ function ItemPanel({
       <div className={L.panelMid}>
         <nav className={L.jump} aria-label="بخش‌های آیتم">
           {SECTIONS.map((s, n) => (
-            <button key={s.id} type="button" aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
+            <Press key={s.id} aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
               <span className={L.jumpNum} aria-hidden="true">
                 {faNum(n + 1)}
               </span>
               <span className={L.jumpName}>{s.label}</span>
               {missing[s.id] && <span className="sr-only">، هنوز کامل نیست</span>}
-            </button>
+            </Press>
           ))}
           {!isNew && (
             <Button surface="staff" tile variant="danger" className={L.jumpDelete} onClick={() => setSure(true)}>
@@ -1382,7 +1379,7 @@ function ItemPanel({
           </>
         )}
       </footer>
-    </div>
+    </EditPanel>
   )
 }
 

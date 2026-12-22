@@ -6,6 +6,8 @@ import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { KeyChip } from '../components/KeyArt'
 import { personProfileAction } from './actions'
 import { PhotoZoom } from './PhotoZoom'
@@ -35,8 +37,7 @@ export function PersonButton({
   children: React.ReactNode
 }) {
   return (
-    <button
-      type="button"
+    <Press
       className={[styles.who, className].filter(Boolean).join(' ')}
       aria-haspopup="dialog"
       aria-label={label}
@@ -47,18 +48,7 @@ export function PersonButton({
       }}
     >
       {children}
-    </button>
-  )
-}
-
-/** A face: the photo, or the initial on the tag's colour. */
-function Face({ name, ink, photo, size }: { name: string; ink?: string; photo?: string | null; size: number }) {
-  return photo ? (
-    <img className={styles.face} src={photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
-  ) : (
-    <span className={styles.face} style={{ width: size, height: size, background: ink, fontSize: size * 0.42 }} aria-hidden="true">
-      {name.trim().charAt(0)}
-    </span>
+    </Press>
   )
 }
 
@@ -118,15 +108,15 @@ export function PersonHost() {
           <div className={styles.profile} aria-busy={!person && !error} data-person-profile="">
             <div className={styles.tag} style={{ '--tag': ink } as React.CSSProperties}>
               {canZoom ? (
-                <button type="button" className={styles.bigFace} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${name} در اندازه بزرگ`}>
-                  <Face name={name} ink={ink} photo={photo} size={112} />
+                <Press className={styles.bigFace} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${name} در اندازه بزرگ`}>
+                  <Face name={name} ink={ink} photo={photo} size={112} className={styles.face} />
                   <span className={styles.lens} aria-hidden="true">
                     <Icon name="zoomIn" size={16} stroke={2.4} />
                   </span>
-                </button>
+                </Press>
               ) : (
                 <span className={styles.bigFace}>
-                  <Face name={name} ink={ink} photo={photo} size={112} />
+                  <Face name={name} ink={ink} photo={photo} size={112} className={styles.face} />
                 </span>
               )}
               <h3 className={styles.name}>

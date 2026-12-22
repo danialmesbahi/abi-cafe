@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { useDialog } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { logoutAction } from '../actions'
 import styles from './counter.module.css'
 
@@ -20,7 +21,7 @@ export function LogoutKey() {
   return (
     <form action={logoutAction} className={styles.meItem}>
       {/* the last row of «حساب من»: a red mark, its words; the row itself is the key */}
-      <button
+      <Press
         type="submit"
         className={styles.meExit}
         aria-haspopup="dialog"
@@ -38,7 +39,7 @@ export function LogoutKey() {
           <strong>خروج از این دستگاه</strong>
           <small id="exit-hint">فقط همین گوشی یا کامپیوتر</small>
         </span>
-      </button>
+      </Press>
       <dialog className={styles.exitAsk} {...dialog} aria-labelledby="exit-title" aria-describedby="exit-text">
         {open && (
           <div className={styles.exitAskIn}>

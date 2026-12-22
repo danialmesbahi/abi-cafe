@@ -8,6 +8,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { useDialog } from '@/ui/Sheet'
 import { Empty } from '@/ui/Empty'
+import { Press } from '@/ui/Press'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -103,11 +104,11 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
           <ul className={styles.guests}>
             {others.map((g) => (
               <li key={g.id}>
-                <button type="button" className={`lift-card ${styles.guest}`} data-status={g.status} disabled={g.status !== 'free' || hall.line !== 'online'} onClick={() => setPicking(g)}>
+                <Press className={`lift-card ${styles.guest}`} data-status={g.status} disabled={g.status !== 'free' || hall.line !== 'online'} onClick={() => setPicking(g)}>
                   <img src={avatarSrc(g.avatar)} alt="" width={64} height={64} />
                   <span className={styles.guestName}>{g.name}</span>
                   <span className={styles.guestStatus}>{g.status === 'free' ? 'آزاد' : 'در بازی'}</span>
-                </button>
+                </Press>
               </li>
             ))}
           </ul>
@@ -241,11 +242,11 @@ function PickGame({
             <ul className={styles.pick}>
               {GAMES.map((g) => (
                 <li key={g.game}>
-                  <button type="button" className={`lift-card ${styles.pickGame}`} disabled={!g.ready} onClick={() => onPick(g.game)}>
+                  <Press className={`lift-card ${styles.pickGame}`} disabled={!g.ready} onClick={() => onPick(g.game)}>
                     <GameGlyph game={g.game} />
                     <b>{g.label}</b>
                     <small>{g.ready ? `${g.players.toLocaleString('fa-IR')} نفره` : 'به‌زودی'}</small>
-                  </button>
+                  </Press>
                 </li>
               ))}
             </ul>

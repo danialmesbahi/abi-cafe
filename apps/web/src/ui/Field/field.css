@@ -84,6 +84,13 @@
   outline: none;
   box-shadow: none;
 }
+.searchfield-clear {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: var(--tint-2);
+  color: var(--fg);
+}
 
 .check {
   display: flex;
@@ -309,6 +316,34 @@
 }
 .staff-search input:disabled {
   opacity: 0.5;
+}
+.staff-search-clear {
+  border-radius: 12px;
+  color: var(--abi-300);
+}
+.staff-search-clear:hover {
+  background: var(--c-raise);
+  color: var(--cream);
+}
+/* «/»: a keyboard jumps into the search; only where there is one */
+.search-slash {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .search-slash {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    margin-inline-end: 10px;
+    border-radius: 7px;
+    background: var(--c-raise-2);
+    color: var(--abi-300);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
 }
 
 /* «شب»: every text field is the same field as on the paper, its colours mirrored: a face cut

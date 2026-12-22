@@ -35,17 +35,13 @@ const ALLOWED = {
   /** <dialog> opened with showModal() outside ui/Sheet */
   showModal: {},
   /** a radio group, radio, tab list or tab drawn by hand outside ui/ (Segmented, ChipRow, Swatches, ChoiceCards) */
-  choiceRole: {
-    'modules/menu/components/ItemSheet.tsx': "an item's options: a row with the option's own drawing, note and price",
-  },
+  choiceRole: {},
   /** a local component that shares a name with one in ui/ */
-  lookAlike: {
-    'modules/counter/rooms/settings/SignboardRoom.tsx': 'Field: lights up its line on the signboard preview',
-  },
+  lookAlike: {},
 } satisfies Record<string, Record<string, string>>
 
 
-const CHOICE_ROLE = /(?<!\[)role=["'](?:radio|radiogroup|tab|tablist)["']/
+const CHOICE_ROLE = /(?<!\[)role=["'](?:radio|radiogroup|tab|tablist|toolbar)["']/
 
 function offenders(test: (f: { rel: string; text: string }) => boolean, allowed: Record<string, string>) {
   return code.filter((f) => !inUi(f.rel) && !(f.rel in allowed) && test(f)).map((f) => f.rel)
@@ -91,7 +87,11 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(code.filter((f) => !f.rel.startsWith('lib/') && /۰۱۲۳۴۵۶۷۸۹/.test(f.text)).map((f) => f.rel)).toEqual([])
   })
 
-  it('draws every one-of-several choice and tab list with ui (Segmented, ChipRow, Swatches, ChoiceCards)', () => {
+  it('presses only through ui: Button, Press or a choice component, never a raw <button>', () => {
+    expect(offenders((f) => f.rel.endsWith('.tsx') && /<button\b/.test(f.text), {})).toEqual([])
+  })
+
+  it('draws every one-of-several choice and tab list with ui (Segmented, ChipRow, Swatches, ChoiceCards, OptionRows, Toolbar)', () => {
     expect(offenders((f) => CHOICE_ROLE.test(f.text), ALLOWED.choiceRole)).toEqual([])
   })
 

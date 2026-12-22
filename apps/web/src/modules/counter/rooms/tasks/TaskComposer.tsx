@@ -17,9 +17,9 @@ import { MonthCalendar } from '@/ui/MonthCalendar'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Stepper } from '@/ui/Stepper'
 import { ChoiceCard, ChoiceCards } from '@/ui/ChoiceCards'
-import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '@/lib/clock'
+import { Face } from '@/ui/Face'
 import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
 import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
 import { TaskDescriptionField } from './TaskDescriptionField'
@@ -512,7 +512,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
               {visiblePeople.map((p) => {
                 return (
                   <Chip key={p.id} surface="staff" className={styles.person} on={selectedIdSet.has(p.id)} onClick={() => togglePerson(p.id)} title={p.title.trim() || undefined}>
-                    <Avatar me={p} size={28} />
+                    <Face name={p.name} photo={p.photo} ink={p.ink} size={28} />
                     <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
                   </Chip>
                 )
@@ -628,7 +628,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                 {audience.recipients.map((p) => (
                   <li key={p.id} className={styles.previewChip}>
                     <PersonButton person={p} className={styles.previewWho}>
-                      <Avatar me={p} size={22} />
+                      <Face name={p.name} photo={p.photo} ink={p.ink} size={22} />
                       <span>{p.name}</span>
                     </PersonButton>
                     {qualifiers.has(p.id) ? <small><bdi>{qualifiers.get(p.id)}</bdi></small> : p.title.trim() && <small>{p.title.trim()}</small>}

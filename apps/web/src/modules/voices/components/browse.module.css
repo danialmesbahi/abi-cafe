@@ -17,20 +17,6 @@
   margin-block: var(--s2) var(--s1);
 }
 
-/* no ring when it is pressed: the caret is enough (as on the menu) */
-
-.clear {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tint-2);
-  color: var(--fg);
-  cursor: pointer;
-}
 .chips {
   display: flex;
   gap: 6px;

@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { Radio } from '@/ui/Field'
-import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
+import { useToast } from '@/ui/Toast'
 import { lockAction, setModeAction } from '../actions'
 import { counterModesFor, guestModesFor, MODE_LABEL, SECTIONS, type CounterMode, type GuestMode, type Modes, type Section, type SectionId } from '../sections'
 import type { LogLine } from '../server'
@@ -57,7 +58,7 @@ export function EngineRoom({
   useEffect(() => {
     now.current = modes
   }, [modes])
-  const [toast, setToast] = useState<{ text: string; tone?: 'error'; undo?: () => void } | null>(null)
+  const toast = useToast()
   const [, start] = useTransition()
 
   const pull = (s: Section, side: Side, mode: string, quiet = false) => {
@@ -72,13 +73,13 @@ export function EngineRoom({
       const res = await setModeAction(id, side, mode)
       if (!res.ok) {
         setModes((m) => ({ guest: { ...m.guest }, counter: { ...m.counter }, [side]: { ...m[side], [id]: before } }))
-        setToast({ text: res.error, tone: 'error' })
+        toast.fail(res.error)
         if (res.expired) router.refresh()
         return
       }
       setModes(res.modes)
-      if (!quiet) setToast({ text: `«${s.label}» برای ${SIDE_LABEL[side]}: ${labelOf(mode)}`, undo: () => pull(s, side, before, true) })
-      else setToast({ text: `«${s.label}» برگشت: ${labelOf(mode)}` })
+      if (!quiet) toast.say(`«${s.label}» برای ${SIDE_LABEL[side]}: ${labelOf(mode)}`, () => pull(s, side, before, true))
+      else toast.say(`«${s.label}» برگشت: ${labelOf(mode)}`)
     })
   }
 
@@ -91,9 +92,9 @@ export function EngineRoom({
           <p className={styles.line}>فقط تو این‌جا را می‌بینی. این نشست تا ساعت {clock.format(until)} باز است.</p>
         </div>
         <form action={lockAction}>
-          <button type="submit" className={styles.lock}>
+          <Press type="submit" className={styles.lock}>
             قفل کن و برو
-          </button>
+          </Press>
         </form>
       </header>
 
@@ -176,16 +177,7 @@ export function EngineRoom({
         </Link>
       </section>
 
-      {toast && (
-        <div className={styles.toast} role="status" data-tone={toast.tone}>
-          <span>{toast.text}</span>
-          {toast.undo && (
-            <Button surface="staff" variant="text" onClick={() => (toast.undo!(), setToast(null))}>
-              برگردون
-            </Button>
-          )}
-        </div>
-      )}
+      {toast.view}
     </div>
   )
 }

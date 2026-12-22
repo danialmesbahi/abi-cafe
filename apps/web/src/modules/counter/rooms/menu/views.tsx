@@ -18,11 +18,12 @@ import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Stepper } from '@/ui/Stepper'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
 import R from './room.module.css'
-import { TimePick } from './Dropdown'
+import { TimePick } from '@/ui/Dropdown'
 
 /**
  * The sections of the menu room beside the items: the meals and their categories, the flavour
@@ -92,7 +93,7 @@ export function MealsView({
               {list.map((c, n) => (
                 <div key={c.id} className={R.catLine} data-off={!c.visible || undefined} style={ink(c)}>
                   {/* the row opens the category; the switch and the arrows do one thing each */}
-                  <button type="button" className={R.catLineMain} onClick={() => onEdit(c)} aria-label={`ویرایش دسته «${c.title}»`}>
+                  <Press className={R.catLineMain} onClick={() => onEdit(c)} aria-label={`ویرایش دسته «${c.title}»`}>
                     <span className={R.catMark} aria-hidden="true">
                       <Emblem name={c.emblem as EmblemKey} size={18} />
                     </span>
@@ -100,7 +101,7 @@ export function MealsView({
                       <b>{c.title}</b>
                       <small>{[`${faNum(items.filter((i) => i.category === c.id).length)} آیتم`, !c.visible && 'پنهان از مهمان‌ها', c.notes.length > 0 && `${faNum(c.notes.length)} یادداشت`].filter(Boolean).join(' • ')}</small>
                     </span>
-                  </button>
+                  </Press>
                   {ordering ? (
                     <MoveKeys name={c.title} first={n === 0} last={n === list.length - 1} onMove={(d) => onMove(c.id, d)} />
                   ) : (
@@ -108,9 +109,9 @@ export function MealsView({
                   )}
                 </div>
               ))}
-              <button type="button" className={R.addLine} onClick={() => onNew(m.k)}>
+              <Press className={R.addLine} onClick={() => onNew(m.k)}>
                 + دسته تازه در {m.label}
-              </button>
+              </Press>
             </section>
           )
         })}
@@ -330,9 +331,8 @@ export function FlavorView({
               const r = d ? null : ring.get(i.id)
               if (r) (pos.x += r.dx, pos.y += r.dy)
               return (
-                <button
+                <Press
                   key={i.id}
-                  type="button"
                   className={R.pin}
                   aria-pressed={pickedId === i.id}
                   data-drag={d ? '' : undefined}
@@ -357,7 +357,7 @@ export function FlavorView({
                     {i.title}
                     {d && <b>{`قدرت ${faNum(d.spot!.strength)} • شیرینی ${faNum(d.spot!.sweet)}`}</b>}
                   </span>
-                </button>
+                </Press>
               )
             })}
             {/* an item dragged in from the list shows where it would land */}
@@ -389,12 +389,12 @@ export function FlavorView({
                   <ScaleStep label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
                   <ScaleStep label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
                   <div className={R.inHandKeys}>
-                    <button type="button" onClick={() => onOpen(picked)}>
+                    <Button surface="staff" tile variant="cream" size="small" onClick={() => onOpen(picked)}>
                       باز کردن آیتم
-                    </button>
-                    <button type="button" data-quiet="" onClick={() => onPlace(picked, null)}>
+                    </Button>
+                    <Button surface="staff" tile variant="quiet" size="small" onClick={() => onPlace(picked, null)}>
                       برداشتن از نقشه
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : (
@@ -420,9 +420,8 @@ export function FlavorView({
           ) : off.length ? (
             <div className={R.offList}>
               {off.map((i) => (
-                <button
+                <Press
                   key={i.id}
-                  type="button"
                   aria-pressed={pickedId === i.id}
                   data-carried={(drag?.id === i.id && drag.moved) || undefined}
                   onPointerDown={(e) => begin(e, i, 'list')}
@@ -433,7 +432,7 @@ export function FlavorView({
                   <span className={R.grip} data-grip="" aria-hidden="true">
                     <Icon name="grip" size={18} />
                   </span>
-                </button>
+                </Press>
               ))}
             </div>
           ) : (
@@ -507,12 +506,12 @@ export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[];
               const phase = seasonPhase(i, today)
               return (
                 <li key={i.id} className={R.lane} style={ink(cats.get(i.category))}>
-                  <button type="button" className={R.laneName} onClick={() => onOpen(i)}>
+                  <Press className={R.laneName} onClick={() => onOpen(i)}>
                     <b>{i.title}</b>
                     <small>
                       <em data-phase={phase}>{PHASE[phase]}</em> • {toFaDigits(jalaliDayMonth(i.seasonStart))} تا {toFaDigits(jalaliDayMonth(i.seasonEnd))}
                     </small>
-                  </button>
+                  </Press>
                   {from <= to ? (
                     <span className={R.laneBar} style={{ gridColumn: `${from + 1} / ${to + 2}` }} aria-hidden="true">
                       {i.seasonLabel || seasonAutoLabel(i.seasonStart, i.seasonEnd)}
@@ -567,13 +566,13 @@ export function BadgesView({
         <ul className={R.marksList}>
           {list.map((i) => (
             <li key={i.id} className={R.markRow} data-off={i.status === 'hidden' || undefined}>
-              <button type="button" className={R.markName} onClick={() => onOpen(i)}>
+              <Press className={R.markName} onClick={() => onOpen(i)}>
                 <Thumb i={i} c={cats.get(i.category)} />
                 <span>
                   <b>{i.title}</b>
                   <small>{cats.get(i.category)?.title}</small>
                 </span>
-              </button>
+              </Press>
               <span className={R.markCell}>{i.isSpecial ? <em className={R.special}>ویژه</em> : <span aria-hidden="true">—</span>}</span>
               <span className={R.markCell}>
                 <Toggle bare on={i.isRecommended} onChange={() => onFlag(i, { isRecommended: !i.isRecommended }, i.isRecommended ? `«${i.title}» دیگر پیشنهاد باریستا نیست.` : `«${i.title}» پیشنهاد باریستا شد.`)} label={`«${i.title}»: پیشنهاد باریستا`} />

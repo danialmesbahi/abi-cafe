@@ -17,6 +17,7 @@ import { MEAL_ICON } from '../marks'
 import { pushPopupStep } from '@/ui/Sheet'
 import { Tally } from '@/ui/Tally'
 import { Chip } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import rowStyles from './itemRow.module.css'
 import styles from './flavorMap.module.css'
 
@@ -301,9 +302,9 @@ export function FlavorMap(props: Props) {
                 (it, k) =>
                   it.image && (
                     <li key={it.slug} style={{ ['--k' as string]: k }}>
-                      <button type="button" className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
+                      <Press className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
                         <Image className={styles.onCounterArt} src={it.image.src} alt="" {...ITEM_ART} />
-                      </button>
+                      </Press>
                     </li>
                   ),
               )}

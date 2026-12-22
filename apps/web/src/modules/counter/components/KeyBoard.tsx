@@ -12,6 +12,8 @@ import { useDialog } from '@/ui/Sheet'
 import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Swatch, Swatches } from '@/ui/Swatches'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -44,16 +46,6 @@ const ordered = (keys: Iterable<KeyName>) => {
 }
 const label = (k: KeyName) => KEYS.find((x) => x.key === k)!.label
 const roleOf = (p: PersonVM) => p.title || (presetOf(p.keys) ? PRESETS.find((x) => x.preset === presetOf(p.keys))!.label : '')
-
-function Face({ p, size }: { p: Pick<PersonVM, 'name' | 'photo' | 'tagInk'>; size: number }) {
-  return p.photo ? (
-    <img className={styles.memberFace} src={p.photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
-  ) : (
-    <span className={styles.memberFace} style={{ width: size, height: size, background: TAG_FACE[p.tagInk] ?? TAG_FACE.sky }} aria-hidden="true">
-      {p.name.trim().charAt(0)}
-    </span>
-  )
-}
 
 /**
  * «کارکنان و دسترسی‌ها»: everyone who works at the café, as a card with their face, their role
@@ -120,8 +112,8 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
       <ul className={styles.crew}>
         {working.map((p) => (
           <li key={p.id}>
-            <button type="button" className={styles.member} onClick={() => setOpenId(p.id)} aria-haspopup="dialog">
-              <Face p={p} size={52} />
+            <Press className={styles.member} onClick={() => setOpenId(p.id)} aria-haspopup="dialog">
+              <Face name={p.name} photo={p.photo} ink={TAG_FACE[p.tagInk] ?? TAG_FACE.sky} size={52} className={styles.memberFace} />
               <span className={styles.memberWho}>
                 <span className={styles.memberName}>
                   {p.name}
@@ -138,11 +130,11 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
                 ))}
                 {p.keys.length > 7 && <span className={styles.memberMore}>+{(p.keys.length - 7).toLocaleString('fa-IR')}</span>}
               </span>
-            </button>
+            </Press>
           </li>
         ))}
         <li>
-          <button type="button" className={`${styles.member} ${styles.memberNew}`} onClick={() => setCreating(true)} aria-haspopup="dialog" aria-label="حساب تازه برای یک نفر جدید">
+          <Press className={`${styles.member} ${styles.memberNew}`} onClick={() => setCreating(true)} aria-haspopup="dialog" aria-label="حساب تازه برای یک نفر جدید">
             <span className={styles.memberPlus} aria-hidden="true">
               <Icon name="plus" size={24} stroke={2.2} />
             </span>
@@ -150,7 +142,7 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
               <span className={styles.memberName}>نفر تازه</span>
               <span className={styles.memberRole}>ساختن حساب برای یک همکار</span>
             </span>
-          </button>
+          </Press>
         </li>
       </ul>
 
@@ -161,7 +153,7 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
             {away.map((p) => (
               <li key={p.id}>
                 <PersonButton person={{ id: p.id, name: p.name, title: p.title, ink: TAG_FACE[p.tagInk] ?? TAG_FACE.sky, photo: p.photo }} className={styles.awayWho}>
-                  <Face p={p} size={36} />
+                  <Face name={p.name} photo={p.photo} ink={TAG_FACE[p.tagInk] ?? TAG_FACE.sky} size={36} className={styles.memberFace} />
                   <span>
                     {p.name}
                     {p.title ? ` • ${p.title}` : ''}
@@ -272,11 +264,11 @@ function PersonSheet({
         <div className={styles.sheetIn}>
           <div className={styles.sheetTop}>
             {p.photo ? (
-              <button type="button" className={`${pp.faceKey} ${styles.sheetFace}`} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${p.name} در اندازه بزرگ`}>
-                <Face p={{ ...p, tagInk: ink }} size={52} />
-              </button>
+              <Press className={`${pp.faceKey} ${styles.sheetFace}`} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${p.name} در اندازه بزرگ`}>
+                <Face name={p.name} photo={p.photo} ink={TAG_FACE[ink] ?? TAG_FACE.sky} size={52} className={styles.memberFace} />
+              </Press>
             ) : (
-              <Face p={{ ...p, tagInk: ink }} size={52} />
+              <Face name={p.name} photo={p.photo} ink={TAG_FACE[ink] ?? TAG_FACE.sky} size={52} className={styles.memberFace} />
             )}
             <h2 id="person-title" className={styles.sheetTitle}>
               دسترسی‌های {p.name}

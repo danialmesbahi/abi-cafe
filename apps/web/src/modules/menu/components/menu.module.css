@@ -54,18 +54,7 @@
 .search {
   grid-area: search;
 }
-.searchClear {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tint-2);
-  color: var(--fg);
-  cursor: pointer;
-}
+
 /* a desktop's side menu: the flavour map and the die, a row of their own under the moods */
 .tools {
   grid-area: tools;

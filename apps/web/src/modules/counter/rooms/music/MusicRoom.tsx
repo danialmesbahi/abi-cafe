@@ -18,6 +18,9 @@ import { MoveKeys } from '@/ui/MoveKeys'
 import { ThumbKey } from '@/ui/ThumbKey'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { ColorDot } from '@/ui/Swatches'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
+import { EditColumn, EditPanel, PanelName } from '@/ui/EditPanel'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -295,8 +298,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
           <Fragment key={r.id}>
           <li data-row={r.id} className={styles.row} data-off={!r.published || undefined} data-lift={dragId === r.id || undefined} data-here={deck.id === r.id || undefined}>
             {canMove && (
-              <button
-                type="button"
+              <Press
                 className={styles.grip}
                 onPointerDown={(e) => grab(e, r.id)}
                 onKeyDown={(e) => {
@@ -310,18 +312,18 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
                 title="بکش، یا با کلیدهای بالا و پایین"
               >
                 <Icon name="grip" size={20} />
-              </button>
+              </Press>
             )}
             <span className={styles.num} aria-hidden="true">
               {faNum(n + 1)}
             </span>
-            <button type="button" className={styles.thumb} onClick={() => deck.toggle(r)} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} «${r.title}»`}>
+            <Press className={styles.thumb} onClick={() => deck.toggle(r)} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} «${r.title}»`}>
               <Cover rec={r} />
               <span className={styles.thumbKey} aria-hidden="true">
                 <Icon name={playing ? 'pause' : 'play'} size={18} />
               </span>
-            </button>
-            <button type="button" className={styles.rowMain} onClick={() => openRecord(r.id)}>
+            </Press>
+            <Press className={styles.rowMain} onClick={() => openRecord(r.id)}>
               <span className={styles.name}>
                 <b>{r.title}</b>
                 <small>
@@ -330,7 +332,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
                 </small>
               </span>
               <span className={styles.len}>{len(r.duration)}</span>
-            </button>
+            </Press>
             <Toggle bare on={r.published} onChange={() => toggleLive(r)} label={`«${r.title}» روی گرامافون سایت`} />
           </li>
           {lastOnSite === r.id && canMove && <li className={styles.fold}>گرامافون صفحه اول تا اینجا را نشان می‌دهد؛ پایینی‌ها در جعبه می‌مانند.</li>}
@@ -351,9 +353,9 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
           </span>
           {x.state === 'failed' && (
             <span className={styles.comingKeys}>
-              <button type="button" onClick={() => retry(x)}>
+              <Press onClick={() => retry(x)}>
                 دوباره
-              </button>
+              </Press>
               <CloseKey variant="bare" label={`کنار گذاشتن «${x.title}»`} onClick={() => setIncoming((all) => all.filter((y) => y.key !== x.key))} />
             </span>
           )}
@@ -382,15 +384,10 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
       }}
     >
       <div className={styles.side} data-settle-off>
-        <div className={styles.find}>
-          <SearchField as="label" surface="staff">
+        <Finder className={styles.find}>
+          <SearchField as="label" surface="staff" onClear={q ? () => (setQ(''), field.current?.focus()) : undefined} slash>
             <Icon name="search" size={18} stroke={2.2} />
             <Input bare ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی آهنگ یا هنرمند" aria-label="جستجوی آهنگ یا هنرمند" enterKeyHint="search" />
-            {q ? (
-              <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} />
-            ) : (
-              <kbd className={styles.slash}>/</kbd>
-            )}
           </SearchField>
           <Segmented radio inline label="کدام صفحه‌ها" className={styles.views}>
             {VIEWS.map((v) => (
@@ -399,7 +396,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
               </Segment>
             ))}
           </Segmented>
-        </div>
+        </Finder>
 
         <Deck deck={deck} rec={records.find((r) => r.id === deck.id) ?? null} live={live.length} />
 
@@ -502,9 +499,9 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
         <b>{rec.title}</b>
         <small>{rec.artist || 'هنرمند نوشته نشده'}</small>
       </span>
-      <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-label={deck.playing ? 'توقف' : 'پخش'}>
+      <Press className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-label={deck.playing ? 'توقف' : 'پخش'}>
         <Icon name={deck.playing ? 'pause' : 'play'} size={18} />
-      </button>
+      </Press>
       <Slider
         className={styles.seek}
        
@@ -600,23 +597,25 @@ function TrackPage({
   }
 
   return (
-    <div className={styles.editCol}>
-      <article className={styles.panel} aria-label={`صفحه «${rec.title}»`}>
+    <EditColumn className={styles.editCol}>
+      <EditPanel className={styles.panel} aria-label={`صفحه «${rec.title}»`}>
         <div className={styles.panelTop}>
           <Button surface="staff" tile className={styles.back} onClick={close}>
             <Icon name="chevronRight" size={18} stroke={2.4} />
             همه صفحه‌ها
           </Button>
-          <span className={styles.panelName}>
-            <b>{d.title || 'بی‌نام'}</b>
-            <small>
-              جای {faNum(index + 1)} از {faNum(total)}
-              {rec.duration ? ` • ${len(rec.duration)}` : ''}
-            </small>
-          </span>
-          <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-pressed={playing} aria-label={playing ? 'توقف' : `پخش «${rec.title}»`}>
+          <PanelName
+            name={d.title || 'بی‌نام'}
+            note={
+              <>
+                جای {faNum(index + 1)} از {faNum(total)}
+                {rec.duration ? ` • ${len(rec.duration)}` : ''}
+              </>
+            }
+          />
+          <Press className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-pressed={playing} aria-label={playing ? 'توقف' : `پخش «${rec.title}»`}>
             <Icon name={playing ? 'pause' : 'play'} size={18} />
-          </button>
+          </Press>
         </div>
 
         <div className={`${styles.body} ${NIGHT}`}>
@@ -708,8 +707,8 @@ function TrackPage({
             {busy ? 'در حال ذخیره…' : 'ذخیره'}
           </Button>
         </div>
-      </article>
-    </div>
+      </EditPanel>
+    </EditColumn>
   )
 }
 

@@ -8,9 +8,10 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField } from '@/ui/Field'
-import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
 import { QuietPhone } from './QuietPhone'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
 import { useAudio } from './audio'
@@ -176,8 +177,8 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
       {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
           wide screens: one column that stays put while only the list beside it scrolls */}
       <div className={styles.side}>
-        <div className={styles.finder}>
-          <SearchField as="label" surface="staff">
+        <Finder className={styles.finder}>
+          <SearchField as="label" surface="staff" onClear={query ? () => (setQuery(''), field.current?.focus()) : undefined}>
             <Icon name="search" size={20} />
             <Input bare
               ref={field}
@@ -191,11 +192,8 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
               autoComplete="off"
               spellCheck={false}
             />
-            {query && (
-              <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQuery(''), field.current?.focus())} />
-            )}
           </SearchField>
-        </div>
+        </Finder>
 
         <Segmented tabs label="وضعیت صداها" className={styles.shelves}>
           {SHELVES.map((s) => (
@@ -309,7 +307,7 @@ function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }:
       <div className={styles.tapeKey}>
         <Cassette shell={inkOf(v)} title={v.title || undefined} name={v.name || undefined} photo={v.photo ?? undefined} playing={playing} progress={progress} className={styles.cassette} />
         {/* the whole tape is the key (a key may not hold the tape's own boxes, so it lies over it) */}
-        <button type="button" className={styles.tapeHit} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
+        <Press className={styles.tapeHit} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
           <span className={styles.tapeIcon} aria-hidden="true">
           {playing ? (
             <Icon name="pause" size={16} />
@@ -317,9 +315,9 @@ function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }:
             <Icon name="play" size={16} />
           )}
           </span>
-        </button>
+        </Press>
       </div>
-      <button type="button" className={styles.rowMain} onClick={onOpen} aria-haspopup="dialog">
+      <Press className={styles.rowMain} onClick={onOpen} aria-haspopup="dialog">
         <span className={styles.rowTitle}>
           {nameOf(v)}
         </span>
@@ -349,7 +347,7 @@ function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }:
             </span>
           )}
         </span>
-      </button>
+      </Press>
     </>
   )
 }

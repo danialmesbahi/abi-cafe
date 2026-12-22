@@ -4,7 +4,7 @@ import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps, validMinute } from '@/modules/shifts/time'
 import { Checkbox, Input } from '@/ui/Field'
 import { dayWindow, spanLabel } from './timelineLogic'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import s from './shifts.module.css'
 
 type Availability = { state: 'free' | 'busy' | 'away' | 'unknown'; label: string }

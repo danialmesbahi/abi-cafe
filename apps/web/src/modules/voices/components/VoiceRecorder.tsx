@@ -9,6 +9,7 @@ import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
 import { Check, Field, Input, Radio } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
 import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
 import { RotaryDial } from './RotaryDial'
@@ -313,8 +314,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
       {!take && (
         <div className={styles.stage}>
           <RotaryDial progress={elapsed / MAX} level={level} active={recording} size={embedded ? 180 : 260}>
-            <button
-              type="button"
+            <Press
               className={styles.recBtn}
               data-recording={recording || undefined}
               onClick={recording ? () => void finish() : () => void start()}
@@ -322,7 +322,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               aria-label={recording ? 'پایان ضبط' : 'شروع ضبط'}
             >
               <span className={styles.recIcon} aria-hidden="true" />
-            </button>
+            </Press>
           </RotaryDial>
 
           <div className={styles.status} aria-live="polite">
@@ -364,8 +364,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
       {take && (
         <div className={styles.review}>
           <div className={styles.listen}>
-            <button
-              type="button"
+            <Press
               className={styles.playBtn}
               onClick={() => {
                 const a = audioEl.current
@@ -376,7 +375,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               aria-label="شنیدن ضبط"
             >
               ▶
-            </button>
+            </Press>
             <div className={styles.listenWave} dir="ltr">
               <Waveform peaks={take.peaks} progress={playProgress} color={mood ? MOOD_INK[mood] : 'var(--ink)'} height={56} />
             </div>

@@ -498,90 +498,13 @@ dialog.sheet {
   color: var(--st-ink);
   font-weight: 800;
 }
+/* the order's options (ui OptionRows) in the sheet's skin */
 .rows {
-  display: grid;
-  gap: 0.55rem;
-}
-/* an option: an outlined key on the paper (the site's chip), a ring, its name and what it adds */
-.row {
-  display: grid;
-  grid-template-columns: 22px auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.7rem;
-  min-block-size: 56px;
-  padding: 0.5rem 0.95rem;
-  border: 2px solid var(--rule-strong);
-  border-radius: 14px;
-  background: none;
-  color: var(--st-ink);
-  font: inherit;
-  text-align: start;
-  box-shadow: 0 3px 0 var(--rule-strong);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform var(--t-fast) var(--ease-light),
-    box-shadow var(--t-fast) var(--ease-light),
-    border-color var(--t-fast),
-    background var(--t-fast),
-    color var(--t-fast);
-}
-@media (hover: hover) {
-  .row:not(:disabled):hover {
-    border-color: var(--st-ink);
-    box-shadow: 0 3px 0 var(--st-ink);
-  }
-}
-.row:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: none;
-}
-.row:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.row[aria-checked='true'] {
-  border-color: var(--st-go);
-  background: var(--st-go);
-  color: var(--st-go-ink);
-  box-shadow: 0 3px 0 var(--st-go-base);
-}
-/* the ring: empty; chosen, a white ring with a white dot on the ink */
-.radio {
-  inline-size: 22px;
-  block-size: 22px;
-  border: 2px solid var(--rule-strong);
-  border-radius: 50%;
-  transition:
-    border-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.row[aria-checked='true'] .radio {
-  border-color: var(--st-go-ink);
-  box-shadow: inset 0 0 0 4px var(--st-go), inset 0 0 0 12px var(--st-go-ink);
-}
-.rowName {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.row[aria-checked='true'] .rowName {
-  font-weight: 800;
-}
-.row small {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--st-accent);
-  unicode-bidi: isolate;
-}
-.row[aria-checked='true'] small {
-  color: var(--st-go-ink);
-}
-.row:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
+  --option-ink: var(--st-ink);
+  --option-on: var(--st-go);
+  --option-on-ink: var(--st-go-ink);
+  --option-on-base: var(--st-go-base);
+  --option-note: var(--st-accent);
 }
 .blend {
   display: flex;

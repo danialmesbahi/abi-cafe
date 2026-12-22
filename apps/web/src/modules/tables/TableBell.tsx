@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button'
 import { Icon, type IconName } from '@/ui/Icon'
 import { useDialog, windowLook as p } from '@/ui/Sheet'
 import { DockArt } from '@/ui/DockArt'
+import { Press } from '@/ui/Press'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -284,13 +285,13 @@ export function TableBell() {
   const slot = place.wide ? (
     <span className={styles.slot} data-table-key>
       {note}
-      <button type="button" ref={keyRef} className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
+      <Press ref={keyRef} className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
         <span className={styles.bell}>{bellIcon}</span>
         <span className={styles.words}>
           <b>{line}</b>
           {small && <small>{small}</small>}
         </span>
-      </button>
+      </Press>
     </span>
   ) : (
     <span className={`${styles.slot} ${styles.inDock}`} data-table-key>

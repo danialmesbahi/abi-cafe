@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { Input } from '@/ui/Field'
+import { Press } from '@/ui/Press'
 import { unlockAction } from '../actions'
 import styles from './engine.module.css'
 
@@ -50,9 +51,9 @@ export function EngineDoor() {
           dir="ltr"
           aria-describedby={error ? 'engine-error' : undefined}
         />
-        <button type="submit" className={styles.wheel} disabled={pending || code.length !== 6}>
+        <Press type="submit" className={styles.wheel} disabled={pending || code.length !== 6}>
           {pending ? 'در حال باز شدن…' : 'باز کن'}
-        </button>
+        </Press>
         {error && (
           <p id="engine-error" className={styles.doorError} role="alert">
             {error}

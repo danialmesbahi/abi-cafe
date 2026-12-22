@@ -269,10 +269,6 @@
   list-style-type: persian;
 }
 
-.nav button:focus-visible {
-  outline: 3px solid var(--abi-400);
-  outline-offset: -3px;
-}
 .leaguesThumbs {
   display: flex;
   flex: none;
@@ -389,53 +385,6 @@
   color: var(--abi-300);
 }
 
-.nav {
-  display: grid;
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
-  overflow: hidden;
-}
-.nav button {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas: 'icon title go' 'icon line go';
-  align-items: center;
-  column-gap: 0.75rem;
-  min-height: 3.6rem;
-  padding: 0.55rem var(--s2);
-  border: 0;
-  background: none;
-  color: var(--fg);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.nav button + button {
-  border-block-start: 1px solid var(--rule);
-}
-.nav button > :first-child {
-  grid-area: icon;
-  justify-self: center;
-  width: 2.2rem;
-}
-.nav button > :nth-child(2) {
-  grid-area: title;
-  font-weight: 800;
-}
-.nav button > small {
-  grid-area: line;
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-}
-.nav button > :last-child {
-  grid-area: go;
-  color: var(--fg-muted);
-  font-size: 1.3rem;
-}
-.nav button:active {
-  background: var(--tint-1);
-}
 /* «خروج از حساب»: always on the card's page, under its list, quiet but plain to find */
 .signOut {
   display: inline-flex;

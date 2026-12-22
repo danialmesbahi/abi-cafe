@@ -8,6 +8,7 @@ import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import { Check, Field, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import styles from './menudesk.module.css'
 
 export interface SeasonDraft {
@@ -65,9 +66,8 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
                 const on = inRange(m)
                 const first = start ? key(m) === key(start) : false
                 return (
-                  <button
+                  <Press
                     key={key(m)}
-                    type="button"
                     className={styles.month}
                     aria-pressed={on}
                     data-first={first || undefined}
@@ -76,7 +76,7 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
                   >
                     <span className={styles.monthBand}>{JALALI_MONTHS[m.jm - 1]}</span>
                     <span className={styles.monthYear}>{fa(m.jy)}</span>
-                  </button>
+                  </Press>
                 )
               })}
             </div>

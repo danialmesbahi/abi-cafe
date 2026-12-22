@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { sheetFrame, useDialog } from '@/ui/Sheet'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Press } from '@/ui/Press'
 import { QuietPhone } from './QuietPhone'
 import type { VoiceAudio } from './audio'
 import { Back, type Details, type Tab } from './Back'
@@ -250,8 +251,7 @@ export function Deck({
                     <header className={styles.top}>
                       <div className={`${styles.topTape} ${deck.tape}`}>
                         <Cassette shell={ink} title={v.title || undefined} name={v.name || undefined} photo={v.photo ?? undefined} playing={playing} progress={progress} />
-                        <button
-                          type="button"
+                        <Press
                           className={deck.tapeHit}
                           onClick={() => !drag.current?.moved && audio.toggle(v)}
                           aria-pressed={playing}
@@ -284,13 +284,13 @@ export function Deck({
                     </header>
 
                     <div className={`${styles.player} ${deck.player}`} data-no-drag>
-                      <button type="button" className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
+                      <Press className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
                         {playing ? (
                           <Icon name="pause" size={22} />
                         ) : (
                           <Icon name="play" size={22} />
                         )}
-                      </button>
+                      </Press>
                       <div
                         className={styles.wave}
                         dir="ltr"
@@ -313,9 +313,9 @@ export function Deck({
                         <span className={styles.clockOf}> از </span>
                         <span className="num">{formatDuration(v.durationMs)}</span>
                       </span>
-                      <button type="button" className={styles.speed} onClick={audio.nextRate} aria-label={`سرعت پخش ${faNum(audio.rate)} برابر`}>
+                      <Press className={styles.speed} onClick={audio.nextRate} aria-label={`سرعت پخش ${faNum(audio.rate)} برابر`}>
                         <span className="num">{faNum(audio.rate)}</span>×
-                      </button>
+                      </Press>
                     </div>
 
                       <p className={`${styles.consent}`} data-ok={v.consent || undefined}>
@@ -348,9 +348,8 @@ export function Deck({
 
               <div className={deck.keys} role="group" aria-label="تصمیم">
                 {KEYS.map((k) => (
-                  <button
+                  <Press
                     key={k.status}
-                    type="button"
                     className={deck.key}
                     data-s={k.status}
                     aria-pressed={v.status === k.status}
@@ -367,14 +366,14 @@ export function Deck({
                       )}
                     </span>
                     {k.label}
-                  </button>
+                  </Press>
                 ))}
-                <button type="button" className={deck.key} data-s="undo" disabled={!canUndo} onClick={onUndo}>
+                <Press className={deck.key} data-s="undo" disabled={!canUndo} onClick={onUndo}>
                   <span className={deck.keyFace} aria-hidden="true">
                     <Icon name="undo" size={20} stroke={2.2} />
                   </span>
                   برگردان
-                </button>
+                </Press>
               </div>
               <p className={deck.tips}>
                 <kbd>→</kbd> روی دیوار • <kbd>←</kbd> رد • <kbd>↑</kbd> برگزیده • <kbd>H</kbd> فقط ما • <kbd>Z</kbd> برگردان • <kbd>↓</kbd> بعدی • <kbd>فاصله</kbd> پخش

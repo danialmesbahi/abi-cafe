@@ -326,39 +326,6 @@
   text-underline-offset: 4px;
 }
 
-/* ─────────── toast (the rooms' own, on the bulkhead) */
-
-.toast {
-  position: fixed;
-  z-index: 80;
-  inset-inline: 16px;
-  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 24px);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 480px;
-  margin-inline: auto;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font-weight: 700;
-  box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.8);
-}
-@media (min-width: 1024px) {
-  .toast {
-    bottom: 24px;
-    inset-inline-start: calc(var(--rail-w, 252px) + 24px);
-  }
-}
-.toast[data-tone='error'] {
-  background: color-mix(in oklab, var(--red) 12%, #fff);
-  color: var(--red-ink);
-}
-.toast span {
-  flex: 1;
-}
-
 /* ─────────── the hatch: the engine room's round steel door */
 
 .doorRoom {

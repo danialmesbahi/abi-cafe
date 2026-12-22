@@ -7,6 +7,7 @@ import { useToast } from '@/ui/Toast'
 import { Input } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { setNameAction } from '../actions'
 import styles from './counter.module.css'
 
@@ -78,13 +79,13 @@ export function NameEditor({ name }: { name: string }) {
               disabled={busy}
             />
             <CloseKey variant="bare" small label="بی‌خیال" className={styles.nightEye} onClick={() => setEditing(false)} disabled={busy} />
-            <button type="submit" className={styles.nameOk} disabled={busy} aria-label="ثبت نام">
+            <Press type="submit" className={styles.nameOk} disabled={busy} aria-label="ثبت نام">
               {busy ? (
                 <span className={styles.siSpin} aria-hidden="true" />
               ) : (
                 <Icon name="check" size={18} stroke={2.6} />
               )}
-            </button>
+            </Press>
           </div>
         </form>
       )}

@@ -1,4 +1,5 @@
 import { useId, type AllHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { CloseKey } from '@/ui/CloseKey'
 import { Icon } from '@/ui/Icon'
 import { Checkbox } from './Controls'
 
@@ -132,12 +133,36 @@ export function Select({ surface = 'site', bare, className, ref, ...rest }: Sele
 }
 
 /**
- * A search box: the glass, the field itself (borderless, 16px so a phone never zooms) and a clear key
- * if any, inside it. The site's is a white pill with its navy rim on a navy base; the staff's is cut
- * into the night panel.
+ * A search box: the glass, the field itself (borderless, 16px so a phone never zooms) and, at its
+ * end, its own clear key while there is something to clear (`onClear`) or else, with `slash`, the
+ * «/» that says a keyboard can jump here. The site's is a white pill with its navy rim on a navy
+ * base; the staff's is cut into the night panel.
  */
-export function SearchField({ as: Tag = 'div', surface = 'site', className, ...rest }: Box & { as?: 'div' | 'label'; surface?: Surface }) {
-  return <Tag className={cx(surface === 'staff' ? 'staff-search' : 'searchfield', className)} {...(rest as object)} />
+export function SearchField({
+  as: Tag = 'div',
+  surface = 'site',
+  className,
+  onClear,
+  clearLabel = 'پاک کردن جستجو',
+  slash,
+  children,
+  ...rest
+}: Box & { as?: 'div' | 'label'; surface?: Surface; onClear?: () => void; clearLabel?: string; slash?: boolean }) {
+  const staff = surface === 'staff'
+  return (
+    <Tag className={cx(staff ? 'staff-search' : 'searchfield', className)} {...(rest as object)}>
+      {children}
+      {onClear ? (
+        <CloseKey variant="bare" small={!staff} label={clearLabel} className={staff ? 'staff-search-clear' : 'searchfield-clear'} onClick={onClear} />
+      ) : (
+        slash && (
+          <kbd className="search-slash" aria-hidden="true">
+            /
+          </kbd>
+        )
+      )}
+    </Tag>
+  )
 }
 
 /** A checkbox with its words beside it, on one tappable line. */

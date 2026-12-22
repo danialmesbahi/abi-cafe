@@ -2,59 +2,16 @@
    only), its sections and its save bar. The
    room around it (the side menu, the sections, the rows) lives in
    room.module.css. Phones: the receipt covers the list. Wide screens: it takes the section's
-   place, and when it is wide enough the guest's card stands beside the form. */
+   place, and when it is wide enough the guest's card stands beside the form. The page and its
+   column themselves are ui/EditPanel. */
 
 /* ─────────── the open item: a paper receipt */
 
-.editCol {
-  min-width: 0;
-}
-@media (min-width: 1024px) {
-  .editCol {
-    position: sticky;
-    top: 16px;
-    height: calc(var(--screen, 100dvh) - 32px); /* trimmed to what is left of the screen as you scroll (MenuDesk) */
-  }
-}
+/* named here for the @container rules below */
 .panel {
   container: panel / inline-size;
-  position: fixed;
-  z-index: 40;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding-top: env(safe-area-inset-top);
-  background: var(--abi-950);
-  color: var(--cream);
-  animation: rise 260ms var(--ease-slide);
 }
-@keyframes rise {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-}
-@media (min-width: 1024px) {
-  .panel {
-    position: relative;
-    inset: auto;
-    z-index: auto;
-    height: 100%;
-    padding-top: 0;
-    border-radius: 22px;
-    overflow: hidden;
-    background: color-mix(in oklab, var(--abi-900) 45%, var(--abi-950));
-    box-shadow:
-      inset 0 0 0 1px rgb(152 191 226 / 0.16),
-      0 24px 50px -30px rgb(0 0 0 / 0.9);
-    animation: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .panel {
-    animation: none;
-  }
-}
+
 .panelTop {
   display: flex;
   flex-wrap: wrap;
@@ -96,26 +53,7 @@
   height: 100%;
   object-fit: contain;
 }
-.panelName {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-}
-.panelName b {
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.4rem;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.panelName small {
-  color: var(--abi-300);
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
+
 .note {
   margin: 0 16px 8px;
   padding: 9px 12px;

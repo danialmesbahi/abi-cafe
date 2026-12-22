@@ -9,9 +9,9 @@ import { Button } from '@/ui/Button'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField } from '@/ui/Field'
-import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { DeskCounts, DeskDot, DeskPanel, DeskRecord, DeskRow, DeskRows, ListDesk, type DeskState } from '@/ui/ListDesk'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
 import { Composer, TYPE } from './Composer'
@@ -19,6 +19,7 @@ import type { NoteSurvey } from './data'
 import styles from './desk.module.css'
 
 type Status = NoteSurvey['status']
+const DOT: Record<Status, DeskState> = { open: 'on', closed: 'off', draft: undefined }
 const STATUS: { v: Status; label: string; hint: string }[] = [
   { v: 'open', label: 'باز', hint: 'مهمان‌ها با نشانی و QR پاسخ می‌دهند.' },
   { v: 'draft', label: 'پیش‌نویس', hint: 'فقط اینجا دیده می‌شود؛ مهمان‌ها هنوز آن را نمی‌بینند.' },
@@ -90,71 +91,70 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
 
   return (
     <>
-      <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
-        <aside className={styles.side} aria-label="فهرست نظرسنجی‌ها">
-          <SearchField as="label" surface="staff">
-            <Icon name="search" size={20} stroke={2.2} />
-            <Input bare type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کردن نظرسنجی" aria-label="پیدا کردن نظرسنجی" />
-            {q && (
-              <CloseKey variant="bare" small label="پاک کردن جست‌وجو" className={styles.clear} onClick={() => setQ('')} />
-            )}
-          </SearchField>
+      <ListDesk
+        label="فهرست نظرسنجی‌ها"
+        reading={reading}
+        className={`${kit.night} ${styles.room}`}
+        side={
+          <>
+            <SearchField as="label" surface="staff" onClear={q ? () => setQ('') : undefined}>
+              <Icon name="search" size={20} stroke={2.2} />
+              <Input bare type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کردن نظرسنجی" aria-label="پیدا کردن نظرسنجی" />
+            </SearchField>
 
-          <Segmented label="وضعیت" look="track">
-            {FILTERS.map((f) => (
-              <Segment key={f.v || 'all'} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
-                {f.label}
-              </Segment>
-            ))}
-          </Segmented>
+            <Segmented label="وضعیت" look="track">
+              {FILTERS.map((f) => (
+                <Segment key={f.v || 'all'} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
+                  {f.label}
+                </Segment>
+              ))}
+            </Segmented>
 
-          <div className={styles.listPanel}>
-            {shown.length ? (
-              <ul className={styles.list}>
-                {shown.map((x) => (
-                  <li key={x.id}>
-                    <button type="button" className={styles.row} aria-current={x.id === selected || undefined} onClick={() => open(x.id)}>
-                      <span className={styles.dot} data-s={x.status} aria-hidden="true" />
-                      <span className={styles.rowText}>
-                        <b>{x.title}</b>
-                        <small>{metaOf(x)}</small>
-                      </span>
-                      <span className={styles.rowNum}>
-                        {x.results.total > 0 ? (
+            <DeskPanel>
+              {shown.length ? (
+                <DeskRows>
+                  {shown.map((x) => (
+                    <DeskRow
+                      key={x.id}
+                      on={x.id === selected}
+                      state={DOT[x.status]}
+                      name={x.title}
+                      note={metaOf(x)}
+                      onClick={() => open(x.id)}
+                      num={
+                        x.results.total > 0 ? (
                           <>
                             <b>{faNum(x.results.total)}</b>
-                            {x.results.last7Days > 0 && <small>{faNum(x.results.last7Days)} این هفته</small>}
+                            {x.results.last7Days > 0 && <small data-lit="">{faNum(x.results.last7Days)} این هفته</small>}
                           </>
                         ) : (
                           <small>بی‌پاسخ</small>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty surface="staff" line>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</Empty>
-            )}
-            <Button surface="staff" tile className={styles.newKey} onClick={() => setWriting('new')}>
-              <span aria-hidden="true">+</span> نظرسنجی تازه
-            </Button>
-          </div>
-        </aside>
-
-        <div className={styles.main}>
-          {s ? (
-            <Dossier key={s.id} s={s} qr={qr[s.id]} site={site} onBack={() => setReading(false)} onStatus={(v) => setStatus(s, v)} onWrite={() => setWriting(s)} onCopied={() => toast.say('نشانی کپی شد.')} />
-          ) : (
-            <Empty surface="staff">
-              هنوز نظرسنجی‌ای نیست. اولی را بنویس، بعد بازش کن تا مهمان‌ها با QR میزها پاسخ بدهند.
-              <Button surface="staff" onClick={() => setWriting('new')}>
-                نظرسنجی تازه
+                        )
+                      }
+                    />
+                  ))}
+                </DeskRows>
+              ) : (
+                <Empty surface="staff" line>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</Empty>
+              )}
+              <Button surface="staff" tile className={styles.newKey} onClick={() => setWriting('new')}>
+                <span aria-hidden="true">+</span> نظرسنجی تازه
               </Button>
-            </Empty>
-          )}
-        </div>
-      </div>
+            </DeskPanel>
+          </>
+        }
+      >
+        {s ? (
+          <Dossier key={s.id} s={s} qr={qr[s.id]} site={site} onBack={() => setReading(false)} onStatus={(v) => setStatus(s, v)} onWrite={() => setWriting(s)} onCopied={() => toast.say('نشانی کپی شد.')} />
+        ) : (
+          <Empty surface="staff">
+            هنوز نظرسنجی‌ای نیست. اولی را بنویس، بعد بازش کن تا مهمان‌ها با QR میزها پاسخ بدهند.
+            <Button surface="staff" onClick={() => setWriting('new')}>
+              نظرسنجی تازه
+            </Button>
+          </Empty>
+        )}
+      </ListDesk>
 
       <Composer
         survey={writing}
@@ -186,11 +186,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
   const rated = s.results.questions.find((x) => x.type === 'rating')
   const average = rated && rated.type === 'rating' ? rated.average : null
   return (
-    <article className={styles.dossier} aria-labelledby="survey-title">
-      <button type="button" className={styles.back} onClick={onBack}>
-        <Icon name="chevronRight" size={18} stroke={2.4} />
-        همه نظرسنجی‌ها
-      </button>
+    <DeskRecord labelledBy="survey-title" back="همه نظرسنجی‌ها" onBack={onBack}>
 
       <section className={styles.card}>
         <header className={styles.top}>
@@ -213,7 +209,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
           <Segmented radio look="track" label="وضعیت نظرسنجی" className={styles.seg}>
             {STATUS.map((t) => (
               <Segment on={s.status === t.v} key={t.v} data-v={t.v} onClick={() => s.status !== t.v && onStatus(t.v)}>
-                {t.v === 'open' && <span className={styles.dot} data-s="open" aria-hidden="true" />}
+                {t.v === 'open' && <DeskDot state="on" className={styles.segDot} />}
                 {t.label}
               </Segment>
             ))}
@@ -250,23 +246,14 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
         </div>
       </section>
 
-      <p className={styles.tally} aria-label="در یک نگاه">
-        <span>
-          <b>{faNum(s.results.total)}</b> پاسخ
-        </span>
-        <span>
-          <b>{faNum(s.results.last7Days)}</b> این هفته
-        </span>
-        {average !== null ? (
-          <span>
-            <b>{avgOf(average)}</b> امتیاز
-          </span>
-        ) : (
-          <span>
-            <b>{faNum(s.questions.length)}</b> پرسش
-          </span>
-        )}
-      </p>
+      <DeskCounts
+        label="در یک نگاه"
+        counts={[
+          { n: faNum(s.results.total), word: 'پاسخ' },
+          { n: faNum(s.results.last7Days), word: 'این هفته' },
+          average !== null ? { n: avgOf(average), word: 'امتیاز' } : { n: faNum(s.questions.length), word: 'پرسش' },
+        ]}
+      />
 
       {s.results.total === 0 ? (
         <section className={styles.waiting}>
@@ -292,7 +279,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
           ))}
         </div>
       )}
-    </article>
+    </DeskRecord>
   )
 }
 

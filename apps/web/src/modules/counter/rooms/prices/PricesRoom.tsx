@@ -7,12 +7,13 @@ import { Sheet } from '@/ui/Sheet'
 import { faMoney, faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField, Select } from '@/ui/Field'
-import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Stepper } from '@/ui/Stepper'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
@@ -381,9 +382,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
           (see the CSS); wide screens: one column that stays put while only the ledger beside it scrolls */}
       <div className={styles.side}>
         {/* the finder: search, the tools and the filters */}
-        <div className={styles.finder}>
+        <Finder className={styles.finder}>
           <div className={styles.searchRow}>
-            <SearchField surface="staff" className={styles.search}>
+            <SearchField surface="staff" className={styles.search} onClear={q ? () => (setQ(''), search.current?.focus()) : undefined}>
               <Icon name="search" size={20} />
               <Input bare
                 ref={search}
@@ -402,24 +403,21 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 }}
                 placeholder="کدام؟ لته، latte…"
               />
-              {q && (
-                <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), search.current?.focus())} />
-              )}
             </SearchField>
-            <button type="button" className={styles.tool} onClick={(e) => openBulk(null, e.currentTarget)} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
+            <Press className={styles.tool} onClick={(e) => openBulk(null, e.currentTarget)} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
               <b aria-hidden="true">٪</b>
               <span className={styles.toolLabel}>تغییر گروهی</span>
               <small className={styles.toolCap} aria-hidden="true">
                 گروهی
               </small>
-            </button>
-            <button type="button" className={styles.tool} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
+            </Press>
+            <Press className={styles.tool} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
               <Icon name="clock" size={20} />
               <span className={styles.toolLabel}>دفتر قیمت‌ها</span>
               <small className={styles.toolCap} aria-hidden="true">
                 دفتر
               </small>
-            </button>
+            </Press>
           </div>
           <Segmented radio label="کدام آیتم‌ها" className={styles.seg} hidden={Boolean(bulk)}>
             {(
@@ -435,7 +433,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
             ))}
           </Segmented>
           {catNav(styles.catsPhone)}
-        </div>
+        </Finder>
 
         {/* the bulk change: where, which way, how much, how to round; its preview is the ledger itself.
             It ends with one of two labelled keys, «انصراف» or «ثبت», never a lone × */}
@@ -599,12 +597,12 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                   {faNum(s.lines.length)} آیتم{n ? <b> • {faNum(n)} بی‌قیمت</b> : null}
                 </span>
                 {!bulk && (
-                  <button type="button" className={styles.pct} onClick={(e) => openBulk(s.id, e.currentTarget)} aria-label={`تغییر گروهی ${s.title}`}>
+                  <Press className={styles.pct} onClick={(e) => openBulk(s.id, e.currentTarget)} aria-label={`تغییر گروهی ${s.title}`}>
                     <b aria-hidden="true">٪</b>
                     <span className={styles.pctWord} aria-hidden="true">
                       تغییر گروهی
                     </span>
-                  </button>
+                  </Press>
                 )}
               </div>
               <ul className={styles.rows}>
@@ -637,9 +635,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                           {(['+', '−'] as const).map((k) => {
                             const on = Boolean(v) && (k === '+') === (v! > 0)
                             return (
-                              <button key={k} type="button" aria-pressed={on} disabled={!v} onClick={() => !on && v && saveShelf(sh, o.id, -v)} aria-label={k === '+' ? 'گران‌تر' : 'ارزان‌تر'}>
+                              <Press key={k} aria-pressed={on} disabled={!v} onClick={() => !on && v && saveShelf(sh, o.id, -v)} aria-label={k === '+' ? 'گران‌تر' : 'ارزان‌تر'}>
                                 {k}
-                              </button>
+                              </Press>
                             )
                           })}
                         </span>

@@ -1,0 +1,15 @@
+@layer reset, ui;
+
+@layer ui {
+  .face {
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--c-raise);
+    color: var(--face-ink, var(--abi-950));
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+}

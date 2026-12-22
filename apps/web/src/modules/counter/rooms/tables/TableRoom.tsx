@@ -12,6 +12,7 @@ import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { DeskCounts, DeskPanel, DeskRecord, DeskRow, DeskRows, ListDesk, type DeskState } from '@/ui/ListDesk'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
 import { blockTableAction, createTableAction, pauseTableAction, renameTableAction } from './actions'
@@ -34,6 +35,7 @@ const STATE_HINT: Record<TableState, string> = {
   paused: 'منو با این کارت باز می‌شود، ولی بازدیدش به حساب این میز نمی‌آید.',
   blocked: 'این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید. منو باز می‌شود، بی‌میز.',
 }
+const DOT: Record<TableState, DeskState> = { active: 'on', paused: 'off', blocked: 'gone' }
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 /**
@@ -112,105 +114,109 @@ export function TableRoom({ board }: { board: TablesBoard }) {
   return (
     <>
       <CallDutySheet open={duties} onClose={() => setDuties(false)} duties={board.duties} people={board.people} />
-      <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
-        <aside className={styles.side} aria-label="فهرست میزها">
-          <form className={styles.maker} onSubmit={create}>
-            <Icon name="qr" size={20} />
-            <Input bare
-              ref={nameRef}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={TABLE_NAME_MAX}
-              placeholder="میز تازه: مثلاً میز ۵"
-              aria-label="نام یا شماره میز تازه"
-              autoComplete="off"
-              enterKeyHint="done"
-            />
-            <Button surface="staff" tile round variant="cream" type="submit" disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
-              <Icon name="plus" size={20} stroke={2.4} />
-            </Button>
-          </form>
-
-          <Segmented label="وضعیت" look="track">
-            {FILTERS.map((f) => (
-              <Segment key={f.v} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
-                {f.label}
-              </Segment>
-            ))}
-          </Segmented>
-
-          <Button surface="staff" tile onClick={() => setDuties(true)}>
-            زنگ میزها: کی جواب می‌دهد؟
-          </Button>
-
-          <div className={styles.listPanel}>
-            {shown.length ? (
-              <ul className={styles.list}>
-                {shown.map((x) => (
-                  <li key={x.id}>
-                    <button type="button" className={styles.row} aria-current={x.id === selected || undefined} onClick={() => open(x.id)}>
-                      <span className={styles.dot} data-s={x.state} aria-hidden="true" />
-                      <span className={styles.rowText}>
-                        <b>{x.name}</b>
-                        <small>{x.state === 'blocked' ? (x.blockedAt ? `مسدود از ${dayOf(x.blockedAt)}` : 'مسدود') : x.state === 'paused' ? 'QR خاموش' : `${faNum(x.week)} اسکن در ۷ روز`}</small>
-                      </span>
-                      {x.state !== 'blocked' && (
-                        <span className={styles.rowNum}>
-                          <b data-zero={x.today === 0 || undefined}>{faNum(x.today)}</b>
-                          <small>امروز</small>
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty surface="staff" line>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</Empty>
-            )}
-            {live.length > 0 && filter !== 'blocked' && (
-              <Button surface="staff" tile className={styles.printAll} onClick={() => print(live.map((x) => x.id))}>
-                <Icon name="print" size={20} />
-                چاپ همه کارت‌ها ({faNum(live.length)})
+      <ListDesk
+        label="فهرست میزها"
+        reading={reading}
+        className={`${kit.night} ${styles.room}`}
+        side={
+          <>
+            <form className={styles.maker} onSubmit={create}>
+              <Icon name="qr" size={20} />
+              <Input bare
+                ref={nameRef}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={TABLE_NAME_MAX}
+                placeholder="میز تازه: مثلاً میز ۵"
+                aria-label="نام یا شماره میز تازه"
+                autoComplete="off"
+                enterKeyHint="done"
+              />
+              <Button surface="staff" tile round variant="cream" type="submit" disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
+                <Icon name="plus" size={20} stroke={2.4} />
               </Button>
-            )}
-          </div>
+            </form>
 
-          {board.local && (
-            <p className={styles.warn} role="note">
-              این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
-            </p>
-          )}
-        </aside>
+            <Segmented label="وضعیت" look="track">
+              {FILTERS.map((f) => (
+                <Segment key={f.v} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
+                  {f.label}
+                </Segment>
+              ))}
+            </Segmented>
 
-        <div className={styles.main}>
-          {t ? (
-            <Dossier
-              key={t.id}
-              t={t}
-              onBack={() => setReading(false)}
-              onPause={(paused) => setPaused(t, paused)}
-              onPrint={() => print([t.id])}
-              onSaid={toast.say}
-              onFail={toast.fail}
-              onChanged={() => router.refresh()}
-              onBlocked={() => {
-                setTables((all) => all.map((y) => (y.id === t.id ? { ...y, state: 'blocked', qr: null, blockedAt: new Date().toISOString() } : y)))
-                toast.say(`QR «${t.name}» برای همیشه مسدود شد.`)
-                router.refresh()
-              }}
-            />
-          ) : (
-            <Empty surface="staff">
-              {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
-              {!tables.length && (
-                <Button surface="staff" onClick={() => nameRef.current?.focus()}>
-                  میز تازه
+            <Button surface="staff" tile onClick={() => setDuties(true)}>
+              زنگ میزها: کی جواب می‌دهد؟
+            </Button>
+
+            <DeskPanel>
+              {shown.length ? (
+                <DeskRows>
+                  {shown.map((x) => (
+                    <DeskRow
+                      key={x.id}
+                      on={x.id === selected}
+                      state={DOT[x.state]}
+                      name={x.name}
+                      note={x.state === 'blocked' ? (x.blockedAt ? `مسدود از ${dayOf(x.blockedAt)}` : 'مسدود') : x.state === 'paused' ? 'QR خاموش' : `${faNum(x.week)} اسکن در ۷ روز`}
+                      onClick={() => open(x.id)}
+                      num={
+                        x.state !== 'blocked' && (
+                          <>
+                            <b data-zero={x.today === 0 || undefined}>{faNum(x.today)}</b>
+                            <small>امروز</small>
+                          </>
+                        )
+                      }
+                    />
+                  ))}
+                </DeskRows>
+              ) : (
+                <Empty surface="staff" line>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</Empty>
+              )}
+              {live.length > 0 && filter !== 'blocked' && (
+                <Button surface="staff" tile className={styles.printAll} onClick={() => print(live.map((x) => x.id))}>
+                  <Icon name="print" size={20} />
+                  چاپ همه کارت‌ها ({faNum(live.length)})
                 </Button>
               )}
-            </Empty>
-          )}
-        </div>
-      </div>
+            </DeskPanel>
+
+            {board.local && (
+              <p className={styles.warn} role="note">
+                این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
+              </p>
+            )}
+          </>
+        }
+      >
+        {t ? (
+          <Dossier
+            key={t.id}
+            t={t}
+            onBack={() => setReading(false)}
+            onPause={(paused) => setPaused(t, paused)}
+            onPrint={() => print([t.id])}
+            onSaid={toast.say}
+            onFail={toast.fail}
+            onChanged={() => router.refresh()}
+            onBlocked={() => {
+              setTables((all) => all.map((y) => (y.id === t.id ? { ...y, state: 'blocked', qr: null, blockedAt: new Date().toISOString() } : y)))
+              toast.say(`QR «${t.name}» برای همیشه مسدود شد.`)
+              router.refresh()
+            }}
+          />
+        ) : (
+          <Empty surface="staff">
+            {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
+            {!tables.length && (
+              <Button surface="staff" onClick={() => nameRef.current?.focus()}>
+                میز تازه
+              </Button>
+            )}
+          </Empty>
+        )}
+      </ListDesk>
 
       {printing && <PrintCards tables={live.filter((x) => printing.includes(x.id))} site={board.site} onDone={() => setPrinting(null)} />}
       {toast.view}
@@ -272,11 +278,7 @@ function Dossier({
   }
 
   return (
-    <article className={styles.dossier} aria-labelledby="table-title">
-      <Button surface="staff" tile className={styles.back} onClick={onBack}>
-        <Icon name="chevronRight" size={18} stroke={2.4} />
-        همه میزها
-      </Button>
+    <DeskRecord labelledBy="table-title" back="همه میزها" onBack={onBack}>
 
       <section className={styles.card}>
         <header className={styles.top}>
@@ -347,17 +349,14 @@ function Dossier({
         )}
       </section>
 
-      <p className={styles.tally} aria-label="اسکن‌های این کارت">
-        <span>
-          <b>{faNum(t.today)}</b> امروز
-        </span>
-        <span>
-          <b>{faNum(t.week)}</b> ۷ روز
-        </span>
-        <span>
-          <b>{faNum(t.month)}</b> ۳۰ روز
-        </span>
-      </p>
+      <DeskCounts
+        label="اسکن‌های این کارت"
+        counts={[
+          { n: faNum(t.today), word: 'امروز' },
+          { n: faNum(t.week), word: '۷ روز' },
+          { n: faNum(t.month), word: '۳۰ روز' },
+        ]}
+      />
       <p className={styles.note}>{t.guests ? `${faNum(t.guests)} مهمان در ۳۰ روز گذشته منو را از این میز باز کرده‌اند.` : 'در ۳۰ روز گذشته کسی منو را از این میز باز نکرده.'}</p>
 
       {!blocked && (
@@ -392,7 +391,7 @@ function Dossier({
           )}
         </section>
       )}
-    </article>
+    </DeskRecord>
   )
 }
 

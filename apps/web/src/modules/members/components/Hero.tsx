@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Icon } from '@/ui/Icon'
 import { toFaDigits } from '@/lib/persian'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import type { MemberCard, Pass } from '../card'
 import { RANKS } from '../ranks'
 import { CardFront } from './CardFront'
@@ -128,8 +129,7 @@ export function Hero({ member, card, moment, explain = false }: { member: Member
           {explain && (
             <>
               {' '}
-              <button
-                type="button"
+              <Press
                 className={`link-ink ${s.whyKey}`}
                 onClick={() => {
                   const to = document.getElementById('down')
@@ -138,7 +138,7 @@ export function Hero({ member, card, moment, explain = false }: { member: Member
                 }}
               >
                 چطور کم می‌شود؟
-              </button>
+              </Press>
             </>
           )}
         </small>

@@ -8,7 +8,8 @@ import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
 import { Segment, Segmented } from '@/ui/Segmented'
-import { Avatar } from '../../components/Rail'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { buildRanking, uniqueRoles, type RankEntry, type TaskPersonVM } from './taskBoardLogic'
@@ -129,11 +130,10 @@ export function Leaderboard({
                       </span>
 
                       <PersonButton person={row.person} className={`${pp.faceKey} ${styles.rankFace}`} label={`پروفایل ${row.person.name}`}>
-                        <Avatar me={row.person} size={32} />
+                        <Face name={row.person.name} photo={row.person.photo} ink={row.person.ink} size={32} />
                       </PersonButton>
 
-                      <button
-                        type="button"
+                      <Press
                         className={styles.rankPick}
                         aria-pressed={isSelected}
                         onClick={() => { setOpen(false); onSelectPerson(row.person.id) }}
@@ -150,7 +150,7 @@ export function Leaderboard({
                           </b>
                           <small className={styles.rankCompleted}>{faNum(row.completed)} کار</small>
                         </span>
-                      </button>
+                      </Press>
                     </div>
                   </li>
                 )

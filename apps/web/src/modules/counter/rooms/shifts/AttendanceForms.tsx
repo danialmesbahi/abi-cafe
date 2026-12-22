@@ -11,11 +11,12 @@ import { Icon } from '@/ui/Icon'
 import { Checkbox, Input, Textarea } from '@/ui/Field'
 import { Button } from '@/ui/Button'
 import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
+import { Press } from '@/ui/Press'
 import { WeekdayPicker } from './WeekdayPicker'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import s from './attendance.module.css'
@@ -346,7 +347,7 @@ export function AttendanceForms({
               </label>
               {enabled ? (
                 <>
-                  <button type="button" onClick={()=>void locateCafe()}>{locating ? 'در حال دریافت مکان…' : 'استفاده از مکان فعلی من در کافه'}</button>
+                  <Press onClick={()=>void locateCafe()}>{locating ? 'در حال دریافت مکان…' : 'استفاده از مکان فعلی من در کافه'}</Press>
                   {positionHint && <p role="status">{positionHint}</p>}
                   <div className={s.pair}>
                     {(['latitude', 'longitude'] as const).map((key, i) => (

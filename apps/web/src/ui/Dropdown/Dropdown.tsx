@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { faNum, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
-import R from './room.module.css'
+import { Press } from '@/ui/Press'
+import R from './dropdown.module.css'
 
 export type Option = { k: string; label: string; count?: number }
 
@@ -172,9 +173,8 @@ export function Dropdown({
   )
   return (
     <div className={R.pickWrap} ref={wrap} data-open={open || undefined} data-look={look}>
-      <button
+      <Press
         ref={key}
-        type="button"
         className={look === 'key' ? R.pick : R.dropField}
         data-on={look === 'key' && value ? '' : undefined}
         data-small={small || undefined}
@@ -190,7 +190,7 @@ export function Dropdown({
           <em>{chosen ? chosen.label : (all ?? '')}</em>
         </span>
         <Icon name="chevronDown" size={16} stroke={2.4} />
-      </button>
+      </Press>
       {open && place && createPortal(menu, place.host)}
     </div>
   )

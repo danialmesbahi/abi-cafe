@@ -10,7 +10,8 @@ import type { Entry } from '@/modules/shifts/attendance/contract'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Button } from '@/ui/Button'
-import { Dropdown } from '../menu/Dropdown'
+import { Press } from '@/ui/Press'
+import { Dropdown } from '@/ui/Dropdown'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
@@ -198,10 +199,10 @@ export function AttendanceMonth({
             <span className={s.followUpLabel}><strong>{manage ? 'بررسی نوبت‌های این بازه' : 'دیدن نوبت‌های این بازه'}</strong><small>{followUp}</small></span>
             <Icon name="chevronLeft" size={18} stroke={2.2} />
           </Link>}
-          {person.deviations.withoutReceipt > 0 && <button type="button" className={s.exceptionLink}
+          {person.deviations.withoutReceipt > 0 && <Press className={s.exceptionLink}
             onClick={() => openDays('withoutReceipt')}>
             {toFaDigits(person.deviations.withoutReceipt)} بازه بدون رسید هم‌زمان <Icon name="chevronLeft" size={18} stroke={2.2} />
-          </button>}
+          </Press>}
         </div>
         <details className={s.disclosure}>
           <summary>{manage ? 'بازه گزارش و تنظیمات حضور' : 'تغییر روز پایان گزارش'}</summary>
@@ -228,19 +229,19 @@ export function AttendanceMonth({
               </dl>
             </>}
             <div className={s.deviations}>
-              {deviations.map(({ filter, label, time }) => <button key={filter} type="button"
+              {deviations.map(({ filter, label, time }) => <Press key={filter}
                 aria-label={'دیدن روزهای ' + label} onClick={() => openDays(filter)}>
                 <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><Icon name="chevronLeft" size={18} stroke={2.2} />
-              </button>)}
+              </Press>)}
             </div>
-            {person.deviations.ambiguousSegments > 0 && <button type="button" className={s.exceptionLink}
+            {person.deviations.ambiguousSegments > 0 && <Press className={s.exceptionLink}
               onClick={() => openDays('ambiguous')}>
               {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <Icon name="chevronLeft" size={18} stroke={2.2} />
-            </button>}
-            {person.deviations.withoutRecord > 0 && <button type="button" className={s.exceptionLink}
+            </Press>}
+            {person.deviations.withoutRecord > 0 && <Press className={s.exceptionLink}
               onClick={() => openDays('unconfirmed')}>
               {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <Icon name="chevronLeft" size={18} stroke={2.2} />
-            </button>}
+            </Press>}
           </div>
         </details>
       } />

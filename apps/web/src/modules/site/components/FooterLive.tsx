@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { SiteSetting } from '@/payload-types'
+import { Press } from '@/ui/Press'
 import { clockFa } from './footerHours'
 import styles from './footer.module.css'
 
@@ -104,9 +105,8 @@ export function OpenNow({ hours }: { hours: Hours }) {
 export function Pendant() {
   const ref = useRef<HTMLButtonElement>(null)
   return (
-    <button
+    <Press
       ref={ref}
-      type="button"
       className={styles.pendant}
       aria-label="برگرد به بالای صفحه"
       title="برگرد به بالا"
@@ -119,6 +119,6 @@ export function Pendant() {
     >
       <span className={styles.cord} aria-hidden="true" />
       <img src="/brand/footer/pendant.webp" alt="" width={132} height={269} loading="lazy" decoding="async" />
-    </button>
+    </Press>
   )
 }

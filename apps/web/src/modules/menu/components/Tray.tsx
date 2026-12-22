@@ -7,6 +7,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { useDialog, useFold, windowLook as p } from '@/ui/Sheet'
 import { DockArt } from '@/ui/DockArt'
+import { Press } from '@/ui/Press'
 import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
 import styles from './menu.module.css'
 import { withTax } from '../tax'
@@ -73,7 +74,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
   return (
     <>
       <div className={styles.trayBar} data-full={items.length > 0 || undefined} id="abi-tray">
-        <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
+        <Press className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
           <span className={styles.trayIcon} aria-hidden="true" data-tray-target>
             <DockArt art="tray" className={styles.die3d} />
           </span>
@@ -84,7 +85,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             </span>
           )}
           {totalText && <span className={`num ${styles.trayTotal}`}>{totalText}</span>}
-        </button>
+        </Press>
       </div>
 
       <dialog
@@ -170,9 +171,9 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
                 <Button className={p.go} data-key onClick={() => setBarista(true)} disabled={count === 0}>
                   نشان دادن به باریستا
                 </Button>
-                <button type="button" className={p.clear} onClick={clearTray}>
+                <Press className={p.clear} onClick={clearTray}>
                   خالی کردن سینی
-                </button>
+                </Press>
               </div>
             </div>
           </>

@@ -12,8 +12,11 @@ is almost right, extend it (a variant, a prop) instead of copying it.
 - a hand-written `btn`, `pill`, `field`, `input`, `searchfield`, `check`, `chip`, `notice`,
   `empty`, `toggle`, `kicker` or `staff-…` class in a `className` (only the components write them);
 - a raw `<input>`, `<textarea>` or `<select>` outside `ui/Field`;
+- a raw `<button>` outside `ui/` (a key is `Button`, a choice is its component, anything else you
+  press is `Press`);
 - a hand-drawn `role="switch"` (use `Toggle`) or `role="radio"`, `"radiogroup"`, `"tab"`,
-  `"tablist"` (use `Segmented`, `ChipRow`, `Swatches` or `ChoiceCards`);
+  `"tablist"`, `"toolbar"` (use `Segmented`, `ChipRow`, `Swatches`, `ChoiceCards`, `OptionRows`
+  or `Toolbar`);
 - a Persian digit table written by hand outside `lib/` (use `toLatinDigits`, `toFaDigits`);
 - a component's classes defined in a global stylesheet outside its component;
 - a local component named like a shared one (`function Field`, `const Button`, `useToast`…);
@@ -21,7 +24,7 @@ is almost right, extend it (a variant, a prop) instead of copying it.
 - the old counter key class `.cBtn` anywhere;
 - a stylesheet with `@layer ui {` that does not start with `@layer reset, ui;`.
 
-Its known exceptions are listed in the test, each with its reason. The lists only shrink.
+Its exception lists are empty since December 2026 and stay that way.
 
 ## Layout
 
@@ -60,6 +63,8 @@ becomes a `ui/` component the moment a second place needs it.
 | `MoveKeys` | `@/ui/MoveKeys` | the pair that moves a thing in its list (up/down tiles, shut at the ends); `name` for the spoken names, `words` for words instead of arrows, `small`; children ride in the same row (a ×, a trash key) | every list that reorders |
 | `Stepper` | `@/ui/Stepper` | the one − / + pair around what it changes (`less`/`more`: label, disabled; `onStep(±1)`; `small`, `invalid`) | points, scales, cup layers, the price dial, a photo's zoom |
 | `ThumbKey` | `@/ui/ThumbKey` | a room's one «add» held at the thumb on a phone (gone on a wide screen) | the menu desk's «آیتم», the crate's «افزودن آهنگ» |
+| `Press` | `@/ui/Press` | the bare press target under every object you press that is not a key: a real `<button>` (`type="button"` unless said) with the one reset (no frame, the words' font and colour, a hand, no grey flash). The object draws itself with its own class | a menu card, a list row, a record sleeve, a cassette, a calendar day, a tool |
+| `Toolbar`, `ToolKey`, `ToolGap` | `@/ui/Toolbar` | a labelled strip of tools that act on the work in hand (arrows walk it); `keepFocus` keeps the caret in the text; `ToolKey on` for a tool that stays down; `ToolGap` between sets. Colours `--tool-ink`, `--tool-paper` | the journal's formatting strip, the menu's thumb dock |
 
 ### Choices
 
@@ -70,6 +75,7 @@ becomes a `ui/` component the moment a second place needs it.
 | `Swatches`, `Swatch` | `@/ui/Swatches` | a radio group chosen by sight: a colour dot (`color`, `size`), a picture in a tile (children), or `bare` (the picture is its own face); `named` shows the name under it. Ring colour `--swatch-ring`, gap `--swatch-gap`, tile `--swatch-tile` | inks, emblems, a card's dress, a name tag's colour |
 | `ColorDot` | `@/ui/Swatches` | a small dot of a colour beside words (decoration) | a chip's colour (a label's tone, a cup's ingredient) |
 | `ChoiceCards`, `ChoiceCard` | `@/ui/ChoiceCards` | a few big choices side by side, each an icon, a word and a line (`tone` colours the chosen one) | a task or a note; done by each or by the first |
+| `OptionRows`, `OptionRow` | `@/ui/OptionRows` | one answer of a group as a column of rows, each with its ring, a drawing (`art`), a name and a `note` (a price); `moves` for arrows that only move. Colours `--option-ink`, `--option-rule`, `--option-on`… | the item sheet's options (milk, size, shots) |
 | `Toggle` | `@/ui/Toggle` | the one on/off switch that acts at once (`tone` night or paper, `bare` for the lever alone, `hint`, `art`) | anything switched on the spot (no «ذخیره») |
 | `MonthCalendar`, `openDatePicker` | `@/ui/MonthCalendar` | the staff's month calendar for a sheet's body (Jalali month, Tehran days, `earliest`/`latest`, a key back to today); `openDatePicker(open)` wraps the key that opens it (Safari focus) | picking a day |
 | `roam(event, choose?)` | `@/ui/Segmented` | the one keyboard walk (arrows, Home, End) of every radio group and tab list | a new group component, never a room |
@@ -82,7 +88,8 @@ becomes a `ui/` component the moment a second place needs it.
 | `Input`, `Textarea`, `Select` | `@/ui/Field` | the controls, in the site's or the staff's skin, or `bare` for one its room draws itself | inside a `Field` |
 | `NumberInput` | `@/ui/Field` | a whole number typed on the keypad: Persian digits shown (`money` grouped like a price), any digits read back, `max`, `digits`; `onValue(n \| null)` | prices, a tax, a repeat interval |
 | `ClockInput` | `@/ui/Field` | a time typed on the keypad (۸، ۸۳۰، ۸:۳۰), written out whole on leaving; `onText(text)`, read the time with `parseClock` | shift hours, deadlines, a time range |
-| `SearchField` | `@/ui/Field` | the search pill with its glass (`surface="staff"` for a room's search) | search boxes |
+| `SearchField` | `@/ui/Field` | the search pill with its glass (`surface="staff"` for a room's search) and its own clear key: `onClear` while there is something to clear (`clearLabel`), else `slash` for the «/» a keyboard jumps with | search boxes |
+| `Dropdown`, `TimePick` | `@/ui/Dropdown` | the counter's own pull-down: a key (`look="key"`, a filter that reads «وضعیت: پنهان») or a form slot (`look="field"`) that opens a night card under it, a sheet on a phone; arrows, Enter, Esc. `TimePick` is its hour and minute pair | every choice from a list behind the counter |
 | `Check` | `@/ui/Field` | a checkbox with its words on one tappable line (`hint`, `surface="staff"`) | consent lines, a form's yes/no kept with «ذخیره» |
 | `Checkbox`, `Radio`, `Slider` | `@/ui/Field` | the bare controls, for a room that draws the choice around them | a person's card, a volume |
 | `FieldLabel`, `FieldHint`, `FieldCount` | `@/ui/Field` | the field's parts, for a layout `Field` does not cover | rare; prefer `Field` |
@@ -102,6 +109,11 @@ becomes a `ui/` component the moment a second place needs it.
 | `Skel` | `@/ui/Skeleton` | the one skeleton (`kind` pic, block, line) |
 | `Pending` | `@/ui/Pending` | a link's "on its way" mark while the next page loads |
 | `Tally` | `@/ui/Tally` | a scale told in marks (beans, sugar cubes, bowls): `glyph`, `n`, `of`, `label` |
+| `Face` | `@/ui/Face` | a person's round face: their photo, or the first letter of their name on their colour (`ink`) while there is none or it fails; `size`; ink of the letter `--face-ink` | the staff rail, the key board, task people, the profile sheet, a journal author, a guest's photo |
+| `NavList`, `NavRow` | `@/ui/NavList` | a short framed list of places to go: each row a drawing, a name, a line under it and the ‹ | the guest card's «دفتر کارت»، «تنظیمات سایت»… |
+| `ListDesk`, `DeskPanel`, `DeskRows`, `DeskRow`, `DeskDot`, `DeskRecord`, `DeskCounts` | `@/ui/ListDesk` | a staff room as a list beside the record in hand: the list stays put on a wide screen, a record opens over it on a phone (`reading`) with its way back; rows with a state dot (`on`, `off`, `gone`), a name, a line and a number; the record's three counts | «نظرسنجی‌ها»، «میزها و QR» |
+| `Finder` | `@/ui/Finder` | a room's search strip: in the top bar's glass on a phone (sticky, under the bar or in its place), heading the side on a wide screen | the menu desk, the crate, the prices, the booth, today |
+| `EditColumn`, `EditPanel`, `PanelName` | `@/ui/EditPanel` | a room's open record: a page that rises over the list on a phone, a panel in the next column on a wide screen; `PanelName` its large name and line of facts | the menu desk's item, the crate's record |
 | `Steam` | `@/ui/Steam` | steam over something hot (`look` rise or curl, `tall`); decorative |
 | `DockArt` | `@/ui/DockArt` | the painted signs of the menu's thumb keys (the die, the bell, the tray) |
 
@@ -126,11 +138,8 @@ becomes a `ui/` component the moment a second place needs it.
 
 ## What stays in its module
 
-Phase 2 (December 2026) moved every key, choice, field and sheet onto the components above. What
-is left outside `ui/` is a module's own object, drawn once for its one place: the menu's cards and
-item rows, the gramophone's sleeves, the cassette rows, the deck's swipe keys, the journal's
-writing toolbar, the signboard's lines, the stats' view cards. Each becomes a `ui/` component the
-moment a second place needs it. Two are listed in the test with their reason:
-
-- SignboardRoom's `Field`: it lights its line on the signboard preview;
-- ItemSheet's option rows: each option is a row with its own drawing, note and price.
+Since December 2026 nothing you press, choose or type is drawn outside `ui/`. What a module
+keeps is the look of its own objects: the menu's cards and item rows, the gramophone's sleeves,
+the cassette rows, the deck's swipe keys, the signboard's lines, the stats' view cards. Each of
+them is pressed through `Press`, chooses through a choice component and types through `Field`;
+only its drawing is its own. The day a second place needs that drawing, it moves into `ui/`.

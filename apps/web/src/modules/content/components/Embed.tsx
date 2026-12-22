@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Press } from '@/ui/Press'
 import styles from './article.module.css'
 
 type Provider = { kind: 'youtube' | 'aparat' | 'vimeo'; src: string; label: string } | { kind: 'instagram'; href: string; label: string } | null
@@ -55,12 +56,12 @@ export function Embed({ url, caption }: { url: string; caption?: string | null }
         {on ? (
           <iframe src={p.src} title={caption || `ویدیو در ${p.label}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
         ) : (
-          <button type="button" className={styles.facade} onClick={() => setOn(true)} aria-label={`پخش ویدیو در ${p.label}${caption ? `: ${caption}` : ''}`}>
+          <Press className={styles.facade} onClick={() => setOn(true)} aria-label={`پخش ویدیو در ${p.label}${caption ? `: ${caption}` : ''}`}>
             <span className={styles.playDisc} aria-hidden="true">
               ▶
             </span>
             <span>پخش ویدیو، {p.label}</span>
-          </button>
+          </Press>
         )}
       </div>
       {caption && <figcaption>{caption}</figcaption>}

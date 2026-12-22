@@ -6,6 +6,7 @@ import { formatDayMonth, formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input } from '@/ui/Field'
+import { Press } from '@/ui/Press'
 import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '../constants'
 import type { PublicVoice } from '../queries'
 import { Cassette } from './Cassette'
@@ -113,12 +114,12 @@ export function NowPlaying({
     <div className={styles.now}>
       <div className={styles.info} key={voice.id}>
         {voice.photo && (
-          <button type="button" className={styles.duo} onClick={onPhoto} aria-label={`دیدن عکس ${nameOf(voice)} در اندازه بزرگ`}>
+          <Press className={styles.duo} onClick={onPhoto} aria-label={`دیدن عکس ${nameOf(voice)} در اندازه بزرگ`}>
             <img src={voice.photo.url} alt="" width={voice.photo.width} height={voice.photo.height} draggable={false} decoding="async" />
             <span className={styles.zoom} aria-hidden="true">
               <Icon name="expand" size={14} stroke={2.2} />
             </span>
-          </button>
+          </Press>
         )}
         <div className={styles.words}>
           <p className={styles.kind}>
@@ -129,9 +130,9 @@ export function NowPlaying({
             {titleOf(voice)}
           </h2>
           <p className={styles.meta}>
-            <button type="button" className={styles.person} onClick={() => onPerson(voice.displayName)} disabled={!voice.displayName}>
+            <Press className={styles.person} onClick={() => onPerson(voice.displayName)} disabled={!voice.displayName}>
               از {nameOf(voice)}
-            </button>
+            </Press>
             <span className={styles.feel} style={{ '--shell': MOOD_TAPE[voice.mood] } as React.CSSProperties}>
               {MOOD_LABELS[voice.mood]}
             </span>

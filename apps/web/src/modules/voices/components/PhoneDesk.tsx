@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef } from 'react'
+import { Press } from '@/ui/Press'
 import { Cassette } from './Cassette'
 import styles from './desk.module.css'
 
@@ -147,8 +148,7 @@ export function PhoneDesk({
         <path className={styles.cordShine} />
       </svg>
 
-      <button
-        type="button"
+      <Press
         className={styles.handset}
         data-up={up || undefined}
         onClick={up ? onHang : onLift}
@@ -165,7 +165,7 @@ export function PhoneDesk({
             <i />
           </span>
         </span>
-      </button>
+      </Press>
     </div>
   )
 }

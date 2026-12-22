@@ -6,6 +6,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import { Icon } from '@/ui/Icon'
 import { Tally } from '@/ui/Tally'
+import { Press } from '@/ui/Press'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { hasCaffeine } from '../mood'
@@ -69,7 +70,7 @@ export const ItemCard = memo(function ItemCard({
   return (
     <li className={styles.cardLi}>
       <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : houseCardClass}`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
-        <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
+        <Press className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art data-tide-on="ink">
             {item.image ? (
               <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 1000px) 240px, (min-width: 640px) 30vw, 45vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} onLoad={(e) => centerInk(e.currentTarget)} />
@@ -117,11 +118,10 @@ export const ItemCard = memo(function ItemCard({
               <span />
             )}
           </span>
-        </button>
+        </Press>
         {!soldOut && !closed && (
-          <button
+          <Press
             ref={keyRef}
-            type="button"
             className={styles.add}
             data-key
             aria-label={choose ? `انتخاب‌های ${item.title}` : `افزودن ${item.title} به سینی`}
@@ -129,7 +129,7 @@ export const ItemCard = memo(function ItemCard({
             onClick={choose ? undefined : () => onAdd(item, art())}
           >
             <Icon name="plus" size={18} stroke={2.6} />
-          </button>
+          </Press>
         )}
         {choose && <ChoicePop id={popId} item={item} anchor={keyRef} showPrices={showPrices} onPick={(pick) => onAdd(item, art(), pick)} />}
         {item.isSpecial && <span className={`rubber ${styles.cardRubber}`}>ویژه</span>}

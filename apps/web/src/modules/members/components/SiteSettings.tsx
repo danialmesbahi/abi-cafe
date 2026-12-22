@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Icon, type IconName } from '@/ui/Icon'
 import { readChoice, setChoice, type ModeChoice } from '@/lib/theme'
+import { Press } from '@/ui/Press'
 import { ProfileSheet } from './ProfileParts'
 import s from './profile.module.css'
 
@@ -37,10 +38,10 @@ export function SiteSettings({ open, onClose, onPick }: { open: boolean; onClose
           </h3>
           <div className={s.modeRow} role="group" aria-label="ظاهر سایت">
             {MODES.map((m) => (
-              <button key={m.value} type="button" className={s.modeKey} aria-pressed={choice === m.value} onClick={() => pick(m.value)}>
+              <Press key={m.value} className={s.modeKey} aria-pressed={choice === m.value} onClick={() => pick(m.value)}>
                 <Icon name={m.icon} size={22} stroke={1.8} />
                 {m.label}
-              </button>
+              </Press>
             ))}
           </div>
           <p className={s.meta}>«مثل گوشی» یعنی هر وقت گوشی‌ات شب شد، سایت هم شب می‌شود.</p>

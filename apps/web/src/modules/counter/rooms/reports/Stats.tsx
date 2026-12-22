@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
+import { Press } from '@/ui/Press'
 import type { ItemRow, Pair, Ranked, Rate, Stats as Data } from './data'
 import { RANGES, VIEWS, type RangeKey, type ViewKey } from './ranges'
 import styles from './stats.module.css'
@@ -327,13 +328,13 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
         </section>
         <nav className={styles.views} aria-label="بخش‌های آمار">
           {VIEWS.map((v) => (
-            <button key={v} type="button" className={styles.viewKey} aria-current={view === v ? 'true' : undefined} onClick={() => go(v)}>
+            <Press key={v} className={styles.viewKey} aria-current={view === v ? 'true' : undefined} onClick={() => go(v)}>
               <span>{VIEW_LABEL[v]}</span>
               <em>
                 {headline[v]}
                 {v === 'voices' && data.voices.pending > 0 && <b className={styles.waiting} aria-label={`${fa(data.voices.pending)} منتظر`}>{fa(data.voices.pending)}</b>}
               </em>
-            </button>
+            </Press>
           ))}
         </nav>
       </aside>

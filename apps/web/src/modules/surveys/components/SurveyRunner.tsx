@@ -13,6 +13,7 @@ import { Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -189,7 +190,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         <ol className={styles.steps} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
           {qs.map((x, k) => (
             <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : 'todo'}>
-              <button type="button" onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined} />
+              <Press onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined} />
             </li>
           ))}
         </ol>

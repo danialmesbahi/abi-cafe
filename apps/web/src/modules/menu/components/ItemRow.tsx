@@ -6,6 +6,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import { Icon } from '@/ui/Icon'
 import { Tally } from '@/ui/Tally'
+import { Press } from '@/ui/Press'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { hasCaffeine } from '../mood'
@@ -83,7 +84,7 @@ export const ItemRow = memo(function ItemRow({
   return (
     <li className={styles.li}>
       <article ref={rowRef} className={`${styles.row} ${stand ? styles.stand : ''} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={stand ? undefined : item.slug} data-pick={stand ? item.slug : undefined}>
-        <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
+        <Press className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly data-tide-on="ink">
             {item.image ? (
               <Image src={item.image.src} alt="" {...ITEM_ART} loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget, { middle: true })} />
@@ -143,22 +144,21 @@ export const ItemRow = memo(function ItemRow({
               )}
             </span>
           </span>
-        </button>
+        </Press>
         {canAdd &&
           (line ? (
             <span className={styles.stepper} data-key role="group" aria-label={`${item.title} روی سینی`}>
-              <button type="button" aria-label={`یکی بیشتر ${item.title}`} onClick={() => setQty(line.key, line.qty + 1)}>
+              <Press aria-label={`یکی بیشتر ${item.title}`} onClick={() => setQty(line.key, line.qty + 1)}>
                 <Icon name="plus" size={16} stroke={2.6} />
-              </button>
+              </Press>
               <span className={`num ${styles.qty}`}>{toFaDigits(line.qty)}</span>
-              <button type="button" aria-label={line.qty > 1 ? `یکی کمتر ${item.title}` : `برداشتن ${item.title} از سینی`} onClick={() => setQty(line.key, line.qty - 1)}>
+              <Press aria-label={line.qty > 1 ? `یکی کمتر ${item.title}` : `برداشتن ${item.title} از سینی`} onClick={() => setQty(line.key, line.qty - 1)}>
                 <Icon name="minus" size={16} stroke={2.6} />
-              </button>
+              </Press>
             </span>
           ) : (
-            <button
+            <Press
               ref={keyRef}
-              type="button"
               className={styles.add}
               data-key
               aria-label={choose ? `انتخاب‌های ${item.title}` : `افزودن ${item.title} به سینی`}
@@ -167,7 +167,7 @@ export const ItemRow = memo(function ItemRow({
             >
               <Icon name="plus" size={18} stroke={2.6} />
               {count > 0 && <span className={styles.count}>{toFaDigits(count)}</span>}
-            </button>
+            </Press>
           ))}
         {item.season && <SeasonDress theme={item.season.theme} />}
         {choose && canAdd && <ChoicePop id={popId} item={item} anchor={keyRef} showPrices={showPrices} onPick={(pick) => onAdd(item, art(), pick)} />}

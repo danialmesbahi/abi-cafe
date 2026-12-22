@@ -13,6 +13,7 @@ import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
 import type { Pick, Shelf, Window } from './data'
@@ -219,12 +220,12 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             const it = plates[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.plate} data-empty={!it || undefined} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${faNum(n + 1)}: ${it.title}. بزن تا عوض شود` : `بشقاب ${faNum(n + 1)}: خالی. بزن تا بچینی`}>
+                <Press className={styles.plate} data-empty={!it || undefined} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${faNum(n + 1)}: ${it.title}. بزن تا عوض شود` : `بشقاب ${faNum(n + 1)}: خالی. بزن تا بچینی`}>
                   <span className={styles.plateArt}>
                     {it?.thumb ? <img src={it.thumb} alt="" loading="lazy" suppressHydrationWarning /> : it ? <b>{it.title.trim().charAt(0)}</b> : <b>+</b>}
                   </span>
                   <span className={styles.plateName}>{it?.title ?? 'خالی'}</span>
-                </button>
+                </Press>
               </li>
             )
           })}
@@ -248,10 +249,10 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
               {field('نام هنرمند (اختیاری)', 80, w.wallArtist, <Input surface="staff" value={w.wallArtist} maxLength={80} placeholder="اسم هنرمند" onChange={(e) => set('wallArtist', e.target.value)} />)}
               <div className={styles.field}>
                 <span className={styles.label}>پیوند به مجله (اختیاری)</span>
-                <button type="button" className={styles.linkPick} data-empty={!w.wallLink || undefined} onClick={() => setPicking({ kind: 'wallLink' })} aria-label={w.wallLink ? `پیوند دیوار: ${post(w.wallLink)?.title ?? 'نوشته'}. بزن تا عوض شود` : 'پیوند دیوار به یک نوشته‌ی مجله'}>
+                <Press className={styles.linkPick} data-empty={!w.wallLink || undefined} onClick={() => setPicking({ kind: 'wallLink' })} aria-label={w.wallLink ? `پیوند دیوار: ${post(w.wallLink)?.title ?? 'نوشته'}. بزن تا عوض شود` : 'پیوند دیوار به یک نوشته‌ی مجله'}>
                   <span>{w.wallLink ? (post(w.wallLink)?.title ?? 'نوشته') : 'یک نوشته را انتخاب کن'}</span>
                   <Icon name="chevronLeft" size={16} stroke={2.4} />
-                </button>
+                </Press>
               </div>
             </div>
           </div>
@@ -275,12 +276,12 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             const p = stories[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.story} data-empty={!p || undefined} onClick={() => setPicking({ kind: 'post', slot: n })} aria-label={p ? `نوشته ${faNum(n + 1)}: ${p.title}. بزن تا عوض شود` : `نوشته ${faNum(n + 1)}: خالی`}>
+                <Press className={styles.story} data-empty={!p || undefined} onClick={() => setPicking({ kind: 'post', slot: n })} aria-label={p ? `نوشته ${faNum(n + 1)}: ${p.title}. بزن تا عوض شود` : `نوشته ${faNum(n + 1)}: خالی`}>
                   <span className={styles.storyArt}>
                     {p?.thumb ? <img src={p.thumb} alt="" loading="lazy" suppressHydrationWarning /> : <b>{p ? p.title.trim().charAt(0) : '+'}</b>}
                   </span>
                   <span className={styles.storyName}>{p?.title ?? 'خالی'}</span>
-                </button>
+                </Press>
               </li>
             )
           })}
@@ -454,12 +455,12 @@ function Picker({
       <ul className={`${styles.pickList} ${kit.night}`}>
         {allowNone && !needle && (
           <li>
-            <button type="button" className={styles.pick} onClick={() => (setQ(''), onPick(null))}>
+            <Press className={styles.pick} onClick={() => (setQ(''), onPick(null))}>
               <span className={styles.pickNone}>
                 <Icon name="close" size={16} stroke={2.6} />
               </span>
               خالی بماند
-            </button>
+            </Press>
           </li>
         )}
         {list.map((o) => {
@@ -467,13 +468,13 @@ function Picker({
           const elsewhere = !here && taken.includes(o.id)
           return (
             <li key={o.id}>
-              <button type="button" className={styles.pick} aria-current={here || undefined} onClick={() => (setQ(''), onPick(o.id))}>
+              <Press className={styles.pick} aria-current={here || undefined} onClick={() => (setQ(''), onPick(o.id))}>
                 {o.thumb ? <img src={o.thumb} alt="" loading="lazy" /> : <span className={styles.pickNone}>{o.title.trim().charAt(0)}</span>}
                 <span className={styles.pickName}>
                   {o.title}
                   {(here || elsewhere) && <small>{here ? 'همین‌جاست' : 'جای دیگری است؛ جایشان عوض می‌شود'}</small>}
                 </span>
-              </button>
+              </Press>
             </li>
           )
         })}

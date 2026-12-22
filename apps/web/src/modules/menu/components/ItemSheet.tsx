@@ -17,6 +17,8 @@ import { optionLook, strengthWord, sweetnessWord, type OptionLook } from '../opt
 import { choiceRows, pickOf, signedPrice } from '../choices'
 import { skinVars } from '../skins'
 import { Steam } from '@/ui/Steam'
+import { Press } from '@/ui/Press'
+import { OptionRow, OptionRows } from '@/ui/OptionRows'
 import { SeasonLayer } from './SeasonLayer'
 import { useDragRail } from './dragRail'
 import { ITEM_ART } from './itemArt'
@@ -363,16 +365,12 @@ export function ItemSheet({
                     )}
                   </div>
                   <p className={s.groupSub}>{k >= 0 ? r.options[k]!.label : 'یکی را انتخاب کن'}</p>
-                  <div className={s.rows} role="radiogroup" aria-labelledby={`group-${r.n}`}>
+                  <OptionRows moves aria-labelledby={`group-${r.n}`} className={s.rows}>
                     {r.options.map((o, j) => (
-                      <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.row} onClick={() => choose(r.n, j)}>
-                        <span className={s.radio} aria-hidden="true" />
-                        <OptionArt look={optionLook(r.name, o.label)} />
-                        <span className={s.rowName}>{o.label}</span>
-                        <small className="num">{optionNote(item, r.n, j, o, showPrices)}</small>
-                      </button>
+                      <OptionRow key={o.label} on={k === j} disabled={o.out} art={<OptionArt look={optionLook(r.name, o.label)} />} name={o.label}
+                        note={optionNote(item, r.n, j, o, showPrices)} onChoose={() => choose(r.n, j)} />
                     ))}
-                  </div>
+                  </OptionRows>
                 </div>
               )
             })}
@@ -425,7 +423,7 @@ export function ItemSheet({
             <ul className={s.specials} ref={railRef}>
               {more.items.map((r) => (
                 <li key={r.slug}>
-                  <button type="button" className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
+                  <Press className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
                     <span className={s.specialArt} data-tide-on="ink">
                       {/* the same file as the item's row (ITEM_ART), so it is usually on the phone already;
                           eager, as the sheet is open and the rail just below */}
@@ -436,7 +434,7 @@ export function ItemSheet({
                       <b>{r.title}</b>
                       {money(r.price) && <span className="num">{money(r.price)} تومان</span>}
                     </span>
-                  </button>
+                  </Press>
                 </li>
               ))}
             </ul>

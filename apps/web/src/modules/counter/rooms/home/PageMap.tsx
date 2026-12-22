@@ -6,6 +6,7 @@ import { HOME_SECTIONS, HOME_SECTION_LABELS, type HomeSection } from '@/modules/
 import { faNum } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import styles from './window.module.css'
 
 /** a pane of the room: the harbour on top, then the sections below it */
@@ -86,7 +87,7 @@ export function PageMap({
   const row = (p: Part, n: number, name: string) => {
     const s = status[p]
     return (
-      <button type="button" className={styles.go} aria-current={current === p ? 'location' : undefined} onClick={() => onJump(p)}>
+      <Press className={styles.go} aria-current={current === p ? 'location' : undefined} onClick={() => onJump(p)}>
         <span className={styles.no}>{faNum(n)}</span>
         <span className={styles.what}>
           <strong>{name}</strong>
@@ -100,7 +101,7 @@ export function PageMap({
           </small>
         </span>
         {changed.has(p) && <span className={styles.dot} role="img" aria-label="تغییری که هنوز روی سایت نرفته" />}
-      </button>
+      </Press>
     )
   }
 
@@ -120,11 +121,11 @@ export function PageMap({
       <ul className={styles.jumps} aria-label="رفتن به بخش">
         {(['hero', ...order] as Part[]).map((p, i) => (
           <li key={p}>
-            <button type="button" className={styles.jump} aria-current={current === p ? 'location' : undefined} onClick={() => onJump(p)}>
+            <Press className={styles.jump} aria-current={current === p ? 'location' : undefined} onClick={() => onJump(p)}>
               <span>{faNum(i + 1)}</span>
               {p === 'hero' ? 'بندر آبی' : sectionLabel(p)}
               {changed.has(p) && <i className={styles.dot} aria-hidden="true" />}
-            </button>
+            </Press>
           </li>
         ))}
       </ul>
@@ -138,11 +139,10 @@ export function PageMap({
           <li key={k} className={styles.band} data-k={k} style={{ viewTransitionName: `abi-band-${k}` } as React.CSSProperties}>
             {row(k, i + 2, sectionLabel(k))}
             <span className={styles.moves}>
-              <button type="button" className={styles.move} data-dir="up" data-move={`${k}-up`} disabled={i === 0} onClick={() => move(k, 'up')} aria-label={`«${sectionLabel(k)}» یکی بالاتر`}>
+              <Press className={styles.move} data-dir="up" data-move={`${k}-up`} disabled={i === 0} onClick={() => move(k, 'up')} aria-label={`«${sectionLabel(k)}» یکی بالاتر`}>
                 {chevron}
-              </button>
-              <button
-                type="button"
+              </Press>
+              <Press
                 className={styles.move}
                 data-dir="down"
                 data-move={`${k}-down`}
@@ -151,7 +151,7 @@ export function PageMap({
                 aria-label={`«${sectionLabel(k)}» یکی پایین‌تر`}
               >
                 {chevron}
-              </button>
+              </Press>
             </span>
           </li>
         ))}

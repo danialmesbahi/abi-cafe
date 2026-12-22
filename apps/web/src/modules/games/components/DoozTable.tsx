@@ -5,6 +5,7 @@ import type { Room } from '@colyseus/sdk'
 import { useEffect, useState } from 'react'
 import { avatarSrc } from '@abi/contracts/games'
 import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { MarkO, MarkX } from './glyphs'
 import styles from './dooz.module.css'
 
@@ -105,9 +106,8 @@ export function DoozTable({ room, me, onLeave }: { room: Room; me: string; onLea
       <div className={`signboard ${styles.board}`} data-mine={myTurn || undefined}>
         <div className={styles.grid} role="grid" aria-label="صفحه‌ی دوز">
           {board.map((c, i) => (
-            <button
+            <Press
               key={`${s.round}-${i}`}
-              type="button"
               role="gridcell"
               className={styles.cell}
               data-win={s.line.includes(i) || undefined}
@@ -116,7 +116,7 @@ export function DoozTable({ room, me, onLeave }: { room: Room; me: string; onLea
               aria-label={`خانه‌ی ${(i + 1).toLocaleString('fa-IR')}${c ? (c === 'x' ? '، ضربدر' : '، دایره') : ''}`}
             >
               {c && <span className={styles.mark}>{c === 'x' ? <MarkX /> : <MarkO />}</span>}
-            </button>
+            </Press>
           ))}
         </div>
         {a && b && (

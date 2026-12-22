@@ -25,11 +25,12 @@ import { TableBell } from '@/modules/tables/TableBell'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input, SearchField } from '@/ui/Field'
-import { CloseKey } from '@/ui/CloseKey'
 import { DockArt } from '@/ui/DockArt'
 import { Empty } from '@/ui/Empty'
 import { Chip } from '@/ui/Chip'
 import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
+import { Toolbar } from '@/ui/Toolbar'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -641,14 +642,14 @@ export function MenuExperience({
   const mealTabs = grouped && (
     <div className={styles.mealTabs} role="group" aria-label="وعده‌ها">
       {groups.map((g) => (
-        <button key={g.key} type="button" className={styles.mealTab} data-meal={g.key} aria-pressed={mealShown === g.key} data-closed={isClosed(g) || undefined} onClick={() => goToGroup(g)}>
+        <Press key={g.key} className={styles.mealTab} data-meal={g.key} aria-pressed={mealShown === g.key} data-closed={isClosed(g) || undefined} onClick={() => goToGroup(g)}>
           <Icon name={MEAL_ICON[g.key as Meal]} size={32} stroke={1.32} />
           <span>
             <b>{g.label}</b>
             <small>{hoursOf(g)}</small>
           </span>
           {g.meal?.open && <em>الان</em>}
-        </button>
+        </Press>
       ))}
     </div>
   )
@@ -695,7 +696,7 @@ export function MenuExperience({
               findIcon
             )}
           </Button>
-          <SearchField className={styles.search} role="search">
+          <SearchField className={styles.search} role="search" onClear={searching ? clearSearch : undefined}>
             {findIcon}
             <label htmlFor="menu-q" className="sr-only">
               جستجو در منو
@@ -720,9 +721,6 @@ export function MenuExperience({
                 if (!e.target.value.trim() && Date.now() - keyDown.current > 500) setSearchOpen(false)
               }}
             />
-            {searching && (
-              <CloseKey variant="bare" small label="پاک کردن جستجو" className={styles.searchClear} onClick={clearSearch} />
-            )}
           </SearchField>
           {/* a phone: the moods behind one key beside the meals (how many are on, on it) */}
           <Button
@@ -1072,7 +1070,7 @@ export function MenuExperience({
           and the mini player and between them: the flavour map, the tray in the middle, the die. A
           desktop keeps the map and the die in its side menu and the tray as a bar. */}
       <div className={styles.dock}>
-        <div className={styles.dockBoard} role="toolbar" aria-label="ابزار منو">
+        <Toolbar label="ابزار منو" className={styles.dockBoard}>
           {hasAnyItems && (
             <Button variant="ghost" round className={styles.dockKey} aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
@@ -1094,7 +1092,7 @@ export function MenuExperience({
               {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
             </Button>
           )}
-        </div>
+        </Toolbar>
       </div>
 
       <TableBell />

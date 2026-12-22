@@ -12,6 +12,8 @@ import { Input, SearchField, Textarea } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
 import styles from './today.module.css'
@@ -246,7 +248,7 @@ export function TodayBoard({ board }: { board: Board }) {
     const used = e.kind === 'opt' ? (uses.get(e.shelf) ?? 0) : 0
     return (
       <li key={e.key}>
-        <button type="button" className={styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
+        <Press className={styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
           {/* a shelf option has no drawing: its shelf is the head above it */}
           {e.kind === 'item' && (
             <span className={styles.frame}>
@@ -290,7 +292,7 @@ export function TodayBoard({ board }: { board: Board }) {
               </>
             )}
           </span>
-        </button>
+        </Press>
       </li>
     )
   }
@@ -326,14 +328,14 @@ export function TodayBoard({ board }: { board: Board }) {
             <ul className={styles.trayList}>
               {outList.map((e) => (
                 <li key={e.key}>
-                  <button type="button" className={styles.chip} onClick={() => toggle(e)} aria-label={`برگرداندن «${e.title}»`}>
+                  <Press className={styles.chip} onClick={() => toggle(e)} aria-label={`برگرداندن «${e.title}»`}>
                     <Mark e={e} ink={groupOf.get(e.group)!.ink} alt={groupOf.get(e.group)!.title} small />
                     <span className={styles.chipText}>
                       {e.kind === 'opt' && <small>{groupOf.get(e.group)!.title}</small>}
                       {e.title}
                     </span>
                     <Icon name="undo" size={18} stroke={2.2} className={styles.chipBack} />
-                  </button>
+                  </Press>
                 </li>
               ))}
             </ul>
@@ -346,7 +348,7 @@ export function TodayBoard({ board }: { board: Board }) {
 
       {/* the day's line for the guests: a paper note on the night wall, so nobody misses that it exists */}
       {board.canAnnounce && (
-        <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
+        <Press className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
           <span className={styles.announceHead}>
             <Icon name="announce" size={20} />
             <span className={styles.announceTitle}>اعلان امروز</span>
@@ -354,11 +356,11 @@ export function TodayBoard({ board }: { board: Board }) {
           </span>
           <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ یک خط بنویس.'}</span>
           <small className={styles.announceHint}>بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول</small>
-        </button>
+        </Press>
       )}
 
-        <div className={styles.finder}>
-          <SearchField surface="staff">
+        <Finder className={styles.finder}>
+          <SearchField surface="staff" onClear={q ? () => (setQ(''), field.current?.focus()) : undefined}>
             <Icon name="search" size={20} />
             <Input bare
               ref={field}
@@ -377,11 +379,8 @@ export function TodayBoard({ board }: { board: Board }) {
               }}
               placeholder="چی تموم شد؟ لته، latte، chai…"
             />
-            {q && (
-              <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} />
-            )}
           </SearchField>
-        </div>
+        </Finder>
 
         <div className={styles.specials}>
           <div className={styles.panelHead}>
@@ -393,20 +392,20 @@ export function TodayBoard({ board }: { board: Board }) {
               {pinned.map((i) => (
                 <li key={i.id} className={styles.special}>
                   {i.thumb ? <img src={i.thumb} alt="" className={styles.specialArt} /> : <span className={styles.specialArt} />}
-                  <button type="button" className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
+                  <Press className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
                     <strong>{i.title}</strong>
                     <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
-                  </button>
+                  </Press>
                   <CloseKey variant="bare" label={`برداشتن «${i.title}» از ویژه‌ها`} className={styles.unpin} onClick={() => setSpecial(i, false)} />
                 </li>
               ))}
             </ul>
           )}
           {pinned.length < 4 && (
-            <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
+            <Press className={styles.addSpecial} onClick={() => setPinOpen(true)}>
               <Icon name="plus" size={18} stroke={2.4} />
               {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
-            </button>
+            </Press>
           )}
         </div>
       </div>
@@ -453,9 +452,9 @@ export function TodayBoard({ board }: { board: Board }) {
                     <h3 className={styles.groupHead}>{head}</h3>
                   ) : (
                     <h3 className={styles.groupH}>
-                      <button type="button" className={styles.groupHead} aria-expanded={isOpen} onClick={() => fold(g.key)}>
+                      <Press className={styles.groupHead} aria-expanded={isOpen} onClick={() => fold(g.key)}>
                         {head}
-                      </button>
+                      </Press>
                     </h3>
                   )}
                   {isOpen && <ul className={styles.rows}>{g.entries.map((e) => row(e))}</ul>}
@@ -549,13 +548,10 @@ function PinSheet({
       title="ویژه‌ی امروز"
       tone="night"
       bar={
-        <SearchField as="label" surface="staff">
+        <SearchField as="label" surface="staff" onClear={q ? () => (setQ(''), setChosen(null)) : undefined}>
           <Icon name="search" size={20} />
           <span className="sr-only">جستجو در منو</span>
           <Input bare type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
-          {q && (
-            <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), setChosen(null))} />
-          )}
         </SearchField>
       }
     >
@@ -585,7 +581,7 @@ function PinSheet({
                   const isOpen = chosen === item.id
                   return (
                     <li key={item.id} className={styles.pickItem} data-open={isOpen || undefined}>
-                      <button type="button" className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
+                      <Press className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
                         {item.thumb ? <img src={item.thumb} alt="" loading="lazy" className={styles.mark} /> : <span className={styles.mark}>{item.title.trim().charAt(0)}</span>}
                         <span className={styles.rowText}>
                           <span className={styles.rowName}>{item.title}</span>
@@ -594,7 +590,7 @@ function PinSheet({
                         <span className={styles.pickPlus} aria-hidden="true">
                           <Icon name="plus" size={18} stroke={2.4} />
                         </span>
-                      </button>
+                      </Press>
                       {isOpen && (
                         <form
                           className={styles.pickNote}
@@ -674,9 +670,9 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
       </label>
       <div className={styles.ideas} role="group" aria-label="پیشنهادها">
         {IDEAS.map((idea) => (
-          <button key={idea} type="button" className={styles.idea} onClick={() => setValue(idea)}>
+          <Press key={idea} className={styles.idea} onClick={() => setValue(idea)}>
             {idea}
-          </button>
+          </Press>
         ))}
       </div>
       <div className={styles.sheetKeys}>

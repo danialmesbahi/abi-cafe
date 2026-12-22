@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { Press } from '@/ui/Press'
 import { useDocumentInfo, useField, useForm } from '@payloadcms/ui'
 
 type VoiceDoc = {
@@ -109,9 +110,8 @@ export function ModerationPanel() {
         {ACTIONS.map((a) => {
           const disabled = (a.needsConsent && !consent) || status === a.status || Boolean(pending)
           return (
-            <button
+            <Press
               key={a.status}
-              type="button"
               disabled={disabled}
               title={a.needsConsent && !consent ? 'فرستنده اجازه انتشار نداده است' : undefined}
               onClick={() => {
@@ -131,7 +131,7 @@ export function ModerationPanel() {
               }}
             >
               {a.label}
-            </button>
+            </Press>
           )
         })}
       </div>

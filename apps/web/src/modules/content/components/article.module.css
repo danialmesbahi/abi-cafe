@@ -147,15 +147,7 @@
   color: var(--abi-400);
 }
 .avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--abi-600);
-  color: #fff;
-  font-weight: 900;
+  --face-ink: #fff;
 }
 .author {
   font-weight: 800;

@@ -116,15 +116,7 @@ button.bigFace:active {
   }
 }
 .face {
-  display: grid;
-  place-items: center;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--c-raise);
-  color: var(--abi-900);
-  font-weight: 900;
-  line-height: 1;
+  --face-ink: var(--abi-900);
 }
 .bigFace .face {
   box-shadow: 0 0 0 3px var(--night);

@@ -6,7 +6,7 @@ import type { Entry, ReceiptPointer } from '@/modules/shifts/attendance/contract
 import type { AttendanceGap } from '@/modules/shifts/attendance/punctuality'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import { Empty } from '@/ui/Empty'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
 import { dayLabel, elapsed, type Person } from './attendanceView'
 import { dateLabel, duration, spanLabel } from './timelineLogic'

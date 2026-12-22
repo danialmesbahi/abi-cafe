@@ -32,6 +32,7 @@ interface Live {
   status: 'open' | 'coming'
   at: number
   who: string | null
+  guest: string | null
   ackedAt: number | null
 }
 interface Hub {
@@ -104,6 +105,9 @@ async function liveCalls(): Promise<Live[]> {
     depth: 0,
     overrideAccess: true,
   })
+  const ids = [...new Set(docs.map((d) => d.member as number | null | undefined).filter((m) => typeof m === 'number'))]
+  const guests = ids.length ? await payload.find({ collection: 'members', where: { id: { in: ids } }, select: { name: true }, limit: ids.length, pagination: false, depth: 0, overrideAccess: true }) : { docs: [] }
+  const nameOf = new Map(guests.docs.map((m) => [m.id, m.name || null]))
   const list = docs
     .map((d): Live => ({
       id: d.id as number,
@@ -113,6 +117,7 @@ async function liveCalls(): Promise<Live[]> {
       status: d.status as 'open' | 'coming',
       at: new Date(d.createdAt).getTime(),
       who: d.ackedName ? String(d.ackedName) : null,
+      guest: nameOf.get(d.member as number) ?? null,
       ackedAt: d.ackedAt ? new Date(d.ackedAt).getTime() : null,
     }))
     .filter((c) => (c.status === 'open' ? now - c.at < OPEN_MS : now - (c.ackedAt ?? c.at) < COMING_MS))
@@ -200,7 +205,7 @@ export async function staffCalls(staff: Staff): Promise<StaffCalls> {
   const duty = CALL_REASON_KEYS.filter((r) => map.get(r)?.has(staff.id as number))
   const calls = list
     .filter((c) => c.status === 'open' && duty.includes(c.reason))
-    .map((c) => ({ id: c.id, table: c.table, no: numberIn(c.table), reason: c.reason, at: c.at }))
+    .map((c) => ({ id: c.id, table: c.table, no: numberIn(c.table), reason: c.reason, at: c.at, guest: c.guest }))
     .sort((a, b) => Number(b.reason === 'urgent') - Number(a.reason === 'urgent'))
   return { v, duty, calls }
 }
@@ -212,7 +217,7 @@ export type PlaceResult = { ok: true; id: number } | { ok: false; error: 'busy' 
  * key for 20 seconds; after that, `retry` rings again for a call nobody has taken yet. A call
  * someone is coming for stays until the guest says «اومد» (or it ages out).
  */
-export function placeCall(table: { id: number; name: string }, reason: CallReason, retry: boolean): Promise<PlaceResult> {
+export function placeCall(table: { id: number; name: string }, reason: CallReason, retry: boolean, member: number | null): Promise<PlaceResult> {
   return alone<PlaceResult>(`t${table.id}:${reason}`, { ok: false, error: 'busy' }, async () => {
     const list = await liveCalls()
     const now = Date.now()
@@ -226,7 +231,7 @@ export function placeCall(table: { id: number; name: string }, reason: CallReaso
     if (left > 0) return { ok: false, error: 'soon', retryAfter: Math.ceil(left / 1000) }
     const payload = await getPayloadClient()
     if (same) await payload.update({ collection: 'table-calls', id: same.id, data: { status: 'canceled' }, overrideAccess: true })
-    const doc = await payload.create({ collection: 'table-calls', data: { table: table.id, tableName: table.name, reason, status: 'open' }, overrideAccess: true })
+    const doc = await payload.create({ collection: 'table-calls', data: { table: table.id, tableName: table.name, reason, status: 'open', member }, overrideAccess: true })
     hub().pressed.set(key, now)
     if (hub().pressed.size > 2000) hub().pressed.clear()
     bump()

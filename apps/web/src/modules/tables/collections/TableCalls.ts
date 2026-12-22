@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { allow, nobody } from '@/modules/identity/access'
+import { allow, allowField, nobody } from '@/modules/identity/access'
 import { CALL_REASON_KEYS } from '../limits'
 
 /**
@@ -17,6 +17,8 @@ export const TableCalls: CollectionConfig = {
     { name: 'tableName', type: 'text', required: true },
     { name: 'reason', type: 'select', required: true, options: CALL_REASON_KEYS },
     { name: 'status', type: 'select', required: true, index: true, defaultValue: 'open', options: ['open', 'coming', 'canceled'] },
+    // who is calling: always, but for an urgent call, which asks nobody to sign in
+    { name: 'member', type: 'relationship', relationTo: 'members', index: true, admin: { hidden: true }, access: { read: allowField('tables', 'staff'), create: () => false, update: () => false } },
     { name: 'ackedBy', type: 'relationship', relationTo: 'users' },
     { name: 'ackedName', type: 'text' },
     { name: 'ackedAt', type: 'date' },

@@ -1,17 +1,17 @@
 # Graph Report - abi-cafe  (2026-12-22)
 
 ## Corpus Check
-- 1003 files · ~655,286 words
+- 1009 files · ~658,470 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 8, .example 2, .cdn 1)
 
 ## Summary
-- 6404 nodes · 20508 edges · 224 communities (191 shown, 33 thin omitted)
+- 6464 nodes · 20645 edges · 229 communities (191 shown, 38 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 351 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `055bd93c`
+- Built from commit: `fe51d627`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,17 +19,17 @@
 - Stats.tsx
 - player.ts
 - AttendanceMonth.tsx
-- faNum
+- toJalali
 - timelineLogic.ts
 - instagram
 - getPayloadClient
 - Ways.tsx
 - members/collections.ts
 - toFaDigits
-- VoiceRecorder.tsx
-- Icon/index.ts
-- InstagramShelf.tsx
-- shifts/actions.ts
+- Press/index.ts
+- Card
+- TasksRoom
+- series.ts
 - PointsRoom.tsx
 - PhoneCorner.tsx
 - compilerOptions
@@ -37,15 +37,15 @@
 - track
 - members/server.ts
 - Empty
-- read.ts
+- shifts/actions.ts
 - card.ts
-- shifts/contract.ts
+- holds
 - games/package.json
 - HarborHero.tsx
-- FlavorMap.tsx
+- DieCard.tsx
 - کارت جزئیات کنار نوار شیفت
 - ItemSheet.tsx
-- contracts/src/index.ts
+- ref_vitest
 - [locale]/layout.tsx
 - PricesRoom.tsx
 - gameToken.ts
@@ -54,19 +54,19 @@
 - Dooz.ts
 - menu/queries.ts
 - instagramFeed.ts
-- MySchedule.tsx
+- session.ts
 - postgres
-- payload.config.ts
+- faNum
 - journal/[slug]/page.tsx
 - trayStore.ts
-- tehranDate
-- AttendanceClock.tsx
+- notes.ts
+- MenuItems.ts
 - Press
 - ItemRow.tsx
 - TasksRoom
-- SeasonFeature.tsx
-- Gramophone.tsx
-- Surveys.ts
+- SeasonLayer.tsx
+- Browse.tsx
+- MonthCalendar
 - tables/limits.ts
 - contracts/package.json
 - ForYou.tsx
@@ -75,7 +75,7 @@
 - environment
 - deadline.ts
 - راهنمای کارکنان (Staff guide)
-- card/shape.ts
+- TaskComposer
 - preview-main.mjs
 - web/package.json
 - مدیریت تکرار از نوار یک شیفت تکرارشونده
@@ -84,67 +84,67 @@
 - یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)
 - useTake.ts
 - MenuDesk.tsx
-- useHall.ts
+- پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف
 - args
 - دیدن همان رسید بررسی‌شده در کارکرد روز پس از ثبت تصمیم
-- Browse.tsx
-- games/src/index.ts
+- Chip
+- fonts.ts
 - shifts/attendance.test.ts
 - qr.ts
 - update.sh
 - Composer.tsx
-- SailNav.tsx
+- useHall.ts
 - Insights.tsx
 - calls.ts
 - passes.ts
 - next.config.ts
-- src/constants.ts
+- VoiceRecorder.tsx
 - ورود و خروج
-- [locale]/page.tsx
-- MusicRoom.tsx
+- realMenu.ts
+- MusicRoom
 - (payload)/layout.tsx
-- [locale]/games/page.tsx
+- voices/data.ts
 - Posts.ts
 - tokens/package.json
-- counter/page.tsx
-- journal/blocks.ts
+- SiteFooter.tsx
+- config.ts
 - Voices.ts
 - SectionGate.tsx
 - چیدمان و کمبودهای روز انتخاب‌شده
 - options
 - pwa.ts
 - json
-- theme.ts
+- GamesApp.tsx
 - بررسی تعداد لازم، شیفت موجود، افراد پیشنهادی، کمبود و عدم حضور
 - نیازمند بررسی برای نوبت منتظر تأیید یا خروج فراموش‌شده
 - Hall
 - jalali.ts
 - وضعیت رسید برای پاره پایان‌یافته بدون حضور تأییدشده هم‌زمان
-- Task board and employee task interactions
+- useInstall.ts
 - room.spec.ts
 - instagram.ts
 - سرور آنلاین سایت (در حال ساخت)
 - seed.ts
 - postgres
-- SurveyRunner.tsx
-- WritingDesk.tsx
+- theme.ts
+- journal/data.ts
 - WeekBars.tsx
 - Props
 - install.sh
-- next
+- requireStaff
 - @playwright/test
-- Users.ts
-- MenuExperience
+- ipad.cjs
+- site/sections.ts
 - surveys/data.ts
 - tasks/run.sh
 - tags.ts
 - browser.sh
-- ranks.ts
+- LiveRefresh.tsx
 - CLAUDE.md (project instructions for Claude)
-- sfx.ts
+- useDeck
 - @payloadcms/db-postgres
 - ProfileForm.tsx
-- پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف
+- SurveyResults.tsx
 - caddy
 - install-git-hooks.sh
 - Hall.ts
@@ -154,45 +154,42 @@
 - engine-setup.sh
 - Button
 - bridge-client
-- Dooz
+- counter/page.tsx
 - دفتر برنامه شیفت‌ها
-- team/limits.ts
+- ServiceWorker.tsx
 - scripts
 - read.mjs
-- security.ts
+- sitting.ts
 - mobile.spec.ts
 - shifts/run.sh
-- ref_path
+- demo-voices.ts
 - Card
-- payload
+- payload.config.ts
 - طرح پروفایل مهمان‌ها («کارت آبی»)
-- Kicker
+- AppFeel
 - keys.ts
-- DockArt
+- place
 - Props
 - members.spec.ts
 - web
 - Props
 - services
-- engine/server.ts
+- setSpecial
 - درخواست‌های جاری و آینده، تداخل‌ها، ردشده‌ها و روزهای گذشته تیم
-- toLatinDigits
+- StaffNotes.ts
 - ref_node_fs
-- AttendanceForms.tsx
+- time.ts
 - x-site
-- LiveRefresh.tsx
-- when.ts
-- باز کردن تقویم از «دیدن در برنامه» در دفتر درخواست‌ها
+- tehranDate
+- payload
 - برنامه شیفت‌ها
 - Props
-- demo-meals.ts
-- forms.ts
+- engine/server.ts
+- games/src/index.ts
 - StaffNotes.ts
 - warm
-- منوی کوچک نوار شیفت و ساعت دقیق
 - shot.mjs
 - compilerOptions
-- ref_vitest
 - پیشنهاد چیدمان
 - SheetSwipe
 - environment
@@ -201,12 +198,11 @@
 - shelf
 - tunnel
 - games
-- 20261031_015100_v26_cup_layers.ts
 - اعلام عدم حضور ساعتی یا تمام روز با احتساب تاریخ پایان
 - Neutral skeleton shared by public site and staff rooms
-- persianText.ts
-- ipad.cjs
+- ref_path
 - volumes
+- Hall.ts
 - serverErrors.ts
 - services
 - آزمون محلی دفتر شیفت و حضور
@@ -214,119 +210,129 @@
 - نصب پیشخوان به صورت اپ جدا از سایت
 - Props
 - ping/route.ts
-- CoverageDesk.tsx
+- ShiftRoom.tsx
 - ورود و خروج با کد صندوق و مکان معتبر
 - اعلام عدم حضور و حل تعارض
-- ShiftRoom.tsx
+- AbsenceConflictDecision.tsx
 - ShiftDateNavigation.tsx
+- Dooz
 - cardCode.ts
 - گزارش فردی کارکرد ماه
-- persian.ts
 - app-icon.cjs
 - باز کردن گزارش فرد از تیم با حفظ ماه و روز پایان
 - useDeck
+- محدوده پیش‌فرض «فقط زمان تداخل»
 - backup.sh
 - setup-password.sh
 - انتقال فقط همان نوبت در شیفت تکرارشونده
+- آغاز پیشنهاد جاری امروز از زمان ثبت
+- MeTaskScore.tsx
+- ref_node_fs
+- اعلام عدم حضور ساعتی یا تمام روز با احتساب تاریخ پایان
+- بازه‌های پوشش به ترتیب ساعت زیر عنوان هر نقش
+- «دیدن بازه در تقویم» در ساعت دقیق کمبود در همان تقویم روز
+- scripts
 - AGENTS.md
-- absenceSeries.ts
+- BackToTop.tsx
+- نمای تداخل‌های درخواست‌های عدم حضور
+- show
 - TasksRoom.tsx
 - warm.sh
 - برگرداندن آخرین تغییر تقویم تا پیام بعدی یا بستن رسید
 - موتورخانه: پنل خصوصی توسعه‌دهنده
 
 ## God Nodes (most connected - your core abstractions)
-1. `getPayloadClient` - 244 edges
-2. `toFaDigits()` - 243 edges
-3. `Button()` - 235 edges
-4. `Icon()` - 202 edges
-5. `react` - 200 edges
+1. `toFaDigits()` - 246 edges
+2. `getPayloadClient` - 244 edges
+3. `Button()` - 224 edges
+4. `react` - 203 edges
+5. `Icon()` - 190 edges
 6. `next` - 168 edges
-7. `Press()` - 153 edges
+7. `Press()` - 141 edges
 8. `actor()` - 132 edges
 9. `say()` - 108 edges
 10. `faNum()` - 101 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `حفظ تاریخ‌های کنارگذاشته‌شده پس از به‌روزرسانی پیش‌نمایش` --semantically_similar_to--> `saveAbsenceRepeat()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/shifts/absenceSeries.ts
+- `نمایش آخرین نوبت منتظر بررسی روزهای گذشته پس از بازگشت به صفحه` --semantically_similar_to--> `clockDay()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/attendance/read.ts
 - `بازگردانی تغییرات نوبت‌های ثبت‌شده در مدیریت تکرار` --semantically_similar_to--> `undoSeriesChange()`  [INFERRED] [semantically similar]
   docs/design-language.md → apps/web/src/modules/shifts/series.ts
 - `توقف بازگردانی گروهی و تازه‌کردن برنامه هنگام تغییر یکی از شیفت‌ها` --semantically_similar_to--> `undoTeamShifts()`  [INFERRED] [semantically similar]
   docs/staff-guide-fa.md → apps/web/src/modules/shifts/write.ts
 - `شمارنده ثبت بر اساس تعداد نوبت‌های انتخاب‌شده` --semantically_similar_to--> `AbsenceRepeat()`  [INFERRED] [semantically similar]
   docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AbsenceRepeat.tsx
-- `برگشت تمرکز صفحه‌کلید به کادر کد برای ورود کد تازه` --semantically_similar_to--> `AttendanceClock()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AttendanceClock.tsx
+- `تمرکز صفحه‌کلید روی رسید بررسی‌شده میان رسیدهای روز` --semantically_similar_to--> `AttendanceDays()`  [INFERRED] [semantically similar]
+  docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/AttendanceDays.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (224 total, 33 thin omitted)
+## Communities (229 total, 38 thin omitted)
 
 ### Community 0 - "Stats.tsx"
 Cohesion: 0.06
 Nodes (60): dynamic, metadata, ReportsRoom(), DEVICES, Drizzle, getStats(), q(), tables() (+52 more)
 
 ### Community 1 - "player.ts"
-Cohesion: 0.17
-Nodes (20): MiniPlayer(), AudioKind, el(), idle(), initial, listeners, nextTrack(), prevTrack() (+12 more)
+Cohesion: 0.09
+Nodes (46): Bars(), ARM, breathes(), Gramophone(), choose(), flyFrom(), next(), play() (+38 more)
 
 ### Community 2 - "AttendanceMonth.tsx"
-Cohesion: 0.07
-Nodes (57): AttendanceDays(), Day, DayFilter, dayFilters, deviation(), gapLabels, matches(), AttendanceEntry() (+49 more)
+Cohesion: 0.04
+Nodes (112): AttendancePage(), dynamic, metadata, ErrorPage(), metadata, NotFound(), AttendanceClock(), receiptHref() (+104 more)
 
-### Community 3 - "faNum"
-Cohesion: 0.06
-Nodes (39): faNum(), TaskGroup(), glide(), PageMap(), move(), row(), Part, sectionLabel() (+31 more)
+### Community 3 - "toJalali"
+Cohesion: 0.16
+Nodes (30): daysBetween(), jalaliDayMonth(), toJalali(), getShelf(), idOf(), Pick, SeasonSheet, Shelf (+22 more)
 
 ### Community 4 - "timelineLogic.ts"
 Cohesion: 0.06
-Nodes (68): AbsenceDecisionTimes(), readAbsenceRequestsAction(), readOwnAgendaAction(), barViewport(), CalendarBarActions(), action(), dismiss(), icons (+60 more)
+Nodes (74): AbsenceDecisionTimes(), readAbsenceRequestsAction(), readOwnAgendaAction(), barViewport(), CalendarBarActions(), action(), dismiss(), icons (+66 more)
 
 ### Community 5 - "instagram"
 Cohesion: 0.22
 Nodes (9): EVERY_HOURS, INSTAGRAM_HANDLE, OUT, build, container_name, environment, restart, volumes (+1 more)
 
 ### Community 6 - "getPayloadClient"
-Cohesion: 0.06
-Nodes (103): getPayloadClient, personProfileAction(), issuePassesAction(), replacePassAction(), revokePassAction(), issue(), replace(), saveWindowAction() (+95 more)
+Cohesion: 0.07
+Nodes (90): getPayloadClient, personProfileAction(), revokePassAction(), saveWindowAction(), deleteStoryAction(), LAYOUTS, openStoryAction(), saveStoryAction() (+82 more)
 
 ### Community 7 - "Ways.tsx"
-Cohesion: 0.23
-Nodes (8): Way, WayRow(), googleMapsReview(), instagramDm(), MAP_HOSTS, MapPlace, mapPlaces(), WayKey
+Cohesion: 0.06
+Nodes (53): metadata, PrivacyPage(), metadata, revalidate, SurveysPage(), generateMetadata(), generateStaticParams(), revalidate (+45 more)
 
 ### Community 8 - "members/collections.ts"
-Cohesion: 0.14
-Nodes (14): CardRulesGlobal, group, hidden(), MemberCodes, memberCollections, MemberPhotos, MemberPoints, MemberPrintRequests (+6 more)
+Cohesion: 0.13
+Nodes (12): CardRulesGlobal, group, hidden(), MemberCodes, memberCollections, MemberPhotos, MemberPoints, MemberPrintRequests (+4 more)
 
 ### Community 9 - "toFaDigits"
 Cohesion: 0.05
-Nodes (76): Loading(), dynamic, MePage(), metadata, toFaDigits(), setChoice(), LedgerLine, TimelineItem (+68 more)
+Nodes (70): Loading(), toFaDigits(), LedgerLine, TimelineItem, CardBook(), History(), KIND_ICON, REASON (+62 more)
 
-### Community 10 - "VoiceRecorder.tsx"
-Cohesion: 0.10
-Nodes (26): InkSwatches(), SkinPicker(), skinOf(), fetchToken(), uploadWithProgress(), RecordFlow(), again(), back() (+18 more)
-
-### Community 11 - "Icon/index.ts"
-Cohesion: 0.06
-Nodes (37): centre(), DoozState, DoozTable(), Player, Tag(), claim(), Door(), go() (+29 more)
-
-### Community 12 - "InstagramShelf.tsx"
-Cohesion: 0.32
-Nodes (6): count(), InstagramShelf(), KIND, Post(), InstagramProfile, InstagramPost
-
-### Community 13 - "shifts/actions.ts"
+### Community 10 - "Press/index.ts"
 Cohesion: 0.07
-Nodes (83): down(), up(), down(), up(), up(), readMySchedule(), saturdayIndex(), spanDuration() (+75 more)
+Nodes (29): glide(), PageMap(), move(), row(), Part, sectionLabel(), Status, FIELDS (+21 more)
+
+### Community 11 - "Card"
+Cohesion: 0.10
+Nodes (29): readChoice(), setChoice(), centre(), DoozState, DoozTable(), Player, Tag(), GuestPass (+21 more)
+
+### Community 12 - "TasksRoom"
+Cohesion: 0.14
+Nodes (23): boardStatusOf(), currentJalaliMonthLabel(), filterBoardNotes(), findRaceWinner(), noteKindLabel(), noteModeOf(), recipientsOfNote(), closeMenu() (+15 more)
+
+### Community 13 - "series.ts"
+Cohesion: 0.08
+Nodes (60): readMySchedule(), saturdayIndex(), absenceRead(), absenceRemainder, absenceSeriesMutation, canManageShifts(), createAbsence(), editOwnAbsence() (+52 more)
 
 ### Community 14 - "PointsRoom.tsx"
 Cohesion: 0.07
-Nodes (66): formatNumber(), cardOf(), findCardAction(), findManualCardAction(), FoundCard, foundCard(), giveRankGiftAction(), manualPointsAction() (+58 more)
+Nodes (65): cardOf(), findCardAction(), findManualCardAction(), FoundCard, foundCard(), giveRankGiftAction(), manualPointsAction(), MemberDoc (+57 more)
 
 ### Community 15 - "PhoneCorner.tsx"
-Cohesion: 0.12
-Nodes (22): BODY, cord(), CORD_DOWN, CORD_FROM, CORD_TO, cordAt(), EARPIECE, easeInOut() (+14 more)
+Cohesion: 0.10
+Nodes (26): BODY, cord(), CORD_DOWN, CORD_FROM, CORD_TO, cordAt(), EARPIECE, easeInOut() (+18 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.09
@@ -337,64 +343,64 @@ Cohesion: 0.09
 Nodes (22): Loading(), Loading(), Loading(), Loading(), Loading(), Loading(), Loading(), Loading() (+14 more)
 
 ### Community 18 - "track"
-Cohesion: 0.12
-Nodes (23): metadata, NotFound(), useSitePath(), AnalyticsTracker(), flush(), flushTrack(), getSource(), optedOut() (+15 more)
+Cohesion: 0.07
+Nodes (39): useSitePath(), AnalyticsTracker(), flush(), flushTrack(), getSource(), optedOut(), queue, sessionId() (+31 more)
 
 ### Community 19 - "members/server.ts"
-Cohesion: 0.07
-Nodes (43): dynamic, POST(), seal(), sealKey, codeHashOf(), CodeResult, CONSENT_VERSION, deviceOf() (+35 more)
+Cohesion: 0.06
+Nodes (50): dynamic, POST(), seal(), codeHashOf(), CodeResult, CONSENT_VERSION, deviceOf(), hmac() (+42 more)
 
 ### Community 20 - "Empty"
-Cohesion: 0.04
-Nodes (81): ErrorPage(), formatDayMonth(), formatDuration(), RATES, useAudio(), el(), VoiceAudio, Back() (+73 more)
+Cohesion: 0.08
+Nodes (43): formatDuration(), len(), RATES, VoiceAudio, Back(), Bars(), Details, EraseButton() (+35 more)
 
-### Community 21 - "read.ts"
-Cohesion: 0.13
-Nodes (32): monthsRange(), pick(), AttendanceDesk(), Params, selectedPerson(), AttendanceMonth(), href(), AttendanceQueue() (+24 more)
+### Community 21 - "shifts/actions.ts"
+Cohesion: 0.05
+Nodes (81): down(), up(), down(), up(), AbsenceRepeatCallbacks, patternOptions, patterns, units (+73 more)
 
 ### Community 22 - "card.ts"
-Cohesion: 0.07
-Nodes (57): getPointsBoard(), activityOf(), CardFields, cardFields(), ClubView, clubView(), Drizzle, faceDay() (+49 more)
+Cohesion: 0.04
+Nodes (111): dynamic, MePage(), metadata, formatNumber(), Doc, getPointsBoard(), ManualDoc, manualLines() (+103 more)
 
-### Community 23 - "shifts/contract.ts"
-Cohesion: 0.07
-Nodes (37): Conflict, Props, scopes, applySeriesChangeAction(), previewSeriesChangeAction(), intervals(), issues, Props (+29 more)
+### Community 23 - "holds"
+Cohesion: 0.11
+Nodes (20): audit, guardDelete(), guardKeepers(), keepersAfter(), Person, selfOrKeeper(), TAG_LABEL, Users (+12 more)
 
 ### Community 24 - "games/package.json"
-Cohesion: 0.11
-Nodes (21): description, devDependencies, @colyseus/sdk@0.18.5, tsx@4.22.4, @types/node@22.19.9, typescript@5.9.3, vitest@4.0.18, @colyseus/sdk (+13 more)
+Cohesion: 0.15
+Nodes (16): description, devDependencies, @colyseus/sdk@0.18.5, tsx@4.22.4, @types/node@22.19.9, typescript@5.9.3, vitest@4.0.18, @colyseus/sdk (+8 more)
 
 ### Community 25 - "HarborHero.tsx"
-Cohesion: 0.18
-Nodes (10): HarborHero(), HERO_ART, Daypart, daypartNow(), DAYPARTS, cx(), Key(), MenuKey() (+2 more)
+Cohesion: 0.08
+Nodes (26): generateMetadata(), HomePage(), revalidate, SeasonFeature(), daysLeft(), deal(), grab(), up() (+18 more)
 
-### Community 26 - "FlavorMap.tsx"
-Cohesion: 0.07
-Nodes (28): ING, TasteMeter(), Answer, COUNT_MARK, Course, FILL, FlavorMap(), answer() (+20 more)
+### Community 26 - "DieCard.tsx"
+Cohesion: 0.10
+Nodes (19): between(), Die(), DieCard(), face(), Lie, lie(), lieStyle(), PIPS (+11 more)
 
 ### Community 27 - "کارت جزئیات کنار نوار شیفت"
-Cohesion: 0.12
-Nodes (15): جداسازی ویرایش همین نوبت و مدیریت تکرار عدم حضور در منوی نوار, کارت جزئیات کنار نوار شیفت, ویرایش همین شیفت در کارت جزئیات نوار شیفت, بازگشت «همه بازه‌ها» به فهرست و تمرکز روی ردیف انتخاب قبلی, نمایش نوع و ساعت بازه‌های هم‌پوشان در کارت نوار, جزئیات و کارهای مجاز بازه انتخاب‌شده در همان کارت, مدیریت تکرار در کارت جزئیات نوار شیفت, انتخاب نوبت تکرار با تاریخ و نام همکار در پیش‌نمایش مدیریت (+7 more)
+Cohesion: 0.08
+Nodes (23): جداسازی ویرایش همین نوبت و مدیریت تکرار عدم حضور در منوی نوار, کارت جزئیات کنار نوار شیفت, ویرایش همین شیفت در کارت جزئیات نوار شیفت, بازگشت «همه بازه‌ها» به فهرست و تمرکز روی ردیف انتخاب قبلی, نمایش نوع و ساعت بازه‌های هم‌پوشان در کارت نوار, جزئیات و کارهای مجاز بازه انتخاب‌شده در همان کارت, مدیریت تکرار در کارت جزئیات نوار شیفت, انتخاب نوبت تکرار با تاریخ و نام همکار در پیش‌نمایش مدیریت (+15 more)
 
 ### Community 28 - "ItemSheet.tsx"
-Cohesion: 0.07
-Nodes (34): drawing(), useDragRail(), ITEM_ART, ItemPage(), TAG_LABEL, CupTile(), flagOf(), ING (+26 more)
+Cohesion: 0.06
+Nodes (41): drawing(), useDragRail(), ITEM_ART, ItemPage(), TAG_LABEL, CupTile(), flagOf(), ING (+33 more)
 
-### Community 29 - "contracts/src/index.ts"
+### Community 29 - "ref_vitest"
 Cohesion: 0.07
-Nodes (33): dynamic, MISSES, dynamic, downsample(), dynamic, maxDuration, CONTAINER_MIME, LIMIT_SCALE (+25 more)
+Nodes (30): token(), until(), wait(), AVATARS, AvatarSlug, isAvatar(), PASS_BATCH_MAX, PASS_CODE_LENGTH (+22 more)
 
 ### Community 30 - "[locale]/layout.tsx"
-Cohesion: 0.07
-Nodes (40): CounterLayout(), metadata, viewport, displayFa, displayLatin, fontVariables, serifFa, textFa (+32 more)
+Cohesion: 0.14
+Nodes (4): generateMetadata(), viewport, isLocale(), OG_IMAGE
 
 ### Community 31 - "PricesRoom.tsx"
 Cohesion: 0.05
-Nodes (64): searchKey(), FA, faWord(), Haystack, haystack(), latinWord(), matchScore(), skeletons() (+56 more)
+Nodes (64): parseClock(), faMoney(), searchKey(), toLatinDigits(), FA, faWord(), Haystack, haystack() (+56 more)
 
 ### Community 32 - "gameToken.ts"
-Cohesion: 0.18
-Nodes (11): token(), until(), wait(), dynamic, GET(), currentPass(), guestTicket(), sign() (+3 more)
+Cohesion: 0.11
+Nodes (27): dynamic, POST(), dynamic, GET(), JoinPage(), metadata, dynamic, GamesPage() (+19 more)
 
 ### Community 33 - "کارت حضور با یک اقدام متناسب با آخرین ثبت"
 Cohesion: 0.15
@@ -409,136 +415,132 @@ Cohesion: 0.20
 Nodes (11): DoozPlayer, DoozState, PlayerT, Seat, canPlay(), isFull(), LINES, Mark (+3 more)
 
 ### Community 36 - "menu/queries.ts"
-Cohesion: 0.07
-Nodes (34): NEW, up(), ChoiceGroupVM, ownPrices(), Emblem, EMBLEM_ART, HOUR_RE, Ingredient (+26 more)
+Cohesion: 0.08
+Nodes (32): NEW, up(), ChoiceGroupVM, ownPrices(), SeasonPick, EMBLEMS, HOUR_RE, Ingredient (+24 more)
 
 ### Community 37 - "instagramFeed.ts"
 Cohesion: 0.15
 Nodes (22): GET(), count(), feedFile(), fromReader(), getInstagramFeed(), InstagramAccount, InstagramFeed, InstagramPostKind (+14 more)
 
-### Community 38 - "MySchedule.tsx"
-Cohesion: 0.16
-Nodes (17): formatWeekday(), MyPersonPicker(), chips(), dayName(), hourOf(), hours(), jDay(), minuteOf() (+9 more)
+### Community 38 - "session.ts"
+Cohesion: 0.10
+Nodes (34): dynamic, metadata, ShiftPage(), attendanceHref(), getShiftBoard(), requireShiftRoom(), CalendarTaskLink(), Context (+26 more)
 
 ### Community 39 - "postgres"
 Cohesion: 0.08
 Nodes (26): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, test, timeout, environment (+18 more)
 
-### Community 40 - "payload.config.ts"
-Cohesion: 0.07
-Nodes (27): AnalyticsEvents, Authors, group, JournalCategories, Tags, closed, EngineLog, EngineRoom (+19 more)
+### Community 40 - "faNum"
+Cohesion: 0.06
+Nodes (40): faNum(), at(), Batch, clock, dayKey, PrintStrip(), Showcase(), showCode() (+32 more)
 
 ### Community 41 - "journal/[slug]/page.tsx"
-Cohesion: 0.04
-Nodes (109): asset(), Card, cardFor(), drawable(), GET(), GET(), revalidate, GET() (+101 more)
+Cohesion: 0.08
+Nodes (47): GET(), revalidate, AboutPage(), generateMetadata(), revalidate, CategoryPage(), generateMetadata(), generateStaticParams() (+39 more)
 
 ### Community 42 - "trayStore.ts"
-Cohesion: 0.24
-Nodes (14): addToTray(), clearTray(), empty, lines, listeners, load(), save(), stockOf() (+6 more)
+Cohesion: 0.11
+Nodes (23): add(), dieIcon(), addToTray(), clearTray(), empty, lines, listeners, load() (+15 more)
 
-### Community 43 - "tehranDate"
-Cohesion: 0.09
-Nodes (55): tehranDate(), down(), up(), down(), up(), TAG_FACE, CreatedNote, createNoteAction() (+47 more)
+### Community 43 - "notes.ts"
+Cohesion: 0.17
+Nodes (16): dynamic, metadata, TasksPage(), NoteInput, PeerNoteInput, AudienceSelection, dayFor(), getTasksBoard() (+8 more)
 
-### Community 44 - "AttendanceClock.tsx"
+### Community 44 - "MenuItems.ts"
 Cohesion: 0.12
-Nodes (25): KeyGlyph(), readClockAction(), stampAttendanceAction(), AttendanceClock(), receiptHref(), submit(), PunchError, PunchFeedback (+17 more)
+Nodes (15): formatSlug(), slugField(), normalizeFa(), slugify(), DAILY, MenuItems, PriceChanges, Priced (+7 more)
 
 ### Community 45 - "Press"
-Cohesion: 0.05
-Nodes (56): createPersonAction(), keeper(), photoIdOf(), removePhotoAction(), resetPasswordAction(), say(), setActiveAction(), setNameAction() (+48 more)
+Cohesion: 0.11
+Nodes (32): forgetRate(), ActionResult, audit(), changePasswordAction(), createPersonAction(), keeper(), loginAction(), LoginResult (+24 more)
 
 ### Community 46 - "ItemRow.tsx"
-Cohesion: 0.13
-Nodes (30): formatPrice(), lockScroll(), unlockScroll(), ChoiceOptionVM, ChoiceRow, choiceRows(), Choosable, defaultPicks() (+22 more)
+Cohesion: 0.07
+Nodes (47): ARABIC_TO_PERSIAN, formatPrice(), jalaliLong, jalaliShort, numberFmt, weekday, lockScroll(), unlockScroll() (+39 more)
 
 ### Community 47 - "TasksRoom"
-Cohesion: 0.14
-Nodes (23): boardStatusOf(), currentJalaliMonthLabel(), filterBoardNotes(), findRaceWinner(), noteKindLabel(), noteModeOf(), recipientsOfNote(), closeMenu() (+15 more)
+Cohesion: 0.08
+Nodes (21): CharacterFace(), openPhoto(), PhotoCrop(), clamp(), zoomTo(), Source, FaceGrid(), save() (+13 more)
 
-### Community 48 - "SeasonFeature.tsx"
-Cohesion: 0.13
-Nodes (19): SeasonCard(), seasonCardClass, SeasonFeature(), daysLeft(), deal(), grab(), up(), SeasonLeft() (+11 more)
+### Community 49 - "Browse.tsx"
+Cohesion: 0.12
+Nodes (22): eraseVoiceAction(), STATUSES, Browse(), Finding, RowFace(), START, PublicVoice, anyHeard() (+14 more)
 
-### Community 49 - "Gramophone.tsx"
-Cohesion: 0.14
-Nodes (26): Bars(), ARM, breathes(), Gramophone(), choose(), flyFrom(), next(), play() (+18 more)
-
-### Community 50 - "Surveys.ts"
-Cohesion: 0.15
-Nodes (13): formatSlug(), slugField(), normalizeFa(), slugify(), MenuCategories, EMBLEMS, INKS, FOLLOW_INK (+5 more)
+### Community 50 - "MonthCalendar"
+Cohesion: 0.12
+Nodes (19): addMonths(), fromJalali(), JALALI_MONTHS, monthsRange(), pad(), pick(), MONTH_THEMES, completedThisMonth() (+11 more)
 
 ### Community 51 - "tables/limits.ts"
-Cohesion: 0.08
-Nodes (25): deviceOf(), dynamic, POST(), ago(), CallAlerts(), accept(), sleep(), Voice (+17 more)
+Cohesion: 0.07
+Nodes (28): ago(), CallAlerts(), accept(), sleep(), Voice, noteSitting(), SITTING_EVENT, sittingUntil() (+20 more)
 
 ### Community 52 - "contracts/package.json"
 Cohesion: 0.12
 Nodes (18): dependencies, zod@4.6.7, description, devDependencies, vitest@4.0.18, exports, ./constants, ./game-token (+10 more)
 
 ### Community 53 - "ForYou.tsx"
-Cohesion: 0.15
-Nodes (30): FocusRequest, ForYou(), change(), row(), Mark(), TaskRow(), useDeadlineClock(), ConfirmedMark (+22 more)
+Cohesion: 0.19
+Nodes (24): ForYou(), change(), row(), useDeadlineClock(), ConfirmedMark, currentDeadline(), employeeDeadline(), isActionableForMe() (+16 more)
 
 ### Community 54 - "env"
 Cohesion: 0.08
 Nodes (23): env, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, DATABASE_URL (+15 more)
 
 ### Community 55 - "Answers.tsx"
-Cohesion: 0.14
-Nodes (5): Answers(), Bubbles(), Rope(), MoodWave(), PATHS
+Cohesion: 0.12
+Nodes (17): dynamic, EnginePage(), metadata, unlockAction(), EngineDoor(), submit(), fa(), Grade (+9 more)
 
 ### Community 56 - "environment"
 Cohesion: 0.10
 Nodes (28): ALT_SITE_URLS, DATABASE_URL, ENGINE_FORCE_OFF, ENGINE_OWNER, ENGINE_TOTP_SECRET, GAMES_PUBLIC_URL, INSTAGRAM_PROXY, INSTAGRAM_READER (+20 more)
 
 ### Community 57 - "deadline.ts"
-Cohesion: 0.24
-Nodes (15): deadlineDay, DeadlineValidation, Occurrence, oneOffCutoff(), optionalField(), parseTaskDeadline(), Repeat, taskDeadlineCutoff() (+7 more)
+Cohesion: 0.05
+Nodes (65): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+57 more)
 
 ### Community 58 - "راهنمای کارکنان (Staff guide)"
-Cohesion: 0.07
-Nodes (44): First-party analytics (no cookies, GPC/DNT respected, retention purge), Payload DB-backed job queue (notifyVoice, purgeAnalytics), Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log), ثبت‌های اخیر امتیاز کارهای همکار, Gramophone (record crate, persistent mini player), Hero «بندر آبی» (Bushehr seafront, sky follows the hour), «منوی آبی» menu (coasters, tray, flavour map, die), Motion rules (transform/opacity only, stamp/slide, prefers-reduced-motion off) (+36 more)
+Cohesion: 0.08
+Nodes (39): First-party analytics (no cookies, GPC/DNT respected, retention purge), ثبت‌های اخیر امتیاز کارهای همکار, فاز ۲: داده، منطق و پنل کافه (Phase 2 design), Access keys (امروز، قیمت‌ها، منو، مجله، هنر، رویدادها، گرامافون، صفحه‌ی اول، صداها، نظرسنجی‌ها، آمار، تنظیمات کافه، کارکنان), Artists and Exhibitions collections, پشت پیشخوان (staff space /counter), DailyStats (nightly rollup of raw events), در آبی (blue door login) (+31 more)
 
-### Community 59 - "card/shape.ts"
-Cohesion: 0.25
-Nodes (9): Words(), dual(), FORMS, joins(), LAM_ALEF, MIRROR, shapeFa(), twin() (+1 more)
+### Community 59 - "TaskComposer"
+Cohesion: 0.13
+Nodes (14): clampPoints(), toggleAudienceRecipient(), deadlineOf(), TaskComposer(), addRange(), audienceSummaryLabel(), clearAudience(), reset() (+6 more)
 
 ### Community 60 - "preview-main.mjs"
 Cohesion: 0.13
 Nodes (28): acquireLock(), alive(), cwdOf(), die(), force, gamesLog, gamesUp(), git() (+20 more)
 
 ### Community 61 - "web/package.json"
-Cohesion: 0.04
-Nodes (60): dependencies, @abi/contracts@*, @abi/tokens@*, @aws-sdk/client-s3@3.1143.0, @colyseus/sdk@0.18.5, cross-env@^7.0.3, graphql@^16.8.1, jsqr@1.4.0 (+52 more)
+Cohesion: 0.05
+Nodes (59): dependencies, @abi/contracts@*, @abi/tokens@*, @aws-sdk/client-s3@3.1143.0, @colyseus/sdk@0.18.5, cross-env@^7.0.3, graphql@^16.8.1, jsqr@1.4.0 (+51 more)
 
 ### Community 62 - "مدیریت تکرار از نوار یک شیفت تکرارشونده"
 Cohesion: 0.09
 Nodes (26): تکرار روزهای انتخابی در هفته‌های یکی‌درمیان, ثبت گروهی تاریخ‌های تیک‌خورده پس از بررسی دوباره هم‌زمانی, ویرایش هر نوبت تکراری مانند شیفت عادی, برگرداندن کل ثبت گروهی شیفت‌های تکراری, پیش‌نمایش روزهای قابل ثبت و دارای تداخل, الگوی روزانه یا هفتگی، روزهای هفته و تاریخ پایان تکرار, محدوده نوبت‌های آینده از روز نوار برای همین همکار یا همه همکارهای برنامه, حفظ نوبت‌های شروع‌شده و جداگانه ویرایش‌شده در مدیریت تکرار (+18 more)
 
 ### Community 63 - "revalidate.ts"
-Cohesion: 0.14
-Nodes (22): dynamic, GET(), dynamic, g, GET(), KEY, Menu, NO_STORE (+14 more)
+Cohesion: 0.11
+Nodes (25): dynamic, GET(), dynamic, g, GET(), KEY, Menu, NO_STORE (+17 more)
 
 ### Community 64 - "Tapes.tsx"
-Cohesion: 0.18
-Nodes (15): RowFace(), PhotoView(), seekVoice, toggleVoice(), Stage(), nameOf(), Recorder(), Shared (+7 more)
+Cohesion: 0.15
+Nodes (19): formatDayMonth(), PhotoView(), seekVoice, toggleVoice(), Stage(), DECK_LIGHT, DECK_WINDOW, nameOf() (+11 more)
 
 ### Community 65 - "یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)"
 Cohesion: 0.29
 Nodes (6): اطلاعاتی که فقط Dani یا مدیر کافه دارد, منتظر تأیید Dani, نکته‌های فنی, کارهای امروز, کارهای باز برای بعد, یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)
 
 ### Community 66 - "useTake.ts"
-Cohesion: 0.15
-Nodes (19): analyse(), peaksFromLevels(), pickRecorderType(), RECORDER_TYPES, RecordSupport, recordSupport(), MAX_MS, Take (+11 more)
+Cohesion: 0.09
+Nodes (26): coil(), CORD_IN, DeskState, LIGHT, PhoneDesk(), WINDOW, LABEL_STEPS, Photo (+18 more)
 
 ### Community 67 - "MenuDesk.tsx"
-Cohesion: 0.03
-Nodes (111): faMoney(), NewPersonSheet(), roomScrollBack(), roomScrollTo(), roomScrollY(), Picker(), Desk, DeskCategory (+103 more)
+Cohesion: 0.02
+Nodes (144): roomScrollBack(), roomScrollTo(), roomScrollY(), newKey(), Sheet, blank(), BlockView(), dayOf() (+136 more)
 
-### Community 68 - "useHall.ts"
-Cohesion: 0.20
-Nodes (10): Closed, Invite, Line, Outgoing, Table, toList(), useHall(), connect() (+2 more)
+### Community 68 - "پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف"
+Cohesion: 0.14
+Nodes (13): پیام تأیید ساده برای تنظیم ساعت کاری و محدوده کافه, برچسب اختلاف موقت در جزئیات روز و یادداشت جمع اختلاف روزها, کارکرد روزها با رسید و سابقه بررسی, برگ کارکرد ماه با الگوی اتاق آمار, نمایش میزان حضور تأییدشده کنار مدت کامل پاره, حفظ صفحه و همکار فعال پس از ثبت بررسی حضور, پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف, گزارش ماه شروع رسیدِ خارج از بازه فعلی (+5 more)
 
 ### Community 69 - "args"
 Cohesion: 0.11
@@ -546,19 +548,19 @@ Nodes (21): ALT_SITE_URLS, BING_SITE_VERIFICATION, DATABASE_URL, GAMES_PUBLIC_UR
 
 ### Community 70 - "دیدن همان رسید بررسی‌شده در کارکرد روز پس از ثبت تصمیم"
 Cohesion: 0.09
-Nodes (25): کارکرد از نوبت‌های بسته و تأییدشده, احتساب خروج ساعت ۰۰:۰۰ در روز قبل, برچسب در حال کار در گزارش روز و احتساب ساعت بعد از خروج و تأیید, تفکیک برچسب ساعت اصلاح‌شده و خروج ثبت‌شده توسط مدیر, سهم روز از نوبت شبانه کنار رسید کامل, تفکیک حضور شبانه در نیمه‌شب تهران, اصلاح یا ابطال نوبت با سابقه تصمیم, دیدن رسید در کارکرد روز پس از تأیید، اصلاح یا ابطال (+17 more)
+Nodes (23): تفکیک برچسب ساعت اصلاح‌شده و خروج ثبت‌شده توسط مدیر, سهم روز از نوبت شبانه کنار رسید کامل, حفظ زمان دقیق تا ثانیه برای ثبت تغییرنیافته, اصلاح یا ابطال نوبت با سابقه تصمیم, بازبینی روزهای شمسی و مدت ورود تا خروج پیش از ثبت, دیدن رسید در کارکرد روز پس از تأیید، اصلاح یا ابطال, باز کردن تاریخ تازه اگر زمان اصلاح‌شده خارج بازه گزارش باشد, رسید با نمایش ساعت ورود و خروج کنار هم (+15 more)
 
-### Community 71 - "Browse.tsx"
-Cohesion: 0.12
-Nodes (23): Browse(), Finding, START, remember(), PublicVoice, seeVoice(), anyHeard(), CALM (+15 more)
+### Community 71 - "Chip"
+Cohesion: 0.18
+Nodes (14): openPerson(), PersonButton(), Leaderboard(), LeaderboardPeriod, buildRanking(), RankEntry, TaskPersonVM, uniqueRoles() (+6 more)
 
-### Community 72 - "games/src/index.ts"
-Cohesion: 0.19
-Nodes (12): dependencies, @colyseus/core@0.18.18, @colyseus/redis-driver@0.18.4, @colyseus/redis-presence@0.18.5, @colyseus/ws-transport@0.18.4, port, server, gamesSecret() (+4 more)
+### Community 72 - "fonts.ts"
+Cohesion: 0.29
+Nodes (6): displayFa, displayLatin, fontVariables, serifFa, textFa, textLatin
 
 ### Community 73 - "shifts/attendance.test.ts"
-Cohesion: 0.09
-Nodes (38): down(), up(), readAttendanceMonthAction(), readAttendanceQueueAction(), readDutyPlansAction(), respond(), reviewAttendanceAction(), saveAttendanceFenceAction() (+30 more)
+Cohesion: 0.07
+Nodes (63): down(), up(), readAttendanceMonthAction(), readAttendanceQueueAction(), readClockAction(), readDutyPlansAction(), respond(), reviewAttendanceAction() (+55 more)
 
 ### Community 74 - "qr.ts"
 Cohesion: 0.17
@@ -569,12 +571,12 @@ Cohesion: 0.22
 Nodes (13): get(), setvar(), one-door.sh script, main(), rnd(), setup.sh script, deploy(), main() (+5 more)
 
 ### Community 76 - "Composer.tsx"
-Cohesion: 0.06
-Nodes (23): blankQ(), CLOSES, Composer(), add(), remove(), save(), dayOf(), DeleteSurvey() (+15 more)
+Cohesion: 0.08
+Nodes (25): blankQ(), CLOSES, Composer(), add(), remove(), save(), dayOf(), DeleteSurvey() (+17 more)
 
-### Community 77 - "SailNav.tsx"
-Cohesion: 0.17
-Nodes (9): HeaderShell(), NAV, NavKey, Move, MOVES, SailNav(), SiteHeader(), Logo() (+1 more)
+### Community 77 - "useHall.ts"
+Cohesion: 0.21
+Nodes (10): Invite, Closed, Invite, Line, Outgoing, Table, toList(), connect() (+2 more)
 
 ### Community 78 - "Insights.tsx"
 Cohesion: 0.21
@@ -582,63 +584,63 @@ Nodes (10): box, fa(), Insights(), stat(), List(), Drizzle, getInsights(), Insig
 
 ### Community 79 - "calls.ts"
 Cohesion: 0.10
-Nodes (39): dynamic, GET(), dynamic, dynamic, POST(), dynamic, GET(), openSeal() (+31 more)
+Nodes (37): dynamic, GET(), dynamic, GET(), Drizzle, getTables(), qrSvg(), Row (+29 more)
 
 ### Community 80 - "passes.ts"
-Cohesion: 0.08
-Nodes (28): SECURE_COOKIES, getTickets(), PassDoc, Ticket, ticketOf(), TicketState, joinBase(), joinUrl() (+20 more)
+Cohesion: 0.13
+Nodes (21): qrcode@1.5.4, issuePassesAction(), replacePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState (+13 more)
 
 ### Community 81 - "next.config.ts"
 Cohesion: 0.18
 Nodes (8): csp, dirname, headers(), httpsSite, nextConfig, payloadHint(), securityHeaders, withCms
 
-### Community 82 - "src/constants.ts"
-Cohesion: 0.13
-Nodes (20): NoteSurvey, Bar(), fa(), MOOD_FA, SurveyResults(), aggregateSurvey(), answersOf(), csvCell() (+12 more)
+### Community 82 - "VoiceRecorder.tsx"
+Cohesion: 0.07
+Nodes (33): getNotebook(), NoteSurvey, toDraft(), Answers(), Bubbles(), Rope(), MoodWave(), PATHS (+25 more)
 
 ### Community 83 - "ورود و خروج"
-Cohesion: 0.09
-Nodes (22): نیازمند بررسی پس از گذشت ۱۶ ساعت یا ثبت ورود تازه پس از خروج فراموش‌شده, وارد کردن کد تازه در کادر خالی پس از خطای کد صندوق, نگه داشتن کد واردشده تا رفع مشکل مکان‌یابی, بررسی دوباره اعتبار کد صندوق هنگام ثبت پس از رفع خطای مکان, گرفتن کد تازه وقتی اعتبار کد صندوق رو به پایان است, درخواست مکان گوشی پس از انتخاب ثبت ورود یا خروج, ورود و خروج, باز کردن نشانی امن یا مرورگر اصلی گوشی پیش از گرفتن کد صندوق (+14 more)
+Cohesion: 0.07
+Nodes (30): نیازمند بررسی برای نوبت منتظر تأیید یا خروج فراموش‌شده, ثبت ورود تازه بعد از خروج فراموش‌شده, نمایش آخرین نوبت منتظر بررسی روزهای گذشته در «پیگیری نوبت قبلی» پس از بازگشت, پیوند «دیدن رسید قبلی» به همان رسید در روز و ماه مربوط, تأیید ثبت ورود تازه و فرستادن نوبت قبلی برای بررسی, انتقال نوبت باز بیش از ۱۶ ساعت به نیازمند بررسی, نمایش آخرین نوبت منتظر بررسی روزهای گذشته پس از بازگشت به صفحه, تأیید ثبت ساعت ورود تازه و فرستادن نوبت قبلی برای بررسی مدیر (+22 more)
 
-### Community 84 - "[locale]/page.tsx"
-Cohesion: 0.05
-Nodes (50): generateMetadata(), HomePage(), revalidate, generateMetadata(), MediaLike, ORIGIN, relativeUrl(), getShelf() (+42 more)
+### Community 84 - "realMenu.ts"
+Cohesion: 0.23
+Nodes (9): main(), up(), SYRUP, importRealMenu(), all(), drawn(), opts(), Row (+1 more)
 
-### Community 85 - "MusicRoom.tsx"
-Cohesion: 0.08
-Nodes (34): Cover(), Deck(), Incoming, inView(), len(), measure(), moveTo(), MusicRoom() (+26 more)
+### Community 85 - "MusicRoom"
+Cohesion: 0.21
+Nodes (15): inView(), measure(), moveTo(), MusicRoom(), closeRecord(), grab(), onMove(), onUp() (+7 more)
 
 ### Community 86 - "(payload)/layout.tsx"
 Cohesion: 0.10
 Nodes (11): @payloadcms/next@3.97.0, Args, Args, DELETE, GET, OPTIONS, PATCH, POST (+3 more)
 
-### Community 87 - "[locale]/games/page.tsx"
-Cohesion: 0.24
-Nodes (8): JoinPage(), metadata, dynamic, GamesPage(), metadata, ALT_URLS, gamesUrl(), twinAddress()
+### Community 87 - "voices/data.ts"
+Cohesion: 0.15
+Nodes (16): getBooth(), NO_STATS, tehranDay, VoiceStats, voiceStats(), VoiceStatus, Findable, findVoices() (+8 more)
 
 ### Community 88 - "Posts.ts"
-Cohesion: 0.20
-Nodes (10): readingMinutes(), articleBlocks, EmbedBlock, FigureBlock, GalleryBlock, PullQuoteBlock, QABlock, audit (+2 more)
+Cohesion: 0.22
+Nodes (9): deviceOf(), dynamic, POST(), cachedStates(), keepStates(), attribute(), tableStates(), states (+1 more)
 
 ### Community 89 - "tokens/package.json"
 Cohesion: 0.25
 Nodes (7): description, exports, ./tokens.css, name, private, type, version
 
-### Community 90 - "counter/page.tsx"
-Cohesion: 0.05
-Nodes (47): dynamic, art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata (+39 more)
+### Community 90 - "SiteFooter.tsx"
+Cohesion: 0.19
+Nodes (14): clockFa(), DAY_FA, hoursRows(), FooterRoom(), Hours, OpenNow(), Pendant(), statusLine() (+6 more)
 
-### Community 91 - "journal/blocks.ts"
-Cohesion: 0.24
-Nodes (10): blockNode(), el(), FigureImage, imageOf(), Lex, lexText(), Run, runsOf() (+2 more)
+### Community 91 - "config.ts"
+Cohesion: 0.22
+Nodes (9): defaultLocale, Locale, localeMeta, locales, FooterGate(), FOOTER_PAGES, hasFooter(), unlocalized() (+1 more)
 
 ### Community 92 - "Voices.ts"
-Cohesion: 0.14
-Nodes (13): SLEEVE_TONES, Tracks, audit, dropPhoto(), idOf(), privateField(), syncPhoto(), Voices (+5 more)
+Cohesion: 0.12
+Nodes (13): auditHooks(), audit, dropPhoto(), idOf(), privateField(), syncPhoto(), Voices, PUBLIC_STATUSES (+5 more)
 
 ### Community 93 - "SectionGate.tsx"
-Cohesion: 0.19
-Nodes (10): Layout(), Layout(), Layout(), Layout(), Layout(), Layout(), Layout(), SectionGate() (+2 more)
+Cohesion: 0.10
+Nodes (23): Layout(), Layout(), Layout(), Layout(), Layout(), Layout(), Layout(), SectionGate() (+15 more)
 
 ### Community 94 - "چیدمان و کمبودهای روز انتخاب‌شده"
 Cohesion: 0.20
@@ -653,84 +655,84 @@ Cohesion: 0.28
 Nodes (10): dynamic, GET(), dynamic, GET(), buildId(), counterWorker(), offlinePage(), siteWorker() (+2 more)
 
 ### Community 97 - "json"
-Cohesion: 0.13
-Nodes (47): POST(), dynamic, POST(), dynamic, POST(), dynamic, GET(), DELETE() (+39 more)
+Cohesion: 0.09
+Nodes (63): dynamic, MISSES, POST(), dynamic, POST(), dynamic, GET(), DELETE() (+55 more)
 
-### Community 98 - "theme.ts"
-Cohesion: 0.24
-Nodes (9): applyMode(), MODE_BAR, MODE_CHOICES, MODE_KEY, MODE_SCRIPT, ModeChoice, readChoice(), resolve() (+1 more)
+### Community 98 - "GamesApp.tsx"
+Cohesion: 0.12
+Nodes (26): claim(), Door(), go(), ERRORS, GamesApp(), Naming(), guestName(), isGuest() (+18 more)
 
 ### Community 99 - "بررسی تعداد لازم، شیفت موجود، افراد پیشنهادی، کمبود و عدم حضور"
-Cohesion: 0.13
-Nodes (15): بازگشت به پیشنهادها با فیلتر قبلی همکار، تازه‌سازی و حفظ پیشنهادهای انتخاب‌شده بدون تغییر, فیلتر نقش کمبود با شیفت‌ها و عدم حضور همکاران همان نقش, کلید به‌روزرسانی در سربرگ و پیش‌نمایش تازه در همان پنجره, «دیدن بازه در تقویم» در ساعت دقیق کمبود در همان تقویم روز, متن و نشانه زعفرانی کمبود نیرو در بازه پوشش, فهرست بازه‌های کمبود نیرو, افزودن شیفت همین بازه با ساعت‌های آماده و انتخاب همکار همان عنوان کاری, پیشنهادهای تازه یا تغییرکرده برای بازبینی بدون تیک می‌آیند (+7 more)
+Cohesion: 0.21
+Nodes (11): بازگشت به پیشنهادها با فیلتر قبلی همکار، تازه‌سازی و حفظ پیشنهادهای انتخاب‌شده بدون تغییر, کلید به‌روزرسانی در سربرگ و پیش‌نمایش تازه در همان پنجره, افزودن شیفت همین بازه با ساعت‌های آماده و انتخاب همکار همان عنوان کاری, پیشنهادهای تازه یا تغییرکرده برای بازبینی بدون تیک می‌آیند, دیدن شیفت‌ها و عدم حضور نقش موردنیاز در ساعت دقیق کمبود, به‌روزرسانی پیشنهادها و بازبینی دوباره قبل از ثبت, بازگشت به بازه همان نقش و ساعت در پیشنهاد چیدمان, باز کردن خلاصه پوشش روز اگر بازه مقصد از فهرست حذف شده باشد (+3 more)
 
 ### Community 100 - "نیازمند بررسی برای نوبت منتظر تأیید یا خروج فراموش‌شده"
-Cohesion: 0.19
-Nodes (13): نیازمند بررسی برای نوبت منتظر تأیید یا خروج فراموش‌شده, ثبت ورود تازه بعد از خروج فراموش‌شده, نمایش آخرین نوبت منتظر بررسی روزهای گذشته در «پیگیری نوبت قبلی» پس از بازگشت, پیوند «دیدن رسید قبلی» به همان رسید در روز و ماه مربوط, تأیید ثبت ورود تازه و فرستادن نوبت قبلی برای بررسی, نمایش آخرین نوبت منتظر بررسی روزهای گذشته پس از بازگشت به صفحه, تأیید ثبت ساعت ورود تازه و فرستادن نوبت قبلی برای بررسی مدیر, باز کردن و تمرکز روی همان رسید قبلی در روز و ماه مربوط (+5 more)
+Cohesion: 0.16
+Nodes (17): formatWeekday(), MyPersonPicker(), chips(), dayName(), hourOf(), hours(), jDay(), minuteOf() (+9 more)
 
 ### Community 102 - "jalali.ts"
-Cohesion: 0.10
-Nodes (40): addMonths(), BREAKS, d2g(), d2j(), div(), fromJalali(), g2d(), isLeapJalali() (+32 more)
+Cohesion: 0.41
+Nodes (11): BREAKS, d2g(), d2j(), div(), g2d(), isLeapJalali(), j2d(), jalaliMonthLength() (+3 more)
 
 ### Community 103 - "وضعیت رسید برای پاره پایان‌یافته بدون حضور تأییدشده هم‌زمان"
 Cohesion: 0.15
 Nodes (14): پیوند «دیدن رسید» به همان رسید پاره، حتی پس از نیمه‌شب, نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت, رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه, تفکیک وضعیت رسید پاره پایان‌یافته بدون حضور تأییدشده هم‌زمان, گزارش اختلاف شیفت شبانه زیر تاریخ شروع شیفت, مقایسه حضور تأییدشده با بازه‌های شیفت, انتساب ورود و خروج پیوسته به اولین و آخرین پاره شیفت, ورود در پاره پایان‌یافته با خروج ثبت‌نشده (+6 more)
 
-### Community 104 - "Task board and employee task interactions"
-Cohesion: 0.12
-Nodes (14): کار فردی، داوطلبانه و یادداشت, Task board and employee task interactions, Selectable task text and separate response control, Task board disclosures for recipient progress, advanced filters and ranking, Same-day links between the shift calendar and task board, Individual completion undo with focus returned to the completion key, Recipient review when the schedule changes before sending, Night composer sheet with persistent send key, keyboard choice groups, and exact recipient preview (+6 more)
+### Community 104 - "useInstall.ts"
+Cohesion: 0.24
+Nodes (9): InstallApp(), LABEL, InstallPrompt, InstallState, subs, subscribe(), tell(), useInstall() (+1 more)
 
 ### Community 105 - "room.spec.ts"
-Cohesion: 0.10
-Nodes (13): requireShiftTestDatabase(), address, assign(), barDetails(), calendarRow(), chooseRange(), copy(), editBar() (+5 more)
+Cohesion: 0.08
+Nodes (14): requireShiftTestDatabase(), address, assign(), barDetails(), calendarRow(), caseDay(), chooseRange(), copy() (+6 more)
 
 ### Community 107 - "instagram.ts"
-Cohesion: 0.19
-Nodes (15): GET(), revalidate, Init, kept, outboundFetch(), proxyAgent(), cleanHandle(), count() (+7 more)
+Cohesion: 0.23
+Nodes (13): Init, kept, outboundFetch(), proxyAgent(), cleanHandle(), count(), counts(), pick() (+5 more)
 
 ### Community 108 - "سرور آنلاین سایت (در حال ساخت)"
 Cohesion: 0.17
 Nodes (11): آپدیت, جای دیسک, راه‌اندازی بار اول, رمز ساده (اختیاری، فعلاً خاموش), سرور آنلاین سایت (در حال ساخت), سرور لازم, موتورخانه (پنل توسعه‌دهنده), نکته‌ها (+3 more)
 
 ### Community 109 - "seed.ts"
-Cohesion: 0.10
-Nodes (23): dotenv@16.4.7, main(), brand(), ctx(), dirname, Doc, ensureBucket(), fileReachable() (+15 more)
+Cohesion: 0.19
+Nodes (12): brand(), ctx(), dirname, Doc, ensureBucket(), fileReachable(), image(), run() (+4 more)
 
 ### Community 110 - "postgres"
 Cohesion: 0.14
 Nodes (14): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, test, timeout, environment (+6 more)
 
-### Community 111 - "SurveyRunner.tsx"
-Cohesion: 0.10
-Nodes (35): metadata, revalidate, SurveysPage(), generateStaticParams(), revalidate, SurveyPage(), askFacts(), askMinutes() (+27 more)
+### Community 111 - "theme.ts"
+Cohesion: 0.27
+Nodes (8): applyMode(), MODE_BAR, MODE_CHOICES, MODE_KEY, MODE_SCRIPT, ModeChoice, resolve(), ThemeMode()
 
-### Community 112 - "WritingDesk.tsx"
-Cohesion: 0.09
-Nodes (33): newKey(), blank(), BlockView(), dayOf(), domToRuns(), walk(), Editable(), Editor() (+25 more)
+### Community 112 - "journal/data.ts"
+Cohesion: 0.20
+Nodes (12): Block, blockNode(), el(), FigureImage, imageOf(), Lex, lexText(), Run (+4 more)
 
 ### Community 113 - "WeekBars.tsx"
-Cohesion: 0.15
-Nodes (26): Signboard, faShort(), OpenState, openState(), shiftEnd(), tehranNow(), toClock(), toMin() (+18 more)
+Cohesion: 0.12
+Nodes (32): Signboard, faShort(), OpenState, openState(), shiftEnd(), tehranNow(), toClock(), toMin() (+24 more)
 
-### Community 116 - "next"
-Cohesion: 0.05
-Nodes (82): AttendancePage(), dynamic, metadata, dynamic, GamesRoom(), metadata, dynamic, HomeRoom() (+74 more)
+### Community 116 - "requireStaff"
+Cohesion: 0.04
+Nodes (86): ClosedRoom(), dynamic, metadata, dynamic, GamesRoom(), metadata, dynamic, HomeRoom() (+78 more)
 
 ### Community 117 - "@playwright/test"
 Cohesion: 0.07
-Nodes (18): MONTH_THEMES, pages, stamp, taggedMp3(), OWNED, adminApi(), BASE, isOn() (+10 more)
+Nodes (12): pages, OWNED, codes, tag, adminApi(), BASE, isOn(), KEEPER (+4 more)
 
-### Community 118 - "Users.ts"
-Cohesion: 0.20
-Nodes (9): auditHooks(), audit, guardDelete(), guardKeepers(), keepersAfter(), Person, selfOrKeeper(), TAG_LABEL (+1 more)
+### Community 118 - "ipad.cjs"
+Cohesion: 0.18
+Nodes (9): args, { chromium }, dir, path, repo, startLandscape, startModel, test (+1 more)
 
-### Community 119 - "MenuExperience"
-Cohesion: 0.09
-Nodes (26): daypartNow(), FlavorMap, MenuExperience(), add(), catChip(), catChips(), clearSearch(), flyToTray() (+18 more)
+### Community 119 - "site/sections.ts"
+Cohesion: 0.36
+Nodes (5): Window, Slotted, HOME_SECTIONS, homeOrder(), HomeSection
 
 ### Community 120 - "surveys/data.ts"
-Cohesion: 0.14
-Nodes (15): Embed(), parseEmbed(), Provider, BlockNode, converters(), FigureFields, GalleryFields, QAFields (+7 more)
+Cohesion: 0.06
+Nodes (51): ArticlePage(), authorLd(), generateMetadata(), generateStaticParams(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike (+43 more)
 
 ### Community 121 - "tasks/run.sh"
 Cohesion: 0.20
@@ -738,63 +740,63 @@ Nodes (8): ABI_TASK_QA_CONTAINER, ABI_TASK_QA_DIR, ABI_TASK_QA_PASSWORD, NEXT_TE
 
 ### Community 122 - "tags.ts"
 Cohesion: 0.12
-Nodes (30): empty(), FileTags, fromFileName(), id3v1(), id3v2(), latin1, mp4(), readItem() (+22 more)
+Nodes (30): fromFile(), empty(), FileTags, fromFileName(), id3v1(), id3v2(), latin1, mp4() (+22 more)
 
 ### Community 123 - "browser.sh"
 Cohesion: 0.14
 Nodes (13): ABI_SHIFT_EPOCH, ABI_SHIFT_SUITE, ABI_SHIFT_TEST_CONTAINER, ABI_SHIFT_TEST_PASSWORD, DATABASE_URL, NEXT_PUBLIC_SITE_URL, NEXT_TELEMETRY_DISABLED, PAYLOAD_MIGRATING (+5 more)
 
-### Community 124 - "ranks.ts"
-Cohesion: 0.09
-Nodes (45): daysBetween(), seatsNow(), clubOf(), ClubRule, ClubRules, clubRules(), ClubRung, rungLines() (+37 more)
+### Community 124 - "LiveRefresh.tsx"
+Cohesion: 0.53
+Nodes (4): firstAnswer, heard(), LIVE_EVENT, LiveRefresh()
 
 ### Community 125 - "CLAUDE.md (project instructions for Claude)"
-Cohesion: 0.06
-Nodes (33): PR template (pull_request_template.md), PR checklist (typecheck, tests, e2e, migration, shared files, graphify update), CI workflow (ci.yml), CI check job (npm ci, typecheck, unit tests), CLAUDE.md (project instructions for Claude), Monorepo layout (apps/web, packages/contracts, packages/tokens, design), Next.js and Payload gotchas (use client split, zod-free client, push vs migrations), name (+25 more)
+Cohesion: 0.05
+Nodes (43): PR template (pull_request_template.md), PR checklist (typecheck, tests, e2e, migration, shared files, graphify update), CI workflow (ci.yml), CI check job (npm ci, typecheck, unit tests), CLAUDE.md (project instructions for Claude), Monorepo layout (apps/web, packages/contracts, packages/tokens, design), Next.js and Payload gotchas (use client split, zod-free client, push vs migrations), name (+35 more)
 
-### Community 126 - "sfx.ts"
-Cohesion: 0.33
-Nodes (10): rec(), stop(), audio(), beep(), clack(), click(), dialPulses(), dialTone() (+2 more)
+### Community 127 - "@payloadcms/db-postgres"
+Cohesion: 0.02
+Nodes (7): FIX, key(), Layers, up(), up(), migrations, @payloadcms/db-postgres
 
 ### Community 128 - "ProfileForm.tsx"
-Cohesion: 0.08
-Nodes (27): CARD_EVENT, CardHint, readCardHint(), CardStamp(), CharacterFace(), openPhoto(), PhotoCrop(), clamp() (+19 more)
+Cohesion: 0.10
+Nodes (24): announceCard(), CARD_EVENT, CardHint, readCardHint(), CardStamp(), done(), load(), Sheet (+16 more)
 
-### Community 129 - "پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف"
-Cohesion: 0.20
-Nodes (9): پیام تأیید ساده برای تنظیم ساعت کاری و محدوده کافه, کارکرد روزها با رسید و سابقه بررسی, نمایش میزان حضور تأییدشده کنار مدت کامل پاره, حفظ صفحه و همکار فعال پس از ثبت بررسی حضور, پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف, گزارش ماه شروع رسیدِ خارج از بازه فعلی, هشدار کنار پاره و دسترسی به فیلتر نیازمند تطبیق ساعت شیفت, تأخیر، اضافه‌کاری و اختلاف ساعت‌ها (+1 more)
+### Community 129 - "SurveyResults.tsx"
+Cohesion: 0.70
+Nodes (4): Bar(), fa(), MOOD_FA, SurveyResults()
 
 ### Community 130 - "caddy"
 Cohesion: 0.15
 Nodes (13): depends_on, environment, image, ports, restart, volumes, ALT_DOMAINS, ALT_GAMES_DOMAINS (+5 more)
 
 ### Community 132 - "Hall.ts"
-Cohesion: 0.20
-Nodes (8): @colyseus/schema@5.0.36, Guest, GuestT, HallState, Invite, GAMES, isReadyGame(), @colyseus/schema
+Cohesion: 0.16
+Nodes (12): decideVoiceAction(), useAudio(), el(), Booth(), decide(), moveOn(), patch(), saveDetails() (+4 more)
 
 ### Community 133 - "inkCenter.ts"
 Cohesion: 0.21
 Nodes (12): Fit, inkOf(), boxOf(), inkBox(), inkWorker(), inWorker(), keep(), keptBoxes() (+4 more)
 
 ### Community 134 - "MenuExperience.tsx"
-Cohesion: 0.10
-Nodes (31): Pick, HourGlyph(), HourPicks(), DISC_ART, DAYPART, Group, MEAL_ART, Daypart (+23 more)
+Cohesion: 0.04
+Nodes (73): Answer, COUNT_MARK, Course, FILL, FRESH, Mark, MEAT, ONE_MARK (+65 more)
 
 ### Community 137 - "Button"
 Cohesion: 0.04
-Nodes (80): dynamic, MePage(), metadata, ArticleBar(), BackToJournal(), ShareBar(), shareOrCopy(), Eye() (+72 more)
+Nodes (84): dynamic, KeysPage(), metadata, dynamic, MePage(), metadata, Eye(), FocusRequest (+76 more)
 
 ### Community 138 - "bridge-client"
 Cohesion: 0.11
 Nodes (18): command, container_name, depends_on, environment, image, profiles, restart, volumes (+10 more)
 
-### Community 140 - "دفتر برنامه شیفت‌ها"
-Cohesion: 0.12
-Nodes (16): «رفتن به ساعت» در سرستون ثابت و بازگشت تمرکز به دکمه, تقویم افقی یک‌روزه شیفت‌ها با یک ردیف برای هر همکار, پیش‌نویس شیفت از لمس یا کشیدن روی زمان خالی, محور شیفت از ۰۰:۰۰ راست تا ۲۴:۰۰ چپ و نام‌های ثابت, جمع ساعات برنامه‌ریزی‌شده روز کنار نام همکار, دفتر برنامه شیفت‌ها, حفظ روز و همکار انتخاب‌شده با جابه‌جایی بین تقویم، ورود و خروج و کارکرد ماه, جای ثابت دکمه امروز کنار تاریخ (+8 more)
+### Community 139 - "counter/page.tsx"
+Cohesion: 0.18
+Nodes (17): art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata, Part (+9 more)
 
-### Community 142 - "team/limits.ts"
-Cohesion: 0.29
-Nodes (5): TaskDescriptionField(), NOTE_DETAIL_MAX, STAFF_SEEN_BATCH, TASK_POINTS_MAX, TASK_SHIFTS
+### Community 140 - "دفتر برنامه شیفت‌ها"
+Cohesion: 0.06
+Nodes (35): انتخاب روز و بازه کاری از تقویم شیفت‌ها, «رفتن به ساعت» در سرستون ثابت و بازگشت تمرکز به دکمه, تاریخ‌گزین کوچک روز آغاز و پایان, تقویم افقی یک‌روزه شیفت‌ها با یک ردیف برای هر همکار, پیش‌نویس شیفت از لمس یا کشیدن روی زمان خالی, محور شیفت از ۰۰:۰۰ راست تا ۲۴:۰۰ چپ و نام‌های ثابت, جمع ساعات برنامه‌ریزی‌شده روز کنار نام همکار, دفتر برنامه شیفت‌ها (+27 more)
 
 ### Community 143 - "scripts"
 Cohesion: 0.12
@@ -804,45 +806,33 @@ Nodes (16): scripts, build, dev, generate:importmap, generate:types, migrate, mi
 Cohesion: 0.21
 Nodes (11): captionOf(), count(), dayOf(), decode(), EVERY_H, HANDLE, main(), MONTHS (+3 more)
 
-### Community 145 - "security.ts"
-Cohesion: 0.13
-Nodes (18): dynamic, MISSES, dynamic, GET(), PURPOSES, AudioContainer, b64(), ImageKind (+10 more)
-
-### Community 146 - "mobile.spec.ts"
-Cohesion: 0.09
-Nodes (5): codes, tag, login(), managerBoard(), @axe-core/playwright
+### Community 145 - "sitting.ts"
+Cohesion: 0.17
+Nodes (14): dynamic, dynamic, GET(), PURPOSES, b64(), issueFormToken(), openSeal(), sealValue() (+6 more)
 
 ### Community 147 - "shifts/run.sh"
 Cohesion: 0.25
 Nodes (7): ABI_SHIFT_TEST_CONTAINER, DATABASE_URL, PAYLOAD_SECRET, POSTGRES_PASSWORD, S3_BUCKET, run.sh script, SKIP_DB_MIGRATIONS
 
-### Community 148 - "ref_path"
-Cohesion: 0.06
-Nodes (29): Demo, DEMOS, dirname, hum(), ref(), run(), ctx(), dirname (+21 more)
+### Community 148 - "demo-voices.ts"
+Cohesion: 0.10
+Nodes (17): dotenv@16.4.7, Demo, DEMOS, dirname, hum(), ref(), run(), ctx() (+9 more)
 
 ### Community 149 - "Card"
-Cohesion: 0.08
-Nodes (39): avgOf(), dayOf(), Dossier(), DOT, Filter, FILTERS, metaOf(), pct() (+31 more)
+Cohesion: 0.07
+Nodes (46): avgOf(), dayOf(), Dossier(), DOT, Filter, FILTERS, metaOf(), pct() (+38 more)
 
-### Community 150 - "payload"
-Cohesion: 0.09
-Nodes (24): guardFields(), allow(), allowField(), holdsWorking(), MEDIA_KEYS, nobody(), staffField(), userOf() (+16 more)
+### Community 150 - "payload.config.ts"
+Cohesion: 0.06
+Nodes (36): Item, MEALS, clean(), KEEP, onCollection(), onGlobal(), persianText(), AnalyticsEvents (+28 more)
 
 ### Community 151 - "طرح پروفایل مهمان‌ها («کارت آبی»)"
 Cohesion: 0.06
 Nodes (25): Handoff 2026-10-07: work awaiting Dani's approval, سؤال‌هایی که فقط Dani می‌تواند جواب بدهد, نکته‌های فنی برای فردا, وضعیت هر بخش, یادداشت تحویل، ۱۵ مهر ۱۴۰۵ (۷ اکتبر ۲۰۲۶), Blue Card guest profile (کارت آبی), Guests room (guests key, wooden card catalogue), /me «کارت من» page (+17 more)
 
-### Community 152 - "Kicker"
-Cohesion: 0.43
-Nodes (4): metadata, PrivacyPage(), Soon(), Kicker()
-
 ### Community 153 - "keys.ts"
-Cohesion: 0.06
-Nodes (48): ClosedRoom(), dynamic, metadata, forgetRate(), ActionResult, audit(), badgesAction(), changePasswordAction() (+40 more)
-
-### Community 154 - "DockArt"
-Cohesion: 0.38
-Nodes (4): dieIcon(), ART, DockArt(), DockArtName
+Cohesion: 0.09
+Nodes (28): guardFields(), setKeysAction(), Door, doorsFor(), has(), fa(), tableScansSince(), OPEN_ROOMS (+20 more)
 
 ### Community 156 - "members.spec.ts"
 Cohesion: 0.28
@@ -856,73 +846,61 @@ Nodes (9): postgres, s3, condition, condition, web, depends_on, image, restart (
 Cohesion: 0.12
 Nodes (16): name, command, image, restart, command, image, ports, restart (+8 more)
 
-### Community 160 - "engine/server.ts"
-Cohesion: 0.05
-Nodes (92): dynamic, EnginePage(), metadata, open(), clientIp(), PersonVM, currentSessionId(), lockAction() (+84 more)
-
 ### Community 161 - "درخواست‌های جاری و آینده، تداخل‌ها، ردشده‌ها و روزهای گذشته تیم"
-Cohesion: 0.13
-Nodes (15): رسید بازه اصلی، بازه‌های ردشده و بازه‌های باقی‌مانده در زمان تصمیم, تاریخ، تصمیم‌گیرنده و دلیل در رسید ردشده‌ها, ثبت تراکنشی شیفت و تصمیم درباره محدوده عدم حضور, اثر رد کامل وقتی پاره‌های شیفت تمام درخواست را می‌پوشانند, انتخاب صریح رد کل درخواست با وجود زمان باقی‌مانده, نمایش جداگانه بازه اصلی، ردشده و باقی‌مانده در کارت تصمیم, نمایش نتیجه رد عدم حضور در تقویم شخصی, کلیدهای وضعیت درخواست و محدوده همکارها بالای فهرست (+7 more)
+Cohesion: 0.20
+Nodes (10): کلیدهای وضعیت درخواست و محدوده همکارها بالای فهرست, انتخاب پیش‌فرض هم‌پوشانی و گزینه کل درخواست هنگام وجود باقی‌مانده, انتخاب امروز برای درخواست جاری و روز شروع برای درخواست آینده یا گذشته بدون تداخل, فیلتر همکارِ صاحب درخواست در تقویم مدیر, قرار گرفتن محور ساعت راست‌به‌چپ نزدیک ساعت تداخل در روز انتخاب‌شده, فرم آخرین پاره در همان صفحه و بازگشت به فهرست و تقویم قبلی, باز کردن تقویم از «دیدن در برنامه» در دفتر درخواست‌ها, فهرست تداخل‌های شیفت و عدم حضور روز انتخاب‌شده (+2 more)
 
-### Community 162 - "toLatinDigits"
-Cohesion: 0.19
-Nodes (12): parseClock(), toLatinDigits(), ClockInput(), InputProps, Brand and site, Components: one of everything, Fields, How to add or change a component (+4 more)
+### Community 162 - "StaffNotes.ts"
+Cohesion: 0.12
+Nodes (18): TaskDescriptionField(), editTask(), idOf(), recipients(), sameIds(), unchanged(), NOTE_DETAIL_MAX, NOTE_TEXT_MAX (+10 more)
 
 ### Community 163 - "ref_node_fs"
-Cohesion: 0.09
-Nodes (19): requireTestCluster(), port, ALLOWED, code, files, inUi(), offenders(), SRC (+11 more)
+Cohesion: 0.20
+Nodes (10): envFile, [model = 'gemini-3.8-flash-tts', voice = 'Zephyr'], ones, out, root, tables(), takes, tens (+2 more)
 
-### Community 164 - "AttendanceForms.tsx"
-Cohesion: 0.06
-Nodes (65): AbsenceEditor(), changeStartDay(), mode(), pick(), AbsenceRepeat(), AbsenceRepeatCallbacks, patternOptions, patterns (+57 more)
+### Community 164 - "time.ts"
+Cohesion: 0.07
+Nodes (40): AbsenceEditor(), changeStartDay(), mode(), pick(), AbsenceRepeat(), rowStatus(), previewSeriesAction(), saveSeriesAction() (+32 more)
 
 ### Community 166 - "x-site"
 Cohesion: 0.22
 Nodes (9): x-site, IP_HASH_SALT, NEXT_PUBLIC_SITE_URL, PAYLOAD_SECRET, S3_ACCESS_KEY_ID, S3_BUCKET, S3_FORCE_PATH_STYLE, S3_REGION (+1 more)
 
-### Community 167 - "LiveRefresh.tsx"
-Cohesion: 0.53
-Nodes (4): firstAnswer, heard(), LIVE_EVENT, LiveRefresh()
+### Community 168 - "tehranDate"
+Cohesion: 0.13
+Nodes (31): cleanFa(), tehranDate(), down(), up(), down(), up(), takeBack(), CreatedNote (+23 more)
 
-### Community 168 - "when.ts"
-Cohesion: 0.40
-Nodes (4): clock, date, dayKey, whenFa()
-
-### Community 169 - "باز کردن تقویم از «دیدن در برنامه» در دفتر درخواست‌ها"
-Cohesion: 0.40
-Nodes (4): انتخاب امروز برای درخواست جاری و روز شروع برای درخواست آینده یا گذشته بدون تداخل, فیلتر همکارِ صاحب درخواست در تقویم مدیر, قرار گرفتن محور ساعت راست‌به‌چپ نزدیک ساعت تداخل در روز انتخاب‌شده, باز کردن تقویم از «دیدن در برنامه» در دفتر درخواست‌ها
+### Community 169 - "payload"
+Cohesion: 0.09
+Nodes (30): readingMinutes(), articleBlocks, EmbedBlock, FigureBlock, GalleryBlock, PullQuoteBlock, QABlock, audit (+22 more)
 
 ### Community 170 - "برنامه شیفت‌ها"
-Cohesion: 0.12
-Nodes (18): مهلت یک‌باره یا روزانه، نزدیک‌ترین مهلت و دیرکرد, پیگیری کارها، وضعیت گیرندگان و گزارش روز, انتخاب روز و بازه کاری از تقویم شیفت‌ها, گیرندگان ثابت بر اساس فرد، نقش و برنامه واقعی شیفت‌ها, اصلاح متن و بازیابی کار بایگانی‌شده, راهنمای کارها و یادداشت‌ها, نوبت روزانه تهران و امتیاز کار, ثبت کار و گرفتن امتیاز بعد از مهلت، همراه برچسب با تأخیر (+10 more)
+Cohesion: 0.08
+Nodes (23): مهلت یک‌باره یا روزانه، نزدیک‌ترین مهلت و دیرکرد, پیگیری کارها، وضعیت گیرندگان و گزارش روز, کار فردی، داوطلبانه و یادداشت, گیرندگان ثابت بر اساس فرد، نقش و برنامه واقعی شیفت‌ها, اصلاح متن و بازیابی کار بایگانی‌شده, راهنمای کارها و یادداشت‌ها, نوبت روزانه تهران و امتیاز کار, Task board and employee task interactions (+15 more)
 
-### Community 173 - "forms.ts"
-Cohesion: 0.50
-Nodes (3): ALL_SPARKS, THEME_WORDS, ThemeWords
+### Community 173 - "engine/server.ts"
+Cohesion: 0.08
+Nodes (60): manifest(), clientIp(), currentSessionId(), lockAction(), setModeAction(), SwitchResult, bootEngine(), forcedOff() (+52 more)
+
+### Community 174 - "games/src/index.ts"
+Cohesion: 0.19
+Nodes (12): dependencies, @colyseus/core@0.18.18, @colyseus/redis-driver@0.18.4, @colyseus/redis-presence@0.18.5, @colyseus/ws-transport@0.18.4, port, server, gamesSecret() (+4 more)
 
 ### Community 176 - "StaffNotes.ts"
-Cohesion: 0.15
-Nodes (18): isStaff(), publishedOrStaff(), createAny(), deleteForGood(), editTask(), idOf(), ownMarks(), readMine() (+10 more)
+Cohesion: 0.24
+Nodes (15): deadlineDay, DeadlineValidation, Occurrence, oneOffCutoff(), optionalField(), parseTaskDeadline(), Repeat, taskDeadlineCutoff() (+7 more)
 
 ### Community 177 - "warm"
 Cohesion: 0.25
 Nodes (8): warm, container_name, depends_on, entrypoint, image, network_mode, restart, volumes
 
-### Community 179 - "منوی کوچک نوار شیفت و ساعت دقیق"
-Cohesion: 0.11
-Nodes (18): تاریخ‌گزین کوچک روز آغاز و پایان, انتخاب بازه هم‌پوشان بر اساس نوع و ساعت در منوی همان نوار, کپی شیفت به روز دیگر همراه پاره‌ها و فاصله‌ها, ویرایش شیفت از منوی نوار و ورود دقیقه با صفحه‌کلید, ویرایش جداگانه شیفت‌های ثبت‌شده پیش از مدیریت تکرار, تبدیل ورودی ۸ و ۸۳۰ به ۰۸:۰۰ و ۰۸:۳۰ در فرم شیفت, حفظ نوبت‌های شروع‌شده یا جداگانه ویرایش‌شده, مدیریت تکرار برای جابه‌جایی یا لغو نوبت‌های آینده (+10 more)
-
 ### Community 181 - "compilerOptions"
 Cohesion: 0.14
 Nodes (13): compilerOptions, allowImportingTsExtensions, esModuleInterop, isolatedModules, lib, module, moduleResolution, noEmit (+5 more)
 
-### Community 182 - "ref_vitest"
-Cohesion: 0.11
-Nodes (13): DEFAULT_TAX_PERCENT, MAX_TAX_PERCENT, withTax(), almond, capp, chai, coffee, iced (+5 more)
-
 ### Community 183 - "پیشنهاد چیدمان"
-Cohesion: 0.09
-Nodes (20): ساعت آغاز ثابت سایر پیشنهادها, تطبیق عنوان کاری در پوشش و تقویم با چشم‌پوشی از تفاوت فاصله، نیم‌فاصله و بزرگی حروف لاتین, محاسبه پوشش امروز از ساعت نشان‌داده‌شده, حفظ ساعت و روزهای انتخاب‌شده برای نیاز نقش بعدی با تعداد اولیه یک, تعداد لازم، در برنامه، پیشنهادی و کمبود باقی‌مانده هر بازه, «ذخیره و افزودن نقش دیگر» در فرم نیروی لازم, پیشنهاد و کمبود نیروی روز باز, ویرایش نیاز ثبت‌شده در «نیروی لازم» (+12 more)
+Cohesion: 0.20
+Nodes (9): تطبیق عنوان کاری در پوشش و تقویم با چشم‌پوشی از تفاوت فاصله، نیم‌فاصله و بزرگی حروف لاتین, حفظ ساعت و روزهای انتخاب‌شده برای نیاز نقش بعدی با تعداد اولیه یک, «ذخیره و افزودن نقش دیگر» در فرم نیروی لازم, پیشنهاد و کمبود نیروی روز باز, ویرایش نیاز ثبت‌شده در «نیروی لازم», پیشنهاد چیدمان, فهرست نیازهای قابل ویرایش پیش از فرم نیروی لازم, پنل پیشنهاد چیدمان (+1 more)
 
 ### Community 184 - "SheetSwipe"
 Cohesion: 0.50
@@ -948,25 +926,21 @@ Nodes (7): tunnel, command, container_name, image, network_mode, restart, volume
 Cohesion: 0.29
 Nodes (7): GAMES_SECRET, REDIS_URL, depends_on, environment, image, restart, games
 
-### Community 192 - "20261031_015100_v26_cup_layers.ts"
-Cohesion: 0.40
-Nodes (4): FIX, key(), Layers, up()
-
 ### Community 193 - "اعلام عدم حضور ساعتی یا تمام روز با احتساب تاریخ پایان"
-Cohesion: 0.12
-Nodes (16): اعلام عدم حضور برای یک یا چند روز کامل با تاریخ پایان فراگیر, خلاصه تاریخ و دلیل و دکمه ثابت ثبت عدم حضور, تیک مستقل هر تاریخ تکرار عدم حضور با انتخاب اولیه نوبت‌های قابل ثبت, شمارنده ثبت بر اساس تعداد نوبت‌های انتخاب‌شده, هشدار هم‌زمانی با شیفت برای نوبت‌های انتخاب‌شده, فرم مستقل عدم حضور با حالت ساعتی و تمام‌روز, تکرار عدم حضور با بازه و دلیل فرم اصلی, بدون تیک ماندن تاریخ‌های کنارگذاشته‌شده در پیش‌نمایش تازه (+8 more)
+Cohesion: 0.20
+Nodes (9): تیک مستقل هر تاریخ تکرار عدم حضور با انتخاب اولیه نوبت‌های قابل ثبت, شمارنده ثبت بر اساس تعداد نوبت‌های انتخاب‌شده, هشدار هم‌زمانی با شیفت برای نوبت‌های انتخاب‌شده, تکرار عدم حضور با بازه و دلیل فرم اصلی, بدون تیک ماندن تاریخ‌های کنارگذاشته‌شده در پیش‌نمایش تازه, برداشتن تیک تاریخ بدون کلاس در پیش‌نمایش تکرار عدم حضور, کنار گذاشتن نوبت هم‌پوشان با عدم حضور قبلی, نمایش نوبت‌های انتخاب‌شده هم‌زمان با شیفت در صف بررسی مدیر (+1 more)
 
-### Community 195 - "persianText.ts"
-Cohesion: 0.60
-Nodes (5): clean(), KEEP, onCollection(), onGlobal(), persianText()
-
-### Community 197 - "ipad.cjs"
-Cohesion: 0.18
-Nodes (9): args, { chromium }, dir, path, repo, startLandscape, startModel, test (+1 more)
+### Community 197 - "ref_path"
+Cohesion: 0.10
+Nodes (14): DRAWN, up(), addDinnerItems(), category(), opts(), ITEMS, REPRICE, up() (+6 more)
 
 ### Community 198 - "volumes"
 Cohesion: 0.33
 Nodes (6): volumes, caddy_config, caddy_data, pgdata, s3data, webcache
+
+### Community 199 - "Hall.ts"
+Cohesion: 0.22
+Nodes (7): @colyseus/schema@5.0.36, Guest, GuestT, HallState, GAMES, isReadyGame(), @colyseus/schema
 
 ### Community 203 - "services"
 Cohesion: 0.33
@@ -976,49 +950,81 @@ Nodes (5): services, volumes, caddy_data, pages_cache, shelf_cache
 Cohesion: 0.40
 Nodes (3): dynamic, HEAD, headers
 
-### Community 209 - "CoverageDesk.tsx"
-Cohesion: 0.09
-Nodes (39): acceptCoverageAction(), coverageNeedAction(), readCoverageAction(), CoverageDesk(), cancelNeed(), change(), clearNeed(), fillNeed() (+31 more)
+### Community 209 - "ShiftRoom.tsx"
+Cohesion: 0.04
+Nodes (94): AbsenceSeriesDesk(), applySeriesChangeAction(), change(), coverageNeedAction(), deleteAbsenceAction(), deleteShiftAction(), previewSeriesChangeAction(), readCoverageAction() (+86 more)
 
 ### Community 210 - "ورود و خروج با کد صندوق و مکان معتبر"
-Cohesion: 0.14
-Nodes (14): ذخیره نشدن مختصات گوشی و کد صندوق در رسید حضور, کد شش‌رقمی حضور صندوق, چرخش یک‌دقیقه‌ای کد شش‌رقمی صندوق, شمارش اعتبار باقی‌مانده کد صندوق بر اساس زمان سرور, انتظار چندثانیه‌ای برای کد تازه نزدیک پایان اعتبار, ورود و خروج با کد صندوق و مکان معتبر, در حال کار برای ورودهای جاری, انتقال نوبت باز بیش از ۱۶ ساعت به نیازمند بررسی (+6 more)
+Cohesion: 0.25
+Nodes (7): ALLOWED, code, files, inUi(), offenders(), SRC, walk()
 
 ### Community 211 - "اعلام عدم حضور و حل تعارض"
-Cohesion: 0.10
-Nodes (22): فهرست تداخل پاره‌های فعال و باز کردن فرم بررسی کنار تقویم, چهار صف درخواست عدم حضور, اعلام عدم حضور برای بازه ساعتی, انتخاب همه همکاران یا درخواست‌های من, ویرایش یا حذف عدم حضور آینده خود, حفظ عدم حضور در فاصله بین پاره‌ها و روزهای دیگر, اعلام عدم حضور و حل تعارض, نمای تداخل‌های درخواست‌های عدم حضور (+14 more)
+Cohesion: 0.20
+Nodes (11): حفظ عدم حضور در فاصله بین پاره‌ها و روزهای دیگر, درخواست‌های جاری و آینده, حفظ درخواست با تغییر ساعت شیفت, نمای درخواست‌های خود مدیر, حفظ زمان‌های دیگر با «فقط زمان تداخل», روزهای گذشته درخواست‌ها, انتخاب «کل درخواست» برای رد همه زمان‌های درخواست, رسید اصلی، بخش‌های ردشده و بخش‌های باقی‌مانده در «ردشده‌ها» (+3 more)
 
-### Community 212 - "ShiftRoom.tsx"
-Cohesion: 0.06
-Nodes (69): AbsenceConflictDecision(), SpanList(), applyAbsenceSeriesAction(), change(), createTeamShiftsAction(), deleteAbsenceAction(), deleteShiftAction(), previewAbsenceRepeatAction() (+61 more)
+### Community 212 - "AbsenceConflictDecision.tsx"
+Cohesion: 0.14
+Nodes (11): AbsenceConflictDecision(), Conflict, Props, scopes, SpanList(), ShiftMembers(), AbsenceDecisionScope, دیدن شیفت منتقل‌شده در تاریخ و ردیف همکار تازه (+3 more)
 
 ### Community 213 - "ShiftDateNavigation.tsx"
-Cohesion: 0.19
-Nodes (8): CalendarTaskLink(), Context, DateNavigation, useDateNavigation(), useShiftDateNavigation(), اعلام تاریخ مقصد در پیام بارگذاری روی تقویم کم‌رنگ, همراهی پیوند کارها با تاریخ برنامه روز, بازگرداندن تمرکز به تاریخ‌گزین پس از نمایش تاریخ انتخاب‌شده
+Cohesion: 0.38
+Nodes (6): فهرست تداخل پاره‌های فعال و باز کردن فرم بررسی کنار تقویم, چهار صف درخواست عدم حضور, اعلام عدم حضور برای بازه ساعتی, انتخاب همه همکاران یا درخواست‌های من, ویرایش یا حذف عدم حضور آینده خود, اعلام عدم حضور و حل تعارض
 
 ### Community 216 - "cardCode.ts"
-Cohesion: 0.40
-Nodes (8): up(), cardCodeKey(), issueCardCode(), newCardCode(), sealCardCode(), sealKey(), secret(), CARD_CODE_LENGTH
+Cohesion: 0.36
+Nodes (9): up(), CardFields, cardCodeKey(), issueCardCode(), newCardCode(), openCardCode(), sealCardCode(), sealKey() (+1 more)
 
 ### Community 217 - "گزارش فردی کارکرد ماه"
-Cohesion: 0.08
-Nodes (33): نمایش جداگانه کار تأییدشده با موظفی نامشخص در کنار کل کارکرد, بازگشت از صف حضور با حفظ همکار و روز پایان گزارش, انتخاب میان همه نوبت‌های مجاز و نوبت‌های همکار در بازه گزارش, جمع روزانه کسری و اضافه‌کاری در گزارش ماه شمسی, ورود ساعت و دقیقه موظفی با ارقام فارسی، عربی و لاتین, ساعت موظفی روزانه, تنظیم ساعت کاری کنار ساعت مورد انتظار در گزارش فردی, گزارش کارکرد ماه شمسی (+25 more)
-
-### Community 218 - "persian.ts"
-Cohesion: 0.13
-Nodes (11): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, weekday, LAYERS, MenuHero(), TABLE_CUP (+3 more)
+Cohesion: 0.05
+Nodes (46): کارکرد از نوبت‌های بسته و تأییدشده, نمایش جداگانه کار تأییدشده با موظفی نامشخص در کنار کل کارکرد, ذخیره نشدن مختصات گوشی و کد صندوق در رسید حضور, بازگشت از صف حضور با حفظ همکار و روز پایان گزارش, انتخاب میان همه نوبت‌های مجاز و نوبت‌های همکار در بازه گزارش, کد شش‌رقمی حضور صندوق, چرخش یک‌دقیقه‌ای کد شش‌رقمی صندوق, شمارش اعتبار باقی‌مانده کد صندوق بر اساس زمان سرور (+38 more)
 
 ### Community 219 - "app-icon.cjs"
 Cohesion: 0.12
 Nodes (15): sharp@0.35.6, sharp, brand, fs, out, path, sharp, waves (+7 more)
 
-### Community 242 - "absenceSeries.ts"
-Cohesion: 0.09
-Nodes (40): applyAbsenceSeries(), compareSpans(), dayOf(), markMoveConflicts(), ownAbsences(), ownedBy(), prepareChange(), prepareRepeat() (+32 more)
+### Community 221 - "useDeck"
+Cohesion: 0.32
+Nodes (6): count(), InstagramShelf(), KIND, Post(), InstagramProfile, InstagramPost
+
+### Community 222 - "محدوده پیش‌فرض «فقط زمان تداخل»"
+Cohesion: 0.16
+Nodes (9): رسید بازه اصلی، بازه‌های ردشده و بازه‌های باقی‌مانده در زمان تصمیم, تاریخ، تصمیم‌گیرنده و دلیل در رسید ردشده‌ها, ثبت تراکنشی شیفت و تصمیم درباره محدوده عدم حضور, اثر رد کامل وقتی پاره‌های شیفت تمام درخواست را می‌پوشانند, انتخاب صریح رد کل درخواست با وجود زمان باقی‌مانده, نمایش جداگانه بازه اصلی، ردشده و باقی‌مانده در کارت تصمیم, نمایش نتیجه رد عدم حضور در تقویم شخصی, کارت رسید با زمان تصمیم، نام مدیر و دلیل (+1 more)
+
+### Community 227 - "آغاز پیشنهاد جاری امروز از زمان ثبت"
+Cohesion: 0.25
+Nodes (6): ساعت آغاز ثابت سایر پیشنهادها, محاسبه پوشش امروز از ساعت نشان‌داده‌شده, انتخاب اولیه همه پیشنهادها با تیک جداگانه، انتخاب همه و پاک کردن انتخاب‌ها, فهرست شیفت‌های پیشنهادی, ثبت فقط پیشنهادهای انتخاب‌شده در تقویم, «برگرداندن این ثبت» برای آخرین گروه پیشنهادهای ثبت‌شده
+
+### Community 229 - "MeTaskScore.tsx"
+Cohesion: 0.33
+Nodes (5): awardDate, faInt(), formatCurrentMonthLabel(), safeInt(), StaffTaskScoreData
+
+### Community 230 - "ref_node_fs"
+Cohesion: 0.16
+Nodes (4): stamp, taggedMp3(), requireTestCluster(), port
+
+### Community 232 - "اعلام عدم حضور ساعتی یا تمام روز با احتساب تاریخ پایان"
+Cohesion: 0.29
+Nodes (7): اعلام عدم حضور برای یک یا چند روز کامل با تاریخ پایان فراگیر, خلاصه تاریخ و دلیل و دکمه ثابت ثبت عدم حضور, فرم مستقل عدم حضور با حالت ساعتی و تمام‌روز, شروع از فردا برای عدم حضور تمام‌روز, اصلاح یا حذف بازه آینده پیش از رد شدن, اعلام عدم حضور ساعتی یا تمام روز با احتساب تاریخ پایان, حفظ ساعت‌های واردشده هنگام تغییر حالت عدم حضور
+
+### Community 233 - "بازه‌های پوشش به ترتیب ساعت زیر عنوان هر نقش"
+Cohesion: 0.33
+Nodes (5): تعداد لازم، در برنامه، پیشنهادی و کمبود باقی‌مانده هر بازه, نام همکارهای دارای عدم حضور زیر بازه مرتبط, تعداد لازم، در برنامه، پیشنهادی و وضعیت باقی‌مانده در یک ردیف, بازه‌های پوشش به ترتیب ساعت زیر عنوان هر نقش, شمارنده ثبت، تعداد پیشنهادی و کمبود هر بازه بر اساس پیشنهادهای انتخاب‌شده
+
+### Community 234 - "«دیدن بازه در تقویم» در ساعت دقیق کمبود در همان تقویم روز"
+Cohesion: 0.33
+Nodes (4): فیلتر نقش کمبود با شیفت‌ها و عدم حضور همکاران همان نقش, «دیدن بازه در تقویم» در ساعت دقیق کمبود در همان تقویم روز, متن و نشانه زعفرانی کمبود نیرو در بازه پوشش, فهرست بازه‌های کمبود نیرو
+
+### Community 235 - "scripts"
+Cohesion: 0.40
+Nodes (5): scripts, dev, start, test, typecheck
+
+### Community 240 - "نمای تداخل‌های درخواست‌های عدم حضور"
+Cohesion: 0.40
+Nodes (5): نمای تداخل‌های درخواست‌های عدم حضور, پیش‌نمایش پاره‌های هم‌زمان پیش از ثبت عدم حضور, روز امروز یا روز آغاز درخواست در تقویمِ بدون تداخل باقی‌مانده, امکان باز شدن روز بعد برای تداخل باقی‌مانده بازه شبانه, رفتن از «دیدن در برنامه» به تاریخ و ساعت نخستین تداخل باقی‌مانده
 
 ### Community 250 - "TasksRoom.tsx"
-Cohesion: 0.08
-Nodes (48): BoardFilters, BoardSort, BoardStatusFilter, BoardTypeFilter, buildRanking(), clampPoints(), DEFAULT_TASK_POINTS, duplicateNameLabels() (+40 more)
+Cohesion: 0.11
+Nodes (36): tehranDayLine(), BoardFilters, BoardSort, BoardStatusFilter, BoardTypeFilter, DEFAULT_TASK_POINTS, duplicateNameLabels(), normalizeSearch() (+28 more)
 
 ### Community 255 - "warm.sh"
 Cohesion: 1.00
@@ -1033,25 +1039,25 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
   docs/phase2-design-fa.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **149 isolated node(s):** `احتساب کار تأییدشده روز آزاد با موظفی معلومِ صفر`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `انتخاب امروز برای درخواست جاری و روز شروع برای درخواست آینده یا گذشته بدون تداخل`, `بازگشت «همه بازه‌ها» به فهرست همان منو` (+144 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1965 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **149 isolated node(s):** `دسترسی صاحب رسید یا مدیر مجاز به مقصد پیوند قبلی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `ورود به کارکرد ماه بر اساس نقش`, `پیام تأیید ساده برای تنظیم ساعت کاری و محدوده کافه` (+144 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1983 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `Stats.tsx`, `player.ts`, `AttendanceMonth.tsx`, `faNum`, `timelineLogic.ts`, `getPayloadClient`, `Ways.tsx`, `toFaDigits`, `VoiceRecorder.tsx`, `InstagramShelf.tsx`, `shifts/actions.ts`, `PointsRoom.tsx`, `PhoneCorner.tsx`, `track`, `members/server.ts`, `Empty`, `read.ts`, `HarborHero.tsx`, `FlavorMap.tsx`, `ItemSheet.tsx`, `contracts/src/index.ts`, `[locale]/layout.tsx`, `MySchedule.tsx`, `journal/[slug]/page.tsx`, `tehranDate`, `AttendanceClock.tsx`, `Press`, `ItemRow.tsx`, `SeasonFeature.tsx`, `ForYou.tsx`, `web/package.json`, `revalidate.ts`, `MenuDesk.tsx`, `shifts/attendance.test.ts`, `SailNav.tsx`, `calls.ts`, `passes.ts`, `next.config.ts`, `[locale]/page.tsx`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `[locale]/games/page.tsx`, `counter/page.tsx`, `SectionGate.tsx`, `SurveyRunner.tsx`, `WritingDesk.tsx`, `ranks.ts`, `ProfileForm.tsx`, `MenuExperience.tsx`, `Button`, `Card`, `Kicker`, `keys.ts`, `engine/server.ts`, `AttendanceForms.tsx`, `LiveRefresh.tsx`, `serverErrors.ts`, `CoverageDesk.tsx`, `ShiftRoom.tsx`, `ShiftDateNavigation.tsx`, `persian.ts`, `TasksRoom.tsx`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `toFaDigits()` connect `toFaDigits` to `Stats.tsx`, `player.ts`, `AttendanceMonth.tsx`, `toJalali`, `timelineLogic.ts`, `getPayloadClient`, `Ways.tsx`, `Press/index.ts`, `TasksRoom`, `PointsRoom.tsx`, `PhoneCorner.tsx`, `track`, `Empty`, `shifts/actions.ts`, `HarborHero.tsx`, `DieCard.tsx`, `ItemSheet.tsx`, `PricesRoom.tsx`, `faNum`, `journal/[slug]/page.tsx`, `trayStore.ts`, `MenuItems.ts`, `ItemRow.tsx`, `TasksRoom`, `Browse.tsx`, `MonthCalendar`, `tables/limits.ts`, `Answers.tsx`, `deadline.ts`, `TaskComposer`, `Tapes.tsx`, `useTake.ts`, `MenuDesk.tsx`, `VoiceRecorder.tsx`, `SiteFooter.tsx`, `GamesApp.tsx`, `نیازمند بررسی برای نوبت منتظر تأیید یا خروج فراموش‌شده`, `room.spec.ts`, `WeekBars.tsx`, `requireStaff`, `surveys/data.ts`, `ProfileForm.tsx`, `MenuExperience.tsx`, `Button`, `keys.ts`, `time.ts`, `StaffNotes.ts`, `ShiftRoom.tsx`, `AbsenceConflictDecision.tsx`, `useDeck`, `MeTaskScore.tsx`, `TasksRoom.tsx`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `toFaDigits()` (e.g. with `Components: one of everything` and `Layout`) actually correct?**
   _`toFaDigits()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `احتساب کار تأییدشده روز آزاد با موظفی معلومِ صفر`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه` to the rest of the system?**
+- **What connects `دسترسی صاحب رسید یا مدیر مجاز به مقصد پیوند قبلی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه` to the rest of the system?**
   _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.05921325051759834 - nodes in this community are weakly interconnected._
-- **Why does `toFaDigits()` connect `toFaDigits` to `Stats.tsx`, `AttendanceMonth.tsx`, `faNum`, `timelineLogic.ts`, `getPayloadClient`, `Ways.tsx`, `VoiceRecorder.tsx`, `Icon/index.ts`, `InstagramShelf.tsx`, `PointsRoom.tsx`, `PhoneCorner.tsx`, `Empty`, `read.ts`, `shifts/contract.ts`, `FlavorMap.tsx`, `ItemSheet.tsx`, `menu/queries.ts`, `MySchedule.tsx`, `journal/[slug]/page.tsx`, `AttendanceClock.tsx`, `Press`, `ItemRow.tsx`, `TasksRoom`, `SeasonFeature.tsx`, `Gramophone.tsx`, `Surveys.ts`, `tables/limits.ts`, `Answers.tsx`, `deadline.ts`, `Tapes.tsx`, `useTake.ts`, `MenuDesk.tsx`, `Browse.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `counter/page.tsx`, `jalali.ts`, `room.spec.ts`, `SurveyRunner.tsx`, `WeekBars.tsx`, `MenuExperience`, `ProfileForm.tsx`, `MenuExperience.tsx`, `Button`, `keys.ts`, `toLatinDigits`, `AttendanceForms.tsx`, `attendance-room.spec.ts`, `CoverageDesk.tsx`, `ShiftRoom.tsx`, `persian.ts`, `TasksRoom.tsx`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
-- **Should `AttendanceMonth.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0716297786720322 - nodes in this community are weakly interconnected._
+- **Why does `next` connect `AttendanceMonth.tsx` to `Stats.tsx`, `player.ts`, `timelineLogic.ts`, `getPayloadClient`, `Ways.tsx`, `toFaDigits`, `Press/index.ts`, `series.ts`, `PointsRoom.tsx`, `PhoneCorner.tsx`, `track`, `members/server.ts`, `shifts/actions.ts`, `card.ts`, `HarborHero.tsx`, `DieCard.tsx`, `ItemSheet.tsx`, `[locale]/layout.tsx`, `gameToken.ts`, `session.ts`, `faNum`, `journal/[slug]/page.tsx`, `notes.ts`, `Press`, `ItemRow.tsx`, `TasksRoom`, `Browse.tsx`, `Answers.tsx`, `deadline.ts`, `web/package.json`, `revalidate.ts`, `useTake.ts`, `MenuDesk.tsx`, `Chip`, `fonts.ts`, `shifts/attendance.test.ts`, `passes.ts`, `next.config.ts`, `VoiceRecorder.tsx`, `(payload)/layout.tsx`, `SiteFooter.tsx`, `config.ts`, `SectionGate.tsx`, `json`, `نیازمند بررسی برای نوبت منتظر تأیید یا خروج فراموش‌شده`, `requireStaff`, `surveys/data.ts`, `LiveRefresh.tsx`, `ProfileForm.tsx`, `MenuExperience.tsx`, `Button`, `counter/page.tsx`, `sitting.ts`, `Card`, `tehranDate`, `engine/server.ts`, `serverErrors.ts`, `ShiftRoom.tsx`, `useDeck`, `TasksRoom.tsx`?**
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Should `player.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.08552188552188553 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

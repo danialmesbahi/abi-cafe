@@ -205,15 +205,7 @@
   }
 }
 .fileAlt {
-  position: relative;
-  display: inline-flex;
-  min-height: var(--tap);
-  align-items: center;
-  font-size: var(--step--1);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.4em;
-  cursor: pointer;
+  overflow: hidden;
 }
 .fileAlt input {
   position: absolute;
@@ -221,7 +213,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.fileAlt:focus-within {
+.fileAlt:has(input:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }

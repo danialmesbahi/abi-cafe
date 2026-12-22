@@ -4,9 +4,11 @@ import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { MOODS, VOICE_LIMITS, VOICE_THEMES, isAllowedAudioMime, type Mood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
+import { guestName, isGuest, needGuest } from '@/modules/members/gate'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Press } from '@/ui/Press'
@@ -55,7 +57,10 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const moodsId = useId()
   const [theme, setTheme] = useState<VoiceTheme>(embedded ? 'feedback' : 'experience')
   const [mood, setMood] = useState<Mood | null>(null)
-  const [displayName, setDisplayName] = useState('')
+  // the guest's card's name, until they write another (or none)
+  const [card, setCard] = useState('')
+  const [written, setDisplayName] = useState<string | null>(null)
+  const displayName = written ?? card
   const [title, setTitle] = useState('')
   const [consentTerms, setConsentTerms] = useState(false)
   const [consentPublish, setConsentPublish] = useState(false)
@@ -74,6 +79,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
+    setCard(guestName())
     void fetchToken('voice').then((t) => (tokenRef.current = t))
     const on = () => setOnline(navigator.onLine)
     on()
@@ -103,6 +109,8 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const start = async () => {
     const support = recordSupport()
     if (support !== 'ok') return setPhase({ k: 'unsupported', why: support })
+    if (!(await needGuest('voice'))) return
+    setCard(guestName())
     setPhase({ k: 'requesting' })
     let stream: MediaStream
     try {
@@ -195,7 +203,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
     setPhase({ k: 'idle' })
   }
 
-  const submit = async () => {
+  const submit = async (again = false) => {
     setFormError(null)
     if (!take) return
     if (!mood) return setFormError('حالت را انتخاب کن.')
@@ -235,6 +243,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
         return
       }
       const err = (res.json as { error?: string } | null)?.error
+      if (err === 'signed_out' && !again && (await needGuest('voice', { again: true }))) return void submit(true)
       const message =
         err === 'rate_limited'
           ? 'امروز چند صدا از این دستگاه رسیده. کمی بعد دوباره امتحان کن.'
@@ -242,9 +251,11 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             ? 'فایل بزرگ‌تر از حد مجاز است.'
             : err === 'unsupported_type'
               ? 'قالب این فایل صوتی پشتیبانی نمی‌شود.'
-              : err === 'token'
-                ? 'صفحه مدت زیادی باز مانده بود. دوباره بفرست.'
-                : 'فرستادن صدا ناموفق بود. صدا نگه داشته شده؛ دوباره امتحان کن.'
+              : err === 'signed_out'
+                ? 'برای فرستادن باید وارد شوی. صدایت همین‌جا مانده.'
+                : err === 'token'
+                  ? 'صفحه مدت زیادی باز مانده بود. دوباره بفرست.'
+                  : 'فرستادن صدا ناموفق بود. صدا نگه داشته شده؛ دوباره امتحان کن.'
       if (err === 'token') tokenRef.current = await fetchToken('voice')
       setPhase({ k: 'error', message })
     } catch (e) {
@@ -355,10 +366,20 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           </div>
 
           {!recording && phase.k !== 'processing' && (
-            <label className={styles.fileAlt}>
-              <input type="file" accept="audio/*" onChange={(e) => void onFile(e.target.files?.[0])} />
-              <span>یا یک فایل صوتی انتخاب کن</span>
-            </label>
+            <Button as="label" variant="ghostLight" size="small" className={styles.fileAlt}>
+              <input
+                type="file"
+                accept="audio/*"
+                onClick={(e) => {
+                  if (isGuest()) return
+                  e.preventDefault()
+                  void needGuest('voice').then(() => setCard(guestName()))
+                }}
+                onChange={(e) => void onFile(e.target.files?.[0])}
+              />
+              <Icon name="music" size={20} />
+              یا یک فایل صوتی انتخاب کن
+            </Button>
           )}
           {formError && !take && <Notice tone="error">{formError}</Notice>}
         </div>

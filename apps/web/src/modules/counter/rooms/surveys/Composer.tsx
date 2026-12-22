@@ -331,7 +331,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   {(p) => <Input {...p} surface="staff" value={w.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} placeholder="مثلاً: یک دقیقه با آبی" />}
                 </Field>
                 <Field surface="staff" label="جمله آغاز" hint="اختیاری؛ زیر عنوان، پیش از دکمه «شروع»." count={[w.intro.length, 600]}>
-                  {(p) => <Textarea {...p} surface="staff" rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه؛ کمتر از یک دقیقه." />}
+                  {(p) => <Textarea {...p} surface="staff" rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه درباره امروزت در آبی." />}
                 </Field>
               </div>
               <GuestPreview>
@@ -510,7 +510,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                     onChange={(k) => k !== 'kept' && set({ closesAt: k === '' ? null : endOfDay(Number(k)) })}
                   />
                 </Field>
-                <Toggle tone="paper" on={w.oncePerVisitor} onChange={() => set({ oncePerVisitor: !w.oncePerVisitor })} label="هر نفر یک بار" hint="جلوی پاسخ تکراری از یک گوشی را می‌گیرد." />
+                <Toggle tone="paper" on={w.oncePerVisitor} onChange={() => set({ oncePerVisitor: !w.oncePerVisitor })} label="هر نفر یک بار" hint="از هر کارت آبی فقط یک پاسخ گرفته می‌شود." />
                 {editing && (
                   <div className={styles.danger}>
                     <p>

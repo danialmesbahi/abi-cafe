@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import { og } from '@/lib/seo'
+import { membersEnabled } from '@/modules/members/sms'
 import { SurveyRunner } from '@/modules/surveys/components/SurveyRunner'
 import { getSurveyBySlug } from '@/modules/surveys/queries'
 import { Shore, Water } from '@/modules/surveys/components/Sea'
@@ -40,7 +41,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
   const survey = await getSurveyBySlug(decodeURIComponent(slug))
   if (!survey) notFound()
 
-  if (survey.state === 'open' && survey.questions.length) return <SurveyRunner survey={survey} />
+  if (survey.state === 'open' && survey.questions.length) return <SurveyRunner survey={survey} cards={membersEnabled()} />
   return (
     <div className={sea.scene}>
       <Water />

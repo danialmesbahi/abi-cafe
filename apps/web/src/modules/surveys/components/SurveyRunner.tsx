@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
+import { needGuest } from '@/modules/members/gate'
 import { toFaDigits } from '@/lib/persian'
 import { fetchToken } from '@/modules/voices/components/audio'
 import { Icon } from '@/ui/Icon'
@@ -29,9 +30,10 @@ const DIVE_MS = 1000
  * a step deeper, down to the humpback at the end. One question a screen; the rope at the side is
  * the way so far and the way left, and each of its knots goes to that question. A feeling, a
  * single choice or a rating moves on by itself after the tap (the guest can always come back).
+ * `cards`: guest cards are on, so the start key asks for one first (members/gate.ts).
  * Answers survive a refresh (sessionStorage) and a failed send.
  */
-export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
+export function SurveyRunner({ survey, cards }: { survey: PublicSurvey; cards: boolean }) {
   const storeKey = surveyStoreKey(survey.id)
   const [stage, setStage] = useState<Stage>('intro')
   const [i, setI] = useState(0)
@@ -58,11 +60,13 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         setAnswers(s.answers ?? {})
         setI(Math.min(s.i ?? 0, qs.length - 1))
         // the first answer was given on the home page: carry on from the next question
-        if (s.begun) {
-          startedAt.current = Date.now()
-          setStage('questions')
-          track('survey_start', { survey: survey.slug, from: 'home' })
-        }
+        if (s.begun)
+          void needGuest('survey').then((ok) => {
+            if (!ok) return
+            startedAt.current = Date.now()
+            setStage('questions')
+            track('survey_start', { survey: survey.slug, from: 'home' })
+          })
       }
     } catch {
       /* storage unavailable: fine */
@@ -84,7 +88,8 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     if (stage === 'questions') cardRef.current?.focus({ preventScroll: true })
   }, [i, stage])
 
-  const begin = () => {
+  const begin = async () => {
+    if (!(await needGuest('survey'))) return
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setLeaving(true)
       setTimeout(() => setLeaving(false), DIVE_MS)
@@ -120,7 +125,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     setI((x) => Math.max(0, Math.min(qs.length - 1, x + d)))
   }
 
-  const send = async () => {
+  const send = async (again = false) => {
     const missing = qs.findIndex((x) => x.required && !isAnswered(x))
     if (missing >= 0) {
       setI(missing)
@@ -153,6 +158,10 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         return
       }
       const body = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> }
+      if (body.error === 'signed_out') {
+        if (!again && (await needGuest('survey', { again: true }))) return void send(true)
+        return setError('برای فرستادن باید وارد شوی. پاسخ‌هایت نگه داشته شده.'), setStage('error')
+      }
       if (body.error === 'already_submitted') return setStage('already')
       if (body.error === 'closed') return setError('این نظرسنجی همین حالا بسته شد. ممنون از وقتی که گذاشتی.'), setStage('error')
       if (body.error === 'token') token.current = await fetchToken('survey')
@@ -198,12 +207,12 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
           }
         >
           <div className={styles.start}>
-            <Button variant="cream" size="big" className={styles.begin} onClick={begin}>
+            <Button variant="cream" size="big" className={styles.begin} onClick={() => void begin()}>
               {answeredCount > 0 ? 'ادامه' : 'شروع'}
               <Icon name="arrowDown" size={22} stroke={2.6} />
             </Button>
             <p className={styles.facts}>{askFacts(qs)}</p>
-            <p className={styles.fine}>بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.</p>
+            <p className={styles.fine}>{cards ? `پاسخت با کارت آبی‌ات ثبت می‌شود${survey.oncePerVisitor ? '، هر کارت یک بار' : ''}.` : 'بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.'}</p>
           </div>
         </Shore>
       )}

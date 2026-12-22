@@ -265,6 +265,7 @@ export function CallAlerts() {
             <div>
               <b className={styles.table}>{c.table}</b>
               <span>{CALL_REASON[c.reason].line}</span>
+              {c.guest && <span className={styles.guest}>{c.guest}</span>}
               <small className="num">{ago(c.at, now || Date.now())}</small>
             </div>
             <Button variant="cream" onClick={() => accept(c.id)}>

@@ -29,7 +29,8 @@
   composes: tones;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* clip, not hidden: the keys of a question stick to the bottom of a short screen */
+  overflow: clip;
   display: grid;
   min-block-size: 100svh;
   margin-block-start: calc(-1 * var(--header-space));
@@ -176,6 +177,11 @@
 }
 :root[data-mode='dark'] .gulls {
   display: none;
+}
+@media (max-height: 720px) and (max-width: 639px) {
+  .gulls {
+    display: none;
+  }
 }
 .line {
   position: absolute;

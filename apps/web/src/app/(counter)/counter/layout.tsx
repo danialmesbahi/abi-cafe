@@ -1,8 +1,9 @@
 import { color } from '@abi/tokens'
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { fontVariables } from '@/app/fonts'
 import styles from '@/modules/counter/components/counter.module.css'
-import { FrameGate } from '@/modules/counter/components/FrameGate'
 import { Frame } from '@/modules/counter/components/Shell'
 import { getStaff } from '@/modules/counter/session'
 import '@/styles/global.css'
@@ -35,6 +36,10 @@ export const viewport: Viewport = {
  */
 export default async function CounterLayout({ children }: { children: React.ReactNode }) {
   const staff = await getStaff()
+  // Redirect the app's start URL before the home skeleton streams. Each room still checks
+  // its own access, including on client navigation when this layout is reused.
+  if (!staff && (await headers()).get('x-counter-path') === '/counter') redirect('/counter/login')
+
   return (
     <html data-scroll-behavior="smooth" lang="fa-IR" dir="rtl" className={fontVariables}>
       <body className={styles.body}>
@@ -43,7 +48,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
         <KeyMagnet />
         <SiteMotion every />
         <ServiceWorker url={swUrl('/counter/sw.js', counterWorker())} scope="/counter/" mode="ask" />
-        {staff ? <Frame staff={staff}>{children}</Frame> : <FrameGate signedIn={false}>{children}</FrameGate>}
+        {staff ? <Frame staff={staff}>{children}</Frame> : children}
       </body>
     </html>
   )

@@ -236,8 +236,8 @@ export function keepOf(all: readonly Line[], rules: CardRules, standing: Pick<St
  * A rank asks for more than points: both its line and its own missions (written per rank in
  * «قواعد کارت آبی»). A rank whose missions are done stays open for good, even if a streak later
  * lapses, so a card never loses a rank for this; what is open is kept on the member
- * (`unlockedTier`), raised the next time the card is read. Surveys are anonymous, so they can
- * never be a mission. `invite` cannot be counted yet: it shows as «به‌زودی» and never blocks.
+ * (`unlockedTier`), raised the next time the card is read. Surveys are not a mission: an answer
+ * given for a reward says little. `invite` cannot be counted yet: it shows as «به‌زودی» and never blocks.
  */
 export const MISSION_KINDS = ['weeks', 'voice', 'games', 'profile', 'invite'] as const
 export type MissionKind = (typeof MISSION_KINDS)[number]

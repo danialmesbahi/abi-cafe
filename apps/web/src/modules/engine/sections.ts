@@ -45,7 +45,7 @@ export const SECTIONS = [
   { id: 'games', label: 'بازی‌ها', hint: 'بازی‌های آبی و بلیت‌هایشان', guest: { paths: ['/games'], api: 'games', writes: true }, counter: ['games'] },
   { id: 'music', label: 'گرامافون', hint: 'آهنگ‌های صفحه اول و پخش‌کننده', guest: { paths: [] }, counter: ['music'] },
   { id: 'instagram', label: 'اینستاگرام', hint: 'تازه‌های اینستاگرام در صفحه اول', guest: { paths: [] } },
-  { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها', guest: { paths: ['/me'], api: 'members', writes: true }, counter: ['points', 'guests'] },
+  { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها و ورودِ پیش از هر کار؛ تا روشن نباشد از کسی ورود خواسته نمی‌شود', guest: { paths: ['/me'], api: 'members', writes: true }, counter: ['points', 'guests'] },
   { id: 'calls', label: 'صدا زدن از میز', hint: 'دکمه صدا زدن مهمان پشت میز و هشدار پیشخوان', guest: { paths: [], api: 'table', writes: true } },
   { id: 'about', label: 'درباره آبی', hint: 'صفحه‌ی درباره', guest: { paths: ['/about'] } },
   { id: 'today', label: 'امروز', hint: 'اتاق «امروز» پیشخوان', counter: ['today'] },

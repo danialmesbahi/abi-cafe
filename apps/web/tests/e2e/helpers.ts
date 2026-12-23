@@ -49,6 +49,7 @@ export const axe = async (page: Page) => {
 }
 
 export const latin = (s: string) => s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+export const newMobile = () => `0912${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`
 
 /** Behind the counter as the keeper. */
 export async function signInStaff(page: Page) {
@@ -61,7 +62,7 @@ export async function signInStaff(page: Page) {
 
 /** A new card, the way a guest makes one (the dev SMS shows its code on the page); returns the phone number. */
 export async function getCard(page: Page, name: string) {
-  const phone = `0912${String(Date.now()).slice(-7)}`
+  const phone = newMobile()
   await page.goto('/me', { waitUntil: 'networkidle' })
   await axe(page)
   await page.getByLabel('شماره موبایل', { exact: true }).fill(phone)
@@ -87,4 +88,37 @@ export async function readCode(page: Page) {
   const code = (await digits.getAttribute('data-pass-code'))!
   await page.getByRole('button', { name: 'بستن' }).click()
   return code
+}
+
+/**
+ * Give this browser a guest's card without walking the form (guest-gate.spec.ts walks it): what a
+ * guest does on the site asks for one first. Without a `name` it stops where a guest who left after
+ * the code did. Nothing to do where the cards are switched off.
+ */
+export async function guestCard(ctx: { request: APIRequestContext }, name: string | null) {
+  const api = ctx.request
+  const post = (url: string, data: unknown) => api.post(url, { data, headers: { Origin: BASE } })
+  const phone = newMobile()
+  const { token } = await (await api.get('/api/public/token?for=member')).json()
+  await new Promise((r) => setTimeout(r, 900)) // the form's token refuses anything quicker than a person
+  const sent = await post('/api/public/members/code', { phone, token })
+  if (sent.status() === 404) return
+  const { devCode } = await sent.json()
+  expect((await post('/api/public/members/verify', { phone, code: latin(devCode) })).ok()).toBeTruthy()
+  if (!name) return
+  const saved = await api.post('/api/public/members/me', { multipart: { meta: JSON.stringify({ name, avatar: 'humpback' }) }, headers: { Origin: BASE } })
+  expect(saved.ok(), await saved.text()).toBeTruthy()
+}
+
+/** The quick sign-in sheet over a page, filled as a new guest would; the sheet goes at the end. */
+export async function signInOnSheet(page: Page, name: string) {
+  const sheet = page.getByRole('dialog').filter({ has: page.getByLabel('شماره موبایل', { exact: true }) })
+  await sheet.getByLabel('شماره موبایل', { exact: true }).fill(newMobile())
+  await sheet.getByRole('button', { name: 'کد را بفرست' }).click()
+  const step = page.getByRole('dialog', { name: 'کد را بزن' })
+  await step.getByLabel('کد پیامک').fill(latin((await step.locator('b.num').first().textContent())!))
+  const naming = page.getByRole('dialog', { name: 'اسمت چیه؟' })
+  await naming.getByLabel('اسم روی کارت').fill(name)
+  await naming.getByRole('button', { name: 'ادامه' }).click()
+  await expect(naming).toBeHidden()
 }

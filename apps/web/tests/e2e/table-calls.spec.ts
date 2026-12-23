@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { adminApi, BASE, KEEPER } from './helpers'
+import { adminApi, BASE, KEEPER, signInOnSheet } from './helpers'
 
 /** «صدا زدن»: a guest calls from a table's QR, the counter hears it and answers. */
 
@@ -60,13 +60,22 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   const sheet = guest.locator('dialog[open]')
   await expect(bell).toBeVisible({ timeout: 30_000 })
   await bell.click()
+  // an urgent call rings for anyone at the table; every other reason asks who is calling, then rings by itself
+  await guest.getByRole('button', { name: 'کار خیلی فوری' }).click()
+  const stranger = staff.locator('[data-urgent]')
+  await expect(stranger).toContainText('کار خیلی فوری داره', { timeout: 25_000 })
+  await stranger.getByRole('button', { name: 'دارم میام' }).click()
+  await guest.getByRole('button', { name: 'اومد', exact: true }).click({ timeout: 25_000 })
+  await expect(guest.getByRole('button', { name: 'کار خیلی فوری' })).toBeEnabled({ timeout: 25_000 })
   await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
+  await signInOnSheet(guest, 'سارا')
   await expect(sheet.getByText('داره زنگ می‌خوره')).toBeVisible()
 
   // the counter, on any page
   const alert = staff.locator('[data-call]').filter({ hasText: code.slice(-4) })
   await expect(alert).toBeVisible({ timeout: 25_000 })
   await expect(alert).toContainText('حساب می‌خواد')
+  await expect(alert).toContainText('سارا')
   await alert.getByRole('button', { name: 'دارم میام' }).click()
   await expect(alert).toBeHidden({ timeout: 10_000 })
 

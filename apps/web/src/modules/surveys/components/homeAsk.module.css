@@ -28,6 +28,8 @@
   border-end-end-radius: 32px;
 }
 .edge {
+  /* over the water's flat upper edge, so the swell runs into it instead of being cut by it */
+  z-index: 1;
   inset-block: clamp(5.6rem, calc(29vw - 0.8rem), 8.7rem) auto;
 }
 .edge img {

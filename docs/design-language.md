@@ -614,7 +614,8 @@ Four materials, each with one job and one share of a screen:
   only transforms and opacity animate, and all of it stands still under `prefers-reduced-motion`. At night the same
   sea is darker (`.tones`).
   - The way so far is a rope at the side, a knot for each question, the guest on the lit one; every knot goes to its
-    question. The keys are at the thumb: cream «بعدی» or «بفرست», «رد شو» while an optional question is empty, and a
+    question. A circle on a line is measured, not eyed: line, knots, digits and float share one middle (Lalezar's
+    digits stand high, so a digit in a circle is let down 0.085em). The keys are at the thumb: cream «بعدی» or «بفرست», «رد شو» while an optional question is empty, and a
     round key back up. On wide screens the question stands beside its answers.
   - Each kind of question has its own instrument (`Answers.tsx`): a feeling is the line of its sea (`MoodWave`: calm
     is nearly flat, lively is steep), a rating is five bubbles that grow, a scale is the saffron float drawn along a

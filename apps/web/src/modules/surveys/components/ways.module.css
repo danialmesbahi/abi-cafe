@@ -81,6 +81,3 @@
 .row:active {
   background: var(--tint-1);
 }
-:root[data-mode='dark'] .icon[data-tone='red'] {
-  color: var(--red);
-}

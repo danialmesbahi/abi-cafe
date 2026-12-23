@@ -90,7 +90,7 @@ function Bubbles({ max, by, value, onChange }: { max: number; by: string; value:
     <div className={s.rating}>
       <Swatches moves labelledBy={by} className={s.bubbles} style={{ '--cols': cols } as CSSProperties}>
         {Array.from({ length: max }, (_, k) => k + 1).map((n) => (
-          <Swatch key={n} bare on={value === n} label={`${toFaDigits(n)} از ${toFaDigits(max)}`} className={s.bubble} data-lit={(value !== null && n <= value) || undefined} style={{ '--grow': (n - 1) / (max - 1) } as CSSProperties} onClick={() => onChange(n)}>
+          <Swatch key={n} bare on={value === n} label={`${toFaDigits(n)} از ${toFaDigits(max)}`} className={s.bubble} data-lit={(value !== null && n <= value) || undefined} style={{ '--grow': ((n - 1) / (max - 1)) * (max > 5 ? 0.5 : 1) } as CSSProperties} onClick={() => onChange(n)}>
             <i>{toFaDigits(n)}</i>
           </Swatch>
         ))}

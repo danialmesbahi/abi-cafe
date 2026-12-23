@@ -49,19 +49,25 @@
   grid-template-columns: repeat(var(--cols), auto);
   justify-content: space-between;
   align-items: end;
-  gap: 14px 6px;
+  gap: 14px 5px;
 }
 .bubble {
   align-content: end;
+  min-block-size: var(--tap);
+  padding: 0;
   border-radius: 50%;
 }
 .bubble i {
-  --d: calc(46px + var(--grow) * 24px);
+  /* five always fit across, on the narrowest phone too */
+  --d: calc(min(46px, 14.4cqi) + var(--grow) * min(24px, 7cqi));
   display: grid;
   place-items: center;
   justify-self: center;
   inline-size: var(--d);
   block-size: var(--d);
+  box-sizing: border-box;
+  /* Lalezar's digits stand 0.085em above the middle of their line */
+  padding-block-start: 0.17em;
   border: 1.5px solid rgb(234 241 249 / 0.5);
   border-radius: 50%;
   background:
@@ -105,6 +111,8 @@
 
 /* ─────────── a scale: the float on its rope */
 .scale {
+  /* the float's radius: its middle meets the first and the last mark */
+  --half: 20px;
   display: grid;
   gap: 0.6rem;
 }
@@ -129,7 +137,6 @@
   block-size: 56px;
 }
 .marks {
-  --half: 22px;
   position: absolute;
   inset-inline: var(--half);
   display: flex;
@@ -164,12 +171,11 @@
   inline-size: 10px;
   block-size: 10px;
   margin-inline: -5px;
-  border: 2px solid rgb(234 241 249 / 0.6);
   border-radius: 50%;
-  background: var(--abi-800);
+  /* solid, so the rope never shows through a mark at any depth of the water */
+  background: color-mix(in srgb, var(--cream) 58%, var(--abi-800));
 }
 .marks i[data-lit] {
-  border-color: var(--cream);
   background: var(--cream);
 }
 .float {
@@ -195,9 +201,10 @@
   background: none;
 }
 .float::-webkit-slider-thumb {
-  inline-size: 44px;
-  block-size: 44px;
-  margin-block-start: 6px;
+  box-sizing: border-box;
+  inline-size: calc(2 * var(--half));
+  block-size: calc(2 * var(--half));
+  margin-block-start: calc(28px - var(--half));
   border: 4px solid var(--cream);
   border-radius: 50%;
   background: var(--saffron);
@@ -206,17 +213,29 @@
 }
 .float::-moz-range-thumb {
   box-sizing: border-box;
-  inline-size: 44px;
-  block-size: 44px;
+  inline-size: calc(2 * var(--half));
+  block-size: calc(2 * var(--half));
   border: 4px solid var(--cream);
   border-radius: 50%;
   background: var(--saffron);
   box-shadow: 0 4px 0 rgb(14 18 56 / 0.35);
 }
+/* the ring goes round the float itself: round the whole rope it would run into the knots beside it */
 .float:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 30px;
+  outline: 0;
+}
+.float:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.float:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* its two ends are named from the first mark to the last */
+.scale .ends {
+  padding-inline: calc(var(--half) - 5px);
 }
 
 /* ─────────── words */

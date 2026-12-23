@@ -7,12 +7,12 @@ import s from './moodWave.module.css'
  * waves side by side, playful loops the loop. The line draws itself again when it is chosen.
  */
 const PATHS: Record<Mood, string[]> = {
-  calm: ['M4 21Q20 17 36 21T68 21T100 21T116 20'],
-  joy: ['M4 28Q14 4 26 28Q38 4 50 28Q62 4 74 28Q86 4 98 28Q107 9 116 22'],
-  nostalgic: ['M4 14Q24 8 40 20T76 28Q96 30 116 24'],
-  inspired: ['M4 30L18 26L32 6L44 32L58 4L72 32L86 8L98 28L116 22'],
-  tender: ['M4 17Q18 5 32 17T60 17T88 17T116 17', 'M4 29Q18 17 32 29T60 29T88 29T116 29'],
-  playful: ['M4 28C22 28 34 24 34 14C34 6 22 6 22 14C22 26 52 30 68 24C82 18 82 6 74 6C64 6 66 28 92 28C104 28 110 24 116 18'],
+  calm: ['M4 19Q18 14 32 19T60 19T88 19T116 19'],
+  joy: ['M4 28Q15.2 2 26.4 28Q37.6 2 48.8 28Q60 2 71.2 28Q82.4 2 93.6 28Q104.8 2 116 28'],
+  nostalgic: ['M4 12C30 4 44 30 72 29C90 28.4 98 22 116 21'],
+  inspired: ['M4 27L18 27L32 6L46 32L60 4L74 32L88 6L102 27L116 27'],
+  tender: ['M4 13Q18 1 32 13T60 13T88 13T116 13', 'M4 25Q18 13 32 25T60 25T88 25T116 25'],
+  playful: ['M4 28C24 28 40 22 40 13C40 3 24 3 24 13C24 22 40 28 60 28C80 28 96 22 96 13C96 3 80 3 80 13C80 22 96 28 116 28'],
 }
 
 export function MoodWave({ mood }: { mood: string }) {

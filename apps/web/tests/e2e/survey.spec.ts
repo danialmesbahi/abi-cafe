@@ -169,3 +169,25 @@ for (const colorScheme of ['light', 'dark'] as const)
     }
     await check('answered')
   })
+
+test('every knot sits exactly on the rope and the float exactly on its line', async ({ page }) => {
+  await page.goto(`/surveys/${slug}`)
+  await page.getByRole('button', { name: /شروع/ }).click()
+  const rope = page.getByRole('list', { name: /^پرسش . از/ })
+  await rope.getByRole('button', { name: 'پرسش ۵' }).click()
+  await expect(page.getByRole('heading', { name: 'چقدر؟' })).toBeVisible()
+  // how far each circle's middle is from the middle of the line beside it, in pixels
+  const off = await rope.evaluate((ol) =>
+    [...ol.children].slice(1).map((li) => {
+      const box = li.getBoundingClientRect()
+      const line = getComputedStyle(li, '::before')
+      const knot = li.querySelector('span')!.getBoundingClientRect()
+      return Math.abs(knot.x + knot.width / 2 - (box.x + parseFloat(line.left) + parseFloat(line.width) / 2))
+    }),
+  )
+  expect(Math.max(...off)).toBeLessThan(0.1)
+  // the untouched float waits on the middle mark (0 to 10: the sixth of eleven)
+  const [slider, mark] = await Promise.all([page.getByRole('slider').boundingBox(), page.getByRole('slider').evaluate((el) => el.parentElement!.querySelectorAll('i')[5].getBoundingClientRect().toJSON())])
+  expect(Math.abs(slider!.x + slider!.width / 2 - (mark.x + mark.width / 2))).toBeLessThan(0.6)
+  expect(Math.abs(slider!.y + slider!.height / 2 - (mark.y + mark.height / 2))).toBeLessThan(0.6)
+})

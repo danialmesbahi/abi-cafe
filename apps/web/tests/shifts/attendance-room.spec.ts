@@ -75,17 +75,36 @@ test('the open clock records both ends of an attendance record from the phone lo
     const deniedContext = await browser.newContext(browserOptions)
     try {
       await deniedContext.addInitScript(() => {
+        Object.assign(window, { geoAsks: 0 })
+        // A phone that has not been asked yet; headless browsers answer «denied» here.
+        const query = navigator.permissions.query.bind(navigator.permissions)
+        navigator.permissions.query = (what) => (what.name === 'geolocation'
+          ? Promise.resolve(Object.assign(new EventTarget(), { state: 'prompt' }) as PermissionStatus) : query(what))
         Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
-          value: (_success: PositionCallback, fail: PositionErrorCallback) =>
-            fail({ code: 1, message: 'Denied', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }),
+          value: (_success: PositionCallback, fail: PositionErrorCallback) => {
+            ;(window as unknown as { geoAsks: number }).geoAsks++
+            fail({ code: 1, message: 'Denied', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 })
+          },
         })
       })
       const denied = await deniedContext.newPage()
+      const asks = () => denied.evaluate(() => (window as unknown as { geoAsks: number }).geoAsks)
+      // No page asks by itself: not the counter's front page, not the clock. Only a key asks.
+      await denied.goto('/counter')
+      await expect(denied.getByRole('heading', { name: 'بخش‌ها' })).toBeVisible()
+      await denied.waitForLoadState('networkidle')
+      expect(await asks()).toBe(0)
       await denied.goto(clockPath)
-      // A page that never asked asks by itself; after a refusal a key asks again.
+      const first = denied.getByRole('button', { name: 'اجازه دسترسی به مکان', exact: true })
+      await expect(first).toBeVisible()
+      await denied.waitForLoadState('networkidle')
+      expect(await asks()).toBe(0)
+      await first.click()
+      expect(await asks()).toBe(1)
       const ask = denied.getByRole('button', { name: 'درخواست دوباره دسترسی', exact: true })
       await expect(ask).toBeVisible()
       await ask.click()
+      expect(await asks()).toBe(2)
       await expect(denied.getByText('گوشی دوباره نپرسید؛ یک بار از تنظیمات اجازه بده:', { exact: true })).toBeVisible()
       const form = denied.getByRole('form', { name:'ثبت حضور' })
       await expect(form).toBeVisible()
@@ -104,6 +123,7 @@ test('the open clock records both ends of an attendance record from the phone lo
     const accurateFix = { latitude: 0, longitude: 0, accuracy: 5 }
     await page.context().setGeolocation(accurateFix)
     await page.goto(clockPath)
+    await expect(page.getByRole('form', { name: 'ثبت حضور' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'اجازه مکان لازم است' })).toHaveCount(0)
     if (info.project.name === '320') {
       const stalled = await page.context().newPage()

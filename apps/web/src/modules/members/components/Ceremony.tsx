@@ -99,7 +99,7 @@ export function Ceremony({ member, card, onClose }: { member: MemberView; card: 
   }, [])
   const rank = RANKS[st.tier]!
   const was = RANKS[Math.min(card.seen, st.tier)]!
-  const line = st.seat ? `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست، تا آخر این ماه.` : st.next ? `از ${was.name} گذشتی و حالا ${fa(st.next.left)} امتیاز تا ${RANKS[st.next.tier]!.name} مانده.` : `از ${was.name} گذشتی. بعد از این، میز نهنگ است که اول هر ماه چیده می‌شود.`
+  const line = st.seat ? `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست، تا آخر این ماه.` : st.next ? `از ${was.name} گذشتی و حالا ${fa(st.next.left)} صدف تا ${RANKS[st.next.tier]!.name} مانده.` : `از ${was.name} گذشتی. بعد از این، میز نهنگ است که اول هر ماه چیده می‌شود.`
   async function story() {
     setBusy(true)
     setBad(false)

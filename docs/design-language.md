@@ -721,21 +721,35 @@ Four materials, each with one job and one share of a screen:
   on top, its foot below; an undone receipt stays, struck through). Beside it the desk: one big
   night field for the card's eight digits with a camera key; once found, the guest's face and name set large to check against the person, and the member's real card
   (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
-  points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
-  clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
+  points live (the points are called «صدف», Danial's choice 2026-12-16), the one cream key «مهرش کن». A rank's gift waiting for this
+  card is a cream paper tag with a saffron edge and one key «دادمش»; the rank's perks are a short list under the name. A rubber stamp
+  comes down on the card, then the desk clears for the next guest. Two underlined keys under the desk, only for the «تنظیمات» key:
+  «هدیه و اصلاح دستی» (`ManualSheet.tsx`), a night sheet like the manager's ledger book: find a card by its code or membership
+  number, هدیه or اصلاح (اضافه کن / کم کن) as chips, the count set large, one required line for the guest, and under it the
+  latest manual lines on a ruled page with a saffron margin rule, each with «برگردون»; and «قواعد کارت آبی», a night sheet that
+  also holds each league's gift and up to four perks (empty shows nothing to anyone), the keep line (a percent of the entry line),
+  and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
+  «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
 - **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; مسیرها در `docs/profiles-plan-fa.md` §۱۰): the site's own light page
   (`--paper`, white cards with a 1.5px `--rule`, Lalezar for titles, the site's `.btn`, `.searchfield` for every text field, `.check`, `.notice`,
   `.eyebrow-chip`); only the card itself is dark, because it is an object lying on the page. Everything is one thing at a time and in plain
-  words. The tabs (کارت، امتیاز، فعالیت، تنظیمات; `?tab=`, roving arrows, the last tab remembered) are the menu's signboard with its navy track
+  words. The tabs (کارت، صدف، فعالیت، تنظیمات; `?tab=`, roving arrows, the last tab remembered) are the menu's signboard with its navy track
   and never move: on a phone they are held under the header, the card follows them on its own tab; from 1024px the card stays in a held side
   panel inside `.wrap` beside them. Under the card (`Hero`, the rank's art with the guest's face on it, `CardFront`): one sentence of where
-  they stand («۶۱۲ از ۸۰۰ امتیاز تا عمق») and one action, «نشان دادن کد به صندوق», which opens the menu's sheet with a large QR and the eight
+  they stand («۶۱۲ از ۸۰۰ صدف تا عمق») and one action, «نشان دادن کد به صندوق», which opens the menu's sheet with a large QR and the eight
   digits four and four (Wake Lock while it shows). The stamp's moment: the page asks `/members/pulse` every few seconds; the counter's rubber
   stamp comes down on the card, «مهر خورد» with the points counting up replaces the sentence and the sheet closes, then calm. A new rank is a
   sheet where the old card turns into the new one, with a 9:16 story picture; a step down is one kind line. **The road** is a plain numbered
   list: what can be done now first («قدم بعدی», with its one key), then points, then the rest, what is done last and ticked; each with its
-  reward chip («جایزه» until the manager writes it). The percent beside the title counts the points and the missions together, each step the same, and one line says both are needed (a rank asks for both). The risk of a step down is one calm
-  line with a real date and a word in a chip (کم، متوسط، زیاد: a dot in teal, saffron, brass, never red). «کارت آبی چه کار می‌کند» is six tiles with the profile's line icons (`glyphs.tsx`), each a way into its tab: points at the till, the road, the face, the timeline, the printed card, rewards; only what is built, the rest «به‌زودی»; first on a new card, last otherwise. Signing in (`/me`, three steps) is one small centred sheet like any sign-in page, one thing at a time: the card, «مرحله ۱ از ۳», one line on what to do, the field, one key the sheet's width; what the card does folds away under it («کارت آبی چه کار می‌کند؟», the same six as plain rows in one card). Points: the balance, one short
+  reward chip («جایزه» until the manager writes it). Above the road, «کیف مزیت‌ها» (only once the manager has written something
+  for this card): a gift waiting at the till as a paper tag with a saffron edge, «تا وقتی {rank} هستی» with the rank's perks, and
+  «با رسیدن به {next}» in a lighter weight, as a reason to climb. A gift's or correction's line shows in the history under its reason. The percent beside the title counts the points and the missions together, each step the same, and one line says both are needed (a rank asks for both). The risk of a step down is one calm
+  line with a real date and a word in a chip (کم، متوسط، زیاد: a dot in teal, saffron, brass, never red). Under the road, **«لیگ‌های کارت آبی»**
+  (`Leagues.tsx`, words from `members/club.ts`) is a harbour tide table: a heavy ink rule above and below, one dashed-ruled row per league with
+  its card art, «ورود با … صدف • ماندن با …», the league's gift and perks on a saffron margin; the guest's own row sits on a tint with «اینجایی».
+  Under it the five rules (صدف گرفتن، بالا رفتن، ماندن، افتادن، میز نهنگ) as a plain list with the manager's numbers in the sentences, and a
+  dashed reckoner: one bill's amount (four sample amounts as chips, never menu prices) gives its صدف and roughly how many such bills open each
+  league. The sign-in page folds the same table away under «لیگ‌ها و قاعده‌هایشان». «کارت آبی چه کار می‌کند» is seven tiles with the profile's line icons (`glyphs.tsx`), each a way into its tab: points at the till, the road, the leagues and their rules, the face, the timeline, the printed card, perks and gifts (the bag, once anything is written; «به‌زودی» until then); only what is built, the rest «به‌زودی»; first on a new card, last otherwise. Signing in (`/me`, three steps) is one small centred sheet like any sign-in page, one thing at a time: the card, «مرحله ۱ از ۳», one line on what to do, the field, one key the sheet's width; what the card does folds away under it («کارت آبی چه کار می‌کند؟», the same seven as plain rows in one card). Points: the balance, one short
   explanation, a list by Jalali month, the five cards. Activity: one timeline. Settings save at once with «برگردون»: the name in place, the
   face from the café's twelve characters (`/brand/avatars/*.svg`: flat, thick-lined, dark lacquer circles, palette only; generated by
   `design/generated/v2/avatars/build.cjs`; breath and blink, a special move on the profile and the picker, nothing out of view or with reduced

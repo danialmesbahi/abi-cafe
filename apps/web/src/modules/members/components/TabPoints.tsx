@@ -78,13 +78,14 @@ function History({ first, months, today }: { first: MemberCard['ledger']; months
               <span>
                 {m?.name ?? JALALI_MONTHS[jm! - 1]} {m && toFaDigits(m.year)}
               </span>
-              {m && <span className={s.monthSum}>{fa(m.points)} امتیاز</span>}
+              {m && <span className={s.monthSum}>{fa(m.points)} صدف</span>}
             </h3>
             <ul className={s.rows}>
               {g.lines.map((l) => (
                 <li key={l.id} className={s.ledger} data-line="">
                   <span className={s.rowText}>
                     <b>{REASON[l.reason] ?? ''}</b>
+                    {l.note && <span className={s.lineNote}>«{l.note}»</span>}
                     <small>
                       {relDay(l.day, today)}
                       {l.amount ? ` • ${fa(l.amount)} تومان` : ''}
@@ -115,21 +116,21 @@ export function TabPoints({ card }: { card: MemberCard }) {
   const st = card.standing
   return (
     <div className={s.tabBody}>
-      <section className={`${s.card} ${s.balance}`} aria-label="امتیاز">
+      <section className={`${s.card} ${s.balance}`} aria-label="صدف">
         <p className={s.balanceNum}>
           <b className="display">
             <Count value={st.held} />
           </b>
-          <span>امتیاز در {fa(card.windowDays)} روز اخیر</span>
+          <span>صدف در {fa(card.windowDays)} روز اخیر</span>
         </p>
         <p className={s.meta}>
-          هر {fa(card.rules.tomansPerPoint)} تومان خرید یک امتیاز است، تا {fa(card.rules.dailyStamps)} مهر در روز. رتبه‌ات با امتیاز همین {fa(card.windowDays)} روز حساب می‌شود.
+          هر {fa(card.rules.tomansPerPoint)} تومان خرید یک صدف است، تا {fa(card.rules.dailyStamps)} مهر در روز. لیگت با صدف‌های همین {fa(card.windowDays)} روز حساب می‌شود.
         </p>
       </section>
       <Section title="تاریخچه">
         <History first={card.ledger} months={card.months} today={card.today} />
       </Section>
-      <Section title="پله‌های کارت">
+      <Section title="لیگ‌ها">
         <Ladder card={card} />
       </Section>
     </div>

@@ -98,15 +98,15 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(staff.getByRole('img', { name: `چهره ${name}` })).toHaveAttribute('src', /\/brand\/avatars\//)
   await axe(staff)
   await staff.getByLabel('مبلغ سفارش (تومان)').fill('۳۲۹۰۰۰')
-  await expect(staff.locator('#points-earned')).toHaveText('۳۲ امتیاز')
+  await expect(staff.locator('#points-earned')).toHaveText('۳۲ صدف')
   await staff.getByRole('button', { name: 'مهرش کن' }).click()
-  await expect(staff.getByRole('status')).toContainText(`۳۲ امتیاز برای ${name}`)
+  await expect(staff.getByRole('status')).toContainText(`۳۲ صدف برای ${name}`)
   const spike = staff.locator('ol li').filter({ hasText: name }).first()
   await expect(spike).toContainText('+۳۲')
 
   // the moment the cashier presses, the guest's page knows: the stamp lands, the words are read out
   await expect(guest.getByText('مهر خورد')).toBeVisible({ timeout: 15_000 })
-  await expect(guest.locator('p[role="status"]')).toHaveText('۳۲ امتیاز به کارتت اضافه شد.')
+  await expect(guest.locator('p[role="status"]')).toHaveText('۳۲ صدف به کارتت اضافه شد.')
   await axe(guest)
 
   // undone from the toast: a new line in the ledger, the receipt stays on the spike, struck through
@@ -118,7 +118,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
   await staff.getByLabel('مبلغ سفارش (تومان)').fill('1,200,000')
-  await expect(staff.locator('#points-earned')).toHaveText('۱۲۰ امتیاز')
+  await expect(staff.locator('#points-earned')).toHaveText('۱۲۰ صدف')
   await staff.getByRole('button', { name: 'مهرش کن' }).click()
   await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
 
@@ -134,7 +134,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   // the manager writes the road's rewards in the room, and the guest reads them
   await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
   const rulesSheet = staff.getByRole('dialog', { name: 'قواعد کارت آبی' })
-  await rulesSheet.getByRole('button', { name: 'توفان' }).click()
+  await rulesSheet.getByRole('group', { name: 'لیگ', exact: true }).getByRole('button', { name: 'توفان' }).click()
   const reward = rulesSheet.getByRole('group', { name: 'یک صدا بگذار' }).getByLabel('جایزه')
   await reward.fill('جایزه آزمایشی')
   await axe(staff)
@@ -144,7 +144,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(guest.getByRole('region', { name: 'راه تا توفان' })).toContainText('جایزه آزمایشی')
   await staff.reload({ waitUntil: 'load' })
   await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
-  await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('button', { name: 'توفان' }).click()
+  await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('group', { name: 'لیگ', exact: true }).getByRole('button', { name: 'توفان' }).click()
   await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('group', { name: 'یک صدا بگذار' }).getByLabel('جایزه').fill('جایزه')
   await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('button', { name: 'ذخیره' }).click()
   await expect(staff.getByRole('status')).toContainText('قواعد ذخیره شد')
@@ -173,33 +173,33 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
 
   // deep link, and every tab is clean
   await guest.goto('/me?tab=points', { waitUntil: 'load' })
-  await expect(tab(guest, 'امتیاز')).toHaveAttribute('aria-selected', 'true')
-  await expect(tab(guest, 'امتیاز')).toHaveAttribute('aria-selected', 'true')
+  await expect(tab(guest, 'صدف')).toHaveAttribute('aria-selected', 'true')
+  await expect(tab(guest, 'صدف')).toHaveAttribute('aria-selected', 'true')
   await expect(guest.getByRole('dialog', { name: 'کارتت مد شد' })).toBeHidden() // seen once is seen
   const history = guest.getByRole('region', { name: 'تاریخچه' })
   await expect(history.locator('[data-line]')).toHaveCount(1) // the undone stamp cancels out
   await expect(history).toContainText('۱٬۲۰۰٬۰۰۰ تومان')
-  await expect(guest.getByRole('region', { name: 'پله‌های کارت' }).locator('li[aria-current="step"]')).toContainText('مد')
+  await expect(guest.getByRole('region', { name: 'لیگ‌ها', exact: true }).locator('li[aria-current="step"]')).toContainText('مد')
   await axe(guest)
   await tab(guest, 'کارت').click()
-  await expect(guest.getByText('۱۲۰ از ۳۰۰ امتیاز تا توفان')).toBeVisible()
+  await expect(guest.getByText('۱۲۰ از ۳۰۰ صدف تا توفان')).toBeVisible()
   const road = guest.getByRole('region', { name: 'راه تا توفان' })
   await expect(road.getByText('قدم بعدی')).toBeVisible() // what to do now comes first
   await expect(road.locator('li').first()).toContainText('یک صدا بگذار')
-  await expect(road).toContainText('۱۸۰ امتیاز دیگر تا توفان')
+  await expect(road).toContainText('۱۸۰ صدف دیگر تا توفان')
   await expect(road).toContainText('به‌زودی') // what cannot be measured yet is not pretended
   await expect(road.getByText('نظرسنجی')).toHaveCount(0)
   await axe(guest)
-  await tab(guest, 'امتیاز').click()
+  await tab(guest, 'صدف').click()
 
   // keyboard: left is next in a right-to-left row; the last tab comes back without the address
-  await tab(guest, 'امتیاز').focus()
+  await tab(guest, 'صدف').focus()
   await guest.keyboard.press('ArrowLeft')
   await expect(tab(guest, 'فعالیت')).toBeFocused()
   await expect(guest).toHaveURL(/tab=activity/)
   await expect(guest.getByRole('tabpanel')).toContainText('بازی‌های آبی')
   await expect(guest.getByRole('tabpanel')).toContainText('کارتت مد شد') // one timeline: stamps, games, rank changes
-  await expect(guest.getByRole('tabpanel')).toContainText('۱۲۰ امتیاز گرفتی')
+  await expect(guest.getByRole('tabpanel')).toContainText('۱۲۰ صدف گرفتی')
   await axe(guest)
   await guest.goto('/me', { waitUntil: 'load' })
   await expect(tab(guest, 'فعالیت')).toHaveAttribute('aria-selected', 'true')
@@ -264,6 +264,135 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await staffCtx.close()
 })
 
+test('gifts, manual corrections, the league table and what each league gives', async ({ browser }) => {
+  test.skip(!(await isOn('/me')), 'cards are off here')
+  test.setTimeout(180_000)
+  const guestCtx = await browser.newContext({ baseURL: BASE })
+  const staffCtx = await browser.newContext({ baseURL: BASE, viewport: { width: 1360, height: 900 } })
+  const guest = await guestCtx.newPage()
+  const staff = await staffCtx.newPage()
+  const name = `هدیه ${[...String(Date.now()).slice(-4)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')}`
+  await getCard(guest, name)
+  const no = latin((await guest.getByText(/عضو [۰-۹]{3,}/).first().textContent())!).replace(/\D/g, '')
+  const code = await readCode(guest)
+
+  // the manager writes a welcome gift and what «مد» gives; nothing shows until then
+  await expect(guest.getByRole('region', { name: 'کیف مزیت‌ها' })).toHaveCount(0)
+  await signInStaff(staff)
+  await staff.goto('/counter/points', { waitUntil: 'load' })
+  const rules = staff.getByRole('dialog', { name: 'قواعد کارت آبی' })
+  const perkRank = (rank: string) => rules.getByRole('group', { name: 'لیگ مزیت‌ها' }).getByRole('button', { name: rank, exact: true }).click()
+  await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
+  await perkRank('موج')
+  await rules.getByLabel('هدیه خوش‌آمد').fill('هدیه خوش‌آمد آزمایشی')
+  await perkRank('مد')
+  await rules.getByLabel('هدیه رسیدن به مد').fill('هدیه مد آزمایشی')
+  await rules.getByLabel('مزیت ۱').fill('مزیت مد آزمایشی')
+  // a lower keep line: the guest's own sentence changes with it, before saving
+  await rules.getByLabel('خط ماندن (درصد خط ورود)').fill('70')
+  await expect(rules.getByRole('region', { name: 'مهمان این را می‌خواند' })).toContainText('۷۰ درصد خط ورود لیگت')
+  await axe(staff)
+  await rules.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(staff.getByRole('status')).toContainText('قواعد ذخیره شد')
+
+  await guest.reload({ waitUntil: 'load' })
+  const bag = guest.getByRole('region', { name: 'کیف مزیت‌ها' })
+  await expect(bag).toContainText('هدیه خوش‌آمد آزمایشی')
+  await expect(bag).toContainText('با رسیدن به مد')
+  await expect(bag).toContainText('مزیت مد آزمایشی')
+  // the club table: every league with its lines and gifts, the rules, and one bill reckoned
+  const club = guest.getByRole('region', { name: 'لیگ‌های کارت آبی' })
+  await expect(club.locator('li[aria-current="step"]')).toContainText('لیگ موج')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ورود با ۱۰۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن با ۷۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('هدیه رسیدن: هدیه مد آزمایشی')
+  await expect(club).toContainText('۷۰ درصد خط ورود لیگت')
+  await club.getByLabel('مبلغ یک خرید (تومان)').fill('300000')
+  await expect(club).toContainText('۳۰ صدف')
+  await expect(club).toContainText('تا لیگ مد: حدود ۴ خرید')
+  await axe(guest)
+
+  // the till sees the welcome gift and hands it over, once
+  await staff.getByLabel('کد کارت مهمان').fill(code)
+  await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
+  const tag = staff.getByRole('group', { name: 'هدیه‌های منتظر' })
+  await expect(tag).toContainText('هدیه خوش‌آمد آزمایشی')
+  await axe(staff)
+  await tag.getByRole('button', { name: 'دادمش' }).click()
+  await expect(staff.getByRole('status')).toContainText(`هدیه موج به ${name} داده شد`)
+  await expect(staff.getByRole('group', { name: 'هدیه‌های منتظر' })).toHaveCount(0)
+
+  // a gift by hand, with a line for the guest: the card rises to «مد»
+  await staff.getByRole('button', { name: 'هدیه و اصلاح دستی' }).click()
+  const book = staff.getByRole('dialog', { name: 'هدیه و اصلاح دستی' })
+  await expect(book).toContainText(name) // the card on the desk comes along
+  await book.getByLabel('چند صدف').fill('۱۲۰')
+  await expect(book.getByRole('button', { name: 'هدیه را ثبت کن' })).toBeDisabled() // a line for the guest is required
+  await book.getByLabel('نوشته برای مهمان').fill('تولدت مبارک')
+  await axe(staff)
+  await book.getByRole('button', { name: 'هدیه را ثبت کن' }).click()
+  await expect(staff.getByRole('status')).toContainText(`۱۲۰ صدف هدیه برای ${name}`)
+  await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
+  await expect(book.locator('ol li').filter({ hasText: 'تولدت مبارک' }).first()).toContainText('+۱۲۰')
+
+  // the guest reads the gift's line, and the rank's gift and perk now wait for them
+  await guest.reload({ waitUntil: 'load' })
+  const rite = guest.getByRole('dialog', { name: 'کارتت مد شد' })
+  await expect(rite).toBeVisible({ timeout: 15_000 })
+  await Promise.all([guest.waitForResponse((r) => r.url().endsWith('/members/seen') && r.ok()), rite.getByRole('button', { name: 'باشه' }).click()])
+  await expect(bag).toContainText('هدیه مد آزمایشی')
+  await expect(bag).toContainText('تا وقتی مد هستی')
+  await expect(bag).toContainText('مزیت مد آزمایشی')
+  await expect(bag).not.toContainText('هدیه خوش‌آمد آزمایشی') // given once
+  await tab(guest, 'صدف').click()
+  await expect(guest.getByRole('region', { name: 'تاریخچه' })).toContainText('«تولدت مبارک»')
+  await axe(guest)
+
+  // taken back from the book: a line against it, the guest's history forgets it
+  await book.locator('ol li').filter({ hasText: 'تولدت مبارک' }).first().getByRole('button', { name: /برگرداندن خط دستی/ }).click()
+  await expect(staff.getByRole('status')).toContainText('خط دستی برگشت خورد')
+  await guest.reload({ waitUntil: 'load' })
+  await expect(guest.getByRole('region', { name: 'تاریخچه' })).not.toContainText('تولدت مبارک')
+
+  // found by membership number, with the guest away; a correction can't take more than the card holds
+  await book.getByRole('button', { name: 'کارت دیگر' }).click()
+  await book.getByLabel('کد کارت یا شماره عضویت').fill(no)
+  await book.getByRole('button', { name: 'پیدا کن' }).click()
+  await expect(book).toContainText(name)
+  await book.getByRole('group', { name: 'نوع خط' }).getByRole('button', { name: 'اصلاح' }).click()
+  await book.getByRole('group', { name: 'جهت اصلاح' }).getByRole('button', { name: 'کم کن' }).click()
+  await book.getByLabel('چند صدف').fill('5')
+  await book.getByLabel('نوشته برای مهمان').fill('آزمایش')
+  await expect(book).toContainText('این کارت در بازه فقط ۰ صدف دارد.')
+  await expect(book.getByRole('button', { name: 'اصلاح را ثبت کن' })).toBeDisabled()
+  await book.getByRole('button', { name: 'بستن' }).click()
+
+  // the rules go back to empty for the other tests
+  await staff.reload({ waitUntil: 'load' })
+  await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
+  await perkRank('موج')
+  await rules.getByLabel('هدیه خوش‌آمد').fill('')
+  await perkRank('مد')
+  await rules.getByLabel('هدیه رسیدن به مد').fill('')
+  await rules.getByLabel('مزیت ۱').fill('')
+  await rules.getByLabel('خط ماندن (درصد خط ورود)').fill('100')
+  await rules.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(staff.getByRole('status')).toContainText('قواعد ذخیره شد')
+
+  await tab(guest, 'تنظیمات').click()
+  await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
+  await guest.getByRole('button', { name: 'پاکش کن' }).click()
+  await expect(guest.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
+  // someone without a card reads the same table before signing up (the rules are back to one line)
+  await guest.reload({ waitUntil: 'load' })
+  await guest.locator('summary', { hasText: 'لیگ‌ها و قاعده‌هایشان' }).click()
+  await expect(guest.getByText('لیگ نهنگ')).toBeVisible()
+  await expect(guest.getByText('ماندن با همین خط').first()).toBeVisible()
+  await axe(guest)
+  await guestCtx.close()
+  await staffCtx.close()
+})
+
 test('the header holds the way to a card, before there is one', async ({ page }) => {
   test.skip(!(await isOn('/me')), 'cards are off here')
   await page.goto('/menu', { waitUntil: 'load' })
@@ -280,7 +409,7 @@ test('nothing of a card can be reached around it', async () => {
   test.skip(!(await isOn('/me')), 'cards are off here')
   const anon = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE } })
   expect((await anon.get('/api/member-points')).status()).toBe(403)
-  expect((await anon.post('/api/member-points', { data: { member: 1, points: 999, reason: 'gift' } })).status()).toBe(403)
+  expect((await anon.post('/api/member-points', { data: { member: 1, points: 999, reason: 'gift', note: 'x' } })).status()).toBe(403)
   expect((await anon.get('/api/member-print-requests')).status()).toBe(403)
   for (const path of ['/api/public/members/pulse', '/api/public/members/ledger']) expect((await anon.get(path)).status()).toBe(401)
   expect((await anon.post('/api/public/members/print')).status()).toBe(401)

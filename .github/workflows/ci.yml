@@ -28,3 +28,133 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  # The whole site in a browser: a fresh database built by the migrations (as production does),
+  # the seed with demo content, a production build, the game server, then every Playwright spec:
+  # a Pixel 7 and a desktop Chrome (they block a merge), and an iPhone 14 on real WebKit, which
+  # runs and reports but does not block until its two WebKit-only snags are fixed (Danial,
+  # 2026-12-17): the counter «من» photo upload and the phone's back from a whale's drink.
+  e2e:
+    name: e2e (${{ matrix.name }})
+    # Playwright 1.58 has no browsers for ubuntu-latest (26.04) yet; move with a Playwright upgrade
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone and desktop
+            projects: --project=mobile --project=desktop
+            browser: chromium
+            soft: false
+          - name: iphone
+            projects: --project=iphone
+            browser: webkit
+            soft: true
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: abi
+          POSTGRES_PASSWORD: abi
+          POSTGRES_DB: abi
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U abi" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      CI: 'true'
+      DATABASE_URL: postgres://abi:abi@localhost:5432/abi
+      # CI-only values: nothing here guards anything real.
+      PAYLOAD_SECRET: ci-only-secret-not-used-anywhere-real-0000
+      IP_HASH_SALT: ci-only-salt
+      GAMES_SECRET: ci-only-games-secret-not-used-anywhere-0000
+      GAMES_PUBLIC_URL: ws://localhost:2567
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      E2E_BASE_URL: http://localhost:3000
+      SEED_ADMIN_EMAIL: keeper@ci.example
+      SEED_ADMIN_PASSWORD: ci-only-keeper-password-0000
+      SEED_DEMO: 'true'
+      # media on the local disk (no S3 in CI)
+      S3_BUCKET: ''
+      TRUSTED_PROXY_HOPS: '1'
+      RATE_LIMIT_MULTIPLIER: '1'
+      # the guest card «کارت آبی» with the dev SMS that shows its code on the page; it is
+      # refused on any https site, so this only works on a test machine like this one
+      MEMBERS_ENABLED: 'true'
+      SMS_PROVIDER: dev
+      LOCAL_PREVIEW_SMS: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install the browser's system libraries
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.browser }}
+
+      # Production's path: versioned migrations on an empty database, never schema push.
+      - name: Migrate a fresh database
+        working-directory: apps/web
+        env:
+          NODE_ENV: production
+        run: npm run migrate
+      - name: Seed (first admin, menu, demo content)
+        working-directory: apps/web
+        env:
+          NODE_ENV: production
+        run: npm run seed
+
+      - name: Build
+        run: npm run build
+
+      - name: Start the site and the game server
+        working-directory: apps/web
+        env:
+          # already migrated above
+          SKIP_DB_MIGRATIONS: 'true'
+        run: |
+          nohup npx next start -p 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
+          nohup npx tsx ../games/src/index.ts > "$RUNNER_TEMP/games.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:3000/ && curl -fsS -o /dev/null http://localhost:2567/health; then exit 0; fi
+            sleep 2
+          done
+          echo "servers did not come up"; tail -50 "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/games.log"; exit 1
+
+      - name: E2E
+        id: e2e
+        working-directory: apps/web
+        continue-on-error: ${{ matrix.soft }}
+        run: npx playwright test ${{ matrix.projects }} --reporter=list,html
+      - name: Say that the non-blocking run failed
+        if: steps.e2e.outcome == 'failure' && matrix.soft
+        run: echo "::warning title=e2e (${{ matrix.name }})::failed; it does not block a merge yet. See the E2E step's log."
+
+      - name: Server logs
+        if: failure() || steps.e2e.outcome == 'failure'
+        run: tail -200 "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/games.log" || true
+      - name: Upload report and traces
+        if: failure() || steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7

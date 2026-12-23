@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import type { Payload, PayloadRequest } from 'payload'
 import { REAL_MENU, SYRUP, TASTE } from './realMenu.data'
+import type { DietTag } from './constants'
 
 type Row = { id: number; [k: string]: unknown }
 type ShelfDoc = { id: number; name?: string; options?: { label: string; extra?: number | null; outOn?: string | null }[] | null }
@@ -16,6 +17,9 @@ type ShelfDoc = { id: number; name?: string; options?: { label: string; extra?: 
  * is one, and taste and cup layers only where it has none. Safe to run again: the second run changes nothing.
  * Used by the seed, `scripts/real-menu.ts` (a local database) and migration v25 (the server).
  */
+/** A new drink without a temperature of its own is served the way its bar serves. */
+const withTemp = (tags: DietTag[], temp?: 'hot' | 'cold'): DietTag[] => (!temp || tags.includes('hot') || tags.includes('cold') ? tags : [temp, ...tags])
+
 export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequest>): Promise<string[]> {
   const log: string[] = []
   // a fresh context per operation: the storage plugin writes per-upload flags into it (skipCloudStorage)
@@ -81,7 +85,7 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
       if (!found) {
         const made = (await payload.create({
           collection: 'menu-items',
-          data: { ...data, slug: it.slug, tags: it.tags ?? [], status: 'available', choices: [], strength: taste?.t[0] ?? null, sweetness: taste?.t[1] ?? null, layers: (taste?.l ?? []).map(([ingredient, share]) => ({ ingredient, share })) },
+          data: { ...data, slug: it.slug, tags: withTemp(it.tags ?? [], c.temp), status: 'available', choices: [], strength: taste?.t[0] ?? null, sweetness: taste?.t[1] ?? null, layers: (taste?.l ?? []).map(([ingredient, share]) => ({ ingredient, share })) },
           ...opts(),
         })) as unknown as Row
         log.push(`item + ${it.title}`)

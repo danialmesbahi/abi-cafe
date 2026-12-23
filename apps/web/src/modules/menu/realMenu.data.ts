@@ -33,6 +33,8 @@ export type RealCategory = {
   meal?: Meal
   servedFrom?: string
   servedTo?: string
+  /** how this bar serves its drinks: a new item without «hot» or «cold» of its own gets it (the whale asks hot or cold) */
+  temp?: 'hot' | 'cold'
   items: RealItem[]
 }
 
@@ -76,6 +78,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'hot-coffee',
+    temp: 'hot',
     title: 'بار گرم بر پایه قهوه',
     emblem: 'cup',
     ink: 'ink',
@@ -95,6 +98,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'cold-coffee',
+    temp: 'cold',
     title: 'بار سرد بر پایه قهوه',
     emblem: 'iced',
     ink: 'tile',
@@ -114,6 +118,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'hot-bar',
+    temp: 'hot',
     title: 'نوشیدنی‌های گرم',
     emblem: 'dhow',
     ink: 'vermilion',
@@ -130,6 +135,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'tea',
+    temp: 'hot',
     title: 'چای و دمنوش',
     emblem: 'estekan',
     ink: 'palm',
@@ -151,6 +157,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'sherbets',
+    temp: 'cold',
     title: 'شربت خنک‌نوش',
     emblem: 'whaleshark',
     ink: 'tile',
@@ -169,6 +176,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'juices',
+    temp: 'cold',
     title: 'آبمیوه و ماکتل',
     emblem: 'iced',
     ink: 'saffron',
@@ -189,6 +197,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'smoothies',
+    temp: 'cold',
     title: 'اسموتی',
     intro: 'خانواده «بلو»، چهار اسموتی میوه‌ای کافه آبی.',
     emblem: 'iced',
@@ -203,6 +212,7 @@ export const REAL_MENU: RealCategory[] = [
   },
   {
     slug: 'shakes',
+    temp: 'cold',
     title: 'شیک',
     emblem: 'iced',
     ink: 'vermilion',

@@ -189,7 +189,7 @@ Sound: `CallAlerts.tsx` plays a chime and two pre-made clips (`public/brand/call
 
 ## Security summary
 
-CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone same-origin, geolocation same-origin on counter documents only),
+CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone same-origin, geolocation same-origin on counter documents only; `rooms/shifts/position.ts` is the one file that may read it, only under `/counter` and only on a press),
 staff sessions with lockout (only wrong passwords count; session cookies are `Secure` exactly when the site runs on HTTPS, `SECURE_COOKIES` in `lib/site.ts`, so a local production run still lets staff phones sign in over the café Wi-Fi); per-person keys; CSRF (Payload csrf list + origin checks on public
 POSTs); honeypot + signed form tokens with minimum age; in-process burst limits + durable
 per-visitor caps in Postgres; audio magic-byte sniffing (MIME never trusted); random

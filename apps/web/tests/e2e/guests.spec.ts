@@ -135,12 +135,13 @@ test('on a phone the book is a list of cards, and nothing runs off the side', as
   await ctx.close()
 })
 
-test('nobody reads the book without its key', async () => {
+test('nobody reads the book without its key', async ({ page }) => {
   const anon = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE } })
   expect((await anon.get('/api/member-notes')).status()).toBe(403)
-  for (const path of ['/counter/guests', '/counter/guests/1', '/counter/guests/export']) {
-    const r = await anon.get(path)
-    expect(new URL(r.url()).pathname).toBe('/counter/login')
-  }
+  expect((await anon.get('/counter/guests/export', { maxRedirects: 0 })).status()).toBe(307)
+  // the room's outline may stream first, but never a guest
+  for (const path of ['/counter/guests', '/counter/guests/1']) expect(await (await anon.get(path)).text()).not.toContain('عضو')
   await anon.dispose()
+  await page.goto('/counter/guests')
+  await expect(page).toHaveURL(/\/counter\/login/)
 })

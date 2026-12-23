@@ -16,10 +16,10 @@ const WHY: Record<GuestReason, { icon: IconName; title: string; foot?: string }>
   survey: { icon: 'note', title: 'برای جواب دادن، وارد شو' },
   call: { icon: 'hand', title: 'برای صدا زدن گارسون، وارد شو', foot: 'عجله داری؟ این پنجره را ببند و «کار خیلی فوری» را بزن؛ آن یکی ورود نمی‌خواهد.' },
   game: { icon: 'ticket', title: 'برای بازی، وارد شو' },
-  comment: { icon: 'chat', title: 'برای نظر دادن، وارد شو' },
-  like: { icon: 'star', title: 'برای پسندیدن، وارد شو' },
-  save: { icon: 'star', title: 'برای نگه داشتن، وارد شو' },
-  write: { icon: 'pen', title: 'برای نوشتن، وارد شو' },
+  comment: { icon: 'chat', title: 'برای نوشتن در دفتر یادبود، وارد شو' },
+  like: { icon: 'heart', title: 'برای پسندیدن، وارد شو' },
+  save: { icon: 'keep', title: 'برای نگه داشتن، وارد شو' },
+  write: { icon: 'pen', title: 'برای نوشتن در مجله، وارد شو' },
 }
 
 /**

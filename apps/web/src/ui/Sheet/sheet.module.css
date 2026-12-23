@@ -103,7 +103,7 @@
 }
 .sheetActions {
   position: sticky;
-  bottom: calc(0px - var(--pad-b) - env(safe-area-inset-bottom));
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

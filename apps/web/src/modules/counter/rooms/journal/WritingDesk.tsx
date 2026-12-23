@@ -13,10 +13,13 @@ import { Chip, ChipRow } from '@/ui/Chip'
 import { Press } from '@/ui/Press'
 import { ToolGap, ToolKey, Toolbar } from '@/ui/Toolbar'
 import { Icon } from '@/ui/Icon'
+import { Face } from '@/ui/Face'
+import { Notice } from '@/ui/Notice'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
-import { deleteStoryAction, openStoryAction, saveStoryAction } from './actions'
-import { newKey, type Block, type Run } from './blocks'
+import { deleteStoryAction, openStoryAction, returnStoryAction, saveStoryAction } from './actions'
+import { extrasOf, StoryDetails, type Extras } from './StoryDetails'
+import { newKey, type Block, type Run } from '@/modules/content/deskBlocks'
 import type { Desk, Sheet } from './data'
 import styles from './desk.module.css'
 
@@ -116,16 +119,20 @@ const placeCaret = (el: HTMLElement, atEnd: boolean) => {
  * «میز تحریر»: stories are sheets of paper on the café's writing desk: drafts in one pile,
  * published ones in another. Open a sheet and you write on the page itself: a cover, the
  * title, the standfirst, then paragraphs, headings, quotes, pictures, Q&A and video, in the
- * same shape readers will see. Keep a draft, publish, or take a story down.
+ * same shape readers will see. Keep a draft, publish, or take a story down. `guests`: the other
+ * pile, the stories guests sent; each opens on the same page, to publish or to give back.
  */
-export function WritingDesk({ desk }: { desk: Desk }) {
+export function WritingDesk({ desk, guests }: { desk: Desk; guests?: boolean }) {
   const router = useRouter()
   const [sheets, setSheets] = useState(desk.sheets)
   const [open, setOpen] = useState<Sheet | 'new' | null>(null)
   const toast = useToast()
   useEffect(() => setSheets(desk.sheets), [desk])
 
-  const onDesk = sheets.filter((s) => s.status === 'draft' || s.hasDraft)
+  /** a guest's story lies on the guests' pile until it has been on the site once */
+  const fromGuest = (s: Sheet) => Boolean(s.guest && s.guest.state !== 'accepted' && s.status === 'draft')
+  const onDesk = sheets.filter((s) => (s.status === 'draft' || s.hasDraft) && !fromGuest(s))
+  const sent = sheets.filter(fromGuest).sort((a, b) => Number(b.guest!.state === 'waiting') - Number(a.guest!.state === 'waiting') || b.guest!.at.localeCompare(a.guest!.at))
   const published = sheets.filter((s) => s.status === 'published')
 
   if (open)
@@ -150,14 +157,43 @@ export function WritingDesk({ desk }: { desk: Desk }) {
         {s.cover && <img src={s.cover.thumb} alt="" className={styles.sheetCover} />}
         <span className={styles.sheetTitle}>{s.title}</span>
         {s.excerpt && <span className={styles.sheetExcerpt}>{s.excerpt}</span>}
+        {s.guest && (
+          <span className={styles.sheetGuest}>
+            <Face name={s.guest.name} photo={s.guest.face} size={28} />
+            {s.guest.name}
+          </span>
+        )}
+        {s.status === 'published' && (
+          <span className={styles.sheetStats}>
+            <span>{faNum(s.reads)} خواندن</span>
+            <span>{faNum(s.likes)} پسند</span>
+            <span>{faNum(s.notes)} یادداشت</span>
+          </span>
+        )}
         <span className={styles.sheetMeta}>
           {s.status === 'published' && s.publishedAt ? `منتشر شده در ${dayOf(s.publishedAt)}` : `آخرین دست‌خط ${dayOf(s.updatedAt)}`}
           {s.readingTime ? ` • ${faNum(s.readingTime)} دقیقه خواندن` : ''}
         </span>
-        {s.status === 'published' && <span className={styles.pubStamp}>{s.hasDraft ? 'تغییر منتظر' : 'منتشر شده'}</span>}
+        {s.status === 'published' && <span className={styles.pubStamp}>{s.hasDraft ? 'تغییر منتظر' : s.pinned ? 'قاب بزرگ' : 'منتشر شده'}</span>}
+        {fromGuest(s) && <span className={styles.pubStamp}>{s.guest!.state === 'returned' ? 'پیش نویسنده' : 'تازه رسیده'}</span>}
       </Press>
     </li>
   )
+
+  if (guests)
+    return (
+      <>
+        <section className={styles.deskTop}>
+          <div className={styles.pileHead}>
+            <h2 className={styles.pileTitle}>از طرف مهمان‌ها</h2>
+            <small>بردار و بخوان؛ منتشرش کن یا با یک یادداشت به نویسنده‌اش برگردان.</small>
+          </div>
+          {sent.length ? <ul className={styles.pile}>{sent.map(card)}</ul> : <Empty surface="staff">نوشته تازه‌ای نرسیده. مهمان‌ها از «بنویس» در بالای مجله می‌نویسند.</Empty>}
+          <span className={styles.ring} aria-hidden="true" />
+        </section>
+        {toast.view}
+      </>
+    )
 
   return (
     <>
@@ -201,12 +237,19 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
   const [cover, setCover] = useState<DeskImage | null>(sheet?.cover ?? null)
   const [category, setCategory] = useState<number | null>(sheet?.category ?? desk.categories[0]?.id ?? null)
   const [authors, setAuthors] = useState<number[]>(sheet?.authors ?? (desk.authors[0] ? [desk.authors[0].id] : []))
+  const [extras, setExtras] = useState<Extras>(extrasOf(sheet))
+  // the words as they were a moment ago, for the checklist (the page itself holds them while typing)
+  const [snap, setSnap] = useState<Block[]>([])
+  const [tick, setTick] = useState(0)
+  const [word, setWord] = useState(sheet?.guest?.note ?? '')
+  const guest = sheet?.guest ?? null
   const [layout, setLayout] = useState(sheet?.layout ?? 'essay')
   const [blocks, setBlocks] = useState<Block[] | null>(sheet ? null : [blank('p')])
   const [focus, setFocus] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [changed, setChanged] = useState(false)
   const [details, setDetails] = useState(false)
+  const aside = useRef<HTMLElement>(null)
   const [sure, setSure] = useState(false)
   const [busy, start] = useTransition()
   const nodes = useRef(new Map<string, HTMLElement>())
@@ -241,20 +284,27 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
     setBlocks(fn(sync()))
     setDirty(true)
   }
-  const touch = () => setDirty(true)
+  const touch = () => (setDirty(true), setTick((t) => t + 1))
+  const putExtras = (p: Partial<Extras>) => (setExtras((x) => ({ ...x, ...p })), setDirty(true))
+  useEffect(() => {
+    const t = setTimeout(() => setSnap(sync()), 600)
+    return () => clearTimeout(t)
+  }, [sync, tick])
 
   function save(mode: 'draft' | 'publish' | 'unpublish') {
     const list = sync()
     setBlocks(list)
     start(async () => {
-      const r = await saveStoryAction(id, { title, excerpt, cover: cover?.id ?? null, category, authors, layout, blocks: list }, mode)
+      const r = await saveStoryAction(id, { title, excerpt, cover: cover?.id ?? null, category, authors, layout, blocks: list, ...extras }, mode)
       if (!r.ok) return toast.fail(r.error)
       setId(r.id)
+      setExtras((x) => ({ ...x, slug: r.slug, tags: r.tags.map((t) => t.id) }))
+      desk.tags.push(...r.tags.filter((t) => !desk.tags.some((k) => k.id === t.id)))
       setDirty(false)
       setChanged(true)
       if (mode === 'publish') setStatus('published')
       if (mode === 'unpublish') setStatus('draft')
-      toast.say(mode === 'publish' ? 'منتشر شد؛ روی سایت است.' : mode === 'unpublish' ? 'از سایت برداشته شد و روی میز ماند.' : status === 'published' ? 'نگه داشته شد. خواننده‌ها تا «انتشار تغییرها» نسخه‌ی قبلی را می‌بینند.' : 'روی میز نگه داشته شد.')
+      toast.say(mode === 'publish' ? 'منتشر شد؛ روی سایت است.' : mode === 'unpublish' ? 'از سایت برداشته شد و روی میز ماند.' : status === 'published' ? 'نگه داشته شد. خواننده‌ها تا «انتشار» نسخه قبلی را می‌بینند.' : 'روی میز نگه داشته شد.')
     })
   }
 
@@ -299,14 +349,14 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           {dirty && ' • تغییر نگه‌داشته‌نشده'}
         </span>
         <span className={styles.barGrow} />
-        <Press className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>
+        <Press className={styles.detailsBtn} aria-expanded={details} onClick={() => (setDetails(!details), !details && requestAnimationFrame(() => aside.current?.scrollIntoView({ block: 'start' })))}>
           جزئیات
         </Press>
         <Button surface="staff" variant="ghost" style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
           نگه دار
         </Button>
         <Button surface="staff" variant="cream" disabled={busy || !title.trim()} onClick={() => save('publish')}>
-          {status === 'published' ? 'انتشار تغییرها' : 'انتشار'}
+          انتشار
         </Button>
       </header>
 
@@ -356,6 +406,14 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
 
       <div className={styles.workArea}>
         <article className={styles.paper}>
+          {guest && (
+            <p className={styles.sender}>
+              <Face name={guest.name} photo={guest.face} size={40} />
+              <span>
+                نوشته <b>{guest.name}</b>، مهمان آبی. روی سایت هم با همین اسم می‌آید.
+              </span>
+            </p>
+          )}
           <div className={styles.coverRow}>
             <PicturePicker image={cover} onChange={(img) => (setCover(img), touch())} alt={title || 'تصویر اصلی'} shape="wide" hint="تصویر اصلی نوشته؛ بالای مقاله و در فهرست مجله." />
           </div>
@@ -416,7 +474,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           )}
         </article>
 
-        <aside className={styles.details} data-open={details || undefined}>
+        <aside ref={aside} className={styles.details} data-open={details || undefined}>
           <Field surface="staff" as="label">
             <FieldLabel surface="staff">بخش مجله</FieldLabel>
             <Select surface="staff" value={category ?? ''} onChange={(e) => (setCategory(e.target.value ? Number(e.target.value) : null), touch())}>
@@ -428,7 +486,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
               ))}
             </Select>
           </Field>
-          <Field surface="staff">
+          {!guest && <Field surface="staff">
             <FieldLabel surface="staff">نویسنده</FieldLabel>
             <ChipRow wrap>
               {desk.authors.map((a) => {
@@ -440,7 +498,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
                 )
               })}
             </ChipRow>
-          </Field>
+          </Field>}
           <Field surface="staff">
             <FieldLabel surface="staff">قالب</FieldLabel>
             <ChipRow wrap>
@@ -451,7 +509,36 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
               ))}
             </ChipRow>
           </Field>
-          {id !== null && sheet && (
+          <StoryDetails
+            facts={extras}
+            put={putExtras}
+            desk={desk}
+            about={{ title, excerpt, hasCover: Boolean(cover), hasAuthor: Boolean(guest) || authors.length > 0, blocks: snap }}
+          />
+          {guest && status === 'draft' && guest.state !== 'accepted' && (
+            <div className={styles.giveBack}>
+              {guest.state === 'returned' && <Notice>این نوشته پیش نویسنده‌اش است و منتظر ویرایش اوست.</Notice>}
+              <Field surface="staff" label="یادداشت برای نویسنده" hint="در قفسه خودش می‌بیند و همان‌جا ویرایش می‌کند." count={[word.length, 500]}>
+                {(wire) => <Textarea surface="staff" {...wire} rows={3} maxLength={500} value={word} onChange={(e) => setWord(e.target.value)} />}
+              </Field>
+              <Button
+                surface="staff"
+                variant="navy"
+                disabled={busy || !word.trim()}
+                onClick={() =>
+                  start(async () => {
+                    const r = await returnStoryAction(id!, word)
+                    if (!r.ok) return toast.fail(r.error)
+                    toast.say(`برگشت پیش ${guest.name}.`)
+                    onClose(true)
+                  })
+                }
+              >
+                برگردان به نویسنده
+              </Button>
+            </div>
+          )}
+          {id !== null && sheet && status === 'published' && (
             <Button external surface="staff" variant="ghost" href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">
               دیدن روی سایت
             </Button>

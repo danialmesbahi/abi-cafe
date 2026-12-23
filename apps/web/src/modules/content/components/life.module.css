@@ -1,0 +1,87 @@
+/* What readers do with a story (StoryLife.tsx): the row of keys at its end, the small bar beside or
+   under the text. */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.count {
+  font-weight: 600;
+  opacity: 0.8;
+}
+.like[aria-pressed='true'] svg {
+  color: var(--cream);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .like[aria-pressed='true'] svg {
+    animation: beat 420ms var(--ease-stamp);
+  }
+}
+@keyframes beat {
+  40% {
+    transform: scale(1.4);
+  }
+}
+
+.bar {
+  --tool-ink: var(--fg);
+  --tool-paper: var(--bg);
+  gap: 2px;
+}
+.tool {
+  grid-auto-flow: column;
+  gap: 0.4rem;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.tool.tool[aria-pressed='true'] {
+  background: none;
+  color: var(--fg-cobalt);
+}
+
+/* the phone's bar, between the back-to-top key and the player */
+.dock {
+  display: none;
+}
+@media (max-width: 1359px) {
+  .dock {
+    position: fixed;
+    z-index: 30;
+    inset-inline: calc(var(--float-edge) + var(--float-key) + var(--float-gap));
+    inset-block-end: var(--float-bottom);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 220ms,
+      transform 260ms var(--ease-slide);
+  }
+  .dock[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+  .dock[data-on] > * {
+    pointer-events: auto;
+  }
+  .dock > * {
+    --tool-ink: var(--cream);
+    --tool-paper: var(--abi-900);
+    height: var(--float-key);
+    padding-inline: 6px;
+    border-radius: var(--r-pill);
+    background: var(--abi-900);
+    box-shadow:
+      0 4px 0 var(--abi-950),
+      0 14px 26px -12px rgb(14 18 56 / 0.7);
+  }
+  .dock .tool.tool[aria-pressed='true'] {
+    color: var(--abi-300);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: none;
+  }
+}

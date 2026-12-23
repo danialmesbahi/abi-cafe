@@ -4,6 +4,8 @@ import { getPayloadClient } from '@/lib/payload'
 import { absolute } from '@/lib/site'
 import { getMenu } from '@/modules/menu/queries'
 import { itemPath } from '@/modules/menu/itemPage'
+import { authorPath, tagPath } from '@/modules/content/ld'
+import { getTerms, TAG_WORTH } from '@/modules/content/queries'
 import { offSections } from '@/modules/engine/server'
 import { sectionOfPath } from '@/modules/engine/sections'
 
@@ -50,7 +52,7 @@ async function everything(): Promise<MetadataRoute.Sitemap> {
   try {
     const payload = await getPayloadClient()
     const published: Where = { _status: { equals: 'published' } }
-    const [posts, cats, menuItems, menuCats, settings, home, voices, journal, menuNow] = await Promise.all([
+    const [posts, cats, menuItems, menuCats, settings, home, voices, journal, menuNow, terms] = await Promise.all([
       payload.find({ collection: 'posts', where: published, limit: 1000, depth: 1, select: { slug: true, updatedAt: true, cover: true } }),
       payload.find({ collection: 'journal-categories', limit: 100, depth: 0, select: { slug: true, updatedAt: true } }),
       lastChange(payload, 'menu-items'),
@@ -60,6 +62,7 @@ async function everything(): Promise<MetadataRoute.Sitemap> {
       lastChange(payload, 'voices', undefined, false),
       lastChange(payload, 'posts', published),
       getMenu('fa').catch(() => null),
+      getTerms(),
     ])
     const menuImages = [...new Set((menuNow?.categories ?? []).flatMap((c) => c.items.map((i) => i.image?.src)).filter((src): src is string => Boolean(src)))].map((src) =>
       src.startsWith('http') ? src : absolute(src),
@@ -78,6 +81,10 @@ async function everything(): Promise<MetadataRoute.Sitemap> {
         })),
       ),
       ...cats.docs.map((c) => ({ url: absolute(`/journal/category/${c.slug}`), lastModified: new Date(c.updatedAt), changeFrequency: 'weekly' as const, priority: 0.5 })),
+      // a writer's page, and a tag's once enough stories share it (a thinner one says noindex itself)
+      ...terms.authors.map((a) => ({ url: absolute(authorPath(a)), lastModified: new Date(a.updatedAt), changeFrequency: 'monthly' as const, priority: 0.4 })),
+      ...terms.tags.filter((t) => t.count >= TAG_WORTH).map((t) => ({ url: absolute(tagPath(t)), lastModified: new Date(t.updatedAt), changeFrequency: 'weekly' as const, priority: 0.4 })),
+      { url: absolute('/journal/write'), changeFrequency: 'yearly' as const, priority: 0.3 },
       ...posts.docs.map((p) => {
         const cover = typeof p.cover === 'object' && p.cover?.url ? p.cover.url : null
         return {

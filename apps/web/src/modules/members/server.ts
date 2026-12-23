@@ -15,6 +15,7 @@ import {
 } from '@abi/contracts/members'
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
+import { forgetJournalGuest } from '@/modules/content/forget'
 import { renewCode, withCardCode, withNumber } from './card'
 import { seal } from './phoneSeal'
 import { SmsError, showsCodeOnScreen, smsDriver } from './sms'
@@ -299,6 +300,7 @@ export async function deleteMember(memberId: number): Promise<void> {
   await payload.update({ collection: 'game-passes', where: { member: { equals: memberId } }, data: { guestName: null, avatar: null, member: null }, overrideAccess: true, depth: 0 })
   await payload.update({ collection: 'survey-responses', where: { member: { equals: memberId } }, data: { member: null }, overrideAccess: true, depth: 0 })
   await payload.update({ collection: 'table-calls', where: { member: { equals: memberId } }, data: { member: null }, overrideAccess: true, depth: 0 })
+  await forgetJournalGuest(memberId)
   await payload.delete({ collection: 'member-codes', where: { phoneKey: { equals: doc.phoneKey } }, overrideAccess: true })
   await payload.delete({ collection: 'members', id: memberId, overrideAccess: true })
   if (typeof doc.photo === 'number') await payload.delete({ collection: 'member-photos', id: doc.photo, overrideAccess: true }).catch(() => undefined)

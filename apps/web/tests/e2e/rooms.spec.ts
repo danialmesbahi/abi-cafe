@@ -44,7 +44,7 @@ test('every door opens its own room, none opens the raw panel', async ({ page })
   expect(hrefs.length).toBeGreaterThan(5)
   for (const h of hrefs) expect(h).toMatch(/^\/counter\//)
   for (const [path, title] of ROOMS) {
-    // a room switched off in «موتورخانه» (the journal, at first) has no door
+    // a room switched off in «موتورخانه» (the journal, say) has no door
     if (path === '/counter/journal' && !hrefs.includes(path)) continue
     await page.goto(path, { waitUntil: 'networkidle' })
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)

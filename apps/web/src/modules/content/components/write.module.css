@@ -1,0 +1,124 @@
+/* «جای نوشته تو» (WriteDesk.tsx): the wall's empty frame, laid on the desk. It stays dashed while
+   there is not enough to hang, and becomes a real frame when there is. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 52rem);
+  gap: var(--s3);
+  padding-block-start: var(--s2);
+}
+.sheet {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 2.2rem);
+  border: clamp(6px, 0.9vw, 10px) dashed var(--fg-tile);
+  border-radius: 2px;
+  transition:
+    border-color 300ms,
+    background-color 300ms;
+}
+.sheet[data-ready] {
+  border-style: solid;
+  border-color: var(--abi-900);
+  background: var(--bg-raised);
+}
+:global(:root[data-mode='dark']) .sheet[data-ready] {
+  border-color: var(--abi-700);
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.tools {
+  --tool-ink: var(--fg);
+  --tool-paper: var(--bg);
+}
+.tools button {
+  min-block-size: 44px;
+}
+.field {
+  gap: 0;
+}
+.title,
+.text {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--fg);
+}
+.title:focus-visible,
+.text:focus-visible {
+  outline: none;
+}
+.sheet:has(.title:focus-visible, .text:focus-visible) {
+  border-color: var(--abi-500);
+}
+.title {
+  min-height: 52px;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.6rem);
+  line-height: 1.5;
+}
+.text {
+  resize: none;
+  field-sizing: content;
+  min-height: 16rem;
+  font-size: 1.08rem;
+  line-height: 2.15;
+}
+.title::placeholder,
+.text::placeholder {
+  color: var(--fg-soft);
+}
+.preview {
+  --gutter: 0px;
+  --measure: 100%;
+  min-height: 20rem;
+}
+.previewTitle {
+  margin-block-end: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.6rem);
+  line-height: 1.5;
+  color: var(--fg);
+}
+.meter {
+  position: relative;
+  padding-block-start: 0.7rem;
+  border-block-start: 2px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--fg-soft);
+}
+.fill {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-start: 0;
+  height: 2px;
+  background: var(--abi-500);
+  transition: inline-size 200ms;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.wrong {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--red-ink);
+}
+.done {
+  justify-items: start;
+  gap: var(--s2);
+}
+.done h2 {
+  font-size: var(--step-3);
+  color: var(--fg);
+}
+.done p {
+  line-height: 2;
+  color: var(--fg-muted);
+}

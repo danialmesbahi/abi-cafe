@@ -64,15 +64,17 @@ const PAGE_HEADERS = { 'Cache-Control': 'public, no-cache' }
  * traffic: nearly every first visit missed the edge and waited on the whole trip. A guest in Bushehr, a visitor abroad and Googlebot then get
  * the page from the nearest ArvanCloud edge instead of the trip through the Germany bridge to the
  * Iran server. A copy from before a change refreshes itself as it opens (ui/LiveRefresh.tsx).
- * Never kept: the router's data for client-side moves, the sections whose page depends on who is
- * looking (a game pass, «کارت آبی»), and a section switched off or under repair.
+ * Never kept: the router's data for client-side moves, the pages that depend on who is
+ * looking (a game pass, «کارت آبی», the guest's own shelf in the journal), and a section switched off or under repair.
  */
 const EDGE_HEADERS = { 'Cache-Control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600' }
 const PERSONAL = new Set(['games', 'members'])
+/** pages of an open section that are one guest's own (their shelf in the journal) */
+const OWN_PAGE = /^\/journal\/mine\/?$/
 function pageHeaders(req: NextRequest, path: string) {
   if (req.method !== 'GET' || req.headers.has('rsc') || req.headers.has('next-router-prefetch') || req.nextUrl.searchParams.has('_rsc')) return PAGE_HEADERS
   const section = sectionOfPath(path)
-  return section && PERSONAL.has(section) ? PAGE_HEADERS : EDGE_HEADERS
+  return (section && PERSONAL.has(section)) || OWN_PAGE.test(path) ? PAGE_HEADERS : EDGE_HEADERS
 }
 
 export async function proxy(req: NextRequest) {

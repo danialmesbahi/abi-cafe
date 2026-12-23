@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { breadcrumbJsonLd, JsonLd } from '@/lib/jsonld'
 import { toFaDigits } from '@/lib/persian'
 import { og, shareCard } from '@/lib/seo'
-import { JournalIndex } from '@/modules/content/components/JournalIndex'
+import { JournalHall } from '@/modules/content/components/JournalHall'
 import { getJournalCategories, getPosts } from '@/modules/content/queries'
 import type { Post } from '@/payload-types'
 
@@ -29,11 +29,11 @@ export default async function CategoryPageN({ params }: { params: Promise<{ slug
   const page = pageOf(n)
   if (page === 1) permanentRedirect(`/journal/category/${cat.slug}`)
   if (!(page > 1)) notFound()
-  const posts = await getPosts({ page, limit: 12, category: cat.slug! })
+  const posts = await getPosts({ page, category: cat.slug! })
   if (page > posts.totalPages) notFound()
   return (
     <>
-      <JournalIndex posts={posts.docs as Post[]} categories={categories} activeCategory={cat} page={page} totalPages={posts.totalPages} basePath={`/journal/category/${cat.slug}`} />
+      <JournalHall posts={posts.docs as Post[]} sections={categories} active={cat} page={page} totalPages={posts.totalPages} base={`/journal/category/${cat.slug}`} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: 'کافه آبی', path: '/' },

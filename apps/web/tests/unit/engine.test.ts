@@ -33,9 +33,8 @@ describe('«موتورخانه»: sections and modes', () => {
     expect(m.guest).toEqual({ journal: 'off', voices: 'readonly' })
     expect(m.counter).toEqual({ journal: 'maintenance' })
   })
-  it('starts with the journal off on both sides', () => {
-    expect(DEFAULT_MODES.guest.journal).toBe('off')
-    expect(DEFAULT_MODES.counter.journal).toBe('off')
+  it('starts with every section on, the journal too', () => {
+    expect(DEFAULT_MODES).toEqual({ guest: {}, counter: {} })
   })
 })
 

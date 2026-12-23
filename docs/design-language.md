@@ -730,6 +730,11 @@ Four materials, each with one job and one share of a screen:
   also holds each league's gift and up to four perks (empty shows nothing to anyone), the keep line (a percent of the entry line),
   and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
   «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
+- **The quick sign-in** (`members/components/SignInSheet.tsx`, 2026-12-22): the site's own window over the page the guest is on, short enough to
+  share a phone's screen with the keyboard. An icon disc, a title in the words of what they pressed («برای گذاشتن صدا، وارد شو»), one line, one
+  field that already has the keyboard, one key; the same head carries the code and, for a new guest, «اسمت چیه؟». No card art, no steps, no
+  leagues here: those wait on «کارت من». When it goes, the thing they pressed carries on; only the microphone waits for one more tap
+  («سارا، حالا گوشی را بردار»).
 - **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; the plan in `docs/profiles-plan-fa.md` §۸, redesigned 2026-12-18): the site's own
   light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is dark,
   because it is an object lying on the page. **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with

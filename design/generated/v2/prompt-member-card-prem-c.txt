@@ -1,0 +1,17 @@
+Use your image generation tool (GPT Image, its best quality). Danial likes the new direction of the five league cards of Café Abi (attached: design/generated/v2/cards/prem/big/row.png, نهنگ on the left to موج on the right; the five single cards are design/generated/v2/cards/prem/big/{mowj,madd,toofan,omgh,nahang}.png). They were made by enlarging small drawings in code, so the lines are a little rough, uneven and broken. Redraw the five FINAL cards with the same idea, flawless and clean, as if drawn in vector and laser-etched.
+
+The idea, exactly as in the attached cards:
+- anodised brushed titanium in the card's own deep colour, very fine horizontal brushing, one soft sheen from the top, quiet, minimal, luxurious, premium;
+- ONE emblem per card, very large, drawn as a single continuous hairline of even width (clean vector line art, smooth curves, no sketchiness, no breaks, no double lines), etched so it shows the bright raw silver metal (#eef0f2) underneath;
+- the emblem runs off the LEFT and BOTTOM edges of the card (cropped by the edge on purpose), in the same place and size as in the attached card;
+- the TOP band of the card (top quarter) and the RIGHT third stay calm, empty brushed metal: the site prints the league name top right, the café logo top left, and the guest's face and name low on the right.
+
+Each image: LANDSCAPE 1536x1024, the card's face only, straight-on, flat, filling the frame EDGE TO EDGE with square corners (the site rounds them), no background, no table, no shadow, no border or frame line. ABSOLUTELY NO text, letters, numbers, logos, chips or fake brand names.
+
+1. design/generated/v2/cards/prem/c/mowj.png : موج, siniz teal titanium (#1f7074, deep). A scallop shell (صدف) seen from above, its ribs fanning out, the scalloped rim; only its upper part shows, the rest runs off the bottom edge.
+2. design/generated/v2/cards/prem/c/madd.png : مد, cobalt titanium (#2b5690, deep). A thin crescent moon, tilted, large, its lower curve running off the bottom edge.
+3. design/generated/v2/cards/prem/c/toofan.png : توفان, brick red titanium (#aa4a3a, deep). A Bushehri dhow (lenj) with its lateen sail and the pennant at the masthead, the hull running off the bottom and left edges.
+4. design/generated/v2/cards/prem/c/omgh.png : عمق, night navy titanium (#111737). A whale's tail fluke rising, its two flukes wide, the stem running off the bottom edge.
+5. design/generated/v2/cards/prem/c/nahang.png : نهنگ, black titanium (#0c0c0f, graphite brushing). A humpback whale as a constellation: small bright round stars joined by hairlines, crossing the card, its head running off the left edge.
+
+All five must clearly belong to one family: the same brushing, the same light, the same line weight (thin and even, about 4 px at 1536 wide). Save each final PNG exactly at the given path. Reply with the list of paths.

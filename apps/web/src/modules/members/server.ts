@@ -1,5 +1,5 @@
 import 'server-only'
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'crypto'
+import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
 import {
   MEMBER_HINT_COOKIE,
@@ -16,12 +16,14 @@ import {
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
 import { renewCode, withCardCode, withNumber } from './card'
+import { seal } from './phoneSeal'
 import { SmsError, showsCodeOnScreen, smsDriver } from './sms'
 
 /**
  * «کارت آبی» on the server: codes by SMS, the phone's sign-in (an httpOnly cookie holding a
  * session id and a random device secret, stored hashed), and the card itself. The phone number
- * is looked up only by its HMAC and kept sealed; it never reaches a page, a URL or a log.
+ * is looked up only by its HMAC and kept sealed (phoneSeal.ts); it never reaches a URL or a log, and
+ * only its owner's own card page shows it in full.
  */
 
 const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
@@ -35,27 +37,6 @@ const hmac = (s: string) => createHmac('sha256', SECRET).update(s).digest('hex')
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 export const phoneKeyOf = (mobile: string) => hmac(`member-phone|${mobile}`)
 const codeHashOf = (phoneKey: string, code: string) => hmac(`member-code|${phoneKey}|${code}`)
-const sealKey = createHash('sha256').update(`member-seal|${SECRET}`).digest()
-
-function seal(text: string): string {
-  const iv = randomBytes(12)
-  const c = createCipheriv('aes-256-gcm', sealKey, iv)
-  const body = Buffer.concat([c.update(text, 'utf8'), c.final()])
-  return [iv, c.getAuthTag(), body].map((b) => b.toString('base64url')).join('.')
-}
-/** Only the staff's book opens the number (step 3, logged). */
-export function unsealPhone(sealed: string | null | undefined): string | null {
-  if (!sealed) return null
-  try {
-    const [iv, tag, body] = sealed.split('.').map((s) => Buffer.from(s, 'base64url'))
-    const d = createDecipheriv('aes-256-gcm', sealKey, iv!)
-    d.setAuthTag(tag!)
-    return Buffer.concat([d.update(body!), d.final()]).toString('utf8')
-  } catch {
-    return null
-  }
-}
-
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
 
 /* ------------------------------------------------------------------- codes */

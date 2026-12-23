@@ -30,19 +30,21 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
   const count = (collection: Parameters<typeof payload.count>[0]['collection'], where?: object) =>
     payload.count({ collection, where: where as never, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
 
-  const [soldOut, items, pending, responses, views, people, posts, tracks, playing, notes, tableScans, stamps] = await Promise.all([
+  const [soldOut, items, pending, responses, views, people, posts, tracks, playing, notes, tableScans, stamps, guestWords, guestStories] = await Promise.all([
     has('today') ? count('menu-items', { or: [{ status: { equals: 'soldOut' } }, { soldOutOn: { equals: tehranDate() } }] }) : 0,
     has('menu') || has('prices') ? count('menu-items', { status: { not_equals: 'hidden' } }) : 0,
     has('voices') ? count('voices', { status: { equals: 'pending' } }) : 0,
     has('surveys') ? count('survey-responses', { createdAt: { greater_than: since(7) } }) : 0,
     has('reports') ? count('analytics-events', { name: { equals: 'page_view' }, createdAt: { greater_than: startOfDay.toISOString() } }) : 0,
     has('staff') ? count('users', { active: { not_equals: false } }) : 0,
-    has('journal') ? count('posts', { _status: { equals: 'draft' } }) : 0,
+    has('journal') ? count('posts', { and: [{ _status: { equals: 'draft' } }, { member: { exists: false } }] }) : 0,
     has('music') ? count('tracks', { published: { equals: true } }) : 0,
     has('games') ? count('game-passes', { and: [{ status: { equals: 'active' } }, { expiresAt: { greater_than: new Date().toISOString() } }] }) : 0,
     has('tasks') ? count('staff-notes', { active: { equals: true } }) : 0,
     has('tables') ? tableScansSince(startOfDay) : 0,
     has('points') ? count('member-points', { and: [{ day: { equals: tehranDate() } }, { reason: { equals: 'order' } }, { reversedBy: { exists: false } }] }) : 0,
+    has('journal') ? count('journal-notes', { status: { equals: 'pending' } }) : 0,
+    has('journal') ? count('posts', { and: [{ guestState: { equals: 'waiting' } }, { _status: { equals: 'draft' } }] }) : 0,
   ])
 
   const live: Record<RoomKey, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
@@ -56,7 +58,9 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     tables: tableScans ? { stat: fa(tableScans), line: 'اسکن QR میز از نیمه‌شب' } : { line: 'میز بساز، QR چاپ کن' },
     points: stamps ? { stat: fa(stamps), line: 'کارت امروز مهر خورده' } : { line: 'کد کارت را بزن، امتیاز بده' },
     games: playing ? { stat: fa(playing), line: 'بلیت بازی فعال' } : { line: 'بلیت بده، بازی شروع شود' },
-    journal: posts ? { stat: fa(posts), line: 'پیش‌نویس منتظر' } : { line: 'پیش‌نویسی نمانده' },
+    journal: guestWords + guestStories
+      ? { stat: fa(guestWords + guestStories), line: guestStories ? 'نوشته و یادداشت مهمان منتظر خواندن' : 'یادداشت مهمان منتظر خواندن', urgent: true }
+      : posts ? { stat: fa(posts), line: 'پیش‌نویس منتظر' } : { line: 'پیش‌نویسی نمانده' },
     music: { stat: fa(tracks), line: 'صفحه روی گرامافون' },
     art: { line: 'به‌زودی همین‌جا' },
     events: { line: 'به‌زودی همین‌جا' },

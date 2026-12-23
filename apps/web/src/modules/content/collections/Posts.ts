@@ -25,6 +25,9 @@ const GUEST = {
 
 const audit = auditHooks('posts', { fields: ['_status'], label: (d) => String(d.title ?? d.id) })
 
+/** Addresses under /journal that belong to the journal itself, never to a story. */
+const TAKEN = new Set(['page', 'category', 'author', 'tag', 'search', 'write', 'mine'])
+
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: { singular: { fa: 'نوشته', en: 'Post' }, plural: { fa: 'نوشته‌ها', en: 'Posts' } },
@@ -40,6 +43,7 @@ export const Posts: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data }) => {
+        if (TAKEN.has(data.slug)) data.slug = `${data.slug}-abi`
         if (data._status === 'published' && !data.publishedAt) data.publishedAt = new Date().toISOString()
         // a guest's story that goes on the site has been accepted, whoever published it
         if (data._status === 'published' && data.guestState) data.guestState = 'accepted'

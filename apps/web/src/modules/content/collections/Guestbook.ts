@@ -88,7 +88,7 @@ export const JournalNotes: CollectionConfig = {
   ],
 }
 
-/** A guest's saffron dot on a story («به دلم نشست») and the stories kept on their shelf: one of each kind a guest. */
+/** A guest's «به دلم نشست» on a story, and the stories kept on their shelf: one of each kind a guest. */
 export const JournalMarks: CollectionConfig = {
   slug: 'journal-marks',
   labels: { singular: { fa: 'نشان مهمان', en: 'Mark' }, plural: { fa: 'نشان‌های مهمان‌ها', en: 'Marks' } },

@@ -13,16 +13,17 @@ const Kind = createContext<Mode>('group')
  * `look`: `well` (default), keys in a sunken well; `track`, a list's round filter rail (keys with
  * counts). `inline` sizes it to its words. `tabs` makes it a tab list (each Segment a tab with
  * `aria-controls`), `radio` a radio group (one answer of a form); in both, arrows move between keys.
+ * `surface="site"` wears the guests' paper (day and night) instead of the counter's night wall.
  * `nav` makes it a row of links to the views of a page (each a `SegmentLink`, the open one current).
  */
-export function Segmented({ label, look = 'well', inline, tabs, radio, nav, className, children, onKeyDown, ...rest }: { label: string; look?: 'well' | 'track'; inline?: boolean; tabs?: boolean; radio?: boolean; nav?: boolean; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
+export function Segmented({ label, look = 'well', surface = 'staff', inline, tabs, radio, nav, className, children, onKeyDown, ...rest }: { label: string; look?: 'well' | 'track'; surface?: 'site' | 'staff'; inline?: boolean; tabs?: boolean; radio?: boolean; nav?: boolean; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
   const mode: Mode = tabs ? 'tabs' : radio ? 'radio' : 'group'
   const El = nav ? 'nav' : 'div'
   return (
     <El
       role={nav ? undefined : { tabs: 'tablist', radio: 'radiogroup', group: 'group' }[mode]}
       aria-label={label}
-      className={[s.set, look === 'track' && s.track, inline && s.inline, className].filter(Boolean).join(' ')}
+      className={[s.set, look === 'track' && s.track, surface === 'site' && s.site, inline && s.inline, className].filter(Boolean).join(' ')}
       onKeyDown={mode === 'group' ? onKeyDown : (e) => (roam(e), onKeyDown?.(e))}
       {...rest}
     >

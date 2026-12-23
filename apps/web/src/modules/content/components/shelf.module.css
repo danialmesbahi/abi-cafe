@@ -1,0 +1,72 @@
+/* «قفسه من» (MyShelf.tsx) */
+.shelf {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+  padding-block-start: var(--s2);
+}
+.list {
+  width: min(100%, 48rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.2rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--rule);
+}
+.list li > div {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.name {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-size: var(--step-1);
+  font-weight: 800;
+  line-height: 1.7;
+  color: var(--fg);
+  text-decoration: none;
+}
+a.name:hover {
+  color: var(--fg-cobalt);
+}
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: var(--step--1);
+  color: var(--fg-soft);
+}
+.under a {
+  color: var(--fg-cobalt);
+}
+.stage {
+  font-weight: 800;
+  color: var(--fg-cobalt);
+}
+.stage[data-stage='returned'] {
+  color: var(--brass);
+}
+.word {
+  margin-block-start: 0.5rem;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 3px solid var(--saffron);
+  line-height: 2;
+  color: var(--fg);
+}
+.body {
+  line-height: 2;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

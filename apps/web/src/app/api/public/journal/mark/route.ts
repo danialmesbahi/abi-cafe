@@ -1,4 +1,5 @@
 import { journalMarkSchema } from '@abi/contracts'
+import type { Where } from 'payload'
 import { getPayloadClient } from '@/lib/payload'
 import { json, rateLimit, sameOrigin } from '@/lib/security'
 import { journalGuest } from '@/modules/content/guard'
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   if (!post) return json({ error: 'not_found' }, 404)
 
   const payload = await getPayloadClient()
-  const mine = { and: [{ member: { equals: guest.id } }, { post: { equals: post.id } }, { kind: { equals: kind } }] }
+  const mine: Where = { and: [{ member: { equals: guest.id } }, { post: { equals: post.id } }, { kind: { equals: kind } }] }
   if (!on) await payload.delete({ collection: 'journal-marks', where: mine, overrideAccess: true })
   else {
     const there = await payload.count({ collection: 'journal-marks', where: mine, overrideAccess: true })

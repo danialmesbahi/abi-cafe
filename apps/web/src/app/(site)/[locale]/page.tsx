@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { formatPrice } from '@/lib/persian'
 import { og } from '@/lib/seo'
-import { PostCard } from '@/modules/content/components/PostCard'
+import { Wall } from '@/modules/content/components/Wall'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
 import { HomePicks } from '@/modules/menu/components/HomePicks'
@@ -211,11 +211,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 همه نوشته‌ها
               </Button>
             </header>
-            <div className={styles.journalGrid} data-reveal-kids>
-              {journal.map((p, i) => (
-                <PostCard key={p.id} post={p} variant={i === 0 ? 'default' : 'row'} />
-              ))}
-            </div>
+            <Wall posts={journal} heading="h3" />
           </div>
         </section>
       )}

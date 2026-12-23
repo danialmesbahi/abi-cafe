@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import type { MemberCard } from '../card'
 import { RANKS, type PathStep } from '../ranks'
 import { Track } from './ProfileParts'
@@ -239,6 +240,7 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
   const rank = RANKS[card.standing.tier]!.name
   const fresh = !card.ledger.lines.length
   const falls = Boolean(card.down.check?.falls)
+  const router = useRouter()
   return (
     <div className={h.body}>
       {onDropRead && (
@@ -259,6 +261,7 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
       <NavList label="بیشتر از کارت">
         <NavRow art={<LeagueSteps at={card.standing.tier} past={card.standing.tier} />} name="پنج لیگ آبی" note={card.perks.any ? 'خط هر لیگ، مزیت‌ها و قاعده‌ها' : 'خط هر لیگ و قاعده‌ها؛ مزیت‌ها به‌زودی'} onClick={onLeagues} />
         <NavRow art={<Icon name="bullets" size={18} stroke={1.9} />} name="دفتر کارت" note="مهرها، صداها و بازی‌ها" onClick={onBook} />
+        {card.journal && <NavRow art={<Icon name="keep" size={18} stroke={1.9} />} name="قفسه مجله" note="نوشته‌هایی که نگه داشتی و نوشتی" onClick={() => router.push('/journal/mine')} />}
         <NavRow art={<Icon name="person" size={18} stroke={1.9} />} name="تنظیمات کارت" note="اسم و چهره، کد کارت، حساب" onClick={onSettings} />
         <NavRow art={<Icon name="sun" size={18} stroke={1.9} />} name="تنظیمات سایت" note="ظاهر روز و شب، روی همین گوشی" onClick={onSite} />
       </NavList>

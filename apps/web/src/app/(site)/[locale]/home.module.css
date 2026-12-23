@@ -200,15 +200,6 @@
   padding-block: var(--s6);
   background: var(--bg);
 }
-.journalGrid {
-  display: grid;
-  gap: var(--s3);
-}
-@media (min-width: 700px) {
-  .journalGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 
 /* ─── 7 · your say (the napkin itself is modules/surveys/components/homeAsk.module.css) */
 .visit {

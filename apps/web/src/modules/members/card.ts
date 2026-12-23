@@ -8,6 +8,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { formatNumber } from '@/lib/persian'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
+import { offSections } from '@/modules/engine/server'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
 import { unsealPhone } from './phoneSeal'
 import type { ClubRules } from './club'
@@ -193,6 +194,8 @@ export interface MemberCard {
   perks: PerksView
   /** every league and its rules, for the club table */
   club: ClubView
+  /** the journal is open, so the card leads to the guest's shelf in it */
+  journal: boolean
 }
 
 /** What the club table needs, for a member and for someone not signed in yet alike. */
@@ -382,6 +385,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     pass: await passOf(openCardCode(fields.codeSecret)!),
     perks: perksView(standing.tier, perks, cleanGiven(fields.rankGifts)),
     club: clubView(rules, perks, gate.missions),
+    journal: !(await offSections()).includes('journal'),
   }
 }
 

@@ -1,4 +1,5 @@
 import { JOURNAL_LIMITS, journalStorySchema } from '@abi/contracts'
+import type { Where } from 'payload'
 import { getPayloadClient } from '@/lib/payload'
 import { LIMIT_SCALE, json, rateLimit, sameOrigin, verifyFormToken } from '@/lib/security'
 import { journalGuest } from '@/modules/content/guard'
@@ -8,7 +9,7 @@ import { apiGate } from '@/modules/engine/server'
 export const dynamic = 'force-dynamic'
 
 /** An unpublished story of this guest's own (published ones belong to the journal's desk from then on). */
-const own = (id: number, memberId: number) => ({ and: [{ id: { equals: id } }, { member: { equals: memberId } }, { _status: { not_equals: 'published' } }] })
+const own = (id: number, memberId: number): Where => ({ and: [{ id: { equals: id } }, { member: { equals: memberId } }, { _status: { not_equals: 'published' } }] })
 
 /** POST /api/public/journal/story: a guest's own story lands on the writing desk as a draft. Nothing is published without the café. */
 export async function POST(req: Request) {

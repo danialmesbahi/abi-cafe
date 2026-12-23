@@ -261,16 +261,15 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`; chosen 2026-11-13 from
-  four structures, `design/mockups/survey-structures.png`, after the jars were dropped as too loud): no card, no
-  frame, no pictures. The head, then the survey's first question as the section's own heading (800 weight, short
-  facts joined with «•» under it) and its answers as the site's `.toggle`s in an even grid (three across on a phone,
-  one row on wide screens; a radio group, on by `aria-checked`). A tap keeps the answer (`surveys/handoff.ts`) and
-  brings up one `.btn`, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
-  the answer first. Below (beside it from 900px) «یا از راه دیگری بگو»: a plain list of rows with hairline rules,
-  each row one link with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's
-  red), a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not
-  listed. Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/HomeAsk`; redrawn 2026-12-22 with the
+  surveys' dive): the head on the page's own ground, then a cove of the surveys' sea: the water's edge with the lenj
+  on it (`Waterline`), and under it the survey's first question with the survey's own keys (`Answers`). A tap keeps
+  the answer (`surveys/handoff.ts`) and turns the line of facts into one cream key, «۶ پرسش دیگر», which opens the
+  survey on its second question; the guest can still change the answer first. After it (under the head from 900px)
+  «یا از راه دیگری بگو» (`Ways`, shared with «نظر بده»): a plain list of rows with hairline rules, each row one link
+  with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's red), a direct
+  message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not listed.
+  Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
   live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
@@ -556,7 +555,7 @@ Four materials, each with one job and one share of a screen:
   flat with a fine edge. Under the mouse a card rises a little on a soft spring and its edge
   takes its section's ink; pressed, it settles. Only the special cards (the seasonal ones,
   `.lift-card--shine`) also have a warm light pass over them once, like over a key; everyday
-  cards you pass over all the time stay quiet. Panels (the voices box, the survey postcard) keep a fine edge too.
+  cards you pass over all the time stay quiet. Panels (the voices box) keep a fine edge too.
   Only keys keep their solid base, which is their depth, not a shadow.
 - **The menu's notes are printed slips** (`.note` in `menu.module.css`): a category's notes (the
   menu room, up to four, like «از ویترین») and the menu's own «خارج از منو» at its foot are one
@@ -607,13 +606,24 @@ Four materials, each with one job and one share of a screen:
   says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
-- **Surveys**: one question a screen (`SurveyRunner`). Top: a thin bar of one step per question (each step a full
-  tap target that jumps to it) and «۲ از ۷». Middle: the question large, its answers as the site's `.toggle`s (a
-  feeling, a choice, several choices; long labels in two columns), a rating or a scale as one row of numbered
-  toggles with its two ends named under it (eleven keys wrap to two rows on a phone), a written answer in the
-  site's `.input` at 16px. A feeling, a choice, a rating or a scale moves on by itself after the tap. Bottom, pushed
-  to the end of the screen for the thumb: «بعدی» (or «رد شو», «بفرست») and «قبلی». The end is a navy tick, the
-  thanks and two keys. No card and no pictures.
+- **Surveys are a dive** (`/surveys`, `SurveyRunner`; from scratch 2026-12-22). The page is the sea (`Sea.tsx`): a
+  survey opens on the surface, the harbour's sky with its name, the hero's lenj on two slow swells, and the cream
+  «شروع» just under the water, the humpback's shadow far below. The start key sends the surface up out of sight and
+  the first question rises from below; every question lies a step deeper, so the water darkens as the guest goes,
+  and the end is the humpback itself, swimming in over the thanks. One tall column of water moves by a transform;
+  only transforms and opacity animate, and all of it stands still under `prefers-reduced-motion`. At night the same
+  sea is darker (`.tones`).
+  - The way so far is a rope at the side, a knot for each question, the guest on the lit one; every knot goes to its
+    question. The keys are at the thumb: cream «بعدی» or «بفرست», «رد شو» while an optional question is empty, and a
+    round key back up. On wide screens the question stands beside its answers.
+  - Each kind of question has its own instrument (`Answers.tsx`): a feeling is the line of its sea (`MoodWave`: calm
+    is nearly flat, lively is steep), a rating is five bubbles that grow, a scale is the saffron float drawn along a
+    rope with its number large above it, choices are `OptionRows` (`several` with a box each), a written answer the
+    site's field on dark glass, a voice the red phone's recorder. A feeling, one choice and a rating move on by
+    themselves after the tap; a scale and several choices wait for the key.
+  - Everything on the water is the site's own components, recoloured by one class (`underwater`), never a copy.
+  - «نظر بده» (`/surveys`) is the same surface: each open survey a cream door with its size («۷ پرسش • حدود ۱ دقیقه»,
+    `askTime.ts`), the other ways under it. A closed survey says so on the same shore.
 - **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
   voices search field); the guest picks a name and one of the menu's drinks as their face; the
   hall lists who is here as `lift-card`s («آزاد» / «در بازی») over a shelf of games (the ones not
@@ -703,8 +713,7 @@ Four materials, each with one job and one share of a screen:
   `surveys/Composer.tsx`) is one night room over the page, never a long form: a bar that never
   scrolls (close, the state of the changes, the one cream «ذخیره»), the survey's outline (its opening,
   every question as a side-panel row, «+ پرسش تازه», its ending and rules) beside the one part in
-  hand, and beside its fields the guest's own question as they will see it (`SurveyRunner`'s
-  `Question`). What is missing is marked on the outline and said under its field; closing with
+  hand, and beside its fields what the guest will see, a patch of the survey's sea (`Sea.tsx`, `Answers`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
 - **«میزها و QR»** (`rooms/tables/TableRoom.tsx`): laid out like «نظرسنجی‌ها», with nothing of

@@ -38,3 +38,20 @@ export async function isOn(path: string): Promise<boolean> {
   await ctx.dispose()
   return status !== 404
 }
+
+/**
+ * A guest signs in on the sheet that rises over whatever they pressed (members/gate.ts): the phone
+ * number, the code the dev SMS shows on the page, a name. Does nothing where cards are off.
+ */
+export async function signInOverPage(page: Page, name = 'مهمان آزمون') {
+  if (!(await isOn('/me'))) return
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('شماره موبایل', { exact: true }).fill(`0912${String(Date.now()).slice(-7)}`)
+  await page.waitForTimeout(900) // the form's token refuses anything quicker than a person
+  await sheet.getByRole('button', { name: 'کد را بفرست' }).click()
+  const code = (await sheet.locator('b.num').first().textContent())!.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+  await sheet.getByLabel('کد پیامک').fill(code)
+  await sheet.getByLabel('اسم روی کارت').fill(name)
+  await sheet.getByRole('button', { name: 'ادامه' }).click()
+  await expect(sheet).toHaveCount(0)
+}

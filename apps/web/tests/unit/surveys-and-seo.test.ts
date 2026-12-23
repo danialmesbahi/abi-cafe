@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aggregateSurvey, responsesToCsv } from '@/modules/surveys/results'
+import { askFacts, askMinutes } from '@/modules/surveys/askTime'
 import { toQuestionShapes, type StoredQuestion } from '@/modules/surveys/shape'
 import { cafeJsonLd } from '@/lib/jsonld'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
@@ -17,6 +18,20 @@ const rows = [
   { id: 2, createdAt: new Date().toISOString(), answers: { a: 'ig', b: 4 }, source: 'web' },
   { id: 3, createdAt: new Date(Date.now() - 30 * 864e5).toISOString(), answers: { a: 'fr', b: 3, c: '=HYPERLINK("x")' }, source: 'web' },
 ]
+
+describe('how long a survey says it takes', () => {
+  const q = (type: string, required = false) => ({ type, required })
+  it('never promises less than a minute, and grows with written answers', () => {
+    expect(askMinutes([q('mood', true)])).toBe(1)
+    expect(askMinutes([q('text', true), q('text', true), q('text', true), q('voice', true)])).toBe(2)
+  })
+  it('counts an optional written answer as mostly passed over', () => {
+    expect(askMinutes(Array(4).fill(q('text')))).toBeLessThan(askMinutes(Array(4).fill(q('text', true))))
+  })
+  it('says it in one line, in Persian digits', () => {
+    expect(askFacts([q('mood', true), q('rating', true), q('single')])).toBe('۳ پرسش • حدود ۱ دقیقه')
+  })
+})
 
 describe('survey aggregation', () => {
   const r = aggregateSurvey(toQuestionShapes(stored), stored, rows)

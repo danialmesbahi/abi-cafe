@@ -1,5 +1,6 @@
-import { expect, test, type APIRequestContext } from '@playwright/test'
-import { adminApi } from './helpers'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { adminApi, signInOverPage } from './helpers'
 
 let admin: APIRequestContext
 let surveyId: number
@@ -19,6 +20,8 @@ test.beforeAll(async () => {
         { blockType: 'mood', prompt: 'حالت؟', required: true },
         { blockType: 'rating', prompt: 'امتیاز؟', max: 5, required: true },
         { blockType: 'single', prompt: 'کدام؟', options: [{ label: 'الف', value: 'a' }, { label: 'ب', value: 'b' }] },
+        { blockType: 'multiple', prompt: 'کدام‌ها؟', options: [{ label: 'پ', value: 'p' }, { label: 'ت', value: 't' }, { label: 'ث', value: 's' }] },
+        { blockType: 'scale', prompt: 'چقدر؟' },
         { blockType: 'text', prompt: 'چیزی بگو', maxLength: 200 },
       ],
     },
@@ -37,6 +40,8 @@ test('guest answers a survey end to end, results reach the admin, and repeat is 
   await page.goto(`/s/${slug}/t3`)
   await expect(page).toHaveURL(new RegExp(`/surveys/${slug}$`))
   await page.getByRole('button', { name: /شروع/ }).click()
+  await signInOverPage(page)
+  await expect(page.getByRole('list', { name: 'پرسش ۱ از ۶' })).toBeVisible()
 
   // required question guards
   await page.getByRole('button', { name: /بعدی/ }).click()
@@ -47,6 +52,18 @@ test('guest answers a survey end to end, results reach the admin, and repeat is 
   await page.getByRole('radio', { name: '۴ از ۵' }).click()
   await expect(page.getByRole('heading', { name: 'کدام؟' })).toBeVisible()
   await page.getByRole('radio', { name: 'ب' }).click()
+  // several answers: the guest says when they are done
+  await expect(page.getByRole('heading', { name: 'کدام‌ها؟' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'رد شو' })).toBeVisible() // optional and still empty
+  await page.getByRole('checkbox', { name: 'پ' }).click()
+  await page.getByRole('checkbox', { name: 'ث' }).click()
+  await page.getByRole('button', { name: 'بعدی' }).click()
+  // the float on the rope, by the keyboard
+  await expect(page.getByRole('heading', { name: 'چقدر؟' })).toBeVisible()
+  await page.getByRole('slider').focus()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '۱۰ از ۱۰')
+  await page.getByRole('button', { name: 'بعدی' }).click()
   await expect(page.getByRole('heading', { name: 'چیزی بگو' })).toBeVisible()
   await page.getByRole('textbox').fill('  آزمون پاسخ متنی  ')
   await page.waitForTimeout(3100) // form token minimum age (anti-bot)
@@ -95,6 +112,7 @@ test('the home page asks the first question and the survey carries on from the s
   await expect(first).toHaveAttribute('aria-checked', 'true')
   await page.locator('[data-slot=visit]').getByRole('link', { name: /پرسش دیگر|فرستادن/ }).click()
   await expect(page).toHaveURL(/\/surveys\/[^/]+$/)
+  await signInOverPage(page)
   // straight on the second question, no intro
   await expect(page.getByRole('list', { name: /^پرسش ۲ از/ })).toBeVisible()
   await page.getByRole('button', { name: 'قبلی' }).click()
@@ -112,3 +130,35 @@ test('«به آبی بگو» lists the other ways, each leading somewhere real',
   // reviews go to Google Maps
   await expect(ways.getByRole('link', { name: /گوگل مپ/ })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
 })
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`every step of the dive is clear to read and to use (${colorScheme})`, async ({ page }) => {
+    const check = async (step: string) => {
+      const { violations } = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      expect(bad.map((v) => `${step}, ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${step}: sideways scroll`).toBeLessThanOrEqual(0)
+    }
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await page.goto(`/surveys/${slug}`)
+    await check('start')
+    await page.getByRole('button', { name: /شروع/ }).click()
+    await signInOverPage(page)
+    const steps: [string, (p: Page) => Promise<void>][] = [
+      ['حالت؟', (p) => p.getByRole('radio', { name: 'شاد' }).click()],
+      ['امتیاز؟', (p) => p.getByRole('radio', { name: '۳ از ۵' }).click()],
+      ['کدام؟', (p) => p.getByRole('radio', { name: 'الف' }).click()],
+      ['کدام‌ها؟', (p) => p.getByRole('checkbox', { name: 'ت' }).click()],
+      ['چقدر؟', (p) => p.getByRole('slider').press('Home')],
+      ['چیزی بگو', (p) => p.getByRole('textbox').fill('خوب بود')],
+    ]
+    for (const [prompt, answer] of steps) {
+      await expect(page.getByRole('heading', { name: prompt, exact: true })).toBeVisible()
+      await check(prompt)
+      await answer(page)
+      const next = page.getByRole('button', { name: 'بعدی' })
+      // these two wait for the key; the others go on by themselves
+      if (prompt === 'کدام‌ها؟' || prompt === 'چقدر؟') await next.click()
+    }
+    await check('answered')
+  })

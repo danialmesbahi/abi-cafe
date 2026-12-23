@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { googleMapsReview, instagramDm, mapPlaces } from '@/modules/surveys/ways'
 
-describe('«صندوق نظر» ways', () => {
+describe('«به آبی بگو» ways', () => {
   it('finds the café on the maps, one per service, in a stable order', () => {
     expect(
       mapPlaces([

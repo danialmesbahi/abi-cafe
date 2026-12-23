@@ -739,6 +739,11 @@ Four materials, each with one job and one share of a screen:
   also holds each league's gift and up to four perks (empty shows nothing to anyone), the keep line (a percent of the entry line),
   and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
   «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
+- **The quick sign-in** (`members/components/SignInSheet.tsx`, 2026-12-22): the site's own window over the page the guest is on, short enough to
+  share a phone's screen with the keyboard. An icon disc, a title in the words of what they pressed («برای گذاشتن صدا، وارد شو»), one line, one
+  field that already has the keyboard, one key; the same head carries the code and, for a new guest, «اسمت چیه؟». No card art, no steps, no
+  leagues here: those wait on «کارت من». When it goes, the thing they pressed carries on; only the microphone waits for one more tap
+  («سارا، حالا گوشی را بردار»).
 - **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; the plan in `docs/profiles-plan-fa.md` §۸, redesigned 2026-12-18): the site's own
   light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is dark,
   because it is an object lying on the page. **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with
@@ -877,7 +882,7 @@ Four materials, each with one job and one share of a screen:
 
 صف نوبت‌ها وضعیت را بالای انتخابگر محدوده نشان می‌دهد. انتخابگر در یک خط، دامنه صف یا نام همکار و بازه گزارش را مشخص می‌کند. پیوند داخل گزارش فردی صف همان بازه را باز می‌کند و گزینه بازگشت در همان ردیف بخش‌ها قرار دارد. هر کارت صف پیوند «دیدن رسید» دارد و پیوند، روز مربوط را با تمرکز روی همان نوبت باز می‌کند. بازگشت از گزارش فردی یا صف به «کارکرد تیم»، فیلتر فهرست تیم را نگه می‌دارد. پس از ثبت تصمیم در کارکرد ماه یا صف نوبت‌ها، همان صفحه و همکار فعال حفظ می‌شوند و «دیدن رسید در کارکرد روز» کنار پیام ثبت می‌آید. پیوند روز مربوط را باز می‌کند و تمرکز صفحه‌کلید را به همان رسیدِ بررسی‌شده می‌برد، حتی وقتی چند رسید در یک روز هستند. اگر بازه اصلاح‌شده با گزارش فعلی هم‌پوشانی نداشته باشد، پیوند گزارش ماهِ شروع رسید را باز می‌کند. ثبت تنظیم ساعت کاری یا محدوده کافه پیام تأیید ساده دارد. در کارکرد روز، رسید شبانه ساعت‌های کل نوبت و سهم تأییدشده آن روز را کنار هم نشان می‌دهد.
 
-اجازه مکان کارت خودش را دارد: سنجاق مکان با نفس آرام (فقط وقتی حرکت مجاز است)، عنوان «اجازه مکان لازم است» یا «مکان گوشی برای پیشخوان بسته است» و یک کلید «اجازه دسترسی به مکان» یا «درخواست دوباره دسترسی». صفحه‌ای که هنوز نپرسیده، خودش یک بار می‌پرسد. اگر گوشی دوباره نپرسد، قدم‌های تنظیمات به‌صورت فهرست شماره‌دار فارسی زیر کلید باز می‌شود. صفحه اول پیشخوان همین را در یک یادداشت کوچک تک‌خطی نشان می‌دهد که به «ورود و خروج» می‌برد.
+اجازه مکان کارت خودش را دارد: سنجاق مکان با نفس آرام (فقط وقتی حرکت مجاز است)، عنوان «اجازه مکان لازم است» یا «مکان گوشی برای پیشخوان بسته است» و یک کلید «اجازه دسترسی به مکان» یا «درخواست دوباره دسترسی». صفحه هیچ‌وقت خودش نمی‌پرسد؛ درخواست گوشی فقط با زدن کلید می‌آید و گوشی‌ای که قبلاً اجازه داده کارت را نمی‌بیند. اگر گوشی دوباره نپرسد، قدم‌های تنظیمات به‌صورت فهرست شماره‌دار فارسی زیر کلید باز می‌شود.
 
 اگر نشانی صفحه امن نباشد یا مرورگر از مکان‌یابی پشتیبانی نکند، راهنمای باز کردن صفحه با HTTPS در مرورگر اصلی گوشی نمایش داده می‌شود. برنامه و رسیدها در همان صفحه در دسترس‌اند. در خطای مکان‌یابی، فرم راه رفع مشکل را زیر کلید نشان می‌دهد. رد مجوز مکان پس از درخواست، ثبت رسید را متوقف می‌کند.
 

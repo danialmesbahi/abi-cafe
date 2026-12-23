@@ -44,9 +44,9 @@ export function SignInSheet({ open, ask, onDone }: { open: boolean; ask: Ask; on
 
   if (member)
     return (
-      <ProfileSheet open={open} icon="person" title="اسمت چیه؟" lead="همین یک قدم مانده. چهره کارتت را هر وقت خواستی از «کارت من» انتخاب کن." onClose={close}>
+      <ProfileSheet open={open} icon="person" title="اسمت چیه؟" lead="همین یک قدم مانده. چهره کارتت را هر وقت خواستی از «کارت من» انتخاب کن." focus={first} onClose={close}>
         <ProfileForm
-          quick
+          quick={first}
           member={member}
           onDone={() => {
             announceCard()

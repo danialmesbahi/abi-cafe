@@ -106,6 +106,7 @@ becomes a `ui/` component the moment a second place needs it.
 | `Sheet`, `SheetActions`, `sheetFrame` | `@/ui/Sheet` | the counter's sheet (paper or `tone="night"`): title row with its `CloseKey`, `lead` before the title (a person's face), a sticky `bar`, a `footer`; `SheetActions` is its row of keys |
 | `Dialog` | `@/ui/Sheet` | the one native `<dialog>`, for a popup that draws its own frame (the guest's windows with `windowLook.pop`, a night sheet with its own head on `sheetFrame`, a photo held up, a ticket, the record crate). Spread `useDialog` on it. Never write a bare `<dialog>` |
 | `useDialog(open, onClose, focus?)` | `@/ui/Sheet` | drives a `Dialog` from state: modal, Esc and backdrop close. Spread it on the dialog. Never call `showModal()` by hand |
+| `needGuest(reason)` | `@/modules/members/gate` | not a component but the one way to ask a guest to sign in before they act: it opens the site's sign-in sheet and answers true or false. Never build a second sign-in form (`useSignIn`) or prompt |
 | `SheetSwipe`, `useFold`, `pushPopupStep`, `windowLook` | `@/ui/Sheet` | pull a bottom sheet down to close it; the guest windows' folding cloth; a popup's own step in the history (Back closes it); the guest window's styles |
 | `useToast()` | `@/ui/Toast` | `say(text, undo?)`, `fail(text)`, `clear()`, and `view` to render: the one toast with undo |
 | `Notice` | `@/ui/Notice` | a short message in a tinted box; `tone="error"` for what went wrong |

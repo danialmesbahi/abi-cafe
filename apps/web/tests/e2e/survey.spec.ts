@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { adminApi, signInOverPage } from './helpers'
+import { adminApi, BASE, guestCard } from './helpers'
 
 let admin: APIRequestContext
 let surveyId: number
@@ -30,6 +30,9 @@ test.beforeAll(async () => {
   surveyId = (await res.json()).doc.id
 })
 
+// an answer belongs to a guest with a card (the sign-in itself: guest-gate.spec.ts)
+test.beforeEach(async ({ context }) => guestCard(context, 'سارا'))
+
 test.afterAll(async () => {
   const responses = await admin.get(`/api/survey-responses?where[survey][equals]=${surveyId}&limit=50&depth=0`)
   for (const r of (await responses.json()).docs ?? []) await admin.delete(`/api/survey-responses/${r.id}`)
@@ -40,7 +43,6 @@ test('guest answers a survey end to end, results reach the admin, and repeat is 
   await page.goto(`/s/${slug}/t3`)
   await expect(page).toHaveURL(new RegExp(`/surveys/${slug}$`))
   await page.getByRole('button', { name: /شروع/ }).click()
-  await signInOverPage(page)
   await expect(page.getByRole('list', { name: 'پرسش ۱ از ۶' })).toBeVisible()
 
   // required question guards
@@ -82,6 +84,13 @@ test('guest answers a survey end to end, results reach the admin, and repeat is 
   await page.goto(`/surveys/${slug}`)
   await expect(page.getByText('پاسخت را قبلاً گرفته‌ایم')).toBeVisible()
 
+  // …and on another visit too: the answer is the card's, whatever the phone remembers
+  await page.evaluate(() => localStorage.clear())
+  const { token } = await (await page.request.get('/api/public/token?for=survey')).json()
+  await page.waitForTimeout(3100)
+  const twice = await page.request.post(`/api/public/surveys/${slug}`, { headers: { Origin: BASE }, data: { answers: {}, formToken: token, website: '' } })
+  expect(twice.status()).toBe(409)
+
   // CSV export requires staff
   const anon = await page.request.get(`/api/surveys/${surveyId}/export.csv`)
   expect(anon.status()).toBe(403)
@@ -112,7 +121,6 @@ test('the home page asks the first question and the survey carries on from the s
   await expect(first).toHaveAttribute('aria-checked', 'true')
   await page.locator('[data-slot=visit]').getByRole('link', { name: /پرسش دیگر|فرستادن/ }).click()
   await expect(page).toHaveURL(/\/surveys\/[^/]+$/)
-  await signInOverPage(page)
   // straight on the second question, no intro
   await expect(page.getByRole('list', { name: /^پرسش ۲ از/ })).toBeVisible()
   await page.getByRole('button', { name: 'قبلی' }).click()
@@ -143,7 +151,6 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.goto(`/surveys/${slug}`)
     await check('start')
     await page.getByRole('button', { name: /شروع/ }).click()
-    await signInOverPage(page)
     const steps: [string, (p: Page) => Promise<void>][] = [
       ['حالت؟', (p) => p.getByRole('radio', { name: 'شاد' }).click()],
       ['امتیاز؟', (p) => p.getByRole('radio', { name: '۳ از ۵' }).click()],

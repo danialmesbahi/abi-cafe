@@ -1,20 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/ui/Button'
 import { Card } from '@/ui/Card'
 import { KeyGlyph } from '../../components/KeyArt'
-import { deniedSteps, onePosition, readGeoPermission, type GeoPermission } from './position'
+import { deniedSteps, grantedBefore, onePosition, readGeoPermission, type GeoPermission } from './position'
 import s from './attendance.module.css'
 
-/**
- * The phone's location for «ورود و خروج». Pages installed before the clock needed it never asked,
- * so a fresh look asks once by itself; if the phone said no, a key asks again and, when the phone
- * keeps refusing, shows where in its settings to allow it.
- *
- * `room`: inside «ورود و خروج». `home`: a small note on the counter's front page that leads there.
- */
-export function useGeoPermission() {
+/** The browser's answer about location, followed live while the page is open. */
+function useGeoPermission() {
   const [state, setState] = useState<GeoPermission | null>(null)
   useEffect(() => {
     let status: PermissionStatus | undefined
@@ -34,56 +28,33 @@ export function useGeoPermission() {
   return [state, setState] as const
 }
 
-export function LocationPermission({ variant, onGranted }: { variant: 'room' | 'home'; onGranted?: () => void }) {
+/**
+ * The phone's location for «ورود و خروج», and only there. Nothing asks by itself: the phone's
+ * question appears when the person presses «ثبت ورود/خروج» or the key on this card. A phone that
+ * has already said yes sees no card at all; one that said no gets a key to ask again and, when it
+ * keeps refusing, where in its settings to allow it.
+ */
+export function LocationPermission() {
   const [state, setState] = useGeoPermission()
   const [asking, setAsking] = useState(false)
   const [refused, setRefused] = useState(false)
-  const asked = useRef(false)
-  const busy = useRef(false)
 
-  const ask = useCallback(async () => {
-    if (busy.current) return
-    asked.current = true
-    busy.current = true
+  async function ask() {
+    if (asking) return
     setAsking(true)
     const answer = await onePosition()
-    busy.current = false
     setAsking(false)
     if (answer.ok) {
       setState('granted')
       setRefused(false)
-      onGranted?.()
-      return
-    }
-    if (answer.error === 'denied') {
+    } else if (answer.error === 'denied') {
       setState('denied')
       setRefused(true)
     }
-  }, [onGranted, setState])
-
-  // A page that has never asked asks as soon as it opens (once per visit).
-  useEffect(() => {
-    if (state !== 'prompt' || asked.current) return
-    const key = 'abi-geo-asked-' + variant
-    if (variant === 'home' && sessionStorage.getItem(key)) return
-    sessionStorage.setItem(key, '1')
-    void ask()
-  }, [state, variant, ask])
+  }
 
   if (state === null || state === 'granted') return null
-  if (variant === 'room' && state === 'unknown' && !refused) return null
-
-  if (variant === 'home') {
-    return (
-      <Card as="aside" className={s.geoNote} aria-label="مکان گوشی">
-        <span className={s.geoPin} aria-hidden="true"><KeyGlyph name="attendance" size={20} /></span>
-        <p>{state === 'denied' ? 'مکان گوشی برای پیشخوان بسته است؛ ورود و خروج بدون آن ثبت نمی‌شود.' : 'برای ثبت ورود و خروج، پیشخوان باید مکان گوشی را بداند.'}</p>
-        {state === 'denied'
-          ? <Button surface="staff" tile variant="quiet" href="/counter/attendance">راه باز کردن</Button>
-          : <Button surface="staff" tile variant="quiet" disabled={asking} onClick={() => void ask()}>{asking ? 'منتظر جواب گوشی…' : 'اجازه دادن'}</Button>}
-      </Card>
-    )
-  }
+  if (state !== 'denied' && !refused && (state === 'unknown' || grantedBefore())) return null
 
   const blocked = state === 'denied' || refused
   return (

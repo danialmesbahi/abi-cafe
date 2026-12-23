@@ -1,15 +1,16 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
-import type { Absence, Shift, Span } from '@/modules/shifts/contract'
+import type {  Shift, Span } from '@/modules/shifts/contract'
 import type { AbsenceQueue } from '@/modules/shifts/requests'
 import { toFaDigits } from '@/lib/persian'
-import c from '../../components/counter.module.css'
-import rooms from '../rooms.module.css'
+import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
 import { at } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
-import { ShiftChevron } from './ShiftChevron'
 import { readAbsenceRequestsAction } from './actions'
 import { requestCalendarTarget, type RequestCalendarTarget } from './calendarContext'
 import { absencePeriod, dateLabel, spanLabel } from './timelineLogic'
@@ -94,8 +95,8 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
     if (document.activeElement === loading.current) desk.current?.querySelector<HTMLElement>('[data-request-start]')?.focus()
   }, [response])
 
-  function remember(command: HTMLButtonElement) {
-    const body = desk.current?.closest<HTMLElement>('.' + rooms.sheetBody)
+  function remember(command: HTMLElement) {
+    const body = desk.current?.closest<HTMLElement>('[data-sheet-body]')
     const name = command.dataset.requestCommand
     if (!body || !name) return
     returnPoint.current = { command: name, scrollTop: body.scrollTop, offset: body.contains(command)
@@ -105,7 +106,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
   useEffect(() => {
     const saved = returnPoint.current
     const dialog = desk.current?.closest('dialog')
-    const body = desk.current?.closest<HTMLElement>('.' + rooms.sheetBody)
+    const body = desk.current?.closest<HTMLElement>('[data-sheet-body]')
     if (!saved || !dialog || !body || !response?.ok || opening) return
     returnPoint.current = null
     const command = dialog.querySelector<HTMLButtonElement>('[data-request-command="' + saved.command + '"]')
@@ -126,20 +127,20 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
   }
 
   return <ShiftSheet open onClose={close} tone="night" title={mine ? 'درخواست‌های من' : 'درخواست‌های تیم'}
-    footer={mine && queue === 'upcoming' && !readOnly && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream"
+    footer={mine && queue === 'upcoming' && !readOnly && <Button surface="staff" tile variant="cream" className={s.primary}
       data-request-command="create" disabled={opening}
-      onClick={event => { remember(event.currentTarget); create() }}>اعلام عدم حضور من</button>}
+      onClick={event => { remember(event.currentTarget); create() }}>اعلام عدم حضور من</Button>}
     bar={<div className={s.requestFilters}>
-      <div className={s.tabs + ' ' + s.requestTabs} role="group" aria-label="وضعیت درخواست‌ها">
-        {queues.map(({ key, label }) => <button key={key} type="button" data-request-filter aria-pressed={queue === key}
-          disabled={opening} onClick={() => select(key, mine, 1)}>{label}</button>)}
-      </div>
-      {team && <div className={s.requestScope} role="group" aria-label="محدوده درخواست‌ها">
-        <button type="button" className={c.cBtn} aria-pressed={!mine} disabled={opening}
-          onClick={() => select(queue, false, 1)}>همه همکاران</button>
-        <button type="button" className={c.cBtn} aria-pressed={mine} disabled={opening}
-          onClick={() => select(queue, true, 1)}>درخواست‌های من</button>
-      </div>}
+      <Segmented label="وضعیت درخواست‌ها" className={s.requestTabs}>
+        {queues.map(({ key, label }) => <Segment key={key} data-request-filter on={queue === key}
+          disabled={opening} onClick={() => select(key, mine, 1)}>{label}</Segment>)}
+      </Segmented>
+      {team && <Segmented label="محدوده درخواست‌ها">
+        <Segment on={!mine} disabled={opening}
+          onClick={() => select(queue, false, 1)}>همه همکاران</Segment>
+        <Segment on={mine} disabled={opening}
+          onClick={() => select(queue, true, 1)}>درخواست‌های من</Segment>
+      </Segmented>}
     </div>}>
     <div ref={loading} role="status" tabIndex={-1}>
       {!response && <p className={s.empty + ' ' + s.requestLoading}>در حال دریافت درخواست‌ها…</p>}
@@ -148,14 +149,14 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
       {notice && <p className={s.requestNotice} role="status">{notice}</p>}
       {response && (!response.ok ? <div className={s.empty}>
         <p role="alert">{response.error}</p>
-        <button type="button" className={c.cBtn} data-request-start onClick={() => {
+        <Button surface="staff" tile data-request-start onClick={() => {
           followRead.current = true
           setRetry(attempt => attempt + 1)
-        }}>دریافت دوباره</button>
+        }}>دریافت دوباره</Button>
       </div> : <>
-        {response.data.rows.length === 0 && <p className={s.empty} role="status" data-request-start tabIndex={-1}>
+        {response.data.rows.length === 0 && <Empty surface="staff" line className={s.empty} role="status" data-request-start tabIndex={-1}>
           {page > 1 ? 'این صفحه در حال حاضر خالی است.' : mine ? period.personal : period.empty}
-        </p>}
+        </Empty>}
         {response.data.rows.map(({ item, name, shifts }, index) => {
           const { now } = response.data
           const conflicts = shifts.flatMap(shift => {
@@ -183,9 +184,9 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
                 const overlapId = prefix + '-' + item.id + '-' + shift.id
                 return <div className={s.clash} key={shift.id}>
                   <p id={overlapId}><b>بازه تداخل</b> • {spans.map(span => conflictLabel(span, item)).join('، ')}</p>
-                  {team && !readOnly && <button type="button" className={c.cBtn} data-tone="cream" data-solid
+                  {team && !readOnly && <Button surface="staff" tile variant="cream"
                     data-request-command={'review-' + item.id + '-' + shift.id} aria-describedby={overlapId} disabled={opening}
-                    onClick={event => { remember(event.currentTarget); review(item.id, shift.id) }}>بررسی شیفت</button>}
+                    onClick={event => { remember(event.currentTarget); review(item.id, shift.id) }}>بررسی شیفت</Button>}
                 </div>
               })}
             </div>}
@@ -201,26 +202,26 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
               {item.rejection.partial && <AbsenceDecisionTimes partial={item.rejection.partial} />}
             </div>}
             {(editable || !item.rejection) && <div className={s.actions}>
-              {editable && <button type="button" className={c.cBtn} data-request-command={'edit-' + item.id} disabled={opening}
+              {editable && <Button surface="staff" tile data-request-command={'edit-' + item.id} disabled={opening}
                 onClick={event => { remember(event.currentTarget); review(item.id, null) }}>
                 {item.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور'}
-              </button>}
+              </Button>}
               {!item.rejection && <>
-                <button type="button" className={c.cBtn} disabled={opening} aria-describedby={destinationLabel}
+                <Button surface="staff" tile disabled={opening} aria-describedby={destinationLabel}
                   onClick={() => openCalendar(item.personId, destination)}>
-                  دیدن در برنامه <ShiftChevron direction="next" />
-                </button>
+                  دیدن در برنامه <Icon name="chevronLeft" size={18} stroke={2.2} />
+                </Button>
                 {destinationLabel && <span id={destinationLabel} className="sr-only">{dateLabel(destination.day)}</span>}
               </>}
             </div>}
           </article>
         })}
         {pagination && <nav className={s.actions} aria-label="صفحه‌های درخواست‌ها">
-          {page > 1 && <button type="button" className={c.cBtn} disabled={opening}
-            onClick={() => select(queue, mine, page - 1, true)}>صفحه قبل</button>}
+          {page > 1 && <Button surface="staff" tile disabled={opening}
+            onClick={() => select(queue, mine, page - 1, true)}>صفحه قبل</Button>}
           <span className={s.muted} id={prefix + '-page'}>صفحه {toFaDigits(page)}</span>
-          {response.data.hasNextPage && <button type="button" className={c.cBtn} disabled={opening}
-            onClick={() => select(queue, mine, page + 1, true)}>صفحه بعد</button>}
+          {response.data.hasNextPage && <Button surface="staff" tile disabled={opening}
+            onClick={() => select(queue, mine, page + 1, true)}>صفحه بعد</Button>}
         </nav>}
       </>)}
     </div>

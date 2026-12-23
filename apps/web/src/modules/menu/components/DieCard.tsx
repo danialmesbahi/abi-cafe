@@ -2,10 +2,11 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import p from './popups.module.css'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Dialog, pushPopupStep, useDialog, windowLook as p } from '@/ui/Sheet'
+import { Press } from '@/ui/Press'
 import s from './dieTable.module.css'
-import { closeIcon } from './popFold'
-import { pushPopupStep } from './popupStep'
 import type { MenuItemVM } from '../queries'
 
 // where the pips sit on a 32-unit face
@@ -43,7 +44,7 @@ const lieStyle = (l: Lie, i: number) => ({ '--x': `${l.x}px`, '--y': `${l.y}px`,
 
 /**
  * «تاس زیر چراغ»: the die's pick, on the café's own reading-corner table (dieTable.module.css).
- * The sheet rises like the menu's other windows (popups.module.css: a sheet on a phone, a card on a
+ * The sheet rises like the menu's other windows (ui/Sheet/window.module.css: a sheet on a phone, a card on a
  * desktop) and its lamp comes on. On every throw two dice fall into the pool of light and tumble,
  * while the pool's names flick past on the little card by the glass, slowing as the dice stop; only
  * then do the pick's drawing, its category and its price appear, so nothing gives it away. Throwing
@@ -80,10 +81,8 @@ export function DieCard({
   onSee: () => void
   onClose: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const drinkRef = useRef<HTMLSpanElement>(null)
   const after = useRef<(() => void) | null>(null)
-  const back = useRef<HTMLElement | null>(null)
   const [faces, setFaces] = useState<[number, number]>([5, 3])
   const [lies, setLies] = useState<[Lie, Lie]>(lie)
   const [throwId, setThrowId] = useState(0)
@@ -92,12 +91,11 @@ export function DieCard({
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
-  // opening: a step in the history; closing (by back, or by leave() below) hands the focus back
+  // closing (by back, or by leave() below) hands the focus back
+  const sheet = useDialog(open, () => leave(), { restoreFocus: true })
+  // opening: a step in the history
   useEffect(() => {
-    const d = ref.current
-    if (!d || !open) return
-    back.current = document.activeElement as HTMLElement | null
-    if (!d.open) d.showModal()
+    if (!open) return
     if (!history.state?.abiDie) pushPopupStep({ abiDie: true })
     const onPop = () => {
       if (history.state?.abiDie) return
@@ -108,12 +106,6 @@ export function DieCard({
     }
     addEventListener('popstate', onPop)
     return () => removeEventListener('popstate', onPop)
-  }, [open])
-  useEffect(() => {
-    const d = ref.current
-    if (open || !d?.open) return
-    d.close()
-    back.current?.focus?.({ preventScroll: true })
   }, [open])
 
   /** Leaves the sheet (its history step first), then does what was asked. */
@@ -149,18 +141,7 @@ export function DieCard({
   }
 
   return (
-    <dialog
-      ref={ref}
-      className={`${p.pop} ${s.die}`}
-      aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}
-      onCancel={(e) => {
-        e.preventDefault()
-        leave()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) leave()
-      }}
-    >
+    <Dialog {...sheet} className={`${p.pop} ${s.die}`} aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}>
       {rolled && (
         <>
           <div className={s.table} data-rolling={rolling || undefined}>
@@ -168,9 +149,7 @@ export function DieCard({
             <span className={s.dusk} aria-hidden="true" />
             <span className={s.glow} aria-hidden="true" />
             <span className={s.handle} aria-hidden="true" />
-            <button type="button" className={`btn btn--ghost btn--round ${p.close} ${s.close}`} onClick={() => leave()} aria-label="بستن">
-              {closeIcon}
-            </button>
+            <CloseKey className={`${p.close} ${s.close}`} onClick={() => leave()} />
 
             <div className={s.pool}>
               {/* keyed by the pick, so every new one is set down in the light again */}
@@ -181,8 +160,7 @@ export function DieCard({
                   <span className={s.emblem}>{art}</span>
                 )}
               </span>
-              <button
-                type="button"
+              <Press
                 className={s.dice}
                 key={throwId}
                 onClick={again}
@@ -196,7 +174,7 @@ export function DieCard({
                 <span style={lieStyle(lies[1], 1)}>
                   <Die n={faces[1]} />
                 </span>
-              </button>
+              </Press>
               <p className={s.card}>
                 <span className={s.kicker}>{rolling ? 'تاس داره می‌چرخه…' : kicker}</span>
                 <span className={s.name} key={rolling ? 'flick' : rolled.slug}>
@@ -223,9 +201,8 @@ export function DieCard({
               {rolling ? '' : `تاس ${rolled.title} رو آورد`}
             </p>
             <div className={`${p.action} ${s.action}`}>
-              <button
-                type="button"
-                className={`btn ${p.go}`}
+              <Button
+                className={p.go}
                 data-key
                 data-price={price ? '' : undefined}
                 disabled={rolling}
@@ -236,20 +213,20 @@ export function DieCard({
               >
                 <span>{addLabel}</span>
                 {price && <span className="num" data-hidden={rolling || undefined}>{price} تومان</span>}
-              </button>
+              </Button>
               <div className={s.pair}>
-                <button type="button" className="btn btn--ghost" disabled={rolling || pool.length < 2} onClick={again}>
+                <Button variant="ghost" disabled={rolling || pool.length < 2} onClick={again}>
                   {dieIcon}
                   یه تاس دیگه
-                </button>
-                <button type="button" className="btn btn--ghost" disabled={rolling} onClick={() => leave(onSee)}>
+                </Button>
+                <Button variant="ghost" disabled={rolling} onClick={() => leave(onSee)}>
                   ببینمش
-                </button>
+                </Button>
               </div>
             </div>
           </div>
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }

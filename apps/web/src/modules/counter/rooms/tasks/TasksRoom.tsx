@@ -1,8 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { taskDeadlineCutoff, taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import type { MarkVM } from '@/modules/team/notes'
@@ -11,36 +10,31 @@ import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
-import { Avatar } from '../../components/Rail'
+import { CloseKey } from '@/ui/CloseKey'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { faNum } from '@/lib/persian'
+import { Sheet } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
+import { Input, SearchField } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { MonthCalendar } from '@/ui/MonthCalendar'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
+import { Card, cardClass } from '@/ui/Card'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
-import { faNum, Sheet, useToast } from '../kit'
-import kit from '../rooms.module.css'
 import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
 import { Leaderboard } from './Leaderboard'
 import { TaskComposer, type SavedTask } from './TaskComposer'
-import { TaskDatePicker } from './TaskDatePicker'
-import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import {
   boardStatusOf, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
   noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, uniqueRoles,
   type BoardSort, type BoardStatusFilter, type BoardTypeFilter, type TaskBoardVM, type TaskNoteVM, type TaskPersonVM,
 } from './taskBoardLogic'
 import styles from './tasks.module.css'
-
-const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.6-3.6" />
-  </svg>
-)
-
-const ShiftIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="8" />
-    <path d="M12 8v4l2.8 1.8" />
-  </svg>
-)
 
 /** A card's ••• menu opens downward, or upward when the room below it (in the window) is too short, e.g. the last card. */
 function placeMenu(details: HTMLDetailsElement) {
@@ -316,11 +310,11 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
     const winnerLate = Boolean(winner?.doneAt && taskDeadlineState(cutoff, asOf, winner.doneAt) === 'late')
 
     return (
-      <li key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}
+      <Card as="li" key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}
         data-urgent={(isUrgent(n) && status === 'open') || undefined}>
         <div className={styles.cardTop}>
           <span className={styles.cardIcon} aria-hidden="true">
-            {n.kind === 'note' ? <NoteIcon /> : isRace ? <VolunteerTaskIcon /> : <TaskIcon />}
+            <Icon name={n.kind === 'note' ? 'note' : isRace ? 'people' : 'task'} size={20} />
           </span>
           <div className={styles.cardText}>
             <p className={styles.cardLine}>{n.text}</p>
@@ -365,24 +359,24 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             }}>
               <summary aria-label={`گزینه‌های «${n.text}»`}>•••</summary>
               <div>
-                {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }} aria-label={`ویرایش «${n.text}»`}>ویرایش</button>}
-                {!archived && <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changePriority(n, isUrgent(n) ? 'normal' : 'urgent') }}>
+                {!archived && <Press onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }} aria-label={`ویرایش «${n.text}»`}>ویرایش</Press>}
+                {!archived && <Press disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changePriority(n, isUrgent(n) ? 'normal' : 'urgent') }}>
                   {isUrgent(n) ? 'برداشتن «فوری»' : 'فوری کن'}
-                </button>}
-                <button type="button" onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</button>
+                </Press>}
+                <Press onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</Press>
                 {archived ? (
-                  <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
+                  <Press disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
                     بازگرداندن
-                  </button>
+                  </Press>
                 ) : (
-                  <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
+                  <Press disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
                     بایگانی
-                  </button>
+                  </Press>
                 )}
                 {canDelete && (
-                  <button type="button" disabled={busy} data-danger onClick={(event) => { closeMenu(event.currentTarget); setRemoving(n) }} aria-label={`حذف کامل «${n.text}»`}>
+                  <Press disabled={busy} data-danger onClick={(event) => { closeMenu(event.currentTarget); setRemoving(n) }} aria-label={`حذف کامل «${n.text}»`}>
                     حذف کامل
-                  </button>
+                  </Press>
                 )}
               </div>
             </details>
@@ -393,7 +387,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           <div className={styles.completionBox}>
             {winner.person && (
               <PersonButton person={winner.person} className={pp.faceKey} label={`پروفایل ${winner.name}`}>
-                <Avatar me={winner.person} size={28} />
+                <Face name={winner.person.name} photo={winner.person.photo} ink={winner.person.ink} size={28} />
               </PersonButton>
             )}
             <div className={styles.completionText}>
@@ -442,7 +436,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             return (
               <li key={p.id} className={styles.whoRow} data-state={state}>
                 <PersonButton person={p} className={styles.whoName}>
-                  <Avatar me={p} size={28} />
+                  <Face name={p.name} photo={p.photo} ink={p.ink} size={28} />
                   <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
                 </PersonButton>
                 <span className={styles.state}>{stateLabel}{late && <small className={styles.lateTag}>با تأخیر</small>}</span>
@@ -451,7 +445,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           })}
           </ul>
         </details>}
-      </li>
+      </Card>
     )
   }
 
@@ -464,25 +458,25 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
   return (
     <div className={styles.wrap}>
       <div className={styles.utilityBar}>
-        <button type="button" className={`${kit.btnCream} ${styles.composeTrigger}`} onClick={() => setComposeOpen(true)}>
+        <Button surface="staff" variant="cream" className={styles.composeTrigger} onClick={() => setComposeOpen(true)}>
           <span aria-hidden="true">+</span> کار یا یادداشت تازه
-        </button>
-        <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</button>
-        {board.schedule?.available && <Link className={styles.shiftBtn} href={`/counter/shifts?day=${day}`}>
-          <ShiftIcon /> برنامه شیفت‌ها
-        </Link>}
+        </Button>
+        <Button surface="staff" tile disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</Button>
+        {board.schedule?.available && <Button surface="staff" tile href={`/counter/shifts?day=${day}`}>
+          <Icon name="clock" size={18} /> برنامه شیفت‌ها
+        </Button>}
       </div>
 
       <div className={styles.dateBar}>
         <div className={styles.dayNav} role="group" aria-label="روز گزارش کارها">
-          <button type="button" className={styles.dateBtn} disabled={busy} onClick={() => pickDay(moveDay(day, -1))} aria-label="روز قبل">‹</button>
-          <button type="button" className={styles.shiftBtn} disabled={busy} aria-label="تاریخ گزارش کارها" onClick={() => setDateOpen(true)}>
+          <Button surface="staff" tile round disabled={busy} onClick={() => pickDay(moveDay(day, -1))} aria-label="روز قبل"><Icon name="chevronRight" size={18} stroke={2.2} /></Button>
+          <Button surface="staff" tile disabled={busy} aria-label="تاریخ گزارش کارها" onClick={() => setDateOpen(true)}>
             <span>{isPast ? tehranDayLine(new Date(day + 'T12:00Z')) : 'امروز'}</span>
             <span aria-hidden="true">⌄</span>
-          </button>
-          <button type="button" className={styles.dateBtn} disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد">›</button>
+          </Button>
+          <Button surface="staff" tile round disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>
         </div>
-        {isPast && <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</button>}
+        {isPast && <Button surface="staff" tile disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</Button>}
         <Leaderboard people={board.people} monthly={board.monthlyRanking} allTime={board.allTimeRanking}
           monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
           activePersonId={personFilter}
@@ -501,18 +495,18 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           ['overdue', 'مهلت گذشته', summary.overdue, null],
           ['done', 'انجام‌شده', summary.done, null],
         ] as const).map(([key, label, value, note]) => (
-          <button key={key} type="button" className={styles.stat} data-stat={key} aria-pressed={statusFilter === key}
+          <Press key={key} className={cardClass('night', styles.stat)} data-stat={key} aria-pressed={statusFilter === key}
             onClick={() => setStatusFilter(statusFilter === key ? 'all' : key)}>
             <span>{label}</span>
             <b>{faNum(value)}</b>
             {note && <small>{note}</small>}
-          </button>
+          </Press>
         ))}
-        <div className={styles.stat} data-stat="rate">
+        <Card className={styles.stat} data-stat="rate">
           <span>درصد انجام</span>
           <b>{summary.percent === null ? '—' : `${faNum(summary.percent)}٪`}</b>
           {summary.percent !== null && <span className={styles.rateBar} aria-hidden="true"><i style={{ inlineSize: `${summary.percent}%` }} /></span>}
-        </div>
+        </Card>
       </div>
       <section className={styles.list} aria-labelledby="sent-title">
         <div className={styles.listHead}>
@@ -522,64 +516,50 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           <span className={styles.count}>
             {hasBoardFilters ? `${faNum(shown.length)} از ${faNum(baselineCount)}` : faNum(baselineCount)}
           </span>
-          {hasBoardFilters && <button type="button" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</button>}
-          <div className={styles.layoutSwitch} role="group" aria-label="نمای کارها">
-            <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg>
+          {hasBoardFilters && <Button surface="staff" tile size="small" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</Button>}
+          <Segmented label="نمای کارها" inline className={styles.layoutSwitch}>
+            <Segment on={layout === 'list'} onClick={() => setLayout('list')}>
+              <Icon name="lines" size={18} />
               فهرست
-            </button>
-            <button type="button" aria-pressed={layout === 'columns'} onClick={() => setLayout('columns')}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h4.5v14H4zM9.75 5h4.5v9h-4.5zM15.5 5H20v11h-4.5z" /></svg>
+            </Segment>
+            <Segment on={layout === 'columns'} onClick={() => setLayout('columns')}>
+              <Icon name="columns" size={18} />
               ستونی
-            </button>
-          </div>
+            </Segment>
+          </Segmented>
         </div>
 
         {/* Search & board filters */}
         <div className={styles.filterPanel} role="region" aria-label="جستجو و فیلتر کارها">
           <div className={styles.searchRow}>
-            <div className={styles.searchWrap}>
-              <span className={styles.searchIcon}>
-                <SearchIcon />
-              </span>
-              <label className={styles.searchField}>
-                <span className="sr-only">جستجو در کارها و یادداشت‌ها</span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="جستجو در متن، توضیح یا نام همکار..."
-                />
-              </label>
-              {search && (
-                <button type="button" className={styles.searchClear} onClick={() => setSearch('')} aria-label="پاک کردن جستجو">
-                  ×
-                </button>
-              )}
-            </div>
-            <button type="button" className={`${styles.shiftBtn} ${styles.filterTrigger}`} aria-expanded={filtersOpen}
+            <SearchField as="label" surface="staff" className={styles.searchWrap}>
+              <Icon name="search" size={18} />
+              <span className="sr-only">جستجو در کارها و یادداشت‌ها</span>
+              <Input bare type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو در متن، توضیح یا نام همکار..." />
+              {search && <CloseKey variant="bare" label="پاک کردن جستجو" onClick={() => setSearch('')} />}
+            </SearchField>
+            <Button surface="staff" tile className={styles.filterTrigger} aria-expanded={filtersOpen}
               aria-controls="task-board-filter-options" data-active={filterCount > 0 || sort !== 'recent'}
               onClick={() => setFiltersOpen(!filtersOpen)}>
               فیلترها{filterCount > 0 && ` (${faNum(filterCount)})`}
               {sort !== 'recent' && <span className="sr-only"> • مرتب‌سازی فعال</span>}
-            </button>
+            </Button>
           </div>
 
           <div id="task-board-filter-options" className={styles.filterOptions} data-open={filtersOpen}>
-            <div className={styles.sortControl} role="radiogroup" aria-label="مرتب‌سازی">
+            <div className={styles.sortControl}>
               <span aria-hidden="true">مرتب‌سازی</span>
-              <div className={styles.sortChoices}>
+              <Segmented radio inline label="مرتب‌سازی">
                 {([['recent', 'تازه‌ترین'], ['deadline', 'نزدیک‌ترین مهلت']] as const).map(([value, label]) => (
-                  <label key={value} className={styles.sortChoice}>
-                    <input type="radio" name="task-board-sort" checked={sort === value} onChange={() => setSort(value)} />
-                    <span>{label}</span>
-                  </label>
+                  <Segment key={value} on={sort === value} onClick={() => setSort(value)}>
+                    {label}
+                  </Segment>
                 ))}
-              </div>
+              </Segmented>
             </div>
             <div className={styles.filterRow}>
               <span className={styles.filterTag}>نوع</span>
-              <div className={kit.chips} role="group" aria-label="فیلتر نوع">
+              <ChipRow label="فیلتر نوع">
                 {(
                   [
                     ['all', 'همه', typeCounts.all],
@@ -588,22 +568,21 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     ['note', 'یادداشت', typeCounts.note],
                   ] as const
                 ).map(([value, label, count]) => (
-                  <button
+                  <Chip
                     key={value}
-                    type="button"
-                    className={kit.chip}
-                    aria-pressed={typeFilter === value}
+                    surface="staff"
+                    on={typeFilter === value}
                     onClick={() => setTypeFilter(value)}
                   >
                     {label} ({faNum(count)})
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
 
             <div className={styles.filterRow}>
               <span className={styles.filterTag}>وضعیت</span>
-              <div className={kit.chips} role="group" aria-label="فیلتر وضعیت">
+              <ChipRow label="فیلتر وضعیت">
                 {(
                   [
                     ['all', 'همه وضعیت‌ها'],
@@ -613,17 +592,16 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     ['archived', 'بایگانی'],
                   ] as const
                 ).map(([value, label]) => (
-                  <button
+                  <Chip
                     key={value}
-                    type="button"
-                    className={kit.chip}
-                    aria-pressed={statusFilter === value}
+                    surface="staff"
+                    on={statusFilter === value}
                     onClick={() => setStatusFilter(value)}
                   >
                     {label}
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
 
             <details className={styles.disclosure}>
@@ -632,64 +610,61 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                 {availableRoles.length > 0 && (
                   <div className={styles.filterRow}>
                     <span className={styles.filterTag}>نقش</span>
-                    <div className={kit.chips} role="group" aria-label="فیلتر نقش">
-                      <button type="button" className={kit.chip} aria-pressed={roleFilter === 'all'} onClick={() => setRoleFilter('all')}>
+                    <ChipRow label="فیلتر نقش">
+                      <Chip surface="staff" on={roleFilter === 'all'} onClick={() => setRoleFilter('all')}>
                         همه نقش‌ها
-                      </button>
+                      </Chip>
                       {availableRoles.map((role) => (
-                        <button
+                        <Chip
                           key={role}
-                          type="button"
-                          className={kit.chip}
-                          aria-pressed={roleFilter === role}
+                          surface="staff"
+                          on={roleFilter === role}
                           onClick={() => setRoleFilter(role)}
                         >
                           {role}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                 )}
 
                 {shiftOptions.length > 0 && <div className={styles.filterRow}>
                   <span className={styles.filterTag}>شیفت</span>
-                  <div className={kit.chips} role="group" aria-label="فیلتر شیفت">
-                    <button type="button" className={kit.chip} aria-pressed={shiftFilter === 'all'} onClick={() => setShiftFilter('all')}>
+                  <ChipRow label="فیلتر شیفت">
+                    <Chip surface="staff" on={shiftFilter === 'all'} onClick={() => setShiftFilter('all')}>
                       همه
-                    </button>
+                    </Chip>
                     {[ALL_SCHEDULED, ...shiftOptions.map(({ key }) => key)].map((shift) => (
-                      <button
+                      <Chip
                         key={shift}
-                        type="button"
-                        className={kit.chip}
-                        aria-pressed={shiftFilter === shift}
+                        surface="staff"
+                        on={shiftFilter === shift}
                         onClick={() => setShiftFilter(shift)}
                       >
                         {shiftLabel(shift)}
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                 </div>}
 
                 {boardPeople.length > 0 && (
                   <div className={styles.filterRow}>
                     <span className={styles.filterTag}>فرد</span>
-                    <div className={kit.chips} role="group" aria-label="نشان دادن برای">
-                      <button type="button" className={kit.chip} aria-pressed={personFilter === 'all'} onClick={() => setPersonFilter('all')}>
+                    <ChipRow label="نشان دادن برای">
+                      <Chip surface="staff" on={personFilter === 'all'} onClick={() => setPersonFilter('all')}>
                         همه
-                      </button>
+                      </Chip>
                       {boardPeople.map((p) => (
-                        <button
+                        <Chip
                           key={p.id}
-                          type="button"
-                          className={kit.chip}
-                          aria-pressed={personFilter === p.id}
+                          surface="staff"
+                          on={personFilter === p.id}
                           onClick={() => setPersonFilter(p.id)}
                         >
                           {p.name}{qualifiers.has(p.id) && <> <bdi>{qualifiers.get(p.id)}</bdi></>}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                 )}
               </div>
@@ -710,7 +685,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     {label} <span className={styles.count}>{faNum(items.length)}</span>
                   </h3>
                   {items.length ? <ul className={styles.cards}>{items.map(card)}</ul>
-                    : <p className={styles.columnEmpty}>{key === 'overdue' ? 'کاری از مهلتش عقب نیست.' : key === 'done' ? 'هنوز کاری کامل نشده.' : 'کار بازی نمانده.'}</p>}
+                    : <Empty surface="staff" line>{key === 'overdue' ? 'کاری از مهلتش عقب نیست.' : key === 'done' ? 'هنوز کاری کامل نشده.' : 'کار بازی نمانده.'}</Empty>}
                 </section>
               ))}
             </div>
@@ -718,7 +693,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             <ul className={styles.cards}>{shown.map(card)}</ul>
           )
         ) : (
-          <div className={styles.empty}>
+          <Empty surface="staff">
             <p>
               {hasBoardFilters && statusFilter !== 'archived'
                 ? 'با این فیلترها کاری پیدا نشد.'
@@ -728,7 +703,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             {hasBoardFilters && (
               <p className={styles.quietHint}>می‌توانی فیلترها را از بالای فهرست پاک کنی.</p>
             )}
-          </div>
+          </Empty>
         )}
       </section>
 
@@ -738,7 +713,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
         startWithSchedule={composeFromShift}
       />
       <Sheet open={dateOpen} onClose={() => setDateOpen(false)} title="روز گزارش کارها" className={styles.calendarSheet} tone="night" focusTitle>
-        <TaskDatePicker day={day} today={today} latest={today} onPick={(next) => {
+        <MonthCalendar day={day} today={today} latest={today} onPick={(next) => {
           setDateOpen(false)
           pickDay(next)
         }} />
@@ -755,18 +730,18 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             در جدول امتیازها و سابقه‌شان می‌ماند. اگر فقط می‌خواهی از صفحه‌ها برداشته شود، «بایگانی» را بزن.
           </p>
           <div className={styles.removeKeys}>
-            <button type="button" className={kit.btnCream} disabled={busy} onClick={() => setRemoving(null)}>نگه داشتن</button>
-            <button type="button" className={`${kit.btnDanger} ${styles.removeGo}`} disabled={busy} onClick={() => removeForGood(removing)}>
+            <Button surface="staff" variant="cream" disabled={busy} onClick={() => setRemoving(null)}>نگه داشتن</Button>
+            <Button surface="staff" variant="danger" className={styles.removeGo} disabled={busy} onClick={() => removeForGood(removing)}>
               {busy ? 'در حال حذف…' : 'حذف برای همیشه'}
-            </button>
+            </Button>
           </div>
         </div>}
       </Sheet>
       <Sheet open={Boolean(candidate)} onClose={() => setCandidate(null)} title="جایگزین کردن پیش‌نویس" tone="night" focusTitle>
         <p className={styles.quietHint}>با ساخت از روی این کار، پیش‌نویس فعلی پاک می‌شود.</p>
         <div className={styles.utilityBar}>
-          <button type="button" className={kit.btn} onClick={() => setCandidate(null)}>نگه داشتن پیش‌نویس</button>
-          <button type="button" className={kit.btnCream} onClick={() => { if (candidate) openDuplicate(candidate) }}>ساخت از روی این</button>
+          <Button surface="staff" onClick={() => setCandidate(null)}>نگه داشتن پیش‌نویس</Button>
+          <Button surface="staff" variant="cream" onClick={() => { if (candidate) openDuplicate(candidate) }}>ساخت از روی این</Button>
         </div>
       </Sheet>
       {toast.view}

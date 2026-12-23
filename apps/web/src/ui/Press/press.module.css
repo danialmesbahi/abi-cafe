@@ -1,0 +1,18 @@
+@layer reset, ui;
+/* The one bare press target (Press.tsx): only the reset every pressed object shares. The object's
+   own class (unlayered) draws everything else, and wins wherever it says something else. */
+
+@layer ui {
+  .press {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .press:disabled {
+    cursor: default;
+  }
+}

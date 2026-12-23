@@ -10,7 +10,7 @@ import '@/styles/global.css'
 import { AppFeel } from '@/ui/AppFeel'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { ServiceWorker } from '@/ui/ServiceWorker'
-import { SheetSwipe } from '@/ui/SheetSwipe'
+import { SheetSwipe } from '@/ui/Sheet'
 import { SiteMotion } from '@/ui/SiteMotion'
 import { counterWorker, swUrl } from '@/lib/pwa'
 

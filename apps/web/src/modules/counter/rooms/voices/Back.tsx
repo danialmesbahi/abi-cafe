@@ -1,12 +1,16 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { formatDuration } from '@/lib/persian'
+import { faNum, formatDuration } from '@/lib/persian'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '@/modules/voices/constants'
-import { PenIcon } from '../../components/NameEditor'
-import counter from '../../components/counter.module.css'
-import { faNum, Sheet } from '../kit'
-import kit from '../rooms.module.css'
+import { Icon } from '@/ui/Icon'
+import { Sheet, SheetActions } from '@/ui/Sheet'
+import { Input, Textarea } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
+import { Button } from '@/ui/Button'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { eraseVoiceAction } from './actions'
 import type { BoothVoice } from './data'
 import { ago, day, fullDay, hour, nameOf, SOURCE_WORD, STATUS_WORD } from './words'
@@ -62,17 +66,16 @@ export function Back({
   const tabId = (t: Tab) => `voice-${v.id}-${t}`
   return (
     <>
-      <div className={styles.tabs} role="tablist" aria-label="بیشتر درباره این صدا">
+      <Segmented tabs label="بیشتر درباره این صدا">
         {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" id={`${tabId(t.id)}-tab`} aria-controls={tabId(t.id)} aria-selected={tab === t.id} className={styles.tab} onClick={() => onTab(t.id)}>
+          <Segment key={t.id} on={tab === t.id} id={`${tabId(t.id)}-tab`} aria-controls={tabId(t.id)} count={t.id === 'stats' && s.plays > 0 ? faNum(s.plays) : undefined} onClick={() => onTab(t.id)}>
             {t.label}
-            {t.id === 'stats' && s.plays > 0 && <span className={styles.tabCount}>{faNum(s.plays)}</span>}
             {t.id === 'words' && (v.caption || v.notes) && <span className={styles.tabDot} aria-hidden="true" />}
-          </button>
+          </Segment>
         ))}
-      </div>
+      </Segmented>
 
-      <div className={styles.panel} role="tabpanel" id={tabId(tab)} aria-labelledby={`${tabId(tab)}-tab`}>
+      <div role="tabpanel" id={tabId(tab)} aria-labelledby={`${tabId(tab)}-tab`}>
         {tab === 'stats' &&
           (s.plays || s.seen ? (
             <>
@@ -107,7 +110,7 @@ export function Back({
               <p className={styles.statsNote}>«دیده شد» و «تا کجا» از ۲۴ مهر شمرده می‌شوند و پخش‌ها از قبل‌تر.</p>
             </>
           ) : (
-            <p className={styles.empty}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</p>
+            <Empty surface="staff" line className={styles.empty}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</Empty>
           ))}
 
         {tab === 'about' && (
@@ -117,10 +120,10 @@ export function Back({
               <header className={styles.recordHead}>
                 <h4 id={`${tabId('about')}-head`}>شناسنامه نوار</h4>
                 {!editing && (
-                  <button type="button" className={counter.cBtn} onClick={edit}>
-                    <PenIcon />
+                  <Button surface="staff" tile onClick={edit}>
+                    <Icon name="pen" size={16} />
                     ویرایش
-                  </button>
+                  </Button>
                 )}
               </header>
 
@@ -128,48 +131,48 @@ export function Back({
                 <form className={styles.editForm} onSubmit={(e) => (e.preventDefault(), edited && (onDetails(v, draft), setEditing(false)))}>
                   <label className={styles.editRow}>
                     <span className={styles.editLabel}>عنوان روی برچسب</span>
-                    <input className={styles.editInput} value={draft.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="بی‌عنوان" enterKeyHint="next" />
+                    <Input bare className={styles.editInput} value={draft.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="بی‌عنوان" enterKeyHint="next" />
                   </label>
                   <label className={styles.editRow}>
                     <span className={styles.editLabel}>نام فرستنده</span>
-                    <input className={styles.editInput} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="بی‌نام" enterKeyHint="done" />
+                    <Input bare className={styles.editInput} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="بی‌نام" enterKeyHint="done" />
                   </label>
-                  <div className={styles.editRow} role="radiogroup" aria-label="موضوع">
+                  <div className={styles.editRow}>
                     <span className={styles.editLabel} aria-hidden="true">
                       موضوع
                     </span>
-                    <div className={styles.chips}>
+                    <ChipRow radio wrap label="موضوع">
                       {(Object.keys(THEME_LABELS) as (keyof typeof THEME_LABELS)[]).map((k) => (
-                        <button key={k} type="button" role="radio" aria-checked={draft.theme === k} className={styles.chip} onClick={() => set('theme', k)}>
+                        <Chip key={k} surface="staff" kind="radio" on={draft.theme === k} onClick={() => set('theme', k)}>
                           {THEME_LABELS[k]}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
-                  <div className={styles.editRow} role="radiogroup" aria-label="حس">
+                  <div className={styles.editRow}>
                     <span className={styles.editLabel} aria-hidden="true">
                       حس <small>رنگ نوار را هم عوض می‌کند</small>
                     </span>
-                    <div className={styles.chips}>
+                    <ChipRow radio wrap label="حس">
                       {MOOD_ORDER.map((m) => (
-                        <button key={m} type="button" role="radio" aria-checked={draft.mood === m} className={styles.chip} style={{ '--tape': MOOD_TAPE[m] } as React.CSSProperties} onClick={() => set('mood', m)}>
+                        <Chip key={m} surface="staff" kind="radio" on={draft.mood === m} style={{ '--tape': MOOD_TAPE[m] } as React.CSSProperties} onClick={() => set('mood', m)}>
                           <span className={styles.chipInk} aria-hidden="true" />
                           {MOOD_LABELS[m]}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                   {/* the counter's save bar: where the changes stand, then the one cream key */}
                   <div className={styles.editKeys}>
                     <span className={styles.editState} aria-live="polite">
                       {edited ? 'تغییرها هنوز ثبت نشده‌اند.' : 'هنوز چیزی عوض نشده.'}
                     </span>
-                    <button type="button" className={counter.cBtn} onClick={() => setEditing(false)}>
+                    <Button surface="staff" tile onClick={() => setEditing(false)}>
                       بی‌خیال
-                    </button>
-                    <button type="submit" className={counter.cBtn} data-tone="cream" data-solid="" disabled={!edited}>
+                    </Button>
+                    <Button surface="staff" tile variant="cream" type="submit" disabled={!edited}>
                       ثبت
-                    </button>
+                    </Button>
                   </div>
                 </form>
               ) : (
@@ -241,38 +244,33 @@ export function Back({
 
             {/* the guest's photo: shown on the site or kept for us, never lost */}
             {v.photo && (
-              <button type="button" role="switch" aria-checked={v.photoShown} className={styles.photoSwitch} onClick={() => onPhotoShown(v, !v.photoShown)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={v.photo} alt="" loading="lazy" />
-                <strong>نمایش عکس روی سایت</strong>
-                <small>{v.photoShown ? 'روی برچسب نوار و دیوار صداها چاپ می‌شود.' : 'فقط ما می‌بینیم؛ روی سایت نمی‌آید.'}</small>
-                <span className={styles.knob} aria-hidden="true" />
-              </button>
+              <Toggle
+                className={styles.photoSwitch}
+                on={v.photoShown}
+                onChange={(next) => onPhotoShown(v, next)}
+                // eslint-disable-next-line @next/next/no-img-element
+                art={<img src={v.photo} alt="" loading="lazy" />}
+                label="نمایش عکس روی سایت"
+                hint={v.photoShown ? 'روی برچسب نوار و دیوار صداها چاپ می‌شود.' : 'فقط ما می‌بینیم؛ روی سایت نمی‌آید.'}
+              />
             )}
 
             <div className={styles.recordKeys}>
               {v.status !== 'pending' && (
-                <button type="button" className={counter.cBtn} onClick={onRequeue}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M9 14 4 9l5-5" />
-                    <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                  </svg>
+                <Button surface="staff" tile onClick={onRequeue}>
+                  <Icon name="undo" size={16} stroke={2.2} />
                   برگرداندن به صف
-                </button>
+                </Button>
               )}
-              <a className={counter.cBtn} href={v.url} download>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
+              <Button surface="staff" tile href={v.url} external download>
+                <Icon name="download" size={16} stroke={2.2} />
                 دانلود فایل
-              </a>
+              </Button>
               {onWall && (
-                <a className={counter.cBtn} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" />
-                  </svg>
+                <Button surface="staff" tile href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
+                  <Icon name="external" size={16} stroke={2.2} />
                   دیدن در سایت
-                </a>
+                </Button>
               )}
             </div>
             {canErase && <EraseButton v={v} onErased={onErased} onError={onError} />}
@@ -290,7 +288,7 @@ export function Back({
               <span className={styles.fieldCount} aria-hidden="true">
                 {faNum(caption.length)} از {faNum(240)}
               </span>
-              <input className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
+              <Input bare className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
             </label>
             <label className={styles.field}>
               <span className={styles.fieldHead}>
@@ -299,20 +297,20 @@ export function Back({
                   فقط کارکنان
                 </span>
               </span>
-              <textarea className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
+              <Textarea bare className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
             </label>
             <div className={styles.editKeys}>
               <span className={styles.editState} aria-live="polite">
                 {dirty ? 'نوشته‌ها هنوز ذخیره نشده‌اند.' : 'همه نوشته‌ها ذخیره شده‌اند.'}
               </span>
               {dirty && (
-                <button type="button" className={counter.cBtn} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
+                <Button surface="staff" tile onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
                   بی‌خیال
-                </button>
+                </Button>
               )}
-              <button type="button" className={counter.cBtn} data-tone="cream" data-solid="" disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
+              <Button surface="staff" tile variant="cream" disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
                 ذخیره
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -343,20 +341,16 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
         <p className={styles.eraseTitle}>پاک کردن برای همیشه</p>
         <p className={styles.eraseHint}>فایل صدا و عکسش پاک می‌شوند و برنمی‌گردند. برای برداشتن از سایت، «فقط ما» یا «رد» کافی است.</p>
       </div>
-      <button type="button" className={styles.actDanger} onClick={() => setAsking(true)}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-        </svg>
+      <Button surface="staff" tile variant="danger" onClick={() => setAsking(true)}>
+        <Icon name="trash" size={16} stroke={2.2} />
         پاک کردن
-      </button>
+      </Button>
       <Sheet open={asking} onClose={() => setAsking(false)} title="این صدا برای همیشه پاک شود؟" tone="night">
         <p className={styles.askLine}>
           «{nameOf(v)}» {v.name && `از ${v.name}`} با فایل صدا {v.photo && 'و عکسش '}پاک می‌شود. این کار برنمی‌گردد.
         </p>
-        <div className={kit.sheetActions}>
-          <button
-            type="button"
-            className={styles.actDangerSolid}
+        <SheetActions>
+          <Button surface="staff" tile variant="red"
             disabled={busy}
             onClick={() =>
               start(async () => {
@@ -368,11 +362,11 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
             }
           >
             {busy ? 'در حال پاک کردن…' : 'بله، پاک شود'}
-          </button>
-          <button type="button" className={styles.act} onClick={() => setAsking(false)}>
+          </Button>
+          <Button surface="staff" tile onClick={() => setAsking(false)}>
             نه، بماند
-          </button>
-        </div>
+          </Button>
+        </SheetActions>
       </Sheet>
     </div>
   )

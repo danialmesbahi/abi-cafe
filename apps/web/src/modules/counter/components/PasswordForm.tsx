@@ -2,11 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useToast } from '@/ui/Toast'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { changePasswordAction, type PasswordResult } from '../actions'
-import { useToast } from '../rooms/kit'
 import { JsFlag } from './JsFlag'
-import { PenIcon } from './NameEditor'
-import { LockIcon, NewLockIcon, NightField, PasswordInput } from './NightField'
+import { NightField, PasswordInput } from './NightField'
 import styles from './counter.module.css'
 
 type Field = 'current' | 'next' | 'again'
@@ -87,7 +88,7 @@ export function PasswordForm({ first }: { first: boolean }) {
     <div className={styles.meItem} role="group" aria-labelledby="pw-title" data-open={open || undefined}>
       <div className={styles.meRow}>
         <span className={styles.meRowMark} aria-hidden="true">
-          <LockIcon />
+          <Icon name="lock" size={20} stroke={1.8} />
         </span>
         <div className={styles.meRowText}>
           <h3 id="pw-title">{first ? 'رمز خودت را بساز' : 'رمز ورود'}</h3>
@@ -102,10 +103,10 @@ export function PasswordForm({ first }: { first: boolean }) {
           </small>
         </div>
         {!first && (
-          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={toggle} aria-expanded={open} aria-controls={panel}>
-            {!open && <PenIcon />}
+          <Button surface="staff" tile className={styles.meRowBtn} onClick={toggle} aria-expanded={open} aria-controls={panel}>
+            {!open && <Icon name="pen" size={16} />}
             {open ? 'بی‌خیال' : 'عوض کردن'}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -113,7 +114,7 @@ export function PasswordForm({ first }: { first: boolean }) {
         <form action={action} onSubmit={check} noValidate className={styles.mePwForm}>
           <JsFlag />
           {!first && (
-            <NightField id="pw-current" label="رمز فعلی" error={errors.current} icon={<LockIcon />} eye>
+            <NightField id="pw-current" label="رمز فعلی" error={errors.current} icon={<Icon name="lock" size={20} stroke={1.8} />} eye>
               <PasswordInput
                 ref={refs.current}
                 id="pw-current"
@@ -125,7 +126,7 @@ export function PasswordForm({ first }: { first: boolean }) {
               />
             </NightField>
           )}
-          <NightField id="pw-next" label="رمز تازه" error={errors.next} icon={<NewLockIcon />} eye>
+          <NightField id="pw-next" label="رمز تازه" error={errors.next} icon={<Icon name="lockPlus" size={20} stroke={1.8} />} eye>
             <PasswordInput
               ref={refs.next}
               id="pw-next"
@@ -136,7 +137,7 @@ export function PasswordForm({ first }: { first: boolean }) {
               described={Boolean(errors.next)}
             />
           </NightField>
-          <NightField id="pw-again" label="رمز تازه، یک بار دیگر" error={errors.again} icon={<NewLockIcon />} eye>
+          <NightField id="pw-again" label="رمز تازه، یک بار دیگر" error={errors.again} icon={<Icon name="lockPlus" size={20} stroke={1.8} />} eye>
             <PasswordInput
               ref={refs.again}
               id="pw-again"
@@ -153,10 +154,10 @@ export function PasswordForm({ first }: { first: boolean }) {
             <li data-ok={same || undefined}>هر دو بار یکی</li>
           </ul>
 
-          <button type="submit" className={`${styles.cBtn} ${styles.mePwGo}`} data-tone="brass" data-solid="" disabled={pending} aria-busy={pending || undefined}>
+          <Button surface="staff" tile variant="brass" type="submit" className={styles.mePwGo} disabled={pending} aria-busy={pending || undefined}>
             {pending && <span className={styles.siSpin} aria-hidden="true" />}
             {pending ? 'در حال ثبت' : first ? 'بساز و برو به خانه' : 'ثبت رمز تازه'}
-          </button>
+          </Button>
           {!first && <p className={styles.meNote}>با رمز تازه، گوشی‌ها و کامپیوترهای دیگری که با این حساب باز بودند بیرون می‌روند.</p>}
         </form>
       </div>

@@ -90,6 +90,18 @@ export function parseToman(raw: string): number | null {
   return Number(d)
 }
 
+/** «هدیه و اصلاح دستی»: the most one line may give or take, and its note for the guest. */
+export const MANUAL_POINTS_MAX = 1_000
+export const POINTS_NOTE_MAX = 60
+
+/** A membership number as staff type it («۷»، «عضو ۰۰۷»، 7): the number, or null. Never eight digits, which is a card's code. */
+export function parseMemberNo(raw: string): number | null {
+  const d = latinDigits(raw).replace(/عضو|[\s#]/g, '')
+  if (!/^\d{1,7}$/.test(d)) return null
+  const n = Number(d)
+  return n > 0 ? n : null
+}
+
 /** Persian or Latin digits in, the code's Latin digits out (or null). */
 export function normalizeOtp(raw: string): string | null {
   const d = latinDigits(raw).replace(/\s/g, '')

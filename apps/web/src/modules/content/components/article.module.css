@@ -30,8 +30,7 @@
 :global(html:not([data-header-hidden])) .bar {
   transform: translateY(-110%);
 }
-.barBack,
-.barShare {
+.barBack {
   flex: none;
   display: grid;
   place-items: center;
@@ -48,9 +47,7 @@
   cursor: pointer;
 }
 .barShare {
-  padding-inline: 0.9rem;
-  background: var(--abi-900);
-  color: var(--cream);
+  flex: none;
 }
 .barTitle {
   flex: 1;
@@ -94,35 +91,6 @@
   gap: 0.5rem;
   margin-block-end: var(--s1);
 }
-.backPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  min-height: 40px;
-  padding-inline: 0.5rem 0.9rem;
-  border-radius: var(--r-pill);
-  border: 1.5px solid var(--ink-line);
-  color: var(--fg);
-  font-weight: 800;
-  font-size: var(--step--1);
-  text-decoration: none;
-}
-.backPill:hover {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.catChip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding-inline: 0.9rem;
-  border-radius: var(--r-pill);
-  background: var(--tint-2);
-  color: var(--fg-deep);
-  font-weight: 800;
-  font-size: var(--step--1);
-  text-decoration: none;
-}
 .title {
   font-family: var(--font-display);
   font-weight: 400;
@@ -150,15 +118,7 @@
   color: var(--abi-400);
 }
 .avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--abi-600);
-  color: #fff;
-  font-weight: 900;
+  --face-ink: #fff;
 }
 .author {
   font-weight: 800;
@@ -524,28 +484,6 @@
   grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   gap: 0.5rem;
 }
-.shareBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 48px;
-  padding-inline: 0.8rem;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.1);
-  color: var(--cream);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.shareBtn:hover {
-  background: rgb(255 255 255 / 0.2);
-}
-
 .related {
   display: grid;
   gap: var(--s2);
@@ -570,26 +508,4 @@
 .allLink {
   justify-self: center;
   margin-block-start: var(--s2);
-}
-
-/* ─── the share buttons are keys like every button on the site: a face on a darker base that
-   lifts, sinks when pressed and leans toward the mouse (data-key) */
-.shareBtn {
-  --depth: 4px;
-  box-shadow: 0 var(--depth) 0 rgb(6 9 34 / 0.55);
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    background-color var(--t-fast),
-    opacity var(--t-fast),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.shareBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 rgb(6 9 34 / 0.55);
-}
-.shareBtn:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 rgb(6 9 34 / 0.55);
-  transition-duration: 70ms;
 }

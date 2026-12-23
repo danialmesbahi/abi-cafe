@@ -3,6 +3,12 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Input, SearchField } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -86,29 +92,19 @@ export function Browse({
         در نوارها بگرد
       </h2>
 
-      <label className={styles.search}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M16 16l4 4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
+      <SearchField as="label" className={styles.search} onClear={finding.q ? () => setFinding({ ...finding, q: '' }) : undefined}>
+        <Icon name="search" size={20} stroke={2.2} />
         <span className="sr-only">جستجو در نوارها</span>
-        <input type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
-        {finding.q && (
-          <button type="button" className={styles.clear} onClick={() => setFinding({ ...finding, q: '' })} aria-label="پاک کردن جستجو">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-            </svg>
-          </button>
-        )}
-      </label>
+        <Input bare type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
+      </SearchField>
 
-      <div className={styles.chips} role="group" aria-label="دسته‌ها">
+      <ChipRow label="دسته‌ها" wrap className={styles.chips}>
         {sections.map((s) => (
-          <button key={s} type="button" className={styles.chip} aria-pressed={finding.section === s} onClick={() => setFinding({ ...finding, section: s })}>
+          <Chip key={s} on={finding.section === s} onClick={() => setFinding({ ...finding, section: s })}>
             {SECTION_NAMES[s]}
-          </button>
+          </Chip>
         ))}
-      </div>
+      </ChipRow>
 
       <div className={styles.bar}>
         <p className={styles.found} aria-live="polite">
@@ -118,21 +114,21 @@ export function Browse({
         {sortable && (
           <div className={styles.sort} role="group" aria-label="ترتیب">
             {(Object.keys(SORT_NAMES) as Sort[]).map((o) => (
-              <button key={o} type="button" aria-pressed={finding.sort === o} onClick={() => setFinding({ ...finding, sort: o })}>
+              <Press key={o} aria-pressed={finding.sort === o} onClick={() => setFinding({ ...finding, sort: o })}>
                 {SORT_NAMES[o]}
-              </button>
+              </Press>
             ))}
           </div>
         )}
       </div>
 
       {list.length === 0 ? (
-        <p className={styles.none}>
+        <Empty line>
           نواری با این مشخصات پیدا نشد.{' '}
-          <button type="button" className={styles.reset} onClick={() => setFinding(START)}>
+          <Button variant="text" onClick={() => setFinding(START)}>
             همه نوارها را نشانم بده
-          </button>
-        </p>
+          </Button>
+        </Empty>
       ) : (
         <>
           <ol key={shelfKey} ref={shelf} className={styles.list} data-reveal-kids>
@@ -141,8 +137,7 @@ export function Browse({
               const was = heard.has(v.id)
               return (
                 <li key={v.id} className={styles.item} data-voice={v.id}>
-                  <button
-                    type="button"
+                  <Press
                     className={styles.row}
                     data-on={on || undefined}
                     aria-pressed={on && playing}
@@ -150,24 +145,22 @@ export function Browse({
                     aria-label={`پخش نوار «${titleOf(v)}» از ${nameOf(v)}، ${MOOD_LABELS[v.mood]}${v.plays + (bumped[v.id] ?? 0) > 0 ? `، ${toFaDigits(v.plays + (bumped[v.id] ?? 0))} بار شنیده شده` : ''}${was ? '، شنیده‌ای' : marks ? '، هنوز نشنیده‌ای' : ''}`}
                   >
                     <RowFace voice={v} plays={v.plays + (bumped[v.id] ?? 0)} on={on} playing={on && playing} heard={was} marks={marks} />
-                  </button>
+                  </Press>
                   {v.photo && (
-                    <button type="button" className={styles.coverKey} onClick={() => onPhoto(v)} aria-label={`دیدن عکس «${titleOf(v)}» در اندازه بزرگ`}>
+                    <Press className={styles.coverKey} onClick={() => onPhoto(v)} aria-label={`دیدن عکس «${titleOf(v)}» در اندازه بزرگ`}>
                       <span className={styles.zoom} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="12" height="12">
-                          <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                        <Icon name="expand" size={12} stroke={2.4} />
                       </span>
-                    </button>
+                    </Press>
                   )}
                 </li>
               )
             })}
           </ol>
           {list.length > shown && (
-            <button type="button" className={`btn btn--ghost ${styles.more}`} onClick={() => setShown((n) => n + PAGE)}>
+            <Button variant="ghost" className={styles.more} onClick={() => setShown((n) => n + PAGE)}>
               نوارهای بیشتر ({toFaDigits(list.length - shown)})
-            </button>
+            </Button>
           )}
         </>
       )}
@@ -223,9 +216,7 @@ export function RowFace({
             <span className={styles.plays}>
               {' '}
               •{' '}
-              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-                <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-              </svg>
+              <Icon name="headphones" size={13} />
               {toFaDigits(plays)}
             </span>
           )}
@@ -233,9 +224,7 @@ export function RowFace({
       </span>
       {heard ? (
         <span className={styles.heard} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="14" height="14">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon name="check" size={14} stroke={3} />
           شنیده‌ای
         </span>
       ) : (

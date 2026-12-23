@@ -3,6 +3,9 @@ import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import { og } from '@/lib/seo'
 import { getOpenSurveys } from '@/modules/surveys/queries'
+import { Button } from '@/ui/Button'
+import { Notice } from '@/ui/Notice'
+import { Kicker } from '@/ui/Kicker'
 
 export const revalidate = 300
 
@@ -18,7 +21,7 @@ export default async function SurveysPage() {
   return (
     <div className="wrap" style={{ maxWidth: '52rem', paddingBlock: 'var(--s3) var(--s5)', display: 'grid', gap: 'var(--s4)' }}>
       <header style={{ display: 'grid', gap: 'var(--s2)' }}>
-        <p className="kicker">به آبی بگو</p>
+        <Kicker>به آبی بگو</Kicker>
         <h1 className="display tile-cut" style={{ fontSize: 'clamp(3rem, 13vw, 7rem)', lineHeight: 1 }}>
           نظر بده
         </h1>
@@ -60,12 +63,12 @@ export default async function SurveysPage() {
           ))}
         </ol>
       ) : (
-        <p className="notice">فعلاً نظرسنجی بازی نداریم. پیام صوتی همیشه باز است.</p>
+        <Notice>فعلاً نظرسنجی بازی نداریم. پیام صوتی همیشه باز است.</Notice>
       )}
 
-      <Link href="/voices/record" className="btn btn--clay btn--big" style={{ justifySelf: 'start' }}>
+      <Button href="/voices/record" variant="clay" size="big" style={{ justifySelf: 'start' }}>
         پیام صوتی روی تلفن قرمز
-      </Link>
+      </Button>
     </div>
   )
 }

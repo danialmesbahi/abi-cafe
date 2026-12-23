@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
+import { Card } from '@/ui/Card'
 import { KeyGlyph } from '../../components/KeyArt'
 import { deniedSteps, grantedBefore, onePosition, readGeoPermission, type GeoPermission } from './position'
 import s from './attendance.module.css'
@@ -57,16 +58,16 @@ export function LocationPermission() {
 
   const blocked = state === 'denied' || refused
   return (
-    <section className={s.geoCard} aria-labelledby="geo-title" data-blocked={blocked || undefined}>
+    <Card as="section" className={s.geoCard} aria-labelledby="geo-title" data-blocked={blocked || undefined}>
       <span className={s.geoPin} aria-hidden="true"><KeyGlyph name="attendance" size={20} /></span>
       <div className={s.geoText}>
         <h3 id="geo-title">{blocked ? 'مکان گوشی برای پیشخوان بسته است' : 'اجازه مکان لازم است'}</h3>
         <p>{blocked
           ? 'ورود و خروج فقط وقتی ثبت می‌شود که گوشی بگوید در کافه هستی. دوباره اجازه بده.'
           : 'ورود و خروج فقط در کافه ثبت می‌شود. وقتی گوشی پرسید، «اجازه» را بزن.'}</p>
-        <button type="button" className={c.cBtn} data-solid data-tone="cream" disabled={asking} onClick={() => void ask()}>
+        <Button surface="staff" tile variant="cream" disabled={asking} onClick={() => void ask()}>
           {asking ? 'منتظر جواب گوشی…' : blocked ? 'درخواست دوباره دسترسی' : 'اجازه دسترسی به مکان'}
-        </button>
+        </Button>
         {refused && (
           <div className={s.geoSteps} role="status">
             <p>گوشی دوباره نپرسید؛ یک بار از تنظیمات اجازه بده:</p>
@@ -74,6 +75,6 @@ export function LocationPermission() {
           </div>
         )}
       </div>
-    </section>
+    </Card>
   )
 }

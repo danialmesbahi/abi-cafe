@@ -3,12 +3,19 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
-import { normalizeFa } from '@/lib/persian'
+import { faNum, normalizeFa } from '@/lib/persian'
 import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import type { HomeSection } from '@/modules/site/sections'
-import keys from '../../components/counter.module.css'
-import { Sheet, faNum, useToast } from '../kit'
+import { Icon } from '@/ui/Icon'
+import { Input, Textarea } from '@/ui/Field'
+import { Sheet } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
 import type { Pick, Shelf, Window } from './data'
@@ -174,25 +181,25 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
   )
 
   const away = (p: HomeSection, href: string, room: string, line: string) => (
-    <section key={p} ref={pane(p)} data-part={p} className={`${styles.pane} ${styles.away}`} aria-label={sectionLabel(p)} style={{ viewTransitionName: `abi-pane-${p}` } as React.CSSProperties}>
-      {head(p, sectionLabel(p), line, <Link className={keys.cBtn} href={href}>{room}</Link>)}
+    <section key={p} ref={pane(p)} data-part={p} className={`${cardClass('night', styles.pane)} ${styles.away}`} aria-label={sectionLabel(p)} style={{ viewTransitionName: `abi-pane-${p}` } as React.CSSProperties}>
+      {head(p, sectionLabel(p), line, <Button surface="staff" tile href={href}>{room}</Button>)}
     </section>
   )
 
   const parts: Record<HomeSection, React.ReactNode> = {
     today: (
-      <section key="today" ref={pane('today')} data-part="today" className={styles.pane} aria-label="پیشنهاد امروز" style={{ viewTransitionName: 'abi-pane-today' } as React.CSSProperties}>
+      <Card as="section" key="today" ref={pane('today')} data-part="today" className={styles.pane} aria-label="پیشنهاد امروز" style={{ viewTransitionName: 'abi-pane-today' } as React.CSSProperties}>
         {head(
           'today',
           sectionLabel('today'),
           w.featuredItems.length ? 'چهار بشقابی که خودت چیدی؛ کارت‌های فصلی خودشان می‌آیند.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. یک بشقاب را بزن تا خودت بچینی.',
           w.featuredItems.length > 0 && (
-            <button type="button" className={keys.cBtn} onClick={() => set('featuredItems', [])}>
+            <Button surface="staff" tile onClick={() => set('featuredItems', [])}>
               برگرداندن به خودکار
-            </button>
+            </Button>
           ),
         )}
-        {field('تیتر بخش', 60, w.counterTitle, <input className={kit.input} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} />)}
+        {field('تیتر بخش', 60, w.counterTitle, <Input surface="staff" value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} />)}
         {shelf.seasons.length > 0 && (
           <ul className={styles.seasons} aria-label="آیتم‌های فصلی">
             {shelf.seasons.map((s) => (
@@ -215,12 +222,12 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             const it = plates[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.plate} data-empty={!it || undefined} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${faNum(n + 1)}: ${it.title}. بزن تا عوض شود` : `بشقاب ${faNum(n + 1)}: خالی. بزن تا بچینی`}>
+                <Press className={styles.plate} data-empty={!it || undefined} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${faNum(n + 1)}: ${it.title}. بزن تا عوض شود` : `بشقاب ${faNum(n + 1)}: خالی. بزن تا بچینی`}>
                   <span className={styles.plateArt}>
                     {it?.thumb ? <img src={it.thumb} alt="" loading="lazy" suppressHydrationWarning /> : it ? <b>{it.title.trim().charAt(0)}</b> : <b>+</b>}
                   </span>
                   <span className={styles.plateName}>{it?.title ?? 'خالی'}</span>
-                </button>
+                </Press>
               </li>
             )
           })}
@@ -228,44 +235,42 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         <p className={styles.hint}>
           آیتم‌های فصلی (مثل «فقط تیرماه») هر کدام روی یک کارت بالای این بشقاب‌ها می‌آیند، با شمارش معکوس و طرح ماه یا فصل خودشان؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
         </p>
-      </section>
+      </Card>
     ),
     wall: (
-      <section key="wall" ref={pane('wall')} data-part="wall" className={styles.pane} aria-label="روی دیوار" style={{ viewTransitionName: 'abi-pane-wall' } as React.CSSProperties}>
+      <Card as="section" key="wall" ref={pane('wall')} data-part="wall" className={styles.pane} aria-label="روی دیوار" style={{ viewTransitionName: 'abi-pane-wall' } as React.CSSProperties}>
         {head('wall', sectionLabel('wall'), 'نقاشی‌هایی که این روزها روی دیوار کافه است، و حرف هنرمندش.')}
         <div className={styles.wall}>
           <span className={styles.wallArt}>
             <img src="/brand/scenes/wall-720.webp" alt="" loading="lazy" width={720} height={900} />
           </span>
           <div className={styles.fields}>
-            {field('عنوان', 60, w.wallTitle, <input className={kit.input} value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} />)}
-            {field('متن', 600, w.wallText, <textarea className={kit.textarea} value={w.wallText} maxLength={600} rows={4} placeholder="چند جمله درباره‌ی آنچه این روزها روی دیوار است" onChange={(e) => set('wallText', e.target.value)} />)}
+            {field('عنوان', 60, w.wallTitle, <Input surface="staff" value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} />)}
+            {field('متن', 600, w.wallText, <Textarea surface="staff" value={w.wallText} maxLength={600} rows={4} placeholder="چند جمله درباره‌ی آنچه این روزها روی دیوار است" onChange={(e) => set('wallText', e.target.value)} />)}
             <div className={styles.two}>
-              {field('نام هنرمند (اختیاری)', 80, w.wallArtist, <input className={kit.input} value={w.wallArtist} maxLength={80} placeholder="اسم هنرمند" onChange={(e) => set('wallArtist', e.target.value)} />)}
+              {field('نام هنرمند (اختیاری)', 80, w.wallArtist, <Input surface="staff" value={w.wallArtist} maxLength={80} placeholder="اسم هنرمند" onChange={(e) => set('wallArtist', e.target.value)} />)}
               <div className={styles.field}>
                 <span className={styles.label}>پیوند به مجله (اختیاری)</span>
-                <button type="button" className={styles.linkPick} data-empty={!w.wallLink || undefined} onClick={() => setPicking({ kind: 'wallLink' })} aria-label={w.wallLink ? `پیوند دیوار: ${post(w.wallLink)?.title ?? 'نوشته'}. بزن تا عوض شود` : 'پیوند دیوار به یک نوشته‌ی مجله'}>
+                <Press className={styles.linkPick} data-empty={!w.wallLink || undefined} onClick={() => setPicking({ kind: 'wallLink' })} aria-label={w.wallLink ? `پیوند دیوار: ${post(w.wallLink)?.title ?? 'نوشته'}. بزن تا عوض شود` : 'پیوند دیوار به یک نوشته‌ی مجله'}>
                   <span>{w.wallLink ? (post(w.wallLink)?.title ?? 'نوشته') : 'یک نوشته را انتخاب کن'}</span>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M15 6l-6 6 6 6" />
-                  </svg>
-                </button>
+                  <Icon name="chevronLeft" size={16} stroke={2.4} />
+                </Press>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </Card>
     ),
     journal: (
-      <section key="journal" ref={pane('journal')} data-part="journal" className={styles.pane} aria-label="از مجله" style={{ viewTransitionName: 'abi-pane-journal' } as React.CSSProperties}>
+      <Card as="section" key="journal" ref={pane('journal')} data-part="journal" className={styles.pane} aria-label="از مجله" style={{ viewTransitionName: 'abi-pane-journal' } as React.CSSProperties}>
         {head(
           'journal',
           sectionLabel('journal'),
           w.featuredPosts.length ? 'نوشته‌هایی که خودت انتخاب کردی.' : 'خودکار: تازه‌ترین نوشته‌ها. یکی را بزن تا خودت بچینی.',
           w.featuredPosts.length > 0 && (
-            <button type="button" className={keys.cBtn} onClick={() => set('featuredPosts', [])}>
+            <Button surface="staff" tile onClick={() => set('featuredPosts', [])}>
               برگرداندن به خودکار
-            </button>
+            </Button>
           ),
         )}
         <ul className={styles.stories} aria-label="سه نوشته">
@@ -273,36 +278,36 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             const p = stories[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.story} data-empty={!p || undefined} onClick={() => setPicking({ kind: 'post', slot: n })} aria-label={p ? `نوشته ${faNum(n + 1)}: ${p.title}. بزن تا عوض شود` : `نوشته ${faNum(n + 1)}: خالی`}>
+                <Press className={styles.story} data-empty={!p || undefined} onClick={() => setPicking({ kind: 'post', slot: n })} aria-label={p ? `نوشته ${faNum(n + 1)}: ${p.title}. بزن تا عوض شود` : `نوشته ${faNum(n + 1)}: خالی`}>
                   <span className={styles.storyArt}>
                     {p?.thumb ? <img src={p.thumb} alt="" loading="lazy" suppressHydrationWarning /> : <b>{p ? p.title.trim().charAt(0) : '+'}</b>}
                   </span>
                   <span className={styles.storyName}>{p?.title ?? 'خالی'}</span>
-                </button>
+                </Press>
               </li>
             )
           })}
         </ul>
-      </section>
+      </Card>
     ),
     visit: (
-      <section key="visit" ref={pane('visit')} data-part="visit" className={styles.pane} aria-label="به آبی بگو" style={{ viewTransitionName: 'abi-pane-visit' } as React.CSSProperties}>
+      <Card as="section" key="visit" ref={pane('visit')} data-part="visit" className={styles.pane} aria-label="به آبی بگو" style={{ viewTransitionName: 'abi-pane-visit' } as React.CSSProperties}>
         {head('visit', sectionLabel('visit'), 'کدام نظرسنجی روی کارت‌پستال این بخش باشد.')}
-        <div className={styles.pills} role="group" aria-label="نظرسنجی این بخش">
-          <button type="button" className={styles.pill} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>
+        <ChipRow wrap label="نظرسنجی این بخش">
+          <Chip surface="staff" on={w.survey === null} onClick={() => set('survey', null)}>
             خودکار (آخرین نظرسنجی باز)
-          </button>
+          </Chip>
           {shelf.surveys.map((s) => (
-            <button key={s.id} type="button" className={styles.pill} aria-pressed={w.survey === s.id} onClick={() => set('survey', s.id)}>
+            <Chip key={s.id} surface="staff" on={w.survey === s.id} onClick={() => set('survey', s.id)}>
               {s.title}
-            </button>
+            </Chip>
           ))}
-        </div>
+        </ChipRow>
         {!shelf.surveys.length && <p className={styles.hint}>نظرسنجی بازی نیست؛ دعوت به گذاشتن صدا نشان داده می‌شود.</p>}
         <p className={styles.hint}>
           سه کاشی برای گفتن به خود کافه: این نظرسنجی با کارت‌پستال (پرسش اولش همان‌جا با یک ضربه جواب داده می‌شود، اگر حال، تک‌گزینه یا امتیاز باشد)، پیام صوتی با تلفن قرمز، و دایرکت اینستاگرام. زیرشان نوار «در گوگل مپ برای آبی بنویس» (پیوندش در اتاق <Link href="/counter/settings">تنظیمات کافه</Link>). هر راهی که نباشد، کاشی‌اش هم نیست.
         </p>
-      </section>
+      </Card>
     ),
     music: away('music', '/counter/music', 'اتاق گرامافون', 'صفحه‌های گرامافون در اتاق خودش گذاشته می‌شوند؛ اینجا فقط جایش در صفحه است.'),
     phone: away('phone', '/counter/voices', 'اتاق صداها', 'تلفن قرمز با صداهایی زنگ می‌زند که در اتاق صداها برای همه گذاشته شده‌اند.'),
@@ -311,22 +316,20 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
 
   const saveKeys = (
     <>
-      <button type="button" className={keys.cBtn} data-tone="cream" data-solid="" disabled={!dirty || busy} onClick={save}>
+      <Button surface="staff" tile variant="cream" disabled={!dirty || busy} onClick={save}>
         {busy ? 'در حال چیدن…' : 'بچین'}
-      </button>
-      <a className={keys.cBtn} href="/" target="_blank" rel="noreferrer" aria-label="دیدن صفحه اول در زبانه‌ی تازه">
+      </Button>
+      <Button surface="staff" tile href="/" target="_blank" rel="noreferrer" aria-label="دیدن صفحه اول در زبانه‌ی تازه">
         دیدن صفحه اول
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
-        </svg>
-      </a>
+        <Icon name="external" size={16} stroke={2.2} />
+      </Button>
     </>
   )
   const waitLine = dirty ? `${faNum(changes.length)} تغییر هنوز روی سایت نرفته` : 'ویترین همان است که روی سایت است'
 
   return (
-    <div className={styles.room}>
-      <aside className={styles.side}>
+    <SideDesk className={styles.room}>
+      <DeskSide as="aside" keep>
         <PageMap order={w.sections} onChange={(next) => set('sections', next)} say={toast.say} current={current} onJump={jump} changed={changed} status={status} open={mapOpen} onOpen={setMapOpen} />
         <section className={styles.keep} aria-label="چیدن ویترین">
           <p className={styles.keepLine} data-dirty={dirty || undefined} aria-live="polite">
@@ -335,17 +338,17 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           </p>
           <div className={styles.keepKeys}>{saveKeys}</div>
           {dirty && (
-            <button type="button" className={styles.revert} onClick={revert}>
+            <Button surface="staff" variant="text" className={styles.revert} onClick={revert}>
               کنار گذاشتن تغییرها
-            </button>
+            </Button>
           )}
           <p className={styles.keepHint}>میان‌بر: ⌘S یا Ctrl+S</p>
         </section>
-      </aside>
+      </DeskSide>
 
       <div className={`${styles.main} ${kit.night}`}>
         {/* 1 · the harbour: the words in the sky, the café below, the day's line on the sidewalk chalkboard */}
-        <section ref={pane('hero')} data-part="hero" className={styles.pane} aria-label="بندر آبی">
+        <Card as="section" ref={pane('hero')} data-part="hero" className={styles.pane} aria-label="بندر آبی">
           {head('hero', 'بندر آبی', 'بالای صفحه، همیشه اول: همان که مهمان اول می‌بیند.')}
           <figure className={styles.harbour} aria-label="پیش‌نمایش بالای صفحه اول">
             <div className={styles.sky}>
@@ -363,18 +366,18 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
               )}
             </div>
           </figure>
-          {field('تیتر بزرگ', 28, w.headline, <input className={`${kit.input} ${styles.headline}`} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />, 'اسم کافه و شهر بالای تیتر خودشان می‌آیند.')}
+          {field('تیتر بزرگ', 28, w.headline, <Input surface="staff" className={styles.headline} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />, 'اسم کافه و شهر بالای تیتر خودشان می‌آیند.')}
           <div className={styles.two}>
-            {field('جمله زیر تیتر', 220, w.lede, <textarea className={kit.textarea} value={w.lede} maxLength={220} rows={3} placeholder="یک جمله کوتاه زیر تیتر" onChange={(e) => set('lede', e.target.value)} />)}
+            {field('جمله زیر تیتر', 220, w.lede, <Textarea surface="staff" value={w.lede} maxLength={220} rows={3} placeholder="یک جمله کوتاه زیر تیتر" onChange={(e) => set('lede', e.target.value)} />)}
             {field(
               'تخته امروز (اختیاری)',
               70,
               w.announcement,
-              <textarea className={kit.textarea} value={w.announcement} maxLength={70} rows={3} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value.replace(/\n/g, ' '))} />,
+              <Textarea surface="staff" value={w.announcement} maxLength={70} rows={3} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value.replace(/\n/g, ' '))} />,
               'یک خط؛ روی تخته جلوی کافه و بالای منو (همان اعلان اتاق «امروز»). خالی باشد، تخته نیست.',
             )}
           </div>
-        </section>
+        </Card>
 
         {w.sections.map((k) => parts[k])}
       </div>
@@ -412,7 +415,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         }}
       />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -447,17 +450,19 @@ function Picker({
       tone="night"
       bar={
         <div className={kit.night}>
-          <input className={`${kit.input} ${styles.pickFind}`} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو" aria-label="جستجو" />
+          <Input surface="staff" className={styles.pickFind} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو" aria-label="جستجو" />
         </div>
       }
     >
       <ul className={`${styles.pickList} ${kit.night}`}>
         {allowNone && !needle && (
           <li>
-            <button type="button" className={styles.pick} onClick={() => (setQ(''), onPick(null))}>
-              <span className={styles.pickNone}>×</span>
+            <Press className={styles.pick} onClick={() => (setQ(''), onPick(null))}>
+              <span className={styles.pickNone}>
+                <Icon name="close" size={16} stroke={2.6} />
+              </span>
               خالی بماند
-            </button>
+            </Press>
           </li>
         )}
         {list.map((o) => {
@@ -465,13 +470,13 @@ function Picker({
           const elsewhere = !here && taken.includes(o.id)
           return (
             <li key={o.id}>
-              <button type="button" className={styles.pick} aria-current={here || undefined} onClick={() => (setQ(''), onPick(o.id))}>
+              <Press className={styles.pick} aria-current={here || undefined} onClick={() => (setQ(''), onPick(o.id))}>
                 {o.thumb ? <img src={o.thumb} alt="" loading="lazy" /> : <span className={styles.pickNone}>{o.title.trim().charAt(0)}</span>}
                 <span className={styles.pickName}>
                   {o.title}
                   {(here || elsewhere) && <small>{here ? 'همین‌جاست' : 'جای دیگری است؛ جایشان عوض می‌شود'}</small>}
                 </span>
-              </button>
+              </Press>
             </li>
           )
         })}

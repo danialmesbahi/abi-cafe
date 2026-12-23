@@ -2,6 +2,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import type { PublicQuestion } from '../queries'
 import { FirstAsk } from './FirstAsk'
 import styles from './waysTable.module.css'
@@ -56,9 +58,9 @@ function Survey({ way }: { way: Extract<Way, { key: 'survey' }> }) {
       {way.first ? (
         <FirstAsk surveyId={way.surveyId} slug={way.slug} count={way.count} question={way.first} promptId={promptId} />
       ) : (
-        <Link href={`/surveys/${way.slug}`} className={`btn ${styles.start}`}>
+        <Button href={`/surveys/${way.slug}`} className={styles.start}>
           شروع <span className="arrow arrow--fwd" aria-hidden="true" />
-        </Link>
+        </Button>
       )}
     </section>
   )
@@ -83,10 +85,7 @@ function WayRow({ way }: { way: Exclude<Way, { key: 'survey' }> }) {
       return (
         <Link href="/voices/record" className={styles.row}>
           {row(
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <rect x="9" y="3" width="6" height="11" rx="3" />
-              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-            </svg>,
+            <Icon name="mic" />,
             'با صدای خودت بگو',
             `تا ${toFaDigits(way.minutes)} دقیقه • اسم لازم نیست`,
             'red',
@@ -100,9 +99,7 @@ function WayRow({ way }: { way: Exclude<Way, { key: 'survey' }> }) {
             way.avatar ? (
               <img src={way.avatar} alt="" width={96} height={96} loading="lazy" decoding="async" />
             ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                <path d="M22 3 9.2 11.6M22 3l-7.5 18-3.3-8.1L3 9.5 22 3Z" />
-              </svg>
+              <Icon name="send" />
             ),
             'در دایرکت اینستاگرام بپرس',
             <span className="latin" dir="ltr">
@@ -115,9 +112,7 @@ function WayRow({ way }: { way: Exclude<Way, { key: 'survey' }> }) {
       return (
         <a href={way.href} className={styles.row} rel="noopener" target="_blank">
           {row(
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2.8l2.75 5.86 6.42.74-4.76 4.38 1.28 6.34L12 16.9l-5.69 3.22 1.28-6.34L2.83 9.4l6.42-.74z" />
-            </svg>,
+            <Icon name="star" stroke={1.8} />,
             'در گوگل مپ نظر بنویس',
             `تا کافه‌گردهای ${way.city} هم ما را پیدا کنند`,
           )}

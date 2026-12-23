@@ -3,12 +3,13 @@ import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { formatWeekday, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Card } from '@/ui/Card'
 import { shiftWorkspaceHref } from './calendarContext'
 import { MyPersonPicker } from './MyPersonPicker'
 import type { DayPiece, MyScheduleVM } from './myScheduleData'
-import { ShiftChevron } from './ShiftChevron'
 import { duration } from './timelineLogic'
-import c from '../../components/counter.module.css'
 import m from './attendanceMonth.module.css'
 import s from './mySchedule.module.css'
 
@@ -76,19 +77,19 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
         <Link href={href({ span: 'month' })} aria-current={v.span === 'month' ? 'page' : undefined} scroll={false}>ماه</Link>
       </nav>
 
-      <section className={m.workbook} aria-labelledby="my-schedule-title">
+      <Card as="section" className={m.workbook} aria-labelledby="my-schedule-title">
         <div className={m.filters} role="group" aria-label={v.span === 'week' ? 'هفته برنامه' : 'ماه برنامه'}>
           <div className={m.monthStep}>
-            <Link href={href({ at: v.prev })} className={c.cBtn} scroll={false}
+            <Button surface="staff" tile href={href({ at: v.prev })} scroll={false}
               aria-label={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'} title={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'}>
-              <ShiftChevron direction="previous" />
-            </Link>
+              <Icon name="chevronRight" size={18} stroke={2.2} />
+            </Button>
             <strong>{title}</strong>
-            <Link href={href({ at: v.next })} className={c.cBtn} scroll={false}
+            <Button surface="staff" tile href={href({ at: v.next })} scroll={false}
               aria-label={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'} title={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'}>
-              <ShiftChevron direction="next" />
-            </Link>
-            {!holdsToday && <Link className={c.cBtn + ' ' + s.today} href={href({ at: today })} scroll={false}>امروز</Link>}
+              <Icon name="chevronLeft" size={18} stroke={2.2} />
+            </Button>
+            {!holdsToday && <Button surface="staff" tile className={s.today} href={href({ at: today })} scroll={false}>امروز</Button>}
           </div>
           {own && <MyPersonPicker people={v.people} current={v.person.id} hrefFor={pickerHrefs} />}
         </div>
@@ -149,7 +150,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
                           </span>
                         </span>
                         {shiftMinutes > 0 && <span className={s.dayTotal}>{duration(shiftMinutes)}</span>}
-                        <span className={s.go}><ShiftChevron direction="next" /></span>
+                        <span className={s.go}><Icon name="chevronLeft" size={18} stroke={2.2} /></span>
                       </Link>
                     </li>
                   )
@@ -160,7 +161,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
             <div className={s.month}>
               <div className={s.monthHead} aria-hidden="true">{SHORT.map((d) => <span key={d}>{d}</span>)}</div>
               <ol className={s.monthGrid}>
-                {Array.from({ length: v.lead }, (_, i) => <li key={'lead' + i} className={s.pad} aria-hidden="true" />)}
+                {Array.from({ length: v.lead }, (_, i) => <li key={'lead' + i} aria-hidden="true" />)}
                 {v.days.map((day) => {
                   const pieces = v.byDay[day] ?? []
                   const label = `${dayName(day)} ${jDay(day)}: ${pieces.length ? pieces.map((p) => (p.kind === 'shift' ? 'شیفت ' : 'عدم حضور ') + say(p)).join('، ') : 'بدون شیفت'}`
@@ -190,7 +191,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
           <span data-kind="absence">عدم حضور</span>
           <span>روی هر روز بزن تا در تقویم شیفت‌ها باز شود.</span>
         </p>
-      </section>
+      </Card>
     </div>
   )
 }

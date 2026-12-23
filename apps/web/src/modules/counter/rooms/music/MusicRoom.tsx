@@ -3,13 +3,29 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { formatDuration, searchKey } from '@/lib/persian'
+import { faNum, formatDuration, searchKey } from '@/lib/persian'
 import { ON_GRAMOPHONE } from '@/modules/music/crate'
 import { readFile, readTags, type FileTags } from '@/modules/music/tags'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Field, FieldCount, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
+import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { MoveKeys } from '@/ui/MoveKeys'
+import { ThumbKey } from '@/ui/ThumbKey'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { ColorDot } from '@/ui/Swatches'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
+import { EditColumn, EditPanel, EditSection, PanelName } from '@/ui/EditPanel'
+import { Card } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
-import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import pic from '../picture.module.css'
 import { addRecordAction, removeRecordAction, reorderRecordsAction, saveRecordAction, setLengthAction, setLiveAction } from './actions'
@@ -275,7 +291,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
   }
 
   const rows = (
-    <ol ref={listRef} className={styles.rows} aria-label="صفحه‌های گرامافون" data-settle-off>
+    <Card as="ol" ref={listRef} className={styles.rows} aria-label="صفحه‌های گرامافون" data-settle-off>
       {shown.map((r) => {
         const n = records.indexOf(r)
         const playing = deck.id === r.id && deck.playing
@@ -284,8 +300,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
           <Fragment key={r.id}>
           <li data-row={r.id} className={styles.row} data-off={!r.published || undefined} data-lift={dragId === r.id || undefined} data-here={deck.id === r.id || undefined}>
             {canMove && (
-              <button
-                type="button"
+              <Press
                 className={styles.grip}
                 onPointerDown={(e) => grab(e, r.id)}
                 onKeyDown={(e) => {
@@ -298,19 +313,19 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
                 aria-label={`جابه‌جا کردن «${r.title}»، جای ${faNum(n + 1)} از ${faNum(records.length)}`}
                 title="بکش، یا با کلیدهای بالا و پایین"
               >
-                <Dots />
-              </button>
+                <Icon name="grip" size={20} />
+              </Press>
             )}
             <span className={styles.num} aria-hidden="true">
               {faNum(n + 1)}
             </span>
-            <button type="button" className={styles.thumb} onClick={() => deck.toggle(r)} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} «${r.title}»`}>
+            <Press className={styles.thumb} onClick={() => deck.toggle(r)} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} «${r.title}»`}>
               <Cover rec={r} />
               <span className={styles.thumbKey} aria-hidden="true">
-                {playing ? <PauseIcon /> : <PlayIcon />}
+                <Icon name={playing ? 'pause' : 'play'} size={18} />
               </span>
-            </button>
-            <button type="button" className={styles.rowMain} onClick={() => openRecord(r.id)}>
+            </Press>
+            <Press className={styles.rowMain} onClick={() => openRecord(r.id)}>
               <span className={styles.name}>
                 <b>{r.title}</b>
                 <small>
@@ -319,10 +334,8 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
                 </small>
               </span>
               <span className={styles.len}>{len(r.duration)}</span>
-            </button>
-            <button type="button" role="switch" aria-checked={r.published} className={styles.lever} onClick={() => toggleLive(r)} aria-label={`«${r.title}» روی گرامافون سایت`}>
-              <span />
-            </button>
+            </Press>
+            <Toggle bare on={r.published} onChange={() => toggleLive(r)} label={`«${r.title}» روی گرامافون سایت`} />
           </li>
           {lastOnSite === r.id && canMove && <li className={styles.fold}>گرامافون صفحه اول تا اینجا را نشان می‌دهد؛ پایینی‌ها در جعبه می‌مانند.</li>}
           </Fragment>
@@ -342,21 +355,19 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
           </span>
           {x.state === 'failed' && (
             <span className={styles.comingKeys}>
-              <button type="button" onClick={() => retry(x)}>
+              <Press onClick={() => retry(x)}>
                 دوباره
-              </button>
-              <button type="button" onClick={() => setIncoming((all) => all.filter((y) => y.key !== x.key))} aria-label={`کنار گذاشتن «${x.title}»`}>
-                <XIcon />
-              </button>
+              </Press>
+              <CloseKey variant="bare" label={`کنار گذاشتن «${x.title}»`} onClick={() => setIncoming((all) => all.filter((y) => y.key !== x.key))} />
             </span>
           )}
         </li>
       ))}
-    </ol>
+    </Card>
   )
 
   return (
-    <div
+    <SideDesk
       className={styles.room}
       data-open={open ? '' : undefined}
       onDragOver={(e) => {
@@ -374,28 +385,20 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
         take(e.dataTransfer.files)
       }}
     >
-      <div className={styles.side} data-settle-off>
-        <div className={styles.find}>
-          <label className={styles.search}>
-            <SearchIcon />
-            <input ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی آهنگ یا هنرمند" aria-label="جستجوی آهنگ یا هنرمند" enterKeyHint="search" />
-            {q ? (
-              <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <XIcon />
-              </button>
-            ) : (
-              <kbd className={styles.slash}>/</kbd>
-            )}
-          </label>
-          <div className={styles.views} role="radiogroup" aria-label="کدام صفحه‌ها">
+      <DeskSide className={styles.side} data-settle-off>
+        <Finder className={styles.find}>
+          <SearchField as="label" surface="staff" onClear={q ? () => (setQ(''), field.current?.focus()) : undefined} slash>
+            <Icon name="search" size={18} stroke={2.2} />
+            <Input bare ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی آهنگ یا هنرمند" aria-label="جستجوی آهنگ یا هنرمند" enterKeyHint="search" />
+          </SearchField>
+          <Segmented radio inline label="کدام صفحه‌ها" className={styles.views}>
             {VIEWS.map((v) => (
-              <button key={v.v} type="button" role="radio" aria-checked={view === v.v} className={styles.view} onClick={() => setView(v.v)} disabled={v.v !== 'all' && !counts[v.v]}>
-                <span>{v.label}</span>
-                <i>{faNum(counts[v.v])}</i>
-              </button>
+              <Segment on={view === v.v} key={v.v} count={faNum(counts[v.v])} onClick={() => setView(v.v)} disabled={v.v !== 'all' && !counts[v.v]}>
+                {v.label}
+              </Segment>
             ))}
-          </div>
-        </div>
+          </Segmented>
+        </Finder>
 
         <Deck deck={deck} rec={records.find((r) => r.id === deck.id) ?? null} live={live.length} />
 
@@ -404,9 +407,9 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
             {over ? 'رها کن تا اضافه شود' : 'فایل‌ها را اینجا بینداز'}
             <small>نام، هنرمند، مدت و جلد از خود فایل خوانده می‌شود. mp3، m4a، ogg یا wav تا ۱۴ مگابایت.</small>
           </p>
-          <button type="button" className={kit.btnCream} onClick={() => fileInput.current?.click()}>
-            <PlusIcon /> افزودن آهنگ
-          </button>
+          <Button surface="staff" variant="cream" onClick={() => fileInput.current?.click()}>
+            <Icon name="plus" size={18} stroke={2.6} /> افزودن آهنگ
+          </Button>
         </div>
         <input
           ref={fileInput}
@@ -419,7 +422,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
             e.target.value = ''
           }}
         />
-      </div>
+      </DeskSide>
 
       <section className={styles.stage} aria-labelledby="music-list-title">
         <div className={styles.head}>
@@ -428,19 +431,14 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
         </div>
         {shown.length || incoming.length ? (
           rows
+        ) : key ? (
+          <Empty surface="staff">{`«${q.trim()}» در جعبه نیست.`}</Empty>
+        ) : records.length ? (
+          <Empty surface="staff">صفحه‌ای در این فهرست نیست.</Empty>
         ) : (
-          <div className={styles.empty}>
-            {key ? (
-              <p>«{q.trim()}» در جعبه نیست.</p>
-            ) : records.length ? (
-              <p>صفحه‌ای در این فهرست نیست.</p>
-            ) : (
-              <>
-                <p>هنوز صفحه‌ای روی گرامافون نیست.</p>
-                <small>فایل آهنگ را بینداز یا «افزودن آهنگ» را بزن؛ نام و جلدش از خود فایل خوانده می‌شود.</small>
-              </>
-            )}
-          </div>
+          <Empty surface="staff" title="هنوز صفحه‌ای روی گرامافون نیست.">
+            فایل آهنگ را بینداز یا «افزودن آهنگ» را بزن؛ نام و جلدش از خود فایل خوانده می‌شود.
+          </Empty>
         )}
       </section>
 
@@ -469,12 +467,12 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
       )}
 
       {!open && (
-        <button type="button" className={styles.fab} onClick={() => fileInput.current?.click()} aria-label="افزودن آهنگ">
-          <PlusIcon /> <span className={styles.fabWord}>افزودن</span> آهنگ
-        </button>
+        <ThumbKey label="افزودن آهنگ" onClick={() => fileInput.current?.click()}>
+          <Icon name="plus" size={18} stroke={2.6} /> <span className={styles.fabWord}>افزودن</span> آهنگ
+        </ThumbKey>
       )}
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -483,7 +481,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
 function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: CrateRecord | null; live: number }) {
   if (!rec)
     return (
-      <div className={styles.deck} data-idle>
+      <Card className={styles.deck} data-idle>
         <span className={styles.deckArt} aria-hidden="true">
           <span className={styles.blank} />
         </span>
@@ -491,11 +489,11 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
           <b>{faNum(Math.min(live, ON_GRAMOPHONE))} صفحه روی گرامافون سایت</b>
           <small>{live > ON_GRAMOPHONE ? `${faNum(live - ON_GRAMOPHONE)} صفحه روشن بعد از ۱۲ صفحه اول دیده نمی‌شود.` : 'جلد هر صفحه را بزن تا همین‌جا بشنوی.'}</small>
         </span>
-      </div>
+      </Card>
     )
   const total = deck.length || rec.duration || 0
   return (
-    <div className={styles.deck} role="region" aria-label="پخش در پیشخوان">
+    <Card className={styles.deck} role="region" aria-label="پخش در پیشخوان">
       <span className={styles.deckArt} aria-hidden="true">
         <Cover rec={rec} />
       </span>
@@ -503,12 +501,12 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
         <b>{rec.title}</b>
         <small>{rec.artist || 'هنرمند نوشته نشده'}</small>
       </span>
-      <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-label={deck.playing ? 'توقف' : 'پخش'}>
-        {deck.playing ? <PauseIcon /> : <PlayIcon />}
-      </button>
-      <input
+      <Press className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-label={deck.playing ? 'توقف' : 'پخش'}>
+        <Icon name={deck.playing ? 'pause' : 'play'} size={18} />
+      </Press>
+      <Slider
         className={styles.seek}
-        type="range"
+       
         min={0}
         max={Math.max(1, Math.round(total))}
         step={1}
@@ -521,7 +519,7 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
       <span className={styles.time}>
         {formatDuration(deck.at * 1000)} <span>از {formatDuration(total * 1000)}</span>
       </span>
-    </div>
+    </Card>
   )
 }
 
@@ -601,100 +599,82 @@ function TrackPage({
   }
 
   return (
-    <div className={styles.editCol}>
-      <article className={styles.panel} aria-label={`صفحه «${rec.title}»`}>
+    <EditColumn className={styles.editCol}>
+      <EditPanel className={styles.panel} aria-label={`صفحه «${rec.title}»`}>
         <div className={styles.panelTop}>
-          <button type="button" className={styles.back} onClick={close}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
+          <Button surface="staff" tile className={styles.back} onClick={close}>
+            <Icon name="chevronRight" size={18} stroke={2.4} />
             همه صفحه‌ها
-          </button>
-          <span className={styles.panelName}>
-            <b>{d.title || 'بی‌نام'}</b>
-            <small>
-              جای {faNum(index + 1)} از {faNum(total)}
-              {rec.duration ? ` • ${len(rec.duration)}` : ''}
-            </small>
-          </span>
-          <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-pressed={playing} aria-label={playing ? 'توقف' : `پخش «${rec.title}»`}>
-            {playing ? <PauseIcon /> : <PlayIcon />}
-          </button>
+          </Button>
+          <PanelName
+            name={d.title || 'بی‌نام'}
+            note={
+              <>
+                جای {faNum(index + 1)} از {faNum(total)}
+                {rec.duration ? ` • ${len(rec.duration)}` : ''}
+              </>
+            }
+          />
+          <Press className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-pressed={playing} aria-label={playing ? 'توقف' : `پخش «${rec.title}»`}>
+            <Icon name={playing ? 'pause' : 'play'} size={18} />
+          </Press>
         </div>
 
         <div className={`${styles.body} ${NIGHT}`}>
-          <section className={styles.sec} aria-label="جلد">
-            <h3 className={styles.secName}>جلد</h3>
+          <EditSection title="جلد">
             <PicturePicker image={d.sleeve} onChange={(img) => set('sleeve', img)} alt={`جلد ${d.title}`} shape="square" hint="مربعی بهتر است؛ روی گرامافون سایت روی صفحه می‌نشیند." />
-          </section>
+          </EditSection>
 
-          <section className={styles.sec} aria-label="نام و هنرمند">
-            <h3 className={styles.secName}>نام و هنرمند</h3>
+          <EditSection title="نام و هنرمند">
             <div className={styles.pair}>
-              <label className={kit.field}>
-                <span className={kit.label}>نام آهنگ</span>
-                <input className={kit.input} value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} />
-              </label>
-              <label className={kit.field}>
-                <span className={kit.label}>هنرمند</span>
-                <input className={kit.input} value={d.artist} maxLength={80} onChange={(e) => set('artist', e.target.value)} placeholder="اختیاری" />
-              </label>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">نام آهنگ</FieldLabel>
+                <Input surface="staff" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} />
+              </Field>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">هنرمند</FieldLabel>
+                <Input surface="staff" value={d.artist} maxLength={80} onChange={(e) => set('artist', e.target.value)} placeholder="اختیاری" />
+              </Field>
             </div>
-            <label className={kit.field}>
-              <span className={kit.label}>یک جمله درباره این آهنگ</span>
-              <textarea className={kit.textarea} value={d.note} maxLength={200} rows={2} onChange={(e) => set('note', e.target.value)} placeholder="زیر نام آهنگ روی گرامافون می‌آید. اختیاری." />
-              <span className={kit.counter}>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">یک جمله درباره این آهنگ</FieldLabel>
+              <Textarea surface="staff" value={d.note} maxLength={200} rows={2} onChange={(e) => set('note', e.target.value)} placeholder="زیر نام آهنگ روی گرامافون می‌آید. اختیاری." />
+              <FieldCount surface="staff">
                 {faNum(d.note.length)} / {faNum(200)}
-              </span>
-            </label>
-            <button type="button" className={styles.fromFile} onClick={fromFile} disabled={reading}>
+              </FieldCount>
+            </Field>
+            <Button surface="staff" tile className={styles.fromFile} onClick={fromFile} disabled={reading}>
               {reading ? 'در حال خواندن فایل…' : 'خواندن دوباره نام، هنرمند و جلد از خود فایل'}
-            </button>
-          </section>
+            </Button>
+          </EditSection>
 
-          <section className={styles.sec} aria-label="روی گرامافون">
-            <h3 className={styles.secName}>روی گرامافون</h3>
-            <button type="button" role="switch" aria-checked={d.published} className={kit.switch} onClick={() => set('published', !d.published)}>
-              <span>
-                روی گرامافون سایت
-                <small>{d.published ? 'مهمان‌ها این صفحه را می‌بینند و می‌شنوند.' :'در جعبه می‌ماند ولی مهمان‌ها نمی‌بینند.'}</small>
-              </span>
-              <span className={kit.lever} aria-hidden="true" />
-            </button>
+          <EditSection title="روی گرامافون">
+            <Toggle tone="paper" on={d.published} onChange={() => set('published', !d.published)} label="روی گرامافون سایت" hint={d.published ? 'مهمان‌ها این صفحه را می‌بینند و می‌شنوند.' :'در جعبه می‌ماند ولی مهمان‌ها نمی‌بینند.'} />
             <div className={styles.place}>
               <span>
                 جای {faNum(index + 1)} از {faNum(total)}
                 <small>{index < ON_GRAMOPHONE ? 'جزو ۱۲ صفحه اول' : 'بعد از ۱۲ صفحه اول'}</small>
               </span>
-              <span className={styles.placeKeys}>
-                <button type="button" onClick={() => onMove(-1)} disabled={index <= 0}>
-                  جلوتر
-                </button>
-                <button type="button" onClick={() => onMove(1)} disabled={index >= total - 1}>
-                  عقب‌تر
-                </button>
-              </span>
+              <MoveKeys name="این صفحه" words={['جلوتر', 'عقب‌تر']} small first={index <= 0} last={index >= total - 1} onMove={onMove} />
             </div>
-            <div className={kit.field}>
-              <span className={kit.label}>رنگ برچسب وسط صفحه</span>
-              <div className={styles.tones} role="radiogroup" aria-label="رنگ برچسب">
+            <Field surface="staff">
+              <FieldLabel surface="staff">رنگ برچسب وسط صفحه</FieldLabel>
+              <ChipRow radio wrap label="رنگ برچسب">
                 {TONES.map((t) => (
-                  <button key={t.v} type="button" role="radio" aria-checked={d.tone === t.v} className={styles.tone} style={{ '--tone': t.hex } as React.CSSProperties} onClick={() => set('tone', t.v)}>
-                    <span aria-hidden="true" />
+                  <Chip key={t.v} surface="staff" kind="radio" on={d.tone === t.v} onClick={() => set('tone', t.v)}>
+                    <ColorDot color={t.hex} />
                     {t.label}
-                  </button>
+                  </Chip>
                 ))}
-              </div>
-            </div>
-          </section>
+              </ChipRow>
+            </Field>
+          </EditSection>
 
           <div className={styles.danger}>
             {sure ? (
               <>
                 <span>«{rec.title}» و فایلش برای همیشه پاک شود؟</span>
-                <button
-                  type="button"
-                  className={styles.quiet}
+                <Button surface="staff" variant="text"
                   disabled={busy}
                   onClick={() =>
                     start(async () => {
@@ -705,15 +685,15 @@ function TrackPage({
                   }
                 >
                   بله، پاک شود
-                </button>
-                <button type="button" className={styles.keep} onClick={() => setSure(false)}>
+                </Button>
+                <Button surface="staff" tile variant="quiet" onClick={() => setSure(false)}>
                   نه
-                </button>
+                </Button>
               </>
             ) : (
-              <button type="button" className={styles.quiet} onClick={() => setSure(true)}>
+              <Button surface="staff" variant="text" onClick={() => setSure(true)}>
                 پاک کردن این صفحه
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -722,12 +702,12 @@ function TrackPage({
           <span className={styles.saveState} data-warn={warn || undefined} aria-live="polite">
             {warn ? 'تغییرها ذخیره نشده‌اند. ذخیره کن، یا یک بار دیگر «همه صفحه‌ها» را بزن تا کنار گذاشته شوند.' : dirty ? 'تغییرها هنوز ذخیره نشده‌اند.' : 'همه‌چیز ذخیره شده است.'}
           </span>
-          <button type="button" className={kit.btnCream} disabled={busy || !dirty || !d.title.trim()} onClick={save}>
+          <Button surface="staff" variant="cream" disabled={busy || !dirty || !d.title.trim()} onClick={save}>
             {busy ? 'در حال ذخیره…' : 'ذخیره'}
-          </button>
+          </Button>
         </div>
-      </article>
-    </div>
+      </EditPanel>
+    </EditColumn>
   )
 }
 
@@ -828,36 +808,3 @@ function Cover({ rec }: { rec: CrateRecord }) {
   return <span className={styles.blank} style={{ '--tone': toneOf(rec.tone).hex } as React.CSSProperties} />
 }
 
-const svg = { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
-const PlayIcon = () => (
-  <svg {...svg} fill="currentColor" stroke="none">
-    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-  </svg>
-)
-const PauseIcon = () => (
-  <svg {...svg} fill="currentColor" stroke="none">
-    <rect x="6" y="5" width="4" height="14" rx="1.2" />
-    <rect x="14" y="5" width="4" height="14" rx="1.2" />
-  </svg>
-)
-const PlusIcon = () => (
-  <svg {...svg} strokeWidth={2.6}>
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-)
-const XIcon = () => (
-  <svg {...svg}>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-)
-const SearchIcon = () => (
-  <svg {...svg}>
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="m20 20-4.2-4.2" />
-  </svg>
-)
-const Dots = () => (
-  <svg viewBox="0 0 12 20" width="12" height="20" fill="currentColor" aria-hidden="true">
-    {[3, 10, 17].map((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" />))}
-  </svg>
-)

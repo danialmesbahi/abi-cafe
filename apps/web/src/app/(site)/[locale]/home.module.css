@@ -67,9 +67,7 @@
   margin-block-end: var(--s4);
 }
 .musicKicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--abi-300);
+  --kicker-ink: var(--abi-300);
 }
 .musicTitle {
   font-size: var(--step-5);
@@ -159,9 +157,7 @@
   justify-items: start;
 }
 .wallKicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--saffron);
+  --kicker-ink: var(--saffron);
 }
 .wallTitle {
   font-family: var(--font-display);

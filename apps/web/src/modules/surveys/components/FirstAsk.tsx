@@ -1,11 +1,12 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { MOODS, type AnswerValue } from '@abi/contracts/constants'
 import { toFaDigits } from '@/lib/persian'
 import { MOOD_LABELS } from '@/modules/voices/constants'
+import { Button } from '@/ui/Button'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { handOffFirstAnswer, surveyDoneKey } from '../handoff'
 import type { PublicQuestion } from '../queries'
 import styles from './firstAsk.module.css'
@@ -49,26 +50,24 @@ export function FirstAsk({ surveyId, slug, count, question, promptId }: { survey
   const rest = count - 1
   return (
     <div className={styles.ask}>
-      <div role="radiogroup" aria-labelledby={promptId} className={styles.keys} data-type={question.type}>
+      <ChipRow grid radio aria-labelledby={promptId} className={styles.keys} data-type={question.type}>
         {keys.map((k) => (
-          <button
+          <Chip
             key={k.value}
-            type="button"
-            role="radio"
-            aria-checked={picked === k.value}
+            kind="radio"
+            on={picked === k.value}
             aria-label={question.type === 'rating' ? `${k.label} از ${toFaDigits(question.max ?? 5)}` : undefined}
-            className="toggle"
             onClick={() => answer(k.value)}
           >
             {k.label}
-          </button>
+          </Chip>
         ))}
-      </div>
+      </ChipRow>
       <div className={styles.next} aria-live="polite">
         {picked !== null && (
-          <Link href={`/surveys/${slug}`} className="btn">
+          <Button href={`/surveys/${slug}`}>
             {rest > 0 ? `${toFaDigits(rest)} پرسش دیگر` : 'فرستادن'} <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Link>
+          </Button>
         )}
       </div>
     </div>

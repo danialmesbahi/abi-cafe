@@ -2,9 +2,10 @@ import { useId, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps, validMinute } from '@/modules/shifts/time'
+import { Checkbox, Input } from '@/ui/Field'
 import { dayWindow, spanLabel } from './timelineLogic'
-import { Dropdown } from '../menu/Dropdown'
-import kit from '../rooms.module.css'
+import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import s from './shifts.module.css'
 
 type Availability = { state: 'free' | 'busy' | 'away' | 'unknown'; label: string }
@@ -34,17 +35,17 @@ export function ShiftMembers({ board, segments, ids, change }: {
   const searching = query.trim().toLocaleLowerCase()
   const shown = people.filter(({person}) => [person.name,person.title].join(' ').toLocaleLowerCase().includes(searching))
   const conflicts = people.filter(({availability}) => availability.state === 'away' || availability.state === 'busy')
-  return <section className={s.members} aria-labelledby={heading}>
+  return <Card as="section" className={s.members} aria-labelledby={heading}>
     <h3 id={heading}>انتخاب همکار</h3>
     <div className={s.memberHead}>
-      {board.people.length > 6 && <input className={kit.input} aria-label="جستجوی نام یا نقش" placeholder="نام یا نقش همکار"
+      {board.people.length > 6 && <Input surface="staff" aria-label="جستجوی نام یا نقش" placeholder="نام یا نقش همکار"
         value={query} onChange={e => setQuery(e.target.value)} />}
       <p aria-live="polite">{ids.length ? toFaDigits(ids.length) + ' نفر انتخاب شده' : 'همکارهای این شیفت را انتخاب کن.'}</p>
     </div>
     <div className={s.memberList}>{shown.map(({person,availability}) => {
       const checked = ids.includes(person.id)
       return <label key={person.id} data-checked={checked} data-state={availability.state}>
-        <input type="checkbox" aria-label={person.name} aria-describedby={heading + '-' + person.id} checked={checked}
+        <Checkbox aria-label={person.name} aria-describedby={heading + '-' + person.id} checked={checked}
           onChange={() => change(checked ? ids.filter(id=>id!==person.id) : [...ids,person.id])} />
         <span className={s.memberIdentity} title={[person.name, person.title].filter(Boolean).join(' • ')}>
           <b><bdi>{person.name}</bdi></b>
@@ -61,7 +62,7 @@ export function ShiftMembers({ board, segments, ids, change }: {
         <b>{person.name}</b><span>{availability.label}</span>
       </li>)}</ul>
     </details>}
-  </section>
+  </Card>
 }
 
 export function ShiftAssignee({ board, segments, shiftId, assigned, original, change }: {
@@ -72,7 +73,7 @@ export function ShiftAssignee({ board, segments, shiftId, assigned, original, ch
   const selected = options.find(({ person }) => person.id === assigned)
   const former = board.people.find(person => person.id === original)
   const assignment = selected?.availability
-  return <section className={s.members} aria-labelledby={heading}>
+  return <Card as="section" className={s.members} aria-labelledby={heading}>
     <div className={s.timeHead}>
       <h3 id={heading}>همکار شیفت</h3>
       {assignment?.state === 'free' && <span id={heading + '-status'} className={s.assigneeFree}>آزاد</span>}
@@ -90,5 +91,5 @@ export function ShiftAssignee({ board, segments, shiftId, assigned, original, ch
       {assignment.state === 'busy' && '. ساعت یا همکار را تغییر بده.'}
       {assignment.state === 'away' && '. پیش از ثبت، تداخل را بررسی کن.'}
     </p>}
-  </section>
+  </Card>
 }

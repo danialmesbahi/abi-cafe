@@ -1,7 +1,8 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef } from 'react'
+import { Button } from '@/ui/Button'
+import { Dialog, useDialog } from '@/ui/Sheet'
 import type { PublicVoice } from '../queries'
 import { nameOf, titleOf } from './TapeDeck'
 import styles from './photo.module.css'
@@ -13,27 +14,11 @@ import styles from './photo.module.css'
  * outside the print; focus goes back where it came from.
  */
 export function PhotoView({ voice, playing, onPlay, onClose }: { voice: PublicVoice; playing: boolean; onPlay: () => void; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    const back = document.activeElement as HTMLElement | null
-    d.showModal()
-    const html = document.documentElement
-    const was = html.style.overflow
-    html.style.overflow = 'hidden'
-    return () => {
-      html.style.overflow = was
-      back?.focus({ preventScroll: true })
-    }
-  }, [])
-  const close = () => {
-    ref.current?.close()
-    onClose()
-  }
+  // it leaves the page when it closes: the focus goes back where it came from
+  const dialog = useDialog(true, onClose, { restoreFocus: true })
   if (!voice.photo) return null
   return (
-    <dialog ref={ref} className={styles.view} aria-label={`عکس «${titleOf(voice)}»`} onCancel={(e) => (e.preventDefault(), close())} onClick={(e) => e.target === e.currentTarget && close()}>
+    <Dialog {...dialog} className={styles.view} aria-label={`عکس «${titleOf(voice)}»`}>
       <figure className={styles.print}>
         <span className={styles.frame}>
           <svg width="0" height="0" aria-hidden="true" focusable="false" className={styles.defs}>
@@ -55,13 +40,13 @@ export function PhotoView({ voice, playing, onPlay, onClose }: { voice: PublicVo
         </figcaption>
       </figure>
       <div className={styles.keys}>
-        <button type="button" className="btn btn--clay" onClick={onPlay}>
+        <Button variant="clay" onClick={onPlay}>
           {playing ? 'مکث' : 'پخش همین نوار'}
-        </button>
-        <button type="button" className="btn btn--cream" onClick={close} autoFocus>
+        </Button>
+        <Button variant="cream" onClick={onClose} autoFocus>
           بستن
-        </button>
+        </Button>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

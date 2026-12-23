@@ -2,7 +2,9 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { Input } from '@/ui/Field'
+import { Press } from '@/ui/Press'
 import { unlockAction } from '../actions'
 import styles from './engine.module.css'
 
@@ -36,11 +38,11 @@ export function EngineDoor() {
         <label htmlFor="engine-code" className={styles.hatchLabel}>
           کد شش‌رقمی برنامه‌ی Authenticator
         </label>
-        <input
+        <Input bare
           id="engine-code"
           className={styles.code}
           value={toFaDigits(code)}
-          onChange={(e) => setCode(e.target.value.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g, '').slice(0, 6))}
+          onChange={(e) => setCode(toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 6))}
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={6}
@@ -49,9 +51,9 @@ export function EngineDoor() {
           dir="ltr"
           aria-describedby={error ? 'engine-error' : undefined}
         />
-        <button type="submit" className={styles.wheel} disabled={pending || code.length !== 6}>
+        <Press type="submit" className={styles.wheel} disabled={pending || code.length !== 6}>
           {pending ? 'در حال باز شدن…' : 'باز کن'}
-        </button>
+        </Press>
         {error && (
           <p id="engine-error" className={styles.doorError} role="alert">
             {error}

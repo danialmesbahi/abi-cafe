@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import s from './mySchedule.module.css'
 
 /**

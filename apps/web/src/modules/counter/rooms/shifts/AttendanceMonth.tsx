@@ -7,15 +7,18 @@ import { jalaliDayMonth, JALALI_MONTHS } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
-import { Dropdown } from '../menu/Dropdown'
-import c from '../../components/counter.module.css'
+import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
+import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
 import { attendanceMonthHref, attendanceReceiptHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
-import { ShiftChevron } from './ShiftChevron'
 import { elapsed, monthBalance, type BalanceSummary, type Clock, type Person, type Plans } from './attendanceView'
 import { duration } from './timelineLogic'
 import s from './attendanceMonth.module.css'
@@ -118,13 +121,13 @@ export function AttendanceMonth({
 
   const controls = <div className={s.filters} aria-label="بازه گزارش" role="group">
     <div className={s.monthStep}>
-      <Link href={href({ delta: -1 })} className={c.cBtn} aria-label="ماه قبل" title="ماه قبل">
-        <ShiftChevron direction="previous" />
-      </Link>
+      <Button surface="staff" tile href={href({ delta: -1 })} aria-label="ماه قبل" title="ماه قبل">
+        <Icon name="chevronRight" size={18} stroke={2.2} />
+      </Button>
       <strong>{monthName}</strong>
       {month.end < today
-        ? <Link href={href({ delta: 1 })} className={c.cBtn} aria-label="ماه بعد" title="ماه بعد"><ShiftChevron direction="next" /></Link>
-        : <button type="button" disabled className={c.cBtn} aria-label="ماه بعد"><ShiftChevron direction="next" /></button>}
+        ? <Button surface="staff" tile href={href({ delta: 1 })} aria-label="ماه بعد" title="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>
+        : <Button surface="staff" tile disabled aria-label="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>}
     </div>
     {clock.canManage && section === 'report' && <Dropdown label="همکار" look="key" prefix="همکار" small
       value={String(person.id)} options={people.map(member => ({ k: String(member.id), label: member.name }))}
@@ -139,22 +142,22 @@ export function AttendanceMonth({
 
     {notice && (noticeHref ? <div className={s.queueNotice + ' ' + s.receiptCue}>
       <p className={s.notice} role="status">{notice.message}</p>
-      <Link ref={noticeLink} className={c.cBtn} href={noticeHref} scroll={false} onNavigate={event => {
+      <Button surface="staff" tile ref={noticeLink} href={noticeHref} scroll={false} onNavigate={event => {
         setDayFilter('activity')
         const destination = new URL(noticeHref, window.location.href)
         if (destination.searchParams.get('receiptId') === String(receiptId) && destination.searchParams.get('receiptDay') === receiptDay)
           setReceiptFocus(value => value + 1)
         if (destination.href === window.location.href) event.preventDefault()
-      }}>دیدن رسید در کارکرد روز</Link>
+      }}>دیدن رسید در کارکرد روز</Button>
     </div> : <p className={s.notice} role="status">{notice.message}</p>)}
     {relocatedReceiptHref && !noticeHref && !editor && !refreshing && <div className={s.queueNotice + ' ' + s.receiptCue}>
       <p className={s.notice} role="status">در حال باز کردن روز رسید…</p>
-      <Link className={c.cBtn} href={relocatedReceiptHref} replace scroll={false}>باز کردن روز رسید</Link>
+      <Button surface="staff" tile href={relocatedReceiptHref} replace scroll={false}>باز کردن روز رسید</Button>
     </div>}
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
     {section === 'report' && <>
-      <section className={s.workbook} aria-label="جمع کارکرد">
+      <Card as="section" className={s.workbook} aria-label="جمع کارکرد">
         {controls}
         <div className={s.summary}>
           <div className={s.panelHead}>
@@ -164,9 +167,9 @@ export function AttendanceMonth({
               </h2>
               <p className={s.muted}>از {shortDate(month.start)} تا {shortDate(month.through)}</p>
             </div>
-            <button type="button" className={c.cBtn} onClick={() => openDays('activity')}>
-              دیدن کارکرد روزها <ShiftChevron direction="next" />
-            </button>
+            <Button surface="staff" tile onClick={() => openDays('activity')}>
+              دیدن کارکرد روزها <Icon name="chevronLeft" size={18} stroke={2.2} />
+            </Button>
           </div>
 
           <dl className={s.totals}>
@@ -174,10 +177,10 @@ export function AttendanceMonth({
             <div><dt>ساعت کاری مورد انتظار{hasDuty && person.missingPlanDays > 0 && ' (روزهای تعیین‌شده)'}</dt>
               <dd className={s.dutyValue}>
                 <span>{hasDuty ? duration(person.targetMinutes) : 'تعیین نشده'}</span>
-                {manage && <button type="button" className={c.cBtn + ' ' + s.dutyAction}
+                {manage && <Button surface="staff" tile className={s.dutyAction}
                   onClick={() => setEditor({ kind: 'plan', id: person.id, name: person.name, plans })}>
                   تنظیم ساعت کاری
-                </button>}
+                </Button>}
               </dd>
             </div>
           </dl>
@@ -191,27 +194,27 @@ export function AttendanceMonth({
             {elapsed(person.workedWithoutTargetMs)} از کار تأییدشده مربوط به روزهایی با موظفی نامشخص است.
           </p>}
           {person.activeCount > 0 && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report', state: 'active' })}>
-            {toFaDigits(person.activeCount)} نوبت در حال کار <ShiftChevron direction="next" />
+            {toFaDigits(person.activeCount)} نوبت در حال کار <Icon name="chevronLeft" size={18} stroke={2.2} />
           </Link>}
           {followUp && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report' })}>
             <span className={s.followUpLabel}><strong>{manage ? 'بررسی نوبت‌های این بازه' : 'دیدن نوبت‌های این بازه'}</strong><small>{followUp}</small></span>
-            <ShiftChevron direction="next" />
+            <Icon name="chevronLeft" size={18} stroke={2.2} />
           </Link>}
-          {person.deviations.withoutReceipt > 0 && <button type="button" className={s.exceptionLink}
+          {person.deviations.withoutReceipt > 0 && <Press className={s.exceptionLink}
             onClick={() => openDays('withoutReceipt')}>
-            {toFaDigits(person.deviations.withoutReceipt)} بازه بدون رسید هم‌زمان <ShiftChevron direction="next" />
-          </button>}
+            {toFaDigits(person.deviations.withoutReceipt)} بازه بدون رسید هم‌زمان <Icon name="chevronLeft" size={18} stroke={2.2} />
+          </Press>}
         </div>
         <details className={s.disclosure}>
           <summary>{manage ? 'بازه گزارش و تنظیمات حضور' : 'تغییر روز پایان گزارش'}</summary>
           <div className={s.actions}>
             {cutoff}
-            {manage && <button type="button" className={c.cBtn} onClick={() => setEditor({ kind: 'fence', site: clock.site })}>
+            {manage && <Button surface="staff" tile onClick={() => setEditor({ kind: 'fence', site: clock.site })}>
               تنظیم محدوده کافه
-            </button>}
+            </Button>}
           </div>
         </details>
-      </section>
+      </Card>
 
       <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} receiptDay={receiptDay} receiptId={receiptId}
         receiptHref={receipt => attendanceReceiptHref(currentQuery, receipt, today, { manager: clock.canManage, report: month })}
@@ -227,25 +230,25 @@ export function AttendanceMonth({
               </dl>
             </>}
             <div className={s.deviations}>
-              {deviations.map(({ filter, label, time }) => <button key={filter} type="button"
+              {deviations.map(({ filter, label, time }) => <Press key={filter}
                 aria-label={'دیدن روزهای ' + label} onClick={() => openDays(filter)}>
-                <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><ShiftChevron direction="next" />
-              </button>)}
+                <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><Icon name="chevronLeft" size={18} stroke={2.2} />
+              </Press>)}
             </div>
-            {person.deviations.ambiguousSegments > 0 && <button type="button" className={s.exceptionLink}
+            {person.deviations.ambiguousSegments > 0 && <Press className={s.exceptionLink}
               onClick={() => openDays('ambiguous')}>
-              {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <ShiftChevron direction="next" />
-            </button>}
-            {person.deviations.withoutRecord > 0 && <button type="button" className={s.exceptionLink}
+              {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <Icon name="chevronLeft" size={18} stroke={2.2} />
+            </Press>}
+            {person.deviations.withoutRecord > 0 && <Press className={s.exceptionLink}
               onClick={() => openDays('unconfirmed')}>
-              {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <ShiftChevron direction="next" />
-            </button>}
+              {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <Icon name="chevronLeft" size={18} stroke={2.2} />
+            </Press>}
           </div>
         </details>
       } />
     </>}
 
-    {section === 'team' && <section className={s.workbook} aria-labelledby="work-team">
+    {section === 'team' && <Card as="section" className={s.workbook} aria-labelledby="work-team">
       {controls}
       <div className={s.summary}>
         <div className={s.panelHead}>
@@ -260,9 +263,9 @@ export function AttendanceMonth({
             ]} onChange={value => router.push(href({ teamFilter: value === 'follow-up' ? 'follow-up' : 'all' }), { scroll: false })} />
           <p className={s.muted} role="status">{toFaDigits(team.length)} همکار در این فهرست</p>
         </div>
-        {!team.length && <p className={s.empty}>
+        {!team.length && <Empty surface="staff" line className={s.empty}>
           {teamFilter === 'follow-up' ? 'در بازه انتخابی موردی برای پیگیری نیست.' : 'همکاری برای نمایش در این گزارش نیست.'}
-        </p>}
+        </Empty>}
         <div className={s.teamList}>
           {team.map(member => {
             const memberBalance = monthBalance(member, month, today)
@@ -282,12 +285,12 @@ export function AttendanceMonth({
                   {elapsed(member.workedWithoutTargetMs)} کار با موظفی نامشخص
                 </span>}
               </span>
-              <ShiftChevron direction="next" />
+              <Icon name="chevronLeft" size={18} stroke={2.2} />
             </Link>
           })}
         </div>
       </div>
-    </section>}
+    </Card>}
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)}
       saved={(message, receipt) => {

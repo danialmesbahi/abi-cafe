@@ -3,9 +3,14 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
+import { Icon } from '@/ui/Icon'
+import { Sheet } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { removePhotoAction, setPhotoAction } from '../actions'
 import { PhotoZoom } from '../people/PhotoZoom'
-import { Sheet, useToast } from '../rooms/kit'
 import styles from './counter.module.css'
 
 /**
@@ -90,37 +95,33 @@ export function PhotoPicker({ name, ink, photo, large }: { name: string; ink: st
     <div className={styles.face} data-busy={busy || undefined}>
       {url ? (
         <>
-          <button type="button" className={styles.faceRing} data-zoom="" onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label="دیدن عکس من در اندازه بزرگ">
+          <Press className={styles.faceRing} data-zoom="" onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label="دیدن عکس من در اندازه بزرگ">
             <img src={url} alt="" className={styles.facePhoto} />
-          </button>
-          <button type="button" className={styles.faceCam} onClick={() => input.current?.click()} aria-label="عوض کردن عکس من" disabled={busy}>
+          </Press>
+          <Press className={styles.faceCam} onClick={() => input.current?.click()} aria-label="عوض کردن عکس من" disabled={busy}>
             {CAMERA}
-          </button>
+          </Press>
         </>
       ) : (
-        <button type="button" className={styles.faceRing} onClick={() => input.current?.click()} aria-label="گذاشتن عکس من" disabled={busy}>
+        <Press className={styles.faceRing} onClick={() => input.current?.click()} aria-label="گذاشتن عکس من" disabled={busy}>
           <span className={styles.faceInitial} style={{ background: ink }} aria-hidden="true">
             {name.trim().charAt(0)}
           </span>
           <span className={styles.faceCam} aria-hidden="true">
             {CAMERA}
           </span>
-        </button>
+        </Press>
       )}
       {url && (
-        <button type="button" className={styles.faceOff} onClick={() => setAsking(true)} aria-label="برداشتن عکس من" disabled={busy}>
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-            <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </button>
+        <CloseKey variant="bare" small label="برداشتن عکس من" className={styles.faceOff} onClick={() => setAsking(true)} disabled={busy} />
       )}
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <Sheet open={asking} onClose={() => setAsking(false)} title="عکست برداشته شود؟" tone="night">
         <p className={styles.faceAsk}>جای عکس، حرف اول نامت روی پیشخوان می‌آید. هر وقت خواستی، با دوربین روی دایره دوباره عکس بگذار.</p>
         {/* one key: the sheet's own × (or Esc) keeps the photo */}
-        <button type="button" className={`${styles.cBtn} ${styles.faceAskGo}`} data-tone="red" data-solid="" tabIndex={0} onClick={remove}>
+        <Button surface="staff" tile variant="red" className={styles.faceAskGo} tabIndex={0} onClick={remove}>
           بله، بردار
-        </button>
+        </Button>
       </Sheet>
       <PhotoZoom open={zoom} onClose={() => setZoom(false)} src={big ?? url} placeholder={url} name={name} />
       {view}
@@ -129,8 +130,5 @@ export function PhotoPicker({ name, ink, photo, large }: { name: string; ink: st
 }
 
 const CAMERA = (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z" />
-    <circle cx="12" cy="13.2" r="3.4" />
-  </svg>
+  <Icon name="camera" size={17} />
 )

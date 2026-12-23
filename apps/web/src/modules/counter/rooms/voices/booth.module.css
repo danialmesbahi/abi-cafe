@@ -7,13 +7,9 @@
 .room {
   --panel: var(--c-panel);
   --panel-edge: var(--c-edge);
-  display: grid;
   gap: 12px;
 }
 /* phones and tablets: the side's parts join the page in this order */
-.side {
-  display: contents;
-}
 .finder {
   order: 1;
 }
@@ -29,22 +25,9 @@
 }
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-    align-items: start;
     gap: 22px;
   }
   /* held in place, scrolling on its own only if it is taller than the screen */
-  .side {
-    position: sticky;
-    top: 16px;
-    display: grid;
-    gap: 12px;
-    max-height: calc(100dvh - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
   .tips {
     display: block;
   }
@@ -56,172 +39,24 @@
   min-width: 0;
 }
 
-/* ─────────── the field: on phones it rides in a strip of the top bar's own glass, edge to edge,
-   under the bar while the bar is there and at the very top when the bar steps aside */
-
-.finder {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + 60px);
-  z-index: 5;
-  margin-inline: -16px;
-  padding: 8px 16px 10px;
-  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 0 var(--c-hair);
-  transition:
-    top 320ms var(--ease-slide),
-    padding-top 320ms var(--ease-slide);
-}
-:global(html):has(header[data-away]) .finder {
-  top: 0;
-  padding-top: calc(env(safe-area-inset-top) + 8px);
-}
-@media (min-width: 640px) {
-  .finder {
-    margin-inline: -24px;
-    padding-inline: 24px;
-  }
-}
-/* a wide screen has no top bar: the field simply heads the side column, which itself stays put */
-@media (min-width: 1024px) {
-  .finder,
-  :global(html):has(header[data-away]) .finder {
-    position: static;
-    margin: 0;
-    padding: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    transition: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .finder {
-    transition: none;
-  }
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 14px 4px;
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--cream) 6%, var(--night-up));
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-300);
-  transition: background-color var(--t-fast);
-}
-.search:focus-within {
-  background: color-mix(in oklab, var(--cream) 11%, var(--night-up));
-}
-.search svg {
-  flex: none;
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  min-height: 52px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-size: 1rem; /* 16px: the phone never zooms in */
-  font-weight: 700;
-  outline: none;
-}
-.search input::placeholder {
-  color: rgb(255 255 255 / 0.5);
-  font-weight: 500;
-}
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-.clear {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--abi-300);
-  cursor: pointer;
-}
-.clear:hover {
-  background: var(--c-raise);
-  color: var(--cream);
-}
-
 /* ─────────── the shelves: phones, five cells in two rows (three, then two) that all show at
    once; a wide screen, one panel of rows in the side column, like the side panel's own rooms */
 
+/* the shelves: a Segmented tab list, three over two on a phone, a rail on a wide screen */
 .shelves {
-  display: grid;
+  grid-auto-flow: row;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
 }
 .shelf {
   grid-column: span 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast);
 }
 .shelf:nth-child(n + 4) {
   grid-column: span 3;
 }
-.shelf:hover {
-  background: color-mix(in oklab, var(--cream) 5%, var(--panel));
-}
-.shelf:active {
-  transform: scale(0.97);
-}
 .shelfName {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.shelfCount {
-  flex: none;
-  font-weight: 900;
-  color: var(--cream);
-}
-.shelf[aria-selected='true'] {
-  background: var(--abi-300);
-  box-shadow: none;
-  color: var(--abi-950);
-}
-.shelf[aria-selected='true'] .shelfCount {
-  color: var(--abi-950);
-}
-.shelf[data-alert] .shelfCount {
-  min-width: 24px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--red-lit);
-  color: var(--abi-950);
-  text-align: center;
 }
 @media (min-width: 1024px) {
   .shelves {
@@ -248,16 +83,9 @@
   .shelf:hover {
     background: var(--c-raise);
   }
-  .shelfCount {
-    font-weight: 800;
-    color: var(--abi-200);
-  }
   /* the shelf you are on: lit like the room you are in on the side panel */
   .shelf[aria-selected='true'] {
     background: color-mix(in oklab, var(--abi-300) 16%, transparent);
-    color: var(--cream);
-  }
-  .shelf[aria-selected='true'] .shelfCount {
     color: var(--cream);
   }
   .shelf[aria-selected='true']::before {
@@ -271,9 +99,6 @@
     background: var(--abi-300);
     box-shadow: 0 0 10px 1px color-mix(in oklab, var(--abi-300) 60%, transparent);
     transform: translateY(-50%);
-  }
-  .shelf[data-alert] .shelfCount {
-    color: var(--abi-950);
   }
 }
 
@@ -365,20 +190,20 @@
   gap: 4px;
   min-width: 0;
   padding: 12px 10px 6px;
-  border-radius: 18px;
-  /* the feeling's light falls on the shelf under its tape */
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 12%, transparent), transparent 70%), var(--c-item);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 20%, var(--c-item-edge));
+  /* the feeling's light falls on the shelf under its tape (a night card, ui/Card) */
+  --card-face: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 12%, transparent), transparent 70%), var(--c-item);
+  --card-edge: color-mix(in oklab, var(--mood) 20%, var(--c-item-edge));
   transition:
     box-shadow var(--t-fast),
     transform 220ms var(--ease-slide);
 }
 .item[data-open],
 .item[data-playing] {
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 60%, transparent);
+  --card-edge-w: 1.5px;
+  --card-edge: color-mix(in oklab, var(--mood) 60%, transparent);
 }
 .item[data-open] {
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 20%, transparent), transparent 80%), var(--c-item);
+  --card-face: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 20%, transparent), transparent 80%), var(--c-item);
 }
 
 /* the tape is the play key */
@@ -722,50 +547,7 @@
 }
 
 /* ── the tabs: three equal keys on one rail, the open one lit like the shelf you are on */
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: color-mix(in oklab, var(--night) 70%, transparent);
-}
-.tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 11px;
-  background: none;
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.tab:hover {
-  color: var(--cream);
-}
-.tab[aria-selected='true'] {
-  background: var(--c-panel);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-}
-.tabCount {
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  font-size: 0.74rem;
-  line-height: 1.6;
-}
+
 .tabDot {
   width: 7px;
   height: 7px;
@@ -883,14 +665,12 @@
   line-height: 1.7;
   color: var(--abi-200);
 }
+/* the tape's numbers: a quiet line in a tinted well */
 .empty {
-  margin: 0;
   padding: 14px;
   border-radius: 14px;
   background: var(--c-tint);
-  font-size: 0.85rem;
-  line-height: 1.8;
-  color: var(--abi-100);
+  text-align: start;
 }
 
 /* the details */
@@ -1039,44 +819,9 @@
     inset 0 0 0 1.5px var(--abi-300),
     0 0 0 4px color-mix(in oklab, var(--abi-300) 22%, transparent);
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast),
-    transform var(--t-fast);
-}
-.chip:hover {
-  background: var(--c-raise-2);
-}
-.chip:active {
-  transform: scale(0.96);
-}
+
 /* the one chosen: cream, as the counter's tracks */
-.chip[aria-checked='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-}
+
 /* a feeling wears the colour of its tape */
 .chipInk {
   width: 10px;
@@ -1101,32 +846,14 @@
   color: var(--c-label);
 }
 
-/* ── the photo's switch: the photo is its mark, a lever at the end (the runner's teal: on the wall) */
+/* the guest's photo on the Toggle: dimmed while it stays with us */
 .photoSwitch {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 12px;
-  width: 100%;
-  min-height: 72px;
-  padding: 10px 14px;
+  min-block-size: 72px;
   padding-inline-start: 10px;
-  border: 0;
-  border-radius: 16px;
   background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: box-shadow var(--t-fast);
-}
-.photoSwitch:hover {
-  box-shadow: inset 0 0 0 1px var(--c-line);
 }
 .photoSwitch img {
-  grid-row: span 2;
+  display: block;
   width: 52px;
   height: 52px;
   border-radius: 12px;
@@ -1136,53 +863,6 @@
     opacity var(--t-fast),
     filter var(--t-fast);
 }
-.photoSwitch strong {
-  align-self: end;
-  font-size: 0.92rem;
-  font-weight: 800;
-  line-height: 1.5;
-}
-.photoSwitch small {
-  align-self: start;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.6;
-  color: var(--abi-200);
-}
-.knob {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  position: relative;
-  width: 40px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  transition: background-color var(--t-fast);
-}
-.knob::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--abi-200);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  transition:
-    transform 240ms var(--ease-stamp),
-    background-color var(--t-fast);
-}
-.photoSwitch[aria-checked='true'] .knob {
-  background: var(--siniz);
-  box-shadow: none;
-}
-.photoSwitch[aria-checked='true'] .knob::after {
-  background: var(--cream);
-  transform: translateX(-16px);
-}
-/* hidden from the site: the photo fades, still here for us */
 .photoSwitch[aria-checked='false'] img {
   opacity: 0.45;
   filter: grayscale(0.7);
@@ -1261,57 +941,6 @@ textarea.input {
 }
 
 /* the room's own keys on the night (the kit's are for paper) */
-.act,
-.actDanger,
-.actDangerSolid {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast);
-}
-.act:active,
-.actDanger:active,
-.actDangerSolid:active {
-  transform: scale(0.96);
-}
-.act {
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-  color: var(--cream);
-}
-.act:hover {
-  background: var(--c-raise-2);
-}
-.actDanger {
-  background: color-mix(in oklab, var(--red-lit) 12%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--red-lit);
-  color: var(--red-lit);
-}
-.actDanger:hover {
-  background: color-mix(in oklab, var(--red-lit) 20%, transparent);
-}
-.actDangerSolid {
-  background: var(--red-lit);
-  color: var(--abi-950);
-}
-.actDangerSolid:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 
 /* erasing, apart, at the foot of the details */
 .erase {
@@ -1372,31 +1001,9 @@ textarea.input {
 
 /* ─────────── when there is nothing to show */
 
-.none {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 28px 12px;
-  color: var(--abi-200);
-  text-align: center;
-}
-.none p {
-  margin: 0;
-}
 .elsewhere {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-}
-.quiet {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 36px 12px;
-  color: var(--abi-200);
-  text-align: center;
-}
-.quiet p {
-  margin: 0;
 }

@@ -3,15 +3,17 @@ import { toFaDigits } from '@/lib/persian'
 import type { Absence, Shift, ShiftBoard } from '@/modules/shifts/contract'
 import { coverageRoleKey, type CoverageBand } from '@/modules/shifts/coverage'
 import { overlaps, tehranMinute } from '@/modules/shifts/time'
-import counter from '../../components/counter.module.css'
+import { Icon } from '@/ui/Icon'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { ShiftSheet } from './ShiftSheet'
-import { Dropdown } from '../menu/Dropdown'
+import { Dropdown } from '@/ui/Dropdown'
 import { CalendarRow, type CalendarAdjustment } from './CalendarRow'
 import { CalendarBarActions, revealCalendarBar } from './CalendarBarActions'
 import { calendarDay, describeCalendarEntry, type CalendarEntry } from './calendarLayout'
 import type { RequestCalendarTarget } from './calendarContext'
 import { PersonalAgenda } from './PersonalAgenda'
-import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, absencePeriod, dateLabel, dayWindow, duration, hourText, offset, stamp, type Draft, spanLabel } from './timelineLogic'
 import s from './planner.module.css'
 import agenda from './personalAgenda.module.css'
@@ -203,8 +205,8 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
       <header className={s.top}>
         <h2>{board.canManage ? 'تقویم تیم' : 'تقویم من'}</h2>
         {toolbar}
-        {canAdd && !coverageBand && <button type="button" className={counter.cBtn+' '+s.add} data-solid data-tone="cream"
-          disabled={!!pendingDay} onClick={() => canAdd(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</button>}
+        {canAdd && !coverageBand && <Button surface="staff" tile variant="cream" className={s.add}
+          disabled={!!pendingDay} onClick={() => canAdd(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</Button>}
       </header>
       <div className={s.calendarContent}>
         <div role="status" className={s.dateStatus}>{pendingDay && <>در حال باز کردن برنامه {dateLabel(pendingDay)}…</>}</div>
@@ -213,16 +215,16 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
             {board.canManage && !coverageBand && <Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
               value={filter === null ? '' : String(filter)} options={board.people.map(p=>({k:String(p.id),label:p.name}))}
               onChange={v => setFilter(v ? Number(v) : null)} />}
-            <button type="button" className={counter.cBtn} onClick={() => showList('all')}>
+            <Button surface="staff" tile onClick={() => showList('all')}>
               {board.canManage ? 'فهرست بازه‌ها (' + toFaDigits(entries.length) + ')' : 'برنامه من'}
-            </button>
-            <button type="button" className={counter.cBtn} onClick={requests}>
+            </Button>
+            <Button surface="staff" tile onClick={requests}>
               درخواست‌های {board.canManage ? 'تیم' : 'من'}
-            </button>
+            </Button>
             {coverage}
-            {board.canManage && conflictCount > 0 && <button type="button" className={counter.cBtn} data-tone="cream" onClick={() => showList('conflicts')}>
+            {board.canManage && conflictCount > 0 && <Button surface="staff" tile onClick={() => showList('conflicts')}>
               تداخل‌های این روز ({toFaDigits(conflictCount)})
-            </button>}
+            </Button>}
             {destination}
           </div>
           {coverageBand && coverageRange && <section className={s.coverageReview}
@@ -233,9 +235,9 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
               {!people.length && <p>برای این نقش همکار ثبت نشده است.</p>}
             </div>
             <div className={s.coverageActions}>
-              {canAdd && people.length > 0 && <button type="button" className={counter.cBtn} data-solid data-tone="cream"
-                onClick={() => canAdd('shift', day, coverageRange.start, coverageRange.end)}>افزودن شیفت همین بازه</button>}
-              <button type="button" className={counter.cBtn} onClick={returnToCoverage}>بازگشت به پیشنهادها</button>
+              {canAdd && people.length > 0 && <Button surface="staff" tile variant="cream"
+                onClick={() => canAdd('shift', day, coverageRange.start, coverageRange.end)}>افزودن شیفت همین بازه</Button>}
+              <Button surface="staff" tile onClick={returnToCoverage}>بازگشت به پیشنهادها</Button>
             </div>
           </section>}
           {decisions.length > 0 && <ul className={s.decisions} aria-label="تصمیم درباره عدم حضور">
@@ -244,7 +246,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                 <strong>{absence.rejection?.partial ? 'بخشی از عدم حضور رد شد' : 'درخواست عدم حضور رد شد'}</strong>
                 <span>{affected.map(absencePeriod).join('، ')}</span>
               </div>
-              <button type="button" className={counter.cBtn} onClick={() => open(absenceDraft(absence), 0)}>دیدن دلیل رد</button>
+              <Button surface="staff" tile onClick={() => open(absenceDraft(absence), 0)}>دیدن دلیل رد</Button>
             </li>)}
           </ul>}
           <div className={s.guide}>
@@ -263,11 +265,11 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
               <div className={s.headers}>
                 <div className={s.corner}>
                   <span className={s.cornerLabel} aria-hidden="true">همکار</span>
-                  {!!people.length && <button type="button" className={s.jumpTrigger} aria-haspopup="dialog"
+                  {!!people.length && <Press className={s.jumpTrigger} aria-haspopup="dialog"
                     aria-expanded={jumpOpen} onClick={() => {
                       closeBar()
                       setJumpOpen(true)
-                    }}>رفتن به ساعت</button>}
+                    }}>رفتن به ساعت</Press>}
                 </div>
                 <div className={s.axis} aria-hidden="true">
                   {Array.from({length:13}, (_, index) => <span key={index} data-hour={index * 2}
@@ -289,7 +291,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                 const fullName = [member.name, member.title].filter(Boolean).join(' • ')
                 return <div className={s.resourceRow} key={member.id}>
                   <div className={s.resource}>
-                    {memberEntries.length ? <button type="button" className={s.memberAgenda} title={fullName}
+                    {memberEntries.length ? <Press className={s.memberAgenda} title={fullName}
                       aria-label={'بازه‌های ' + member.name + '، ' + toFaDigits(memberEntries.length) + ' بازه'}
                       aria-describedby={showTotal ? dayTotalId : undefined}
                       aria-haspopup="dialog" onClick={event => {
@@ -297,14 +299,12 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                         showList(board.canManage ? { personId: member.id } : 'all')
                       }}>
                       {label}
-                      <span className={s.memberAgendaCue}>{toFaDigits(memberEntries.length)} بازه <ShiftChevron direction="next" /></span>
-                    </button> : <div title={fullName}>{label}</div>}
-                    {create && board.canManage && <button type="button" className={s.addForMember} onClick={() => create('shift',day,coverageRange?.start,coverageRange?.end,member.id)}
+                      <span className={s.memberAgendaCue}>{toFaDigits(memberEntries.length)} بازه <Icon name="chevronLeft" size={18} stroke={2.2} /></span>
+                    </Press> : <div title={fullName}>{label}</div>}
+                    {create && board.canManage && <Press className={s.addForMember} onClick={() => create('shift',day,coverageRange?.start,coverageRange?.end,member.id)}
                       aria-label={'افزودن شیفت برای ' + member.name} title={'افزودن شیفت برای ' + member.name}>
-                      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                        <path d="M10 4v12M4 10h12" />
-                      </svg>
-                    </button>}
+                      <Icon name="plus" size={18.5} stroke={2.3} />
+                    </Press>}
                   </div>
                   <CalendarRow member={member.name} date={day}
                     entries={memberEntries}
@@ -341,21 +341,21 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
       <div className={s.jumpHours}>
         {Array.from({ length: 24 }, (_, hour) => {
           const minute = hour * 60
-          return <button key={hour} type="button" className={counter.cBtn}
+          return <Button surface="staff" tile key={hour}
             aria-label={'رفتن به ' + hourText(minute)} onClick={() => {
               showTime(minute, 45)
               setJumpOpen(false)
-            }}><bdi dir="ltr">{hourText(minute)}</bdi></button>
+            }}><bdi dir="ltr">{hourText(minute)}</bdi></Button>
         })}
       </div>
     </ShiftSheet>
     <ShiftSheet open={!!list} tone="night"
       title={board.canManage ? <>{listTitle} • {dateLabel(day)}</> : listTitle}
       onClose={() => setList(null)}
-      bar={!board.canManage && <div className={agenda.filters} role="group" aria-label="محدوده برنامه من">
-        <button type="button" className={counter.cBtn} aria-pressed={personalTab === 'day'} onClick={() => setPersonalTab('day')}>این روز</button>
-        <button type="button" className={counter.cBtn} aria-pressed={personalTab === 'upcoming'} onClick={() => setPersonalTab('upcoming')}>پیش رو</button>
-      </div>}>
+      bar={!board.canManage && <Segmented label="محدوده برنامه من">
+        <Segment on={personalTab === 'day'} onClick={() => setPersonalTab('day')}>این روز</Segment>
+        <Segment on={personalTab === 'upcoming'} onClick={() => setPersonalTab('upcoming')}>پیش رو</Segment>
+      </Segmented>}>
       {!board.canManage && personalTab === 'upcoming' ? <PersonalAgenda openCalendar={target => {
         setList(null)
         openPersonalCalendar(target)
@@ -366,7 +366,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
           {visibleList.map(entry => {
             const detail = describeCalendarEntry(entry, day)
             const showName = board.canManage && !listPerson
-            return <li key={entry.key}><button type="button" data-away={detail.absence ? true : undefined} onClick={() => {
+            return <li key={entry.key}><Press data-away={detail.absence ? true : undefined} onClick={() => {
               setList(null)
               openEntry(entry.draft, entry.part)
             }}>
@@ -378,7 +378,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
               </small>}
               {detail.absence && entry.draft.reason && <small className={s.dayListDetail}>{entry.draft.reason}</small>}
               {entry.conflict && <small className={s.dayListConflict}>تداخل شیفت و عدم حضور</small>}
-            </button></li>
+            </Press></li>
           })}
         </ul>
       </>}

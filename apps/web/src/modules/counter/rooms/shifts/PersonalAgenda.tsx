@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { readOwnAgendaAction } from './actions'
 import { shiftWorkspaceHref, type RequestCalendarTarget } from './calendarContext'
 import { absencePeriod, dateLabel, isAllDaySpan, offset, spanLabel } from './timelineLogic'
@@ -32,10 +32,10 @@ export function PersonalAgenda({ openCalendar }: { openCalendar: (target: Reques
   if (!result) return <p role="status" className={s.muted}>در حال دریافت برنامه پیش رو…</p>
   if (!result.ok) return <div className={s.agenda}>
     <p role="alert">{result.error}</p>
-    <button type="button" className={c.cBtn} onClick={() => {
+    <Button surface="staff" tile onClick={() => {
       setResult(null)
       setAttempt(value => value + 1)
-    }}>دریافت دوباره</button>
+    }}>دریافت دوباره</Button>
   </div>
 
   const { from, through, entries } = result.data

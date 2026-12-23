@@ -2,9 +2,12 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useActionState, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Button } from '@/ui/Button'
+import { Input } from '@/ui/Field'
+import { Icon } from '@/ui/Icon'
 import { loginAction, type LoginResult } from '../actions'
 import { JsFlag } from './JsFlag'
-import { LockIcon, NightField, PasswordInput, PersonIcon } from './NightField'
+import { NightField, PasswordInput } from './NightField'
 import styles from './counter.module.css'
 
 type FieldName = 'id' | 'password'
@@ -128,8 +131,8 @@ export function SignIn({ greet, next = '/counter' }: { greet: { hello: string; d
           )}
         </div>
 
-        <NightField id="si-id" label="نام کاربری" error={errors.id} icon={<PersonIcon />}>
-          <input
+        <NightField id="si-id" label="نام کاربری" error={errors.id} icon={<Icon name="person" size={20} stroke={1.8} />}>
+          <Input bare
             ref={idRef}
             id="si-id"
             name="id"
@@ -152,7 +155,7 @@ export function SignIn({ greet, next = '/counter' }: { greet: { hello: string; d
           label="رمز"
           error={errors.password}
           info={caps && !errors.password ? 'Caps Lock روشن است؛ حروف بزرگ نوشته می‌شوند.' : undefined}
-          icon={<LockIcon />}
+          icon={<Icon name="lock" size={20} stroke={1.8} />}
           eye
         >
           <PasswordInput
@@ -170,10 +173,10 @@ export function SignIn({ greet, next = '/counter' }: { greet: { hello: string; d
           />
         </NightField>
 
-        <button type="submit" className={`btn btn--cream ${styles.siGo}`} disabled={pending || done} aria-busy={pending || undefined}>
+        <Button type="submit" variant="cream" className={styles.siGo} disabled={pending || done} aria-busy={pending || undefined}>
           {pending && <span className={styles.siSpin} aria-hidden="true" />}
           {done ? 'خوش آمدی' : pending ? 'در حال ورود' : 'ورود'}
-        </button>
+        </Button>
         <p className={styles.siHint}>رمز را فراموش کردی یا حساب نداری؟ مدیر کافه یک رمز تازه برایت می‌سازد.</p>
       </form>
     </main>

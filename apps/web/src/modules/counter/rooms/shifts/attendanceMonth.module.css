@@ -58,9 +58,6 @@
 }
 .workbook, .breakdown {
   min-inline-size: 0;
-  border: 1px solid var(--c-item-edge);
-  border-radius: 18px;
-  background: var(--c-item);
 }
 .summary, .breakdown { padding: clamp(.85rem, 2vw, 1.35rem); }
 .summary { display: grid; align-content: start; gap: .8rem; }
@@ -163,8 +160,7 @@
   padding: .85rem;
   border: 1px dashed var(--c-line);
   border-radius: 10px;
-  color: var(--c-label);
-  font-size: .88rem;
+  text-align: start;
 }
 .dayRow {
   border-block-start: 1px solid var(--c-line);

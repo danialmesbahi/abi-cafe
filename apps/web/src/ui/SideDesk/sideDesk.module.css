@@ -1,0 +1,46 @@
+@layer reset, ui;
+/* The counter's room with a side (SideDesk.tsx). A room sets its own gaps, its parts' order and
+   its side's width (--side-w); a room that sets a gap on phones sets the wide one too (its sheet
+   is unlayered and wins at every width). --screen is the held page's height (HeldPage.tsx). */
+
+@layer ui {
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+  }
+  .side {
+    display: contents;
+  }
+  .side[data-keep] {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+  }
+  @media (min-width: 1024px) {
+    .desk {
+      grid-template-columns: var(--side-w, minmax(300px, 360px)) minmax(0, 1fr);
+      align-items: start;
+      gap: 22px;
+    }
+    .side {
+      grid-column: 1;
+      grid-row: 1;
+      position: sticky;
+      top: 16px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      max-height: calc(var(--screen, 100dvh) - 32px);
+      margin: -3px;
+      padding: 3px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .side::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}

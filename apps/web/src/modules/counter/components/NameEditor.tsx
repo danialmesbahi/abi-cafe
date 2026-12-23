@@ -2,8 +2,13 @@
 
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
+import { Icon } from '@/ui/Icon'
+import { useToast } from '@/ui/Toast'
+import { Input } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { setNameAction } from '../actions'
-import { useToast } from '../rooms/kit'
 import styles from './counter.module.css'
 
 /**
@@ -41,20 +46,17 @@ export function NameEditor({ name }: { name: string }) {
     <div className={styles.meItem}>
       <div className={styles.meRow}>
         <span className={styles.meRowMark} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="8" r="3.6" />
-            <path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" />
-          </svg>
+          <Icon name="person" size={20} stroke={1.9} />
         </span>
         <div className={styles.meRowText}>
           <h3 id="name-title">نام</h3>
           {!editing && <p className={styles.meValue}>{shown}</p>}
         </div>
         {!editing && (
-          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={open} aria-label="ویرایش نام">
-            <PenIcon />
+          <Button surface="staff" tile className={styles.meRowBtn} onClick={open} aria-label="ویرایش نام">
+            <Icon name="pen" size={16} />
             ویرایش
-          </button>
+          </Button>
         )}
       </div>
       {editing && (
@@ -64,7 +66,7 @@ export function NameEditor({ name }: { name: string }) {
             نام من
           </label>
           <div className={styles.nightBox}>
-            <input
+            <Input bare
               ref={field}
               id="my-name"
               className={`${styles.nightInput} ${styles.nameInput}`}
@@ -76,20 +78,14 @@ export function NameEditor({ name }: { name: string }) {
               enterKeyHint="done"
               disabled={busy}
             />
-            <button type="button" className={styles.nightEye} onClick={() => setEditing(false)} disabled={busy} aria-label="بی‌خیال">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-            </button>
-            <button type="submit" className={styles.nameOk} disabled={busy} aria-label="ثبت نام">
+            <CloseKey variant="bare" small label="بی‌خیال" className={styles.nightEye} onClick={() => setEditing(false)} disabled={busy} />
+            <Press type="submit" className={styles.nameOk} disabled={busy} aria-label="ثبت نام">
               {busy ? (
                 <span className={styles.siSpin} aria-hidden="true" />
               ) : (
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                  <path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <Icon name="check" size={18} stroke={2.6} />
               )}
-            </button>
+            </Press>
           </div>
         </form>
       )}
@@ -98,11 +94,3 @@ export function NameEditor({ name }: { name: string }) {
   )
 }
 
-export function PenIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 20h4L19 9l-4-4L4 16z" />
-      <path d="M13.5 6.5l4 4" />
-    </svg>
-  )
-}

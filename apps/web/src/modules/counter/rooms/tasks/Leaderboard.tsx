@@ -1,22 +1,19 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Avatar } from '../../components/Rail'
+import { faNum } from '@/lib/persian'
+import { Sheet } from '@/ui/Sheet'
+import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Button } from '@/ui/Button'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
-import { faNum, Sheet } from '../kit'
-import kit from '../rooms.module.css'
-import { moveRadio } from './radio'
 import { buildRanking, uniqueRoles, type RankEntry, type TaskPersonVM } from './taskBoardLogic'
 import styles from './tasks.module.css'
-
-const TrophyIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 21h8M12 17v4" />
-    <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
-    <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
-  </svg>
-)
 
 export type LeaderboardPeriod = 'month' | 'all'
 
@@ -59,36 +56,36 @@ export function Leaderboard({
 
   return (
     <>
-      <button type="button" className={`${styles.shiftBtn} ${styles.rankingKey}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span className={styles.rankingMark} aria-hidden="true"><TrophyIcon /></span>
+      <Button surface="staff" tile className={styles.rankingKey} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <span className={styles.rankingMark} aria-hidden="true"><Icon name="trophy" size={18} /></span>
         جدول امتیازها
         {monthLeaders.length > 0 && <small className={styles.rankingLeader}>
           {monthLeaders.length === 1 ? monthLeaders[0]!.person.name : `${faNum(monthLeaders.length)} نفر اول`}
         </small>}
-      </button>
+      </Button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle className={styles.rankingSheet}>
-        <div className={styles.repeat} role="radiogroup" aria-label="بازه امتیازها" onKeyDown={moveRadio}>
+      <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle>
+        <Segmented radio label="بازه امتیازها" className={styles.repeat}>
           {([['month', 'ماه جاری', monthLabel], ['all', 'همه زمان‌ها', 'از نخستین کار']] as const).map(([value, label, hint]) => (
-            <button key={value} type="button" role="radio" aria-checked={period === value} tabIndex={period === value ? 0 : -1}
+            <Segment on={period === value} key={value}
               onClick={() => setPeriod(value)}>
               {label}
               <small>{hint}</small>
-            </button>
+            </Segment>
           ))}
-        </div>
+        </Segmented>
 
         {roles.length > 0 && (
           <div className={styles.filterRow}>
             <span className={styles.filterTag}>نقش</span>
-            <div className={kit.chips} role="group" aria-label="نشان دادن فقط یک نقش">
-              <button type="button" className={kit.chip} aria-pressed={chosenRole === 'all'} onClick={() => setRole('all')}>همه</button>
+            <ChipRow label="نشان دادن فقط یک نقش">
+              <Chip surface="staff" on={chosenRole === 'all'} onClick={() => setRole('all')}>همه</Chip>
               {roles.map((title) => (
-                <button key={title} type="button" className={kit.chip} aria-pressed={chosenRole === title} onClick={() => setRole(title)}>
+                <Chip key={title} surface="staff" on={chosenRole === title} onClick={() => setRole(title)}>
                   {title}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
           </div>
         )}
 
@@ -99,9 +96,9 @@ export function Leaderboard({
           {hasScores && ` • مجموع ${faNum(totalPoints)} امتیاز`}
         </p>
         {!rows.length ? (
-          <p className={styles.rankingEmpty}>
+          <Empty surface="staff" line>
             {chosenRole === 'all' ? 'هنوز همکار فعالی برای رتبه‌بندی ثبت نشده است.' : `همکار فعالی با نقش «${chosenRole}» نیست.`}
-          </p>
+          </Empty>
         ) : (
           <>
             {!hasScores && (
@@ -133,11 +130,10 @@ export function Leaderboard({
                       </span>
 
                       <PersonButton person={row.person} className={`${pp.faceKey} ${styles.rankFace}`} label={`پروفایل ${row.person.name}`}>
-                        <Avatar me={row.person} size={32} />
+                        <Face name={row.person.name} photo={row.person.photo} ink={row.person.ink} size={32} />
                       </PersonButton>
 
-                      <button
-                        type="button"
+                      <Press
                         className={styles.rankPick}
                         aria-pressed={isSelected}
                         onClick={() => { setOpen(false); onSelectPerson(row.person.id) }}
@@ -154,7 +150,7 @@ export function Leaderboard({
                           </b>
                           <small className={styles.rankCompleted}>{faNum(row.completed)} کار</small>
                         </span>
-                      </button>
+                      </Press>
                     </div>
                   </li>
                 )

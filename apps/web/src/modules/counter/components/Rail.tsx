@@ -7,6 +7,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { toFaDigits } from '@/lib/persian'
 import type { KeyName } from '@/modules/identity/keys'
 import { Pending } from '@/ui/Pending'
+import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Dialog, useDialog } from '@/ui/Sheet'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
 import { RING_ORDER, type Room } from '../roomList'
 import { useBadges } from './FrameGate'
 import { KeyChip } from './KeyArt'
@@ -24,25 +30,8 @@ export interface Me {
 const here = (path: string, href: string) => (href === '/counter' ? path === '/counter' : path === href || path.startsWith(href + '/'))
 
 const DOORS_ICON = (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="4" y="4" width="7" height="7" rx="2" />
-    <rect x="13" y="4" width="7" height="7" rx="2" />
-    <rect x="4" y="13" width="7" height="7" rx="2" />
-    <rect x="13" y="13" width="7" height="7" rx="2" />
-  </svg>
+  <Icon name="doors" size={20} stroke={1.9} />
 )
-
-/** Your face behind the counter: your photo, or your initial on your tag's colour. */
-export function Avatar({ me, size = 36 }: { me: Me; size?: number }) {
-  const [failed, setFailed] = useState<string | null>(null)
-  return me.photo && me.photo !== failed ? (
-    <img className={styles.dot} src={me.photo} ref={img => { if (img?.complete && !img.naturalWidth) setFailed(me.photo ?? null) }} onError={() => setFailed(me.photo ?? null)} alt="" width={size} height={size} style={{ width: size, height: size }} />
-  ) : (
-    <span className={styles.dot} style={{ background: me.ink, width: size, height: size }} aria-hidden="true">
-      {me.name.trim().charAt(0)}
-    </span>
-  )
-}
 
 /** The café's own «آبی» mark and the name of the place. */
 function Brand({ path }: { path: string }) {
@@ -143,21 +132,15 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
       <div className={styles.sideHead}>
         <Brand path={path} />
       </div>
-      <button type="button" className={`btn btn--ghost-light btn--round ${styles.slimBtn}`} onClick={fold} aria-pressed={slim} aria-label="جمع کردن منو" {...tipProps(slim ? 'باز کردن منو' : 'جمع کردن منو')}>
+      <Button variant="ghostLight" round className={styles.slimBtn} onClick={fold} aria-pressed={slim} aria-label="جمع کردن منو" {...tipProps(slim ? 'باز کردن منو' : 'جمع کردن منو')}>
         {/* the panel (on the right) and an arrow the way it will go: into the edge to fold, out to open */}
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-          <path d="M15 4.5v15" />
-          <path className={styles.slimArrow} d="M8 9.5 10.5 12 8 14.5" />
-        </svg>
-      </button>
+        <Icon name="panel" size={18} className={styles.slimIcon} />
+      </Button>
       <nav className={styles.rail} aria-label="پشت پیشخوان">
         <div className={styles.railFrame} data-above={edges.above || undefined} data-below={edges.below || undefined}>
-          <button type="button" className={styles.moreUp} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: -180, behavior: 'smooth' })}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 14l5-5 5 5" />
-            </svg>
-          </button>
+          <Press className={styles.moreUp} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: -180, behavior: 'smooth' })}>
+            <Icon name="chevronUp" size={13.5} stroke={2.9} />
+          </Press>
           <div ref={list} className={styles.railList} onScroll={measure}>
             <Link href="/counter" className={styles.railItem} aria-current={here(path, '/counter') ? 'page' : undefined} {...tipProps('خانه')} {...onHover}>
               <span className={styles.railHome}>{DOORS_ICON}</span>
@@ -192,15 +175,13 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
               )
             })}
           </div>
-          <button type="button" className={styles.more} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: 180, behavior: 'smooth' })}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 10l5 5 5-5" />
-            </svg>
-          </button>
+          <Press className={styles.more} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: 180, behavior: 'smooth' })}>
+            <Icon name="chevronDown" size={13.5} stroke={2.9} />
+          </Press>
         </div>
         <NowWindow initial={now} />
         <Link href="/counter/me" className={styles.meChip} aria-current={path.startsWith('/counter/me') ? 'page' : undefined} {...tipProps(me.name)}>
-          <Avatar me={me} size={38} />
+          <Face name={me.name} photo={me.photo} ink={me.ink} size={38} className={styles.dot} />
           <span className={styles.meText}>
             <span>
               <span className="sr-only">من، </span>
@@ -208,9 +189,7 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
             </span>
             {me.title && <small>{me.title}</small>}
           </span>
-          <svg className={styles.meGo} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M14 7l-5 5 5 5" />
-          </svg>
+          <Icon name="chevronLeft" size={13.5} stroke={2.6} className={styles.meGo} />
           <Pending />
         </Link>
       </nav>
@@ -231,14 +210,15 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
 export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
   const badges = useBadges()
   const path = usePathname()
-  const sheet = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  // the sheet rises from the key and sinks back into it (CSS): it closes once it has sunk
+  const sheet = useDialog(open, () => setOpen(false), { exitMs: 200 })
   const [away, setAway] = useState(false)
   const waiting = Object.values(badges).reduce((a, b) => a + (b ?? 0), 0)
 
   // a new room arrived: the sheet folds away
   useEffect(() => {
-    sheet.current?.close()
+    setOpen(false)
     setAway(false)
   }, [path])
 
@@ -254,47 +234,22 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // the sheet rises from the key and sinks back into it (CSS); the dialog closes once it has
-  const shut = () => {
-    const d = sheet.current
-    if (!d?.open || d.dataset.closing) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return d.close()
-    d.dataset.closing = '1'
-    setOpen(false)
-    setTimeout(() => {
-      delete d.dataset.closing
-      d.close()
-    }, 200)
-  }
-  const toggle = () => {
-    const d = sheet.current
-    if (!d) return
-    if (d.open) shut()
-    else {
-      d.showModal()
-      setOpen(true)
-    }
-  }
+  const toggle = () => setOpen((o) => !o)
 
   const tiles: { key: string; short: string; href: string; ring: string }[] = [{ key: 'doors', short: 'خانه', href: '/counter', ring: '' }, ...rooms]
   const inlineSections = path === '/counter/shifts' || path === '/counter/attendance'
   const sectionsKey = (
-    <button type="button" className={styles.quick} data-inline={inlineSections || undefined}
+    <Press className={styles.quick} data-inline={inlineSections || undefined}
       data-away={(!inlineSections && away && !open) || undefined}
       aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
-      <svg className={styles.quickIcon} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="4" y="4" width="7" height="7" rx="2" />
-        <rect x="13" y="4" width="7" height="7" rx="2" />
-        <rect x="4" y="13" width="7" height="7" rx="2" />
-        <rect x="13" y="13" width="7" height="7" rx="2" />
-      </svg>
+      <Icon name="doors" size={24} className={styles.quickIcon} />
       {waiting > 0 && (
         <span className={styles.ringDot}>
           {toFaDigits(waiting)}
           <span className="sr-only"> منتظر</span>
         </span>
       )}
-    </button>
+    </Press>
   )
   return (
     <>
@@ -302,7 +257,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
         <Brand path={path} />
         <nav className={styles.topNav} aria-label="پشت پیشخوان">
           <Link href="/counter/me" className={styles.topMe} aria-current={path.startsWith('/counter/me') ? 'page' : undefined}>
-            <Avatar me={me} size={36} />
+            <Face name={me.name} photo={me.photo} ink={me.ink} size={36} className={styles.dot} />
             <span className="sr-only">من، {me.name}</span>
             <Pending />
           </Link>
@@ -312,26 +267,12 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
 
       {!inlineSections && sectionsKey}
 
-      <dialog
-        ref={sheet}
-        className={styles.ringSheet}
-        aria-label="بخش‌ها"
-        onClose={() => setOpen(false)}
-        onCancel={(e) => {
-          e.preventDefault()
-          shut()
-        }}
-        onClick={(e) => e.target === e.currentTarget && shut()}
-      >
+      <Dialog {...sheet} className={styles.ringSheet} aria-label="بخش‌ها">
         <div className={styles.ringSheetIn}>
           <span className={styles.ringHandle} aria-hidden="true" />
           <div className={styles.ringSheetTop}>
             <h2 className={styles.ringSheetTitle}>بخش‌ها</h2>
-            <button type="button" className={styles.ringClose} onClick={shut} aria-label="بستن">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
+            <CloseKey variant="tile" className={styles.ringClose} onClick={() => setOpen(false)} />
           </div>
           {[{ ring: '', label: '' }, ...RING_ORDER].map(({ ring, label }) => {
             const inRing = tiles.filter((r) => r.ring === ring)
@@ -349,7 +290,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
                       aria-current={here(path, r.href) ? 'page' : undefined}
                       style={{ '--i': i } as React.CSSProperties}
                       // another page: the sheet stays until that page arrives
-                      onClick={() => here(path, r.href) && shut()}
+                      onClick={() => here(path, r.href) && setOpen(false)}
                     >
                       {r.key === 'doors' ? <span className={styles.sheetHome}>{DOORS_ICON}</span> : <KeyChip name={r.key as KeyName} className={styles.sheetChip} />}
                       <span className={styles.ringKeyName}>{r.short}</span>
@@ -362,7 +303,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
             )
           })}
         </div>
-      </dialog>
+      </Dialog>
     </>
   )
 }

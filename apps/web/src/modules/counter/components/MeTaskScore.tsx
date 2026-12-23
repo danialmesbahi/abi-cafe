@@ -2,7 +2,7 @@ import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
-import { TaskIcon } from '../rooms/tasks/TaskIcons'
+import { Icon } from '@/ui/Icon'
 import counterStyles from './counter.module.css'
 import styles from './meTaskScore.module.css'
 
@@ -60,7 +60,7 @@ export function MeTaskScore({
 
       <div className={styles.totalRow}>
         <span className={styles.totalMark} aria-hidden="true">
-          <TaskIcon />
+          <Icon name="task" size={20} />
         </span>
         <div className={styles.totalText}>
           <span className={styles.totalLabel}>امتیاز کل</span>

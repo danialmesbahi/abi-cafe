@@ -3,16 +3,19 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Dialog, useDialog, useFold, windowLook as p } from '@/ui/Sheet'
+import { DockArt } from '@/ui/DockArt'
+import { Press } from '@/ui/Press'
 import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
 import styles from './menu.module.css'
-import p from './popups.module.css'
-import { closeIcon, useFold } from './popFold'
 import { withTax } from '../tax'
 
 /**
  * The table's tray. On a phone it is a key on the dock at the thumb (always there, empty or not);
  * on a desktop a bar floats above the bottom edge while there is something on it.
- * Opening it shows a piece of the table (popups.module.css): the round tray from above with what is
+ * Opening it shows a piece of the table (ui/Sheet/window.module.css): the round tray from above with what is
  * on it, the list with quantities and the total under it; one tap turns it into a large,
  * high-contrast card to show the barista.
  * `stock` is what the menu says now; a line that has sold out since it was picked is struck
@@ -22,27 +25,25 @@ import { withTax } from '../tax'
  */
 export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; stock?: Map<string, TrayStock>; taxPercent: number }) {
   const { items, live, count, total, hasUnpriced } = useTray()
-  const ref = useRef<HTMLDialogElement>(null)
   const [barista, setBarista] = useState(false)
+  const [isOpen, setOpen] = useState(false)
+  const sheet = useDialog(isOpen, () => setOpen(false), { focus: 'dialog' })
+  useFold(sheet.ref, isOpen && !barista)
   const [bump, setBump] = useState(0)
   const prev = useRef(count)
 
   useEffect(() => {
     if (count > prev.current) setBump((b) => b + 1)
     prev.current = count
-    if (items.length === 0 && ref.current?.open) ref.current.close()
+    if (items.length === 0) setOpen(false)
   }, [count, items.length])
 
   useEffect(() => {
     if (stock) syncTray(stock)
   }, [stock, items.length])
 
-  const [isOpen, setOpen] = useState(false)
-  useFold(ref, isOpen && !barista)
   const open = () => {
     setBarista(false)
-    ref.current?.showModal()
-    ref.current?.focus()
     setOpen(true)
   }
   // the tray from above holds up to four drawings; the rest is a number in the middle
@@ -73,21 +74,9 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
   return (
     <>
       <div className={styles.trayBar} data-full={items.length > 0 || undefined} id="abi-tray">
-        <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
+        <Press className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
           <span className={styles.trayIcon} aria-hidden="true" data-tray-target>
-            {/* a round tray with a cup on it, in three-quarter view, drawn as the die beside it on
-                the dock (its paper, its two sky sides, the navy rim, the saffron light) */}
-            <svg viewBox="0 0 32 32" width="28" height="28" className={styles.die3d}>
-              <path d="M2.8 21.6a13.2 5 0 0 0 26.4 0v2.2a13.2 5 0 0 1-26.4 0z" className={styles.dieRight} />
-              <ellipse cx="16" cy="21.6" rx="13.2" ry="5" className={styles.dieTop} />
-              <ellipse cx="16" cy="21.6" rx="10.2" ry="3.6" className={styles.dieLeft} />
-              <path d="M10.8 11.4h9.4l-1.2 8a3.5 1.3 0 0 1-7 0z" className={styles.dieTop} />
-              <path d="M16.6 11.4h3.6l-1.2 8a3.5 1.3 0 0 1-2.6 1.2z" className={styles.dieRight} />
-              <path d="M20 13.4c2.6-.4 3.6 1 3.2 2.4-.4 1.4-2 2-3.8 1.8" className={styles.dieRim} />
-              <path d="M2.8 21.6a13.2 5 0 0 0 26.4 0v2.2a13.2 5 0 0 1-26.4 0zM2.8 21.6a13.2 5 0 0 1 26.4 0M10.8 11.4h9.4l-1.2 8a3.5 1.3 0 0 1-7 0z" className={styles.dieRim} />
-              <ellipse cx="15.5" cy="11.4" rx="4.7" ry="1.5" className={styles.dieSun} />
-              <ellipse cx="15.5" cy="11.4" rx="4.7" ry="1.5" className={styles.dieRim} />
-            </svg>
+            <DockArt art="tray" className={styles.die3d} />
           </span>
           <span className={styles.trayLabel}>سینی من</span>
           {count > 0 && (
@@ -96,18 +85,14 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             </span>
           )}
           {totalText && <span className={`num ${styles.trayTotal}`}>{totalText}</span>}
-        </button>
+        </Press>
       </div>
 
-      <dialog
-        ref={ref}
+      <Dialog
+        {...sheet}
         className={`${p.pop} ${p.tray}`}
         tabIndex={-1}
         aria-label="سینی"
-        onClick={(e) => {
-          if (e.target === ref.current) ref.current?.close()
-        }}
-        onClose={() => setOpen(false)}
         data-barista={barista || undefined}
       >
         {barista ? (
@@ -125,18 +110,16 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
               ))}
             </ul>
             {billLines ?? (totalText && <p className="num">جمع: {totalText}</p>)}
-            <button type="button" className="btn btn--cream" onClick={() => setBarista(false)}>
+            <Button variant="cream" onClick={() => setBarista(false)}>
               بازگشت به سینی
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             {/* the tray itself, from above, on the cloth: what is on it, as it was drawn */}
             <div className={p.cloth} data-cloth>
               <div className={p.bar}>
-                <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={() => ref.current?.close()} aria-label="بستن">
-                  {closeIcon}
-                </button>
+                <CloseKey className={p.close} onClick={() => setOpen(false)} />
               </div>
               <div className={p.platter} aria-hidden="true">
                 {onPlatter.map((l, i) => (
@@ -170,32 +153,32 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
                       )}
                     </span>
                     <span className={p.qty} role="group" aria-label={`تعداد ${l.title}`}>
-                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر" disabled={l.out}>
+                      <Button variant="ghost" round onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر" disabled={l.out}>
                         +
-                      </button>
+                      </Button>
                       <span className="num" aria-live="polite">
                         {toFaDigits(l.qty)}
                       </span>
-                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty - 1)} aria-label={l.qty === 1 ? 'حذف' : 'یکی کمتر'}>
+                      <Button variant="ghost" round onClick={() => setQty(l.key, l.qty - 1)} aria-label={l.qty === 1 ? 'حذف' : 'یکی کمتر'}>
                         {l.qty === 1 ? '×' : '−'}
-                      </button>
+                      </Button>
                     </span>
                   </li>
                 ))}
               </ul>
               {billLines}
               <div className={p.action}>
-                <button type="button" className={`btn ${p.go}`} data-key onClick={() => setBarista(true)} disabled={count === 0}>
+                <Button className={p.go} data-key onClick={() => setBarista(true)} disabled={count === 0}>
                   نشان دادن به باریستا
-                </button>
-                <button type="button" className={p.clear} onClick={clearTray}>
+                </Button>
+                <Press className={p.clear} onClick={clearTray}>
                   خالی کردن سینی
-                </button>
+                </Press>
               </div>
             </div>
           </>
         )}
-      </dialog>
+      </Dialog>
     </>
   )
 }

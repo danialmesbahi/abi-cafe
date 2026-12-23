@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { formatPrice } from '@/lib/persian'
 import { lockScroll, unlockScroll } from '@/lib/scrollLock'
+import { Button } from '@/ui/Button'
+import { Chip } from '@/ui/Chip'
 import { choiceRows, defaultPicks, pickOf, signedPrice, type Pick } from '../choices'
 import type { MenuItemVM } from '../queries'
 import { centerInk } from '../inkCenter'
@@ -144,31 +146,29 @@ export function ChoicePop({
             <span className={styles.name}>{r.name}</span>
             <div className={styles.keys}>
               {r.options.map((o, k) => (
-                <button
+                <Chip
                   key={o.label}
-                  type="button"
-                  className="toggle"
-                  aria-pressed={picks[n] === k}
+                  on={picks[n] === k}
                   disabled={o.out}
                   onClick={() => setPicks((p) => p.map((x, m) => (m === n ? k : x)))}
                 >
                   <span>{o.label}</span>
                   {o.out ? <small>تمام شد</small> : o.note && showPrices ? <small className="num">{signedPrice(o.note)}</small> : null}
-                </button>
+                </Chip>
               ))}
             </div>
           </div>
         ),
       )}
       <div className={styles.foot}>
-        <button type="button" className={`btn ${styles.put}`} onClick={put}>
+        <Button className={styles.put} onClick={put}>
           <span>روی سینی</span>
           {price && (
             <span key={price} className={`num ${styles.total}`}>
               {price} تومان
             </span>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   )

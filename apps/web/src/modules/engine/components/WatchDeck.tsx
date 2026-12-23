@@ -1,3 +1,4 @@
+import { Button } from '@/ui/Button'
 import type { Watch } from '../watch'
 import styles from './watch.module.css'
 
@@ -22,13 +23,13 @@ export function WatchDeck({ data }: { data: Watch }) {
           دیدبانی
         </h2>
         <p className={styles.hint}>از دفتر خود سایت، بی‌نام و بی‌کوکی. هر بار که صفحه را باز کنی تازه است.</p>
-        <a href="/counter/engine#watch" className={styles.refresh}>
+        <Button surface="staff" variant="text" href="/counter/engine#watch" external>
           تازه کن
-        </a>
+        </Button>
       </header>
 
       <div className={styles.grid}>
-        <article className={`${styles.card} ${styles.now}`} aria-labelledby="w-now">
+        <article className={styles.card} aria-labelledby="w-now">
           <h3 id="w-now" className={styles.cardTitle}>
             الان روی سایت
           </h3>

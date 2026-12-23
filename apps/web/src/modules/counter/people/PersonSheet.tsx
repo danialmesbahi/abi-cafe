@@ -1,11 +1,15 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { faNum } from '@/lib/persian'
+import { Sheet } from '@/ui/Sheet'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
+import { Face } from '@/ui/Face'
+import { Card } from '@/ui/Card'
 import { KeyChip } from '../components/KeyArt'
-import { faNum, Sheet } from '../rooms/kit'
-import cs from '../components/counter.module.css'
 import { personProfileAction } from './actions'
 import { PhotoZoom } from './PhotoZoom'
 import type { PersonPeek, PersonProfile } from './profile'
@@ -34,8 +38,7 @@ export function PersonButton({
   children: React.ReactNode
 }) {
   return (
-    <button
-      type="button"
+    <Press
       className={[styles.who, className].filter(Boolean).join(' ')}
       aria-haspopup="dialog"
       aria-label={label}
@@ -46,18 +49,7 @@ export function PersonButton({
       }}
     >
       {children}
-    </button>
-  )
-}
-
-/** A face: the photo, or the initial on the tag's colour. */
-function Face({ name, ink, photo, size }: { name: string; ink?: string; photo?: string | null; size: number }) {
-  return photo ? (
-    <img className={styles.face} src={photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
-  ) : (
-    <span className={styles.face} style={{ width: size, height: size, background: ink, fontSize: size * 0.42 }} aria-hidden="true">
-      {name.trim().charAt(0)}
-    </span>
+    </Press>
   )
 }
 
@@ -115,20 +107,17 @@ export function PersonHost() {
       <Sheet open={Boolean(peek)} onClose={close} title={person?.isMe ? 'پروفایل من' : 'پروفایل همکار'} tone="night" className={styles.sheet}>
         {peek && (
           <div className={styles.profile} aria-busy={!person && !error} data-person-profile="">
-            <div className={styles.tag} style={{ '--tag': ink } as React.CSSProperties}>
+            <Card className={styles.tag} style={{ '--tag': ink } as React.CSSProperties}>
               {canZoom ? (
-                <button type="button" className={styles.bigFace} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${name} در اندازه بزرگ`}>
-                  <Face name={name} ink={ink} photo={photo} size={112} />
+                <Press className={styles.bigFace} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${name} در اندازه بزرگ`}>
+                  <Face name={name} ink={ink} photo={photo} size={112} className={styles.face} />
                   <span className={styles.lens} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                      <circle cx="10.5" cy="10.5" r="6" />
-                      <path d="m15 15 5 5M10.5 8v5M8 10.5h5" />
-                    </svg>
+                    <Icon name="zoomIn" size={16} stroke={2.4} />
                   </span>
-                </button>
+                </Press>
               ) : (
                 <span className={styles.bigFace}>
-                  <Face name={name} ink={ink} photo={photo} size={112} />
+                  <Face name={name} ink={ink} photo={photo} size={112} className={styles.face} />
                 </span>
               )}
               <h3 className={styles.name}>
@@ -137,26 +126,26 @@ export function PersonHost() {
               <p className={styles.title}>{title || 'همکار کافه آبی'}</p>
               {person?.isMe && <span className={styles.badge}>خودت</span>}
               {person && !person.active && <span className={styles.badge} data-tone="away">دیگر در کافه نیست</span>}
-            </div>
+            </Card>
 
             {error ? (
-              <div className={styles.box}>
+              <Card className={styles.box}>
                 <p className={styles.note} role="alert">
                   {error}
                 </p>
-                <button type="button" className={cs.cBtn} onClick={() => void load(peek)}>
+                <Button surface="staff" tile onClick={() => void load(peek)}>
                   دوباره
-                </button>
-              </div>
+                </Button>
+              </Card>
             ) : !person ? (
-              <div className={styles.box}>
+              <Card className={styles.box}>
                 <span className="skel-line" style={{ inlineSize: '40%' }} />
                 <span className="skel-block" style={{ blockSize: 64 }} />
-              </div>
+              </Card>
             ) : (
               <>
                 {person.score && (
-                  <section className={styles.box} aria-labelledby="person-score">
+                  <Card as="section" className={styles.box} aria-labelledby="person-score">
                     <h4 id="person-score" className={styles.group}>
                       کارها
                     </h4>
@@ -174,11 +163,11 @@ export function PersonHost() {
                         <small>همه امتیازها</small>
                       </p>
                     </div>
-                  </section>
+                  </Card>
                 )}
 
                 {person.rooms && (
-                  <section className={styles.box} aria-labelledby="person-rooms">
+                  <Card as="section" className={styles.box} aria-labelledby="person-rooms">
                     <h4 id="person-rooms" className={styles.group}>
                       بخش‌هایی که باز می‌کند
                       <small>{person.rooms.length ? `${faNum(person.rooms.length)} بخش` : 'هیچ بخشی'}</small>
@@ -193,16 +182,16 @@ export function PersonHost() {
                         ))}
                       </ul>
                     )}
-                    <Link href="/counter/keys" className={cs.cBtn} onClick={close}>
+                    <Button surface="staff" tile href="/counter/keys" onClick={close}>
                       تغییر دسترسی‌ها در «کارکنان»
-                    </Link>
-                  </section>
+                    </Button>
+                  </Card>
                 )}
 
                 {person.isMe && (
-                  <Link href="/counter/me" className={cs.cBtn} onClick={close}>
+                  <Button surface="staff" tile href="/counter/me" onClick={close}>
                     رفتن به صفحه «من»
-                  </Link>
+                  </Button>
                 )}
               </>
             )}

@@ -1,5 +1,5 @@
 import 'server-only'
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'crypto'
+import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
 import {
   MEMBER_HINT_COOKIE,
@@ -16,18 +16,20 @@ import {
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
 import { renewCode, withCardCode, withNumber } from './card'
-import { showsCodeOnScreen, smsDriver } from './sms'
+import { seal } from './phoneSeal'
+import { SmsError, showsCodeOnScreen, smsDriver } from './sms'
 
 /**
  * «کارت آبی» on the server: codes by SMS, the phone's sign-in (an httpOnly cookie holding a
  * session id and a random device secret, stored hashed), and the card itself. The phone number
- * is looked up only by its HMAC and kept sealed; it never reaches a page, a URL or a log.
+ * is looked up only by its HMAC and kept sealed (phoneSeal.ts); it never reaches a URL or a log, and
+ * only its owner's own card page shows it in full.
  */
 
 const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
 export const MEMBER_COOKIE = 'abi_member'
 /** The privacy text a guest accepts by asking for a code (bump it when /privacy changes). */
-export const CONSENT_VERSION = '1405-07'
+export const CONSENT_VERSION = '1405-09'
 const SESSION_MS = MEMBER_SESSION_DAYS * 86_400_000
 const DAY = 86_400_000
 
@@ -35,32 +37,11 @@ const hmac = (s: string) => createHmac('sha256', SECRET).update(s).digest('hex')
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 export const phoneKeyOf = (mobile: string) => hmac(`member-phone|${mobile}`)
 const codeHashOf = (phoneKey: string, code: string) => hmac(`member-code|${phoneKey}|${code}`)
-const sealKey = createHash('sha256').update(`member-seal|${SECRET}`).digest()
-
-function seal(text: string): string {
-  const iv = randomBytes(12)
-  const c = createCipheriv('aes-256-gcm', sealKey, iv)
-  const body = Buffer.concat([c.update(text, 'utf8'), c.final()])
-  return [iv, c.getAuthTag(), body].map((b) => b.toString('base64url')).join('.')
-}
-/** Only the staff's book opens the number (step 3, logged). */
-export function unsealPhone(sealed: string | null | undefined): string | null {
-  if (!sealed) return null
-  try {
-    const [iv, tag, body] = sealed.split('.').map((s) => Buffer.from(s, 'base64url'))
-    const d = createDecipheriv('aes-256-gcm', sealKey, iv!)
-    d.setAuthTag(tag!)
-    return Buffer.concat([d.update(body!), d.final()]).toString('utf8')
-  } catch {
-    return null
-  }
-}
-
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
 
 /* ------------------------------------------------------------------- codes */
 
-export type CodeResult = { ok: true; devCode?: string; resendIn: number } | { ok: false; error: 'off' | 'wait' | 'daily'; retryAfter?: number }
+export type CodeResult = { ok: true; devCode?: string; resendIn: number } | { ok: false; error: 'off' | 'wait' | 'daily' | 'sms'; retryAfter?: number }
 
 /** Send a code to this number, within its limits (one a minute, five a day). */
 export async function requestCode(mobile: string): Promise<CodeResult> {
@@ -85,13 +66,20 @@ export async function requestCode(mobile: string): Promise<CodeResult> {
   if (recent.totalDocs >= OTP_PER_DAY) return { ok: false, error: 'daily' }
 
   const code = Array.from({ length: OTP_LENGTH }, () => randomInt(10)).join('')
-  await payload.create({
+  const sent = await payload.create({
     collection: 'member-codes',
     data: { phoneKey, codeHash: codeHashOf(phoneKey, code), expiresAt: new Date(Date.now() + OTP_TTL_S * 1000).toISOString() },
     overrideAccess: true,
     depth: 0,
   })
-  await sms.sendCode(mobile, code)
+  try {
+    await sms.sendCode(mobile, code)
+  } catch (e) {
+    // nothing reached the phone: the code goes, so it costs the guest neither the minute's wait nor one of the day's five
+    await payload.delete({ collection: 'member-codes', id: sent.id, overrideAccess: true }).catch(() => undefined)
+    console.error(`[کارت آبی] SMS not sent: ${e instanceof SmsError ? e.message : 'unexpected error'}`)
+    return { ok: false, error: 'sms' }
+  }
   // yesterday's codes are no longer needed for the daily limit
   void payload.delete({ collection: 'member-codes', where: { createdAt: { less_than: since } }, overrideAccess: true }).catch(() => undefined)
   return { ok: true, resendIn: OTP_RESEND_S, ...(showsCodeOnScreen() ? { devCode: code } : {}) }

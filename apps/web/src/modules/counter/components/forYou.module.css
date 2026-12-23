@@ -1,17 +1,14 @@
 .box {
+  --card-r: 22px;
   display: grid;
   gap: 14px;
   margin-block: 18px 6px;
   padding: clamp(12px, 3vw, 20px);
-  border: 1px solid var(--c-item-edge);
-  border-radius: 22px;
-  background: var(--c-item);
 }
 
 .head,
 .groupTitle,
-.meta,
-.doneToggle {
+.meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -118,8 +115,7 @@
 
 .text,
 .detail,
-.raceHint,
-.empty {
+.raceHint {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -171,11 +167,15 @@
   overflow-wrap: anywhere;
 }
 
-.raceHint,
-.empty {
+.raceHint {
   color: var(--c-text-2);
   font-size: 0.82rem;
   line-height: 1.7;
+}
+/* in the card: the quiet line keeps to its start */
+.empty {
+  padding: 0;
+  text-align: start;
 }
 
 .raceMark,
@@ -273,14 +273,6 @@
 }
 
 .action,
-.doneToggle {
-  min-block-size: 44px;
-  border: 1px solid transparent;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-}
 
 .action {
   align-self: center;
@@ -303,7 +295,6 @@
 
 .action:focus-visible,
 .scoreLink:focus-visible,
-.doneToggle:focus-visible,
 .row:focus,
 .title:focus {
   outline: 2px solid var(--abi-300);
@@ -316,10 +307,6 @@
 
 .doneToggle {
   justify-self: start;
-  gap: 8px;
-  padding-inline: 4px;
-  background: none;
-  color: var(--c-label);
 }
 
 .doneToggle[aria-expanded='true'] svg {
@@ -327,46 +314,15 @@
 }
 
 /* «دیدن بقیه»: the rest of a long list stays folded on the front page */
-.moreToggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-block-size: 44px;
-  border: 1px dashed var(--c-line);
-  border-radius: 12px;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  cursor: pointer;
-}
 
 .moreToggle[aria-expanded='true'] svg {
   rotate: 180deg;
 }
 
-.moreToggle:focus-visible,
-.more:focus-visible {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 2px;
-}
 
 .more {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
+  --pill-ink: var(--c-label);
   margin-block: -10px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--c-label);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 /* phones: the key stays on the row's own line, so a list of thirty stays a list, not a wall */

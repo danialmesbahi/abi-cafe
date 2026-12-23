@@ -1,18 +1,20 @@
 'use client'
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { toFaDigits } from '@/lib/persian'
 import type { Revision, Span } from '@/modules/shifts/contract'
 import type { AbsenceRepeatInput, AbsenceRepeatResult, AbsenceRepeatRow } from '@/modules/shifts/absenceSeriesContract'
 import { absenceOccurrences, REPEAT_LIMIT } from '@/modules/shifts/recurrence'
 import { moveDay, periodDays } from '@/modules/shifts/time'
-import c from '../../components/counter.module.css'
-import { Dropdown } from '../menu/Dropdown'
-import { weekdays } from './attendanceView'
-import { ShiftChevron } from './ShiftChevron'
+import { Icon } from '@/ui/Icon'
+import { Checkbox, NumberInput } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
+import { WeekdayPicker } from './WeekdayPicker'
+import { Dropdown } from '@/ui/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import f from './scheduleForms.module.css'
 import s from './absenceSeries.module.css'
 
@@ -125,13 +127,13 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
       footer={<div className={f.stepActions}>
         {error && <p role="alert" className={f.error}>{error}</p>}
         <div className={f.footer}>
-          <button type="button" className={c.cBtn} data-solid data-tone="cream" disabled={!canSubmit} onClick={() => void submit()}>
+          <Button surface="staff" tile variant="cream" disabled={!canSubmit} onClick={() => void submit()}>
             {busy ? rows ? 'در حال ثبت…' : 'در حال بررسی…' : submitLabel}
-          </button>
-          <button type="button" className={c.cBtn} disabled={busy} onClick={() => {
+          </Button>
+          <Button surface="staff" tile disabled={busy} onClick={() => {
             if (!rows) close()
             else { focusSettings.current = true; setRows(null); setError('') }
-          }}>{rows ? 'تغییر الگو' : 'بازگشت به فرم عدم حضور'}</button>
+          }}>{rows ? 'تغییر الگو' : 'بازگشت به فرم عدم حضور'}</Button>
         </div>
       </div>}>
       <div className={f.stack} aria-busy={busy}>
@@ -144,8 +146,8 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           </div>
           {!preset && <div className={f.columns}>
             <label className={f.field}>فاصله تکرار
-              <input inputMode="numeric" value={toFaDigits(customInterval)} onChange={event => {
-                setCustomInterval(toLatinDigits(event.target.value).replace(/\D/g, '').slice(0, 2)); setError('')
+              <NumberInput bare digits={2} value={customInterval ? Number(customInterval) : null} onValue={n => {
+                setCustomInterval(n === null ? '' : String(n)); setError('')
               }} />
             </label>
             <div className={f.field}>واحد تکرار
@@ -154,19 +156,12 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
               }} />
             </div>
           </div>}
-          {unit === 'week' && <fieldset className={f.choiceSet}>
-            <legend>روزهای تکرار در هفته</legend>
-            <div className={f.choices}>{weekdays.map((label, index) => <label key={label}>
-              <input type="checkbox" checked={days.includes(index)} onChange={event => {
-                setDays(list => event.target.checked ? [...list, index] : list.filter(day => day !== index)); setError('')
-              }} />{label}
-            </label>)}</div>
-          </fieldset>}
+          {unit === 'week' && <WeekdayPicker legend="روزهای تکرار در هفته" value={days} onChange={(next) => { setDays(next); setError('') }} />}
           <div className={f.field}>آخرین روز تکرار
-            <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
+            <Button surface="staff" tile aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
               aria-describedby={untilLabel} data-selected-date={until} aria-expanded={picker} onClick={openDatePicker(() => setPicker(true))}>
-              <time id={untilLabel} dateTime={until}>{dateLabel(until)}</time> <ShiftChevron direction="down" />
-            </button>
+              <time id={untilLabel} dateTime={until}>{dateLabel(until)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
+            </Button>
           </div>
           <p className={f.muted}>{ruleCheck.error ?? toFaDigits(ruleCheck.count ?? 0) + ' نوبت در این الگو • سقف ' + toFaDigits(REPEAT_LIMIT) + ' نوبت'}</p>
         </fieldset> : <section className={f.stack} aria-label="پیش‌نمایش نوبت‌ها">
@@ -176,16 +171,16 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
               : 'نوبت قابل ثبت پیدا نشد. الگو یا بازه را تغییر بده.'}</p>
             {shiftCount > 0 && <p>{toFaDigits(shiftCount)} نوبت با شیفت هم‌زمان است و برای بررسی به مدیر نشان داده می‌شود.</p>}
           </div>
-          {flagged.length > 0 && flagged.length < rows.length && <div className={f.segmented} role="group" aria-label="نمایش نوبت‌ها">
-            <button type="button" aria-pressed={!onlyFlagged} onClick={() => setOnlyFlagged(false)}>همه نوبت‌ها</button>
-            <button type="button" aria-pressed={onlyFlagged} onClick={() => setOnlyFlagged(true)}>تداخل‌ها ({toFaDigits(flagged.length)})</button>
-          </div>}
+          {flagged.length > 0 && flagged.length < rows.length && <Segmented label="نمایش نوبت‌ها">
+            <Segment on={!onlyFlagged} onClick={() => setOnlyFlagged(false)}>همه نوبت‌ها</Segment>
+            <Segment on={onlyFlagged} onClick={() => setOnlyFlagged(true)}>تداخل‌ها ({toFaDigits(flagged.length)})</Segment>
+          </Segmented>}
           <ul className={s.rows} role="list">{(onlyFlagged ? flagged : rows).map(row => {
             const checked = !row.issue && picks[row.day] !== false
             const status = rowStatus(row, checked)
             return <li key={row.day} className={s.row + ' ' + s.pickRow} data-warning={!!row.issue || row.hasShift}>
               <label>
-                <input type="checkbox" checked={checked} disabled={busy || !!row.issue}
+                <Checkbox checked={checked} disabled={busy || !!row.issue}
                   aria-describedby={status ? untilLabel + '-' + row.day : undefined}
                   onChange={event => {
                     const next = event.target.checked
@@ -200,7 +195,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
       </div>
     </ShiftSheet>
     <ShiftSheet compact open={picker} tone="night" title="انتخاب آخرین روز تکرار" onClose={() => setPicker(false)}>
-      {picker && <WeekDatePicker day={until} today={today} onPick={day => { setUntil(day); setPicker(false); setError('') }} />}
+      {picker && <MonthCalendar day={until} today={today} onPick={day => { setUntil(day); setPicker(false); setError('') }} />}
     </ShiftSheet>
   </>
 }

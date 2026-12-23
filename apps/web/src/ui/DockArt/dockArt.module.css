@@ -1,0 +1,32 @@
+/* the dock's painted signs: paper top, two sky sides, the navy rim, the saffron light */
+.art {
+  flex: none;
+}
+.top {
+  fill: var(--bone);
+}
+.left {
+  fill: var(--abi-100);
+}
+.right {
+  fill: var(--abi-200);
+}
+.edge {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.rim {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.sun {
+  fill: var(--saffron);
+}
+.pips {
+  fill: var(--abi-900);
+}

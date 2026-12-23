@@ -6,8 +6,12 @@ import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { coveragePlan, coverageRoleKey, sameCoverageRule, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
-import c from '../../components/counter.module.css'
-import { Dropdown } from '../menu/Dropdown'
+import {  Input } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
+import { WeekdayPicker } from './WeekdayPicker'
+import { Dropdown } from '@/ui/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import { acceptCoverageAction, coverageNeedAction, readCoverageAction, undoTeamShiftsAction } from './actions'
@@ -251,15 +255,15 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
 
   const mainAction = snapshot && !readOnly && (tab === 'needs'
     ? formOpen && <div className={needStyles.footer} data-another-role={!original || undefined}>
-      <button className={c.cBtn + ' ' + s.primary} form={formId} type="submit" data-tone="cream" data-solid disabled={invalid || disabled || stale}>
+      <Button surface="staff" tile variant="cream" className={s.primary} form={formId} type="submit" disabled={invalid || disabled || stale}>
         {original ? 'ذخیره تغییرات نیاز' : 'ذخیره نیاز این بازه'}
-      </button>
-      {!original && <button className={c.cBtn} form={formId} type="submit" value="another-role" disabled={invalid || disabled}>
+      </Button>
+      {!original && <Button surface="staff" tile form={formId} type="submit" value="another-role" disabled={invalid || disabled}>
         ذخیره و افزودن نقش دیگر
-      </button>}
-      {(needs.length > 0 || original) && <button className={c.cBtn} type="button" disabled={disabled} onClick={cancelNeed}>لغو</button>}
+      </Button>}
+      {(needs.length > 0 || original) && <Button surface="staff" tile disabled={disabled} onClick={cancelNeed}>لغو</Button>}
     </div>
-    : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled || !selected.length}
+    : plan && plan.proposals.length > 0 && <Button surface="staff" tile variant="cream" className={s.primary} disabled={disabled || !selected.length}
       onClick={() => {
         setSelectedKeys(new Set(selected.map(index => keys[index])))
         change(() => acceptCoverageAction(day, 'day', snapshot.since, {
@@ -270,39 +274,39 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
         })
       }}>
       {selected.length ? 'ثبت ' + toFaDigits(selected.length) + ' بازه پیشنهادی در تقویم' : 'شیفتی برای ثبت انتخاب نشده'}
-    </button>)
+    </Button>)
 
   const receipt = tab === 'plan' && !readOnly && saved
   const footer = receipt ? <div className={s.coverageFooter}>
     {mainAction}
     <div className={s.coverageReceipt}>
       <p id={receiptId} role="status">{toFaDigits(receipt.length)} شیفت پیشنهادی در تقویم ثبت شد.</p>
-      <button ref={undoButton} type="button" className={c.cBtn} disabled={disabled} aria-describedby={receiptId}
+      <Button surface="staff" tile ref={undoButton} disabled={disabled} aria-describedby={receiptId}
         onClick={() => change(() => undoTeamShiftsAction(receipt), 'شیفت‌های این ثبت از تقویم برداشته شدند.', () => {
           setSaved(null)
           focusAfterPlanRead.current = true
-        })}>برگرداندن این ثبت</button>
+        })}>برگرداندن این ثبت</Button>
     </div>
   </div> : mainAction
 
   return <>
-    {!reviewing && <button type="button" className={c.cBtn} onClick={start}>پیشنهاد چیدمان</button>}
+    {!reviewing && <Button surface="staff" tile onClick={start}>پیشنهاد چیدمان</Button>}
     {open && createPortal(<ShiftSheet open onClose={() => {
       if (busy) return
       readId.current++
       setOpen(false)
     }} title="پیشنهاد چیدمان" tone="night" footer={footer}
-      bar={<div className={s.tabs} role="group" aria-label="بخش‌های چیدمان">
-        <button type="button" disabled={reading || busy} aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}>پیشنهادها</button>
-        <button type="button" disabled={reading || busy} aria-pressed={tab === 'needs'} onClick={() => setTab('needs')}>نیروی لازم</button>
-      </div>}>
+      bar={<Segmented label="بخش‌های چیدمان">
+        <Segment disabled={reading || busy} on={tab === 'plan'} onClick={() => setTab('plan')}>پیشنهادها</Segment>
+        <Segment disabled={reading || busy} on={tab === 'needs'} onClick={() => setTab('needs')}>نیروی لازم</Segment>
+      </Segmented>}>
       <div className={s.desk}>
         {message && <p className={s.message} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
         {!snapshot && reading && <p role="status" className={s.empty}>در حال دریافت برنامه…</p>}
         {response && !response.ok && <div className={s.empty}>
           <p role="alert" id={readErrorId}>{response.error}</p>
-          <button ref={retryRead} type="button" className={c.cBtn} disabled={reading} aria-describedby={readErrorId}
-            onClick={() => void (tab === 'plan' ? refreshPlan(undefined, returnBand) : load())}>دریافت دوباره</button>
+          <Button surface="staff" tile ref={retryRead} disabled={reading} aria-describedby={readErrorId}
+            onClick={() => void (tab === 'plan' ? refreshPlan(undefined, returnBand) : load())}>دریافت دوباره</Button>
         </div>}
         {snapshot && tab === 'needs' && (formOpen
           ? <form key={original ? JSON.stringify(original) : 'add'} id={formId}
@@ -330,7 +334,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               <legend ref={needFormTitle} tabIndex={-1}>{original ? 'ویرایش نیاز' : 'نیروی لازم در هر بازه'}</legend>
               {stale && <div className={s.decision}>
                 <p role="status">{latest ? 'نسخه تازه این نیاز آماده بررسی است.' : 'این نیاز از برنامه برداشته شده است.'}</p>
-                {latest && <button className={c.cBtn} type="button" onClick={() => showNeed(latest)}>بارگذاری نسخه تازه</button>}
+                {latest && <Button surface="staff" tile onClick={() => showNeed(latest)}>بارگذاری نسخه تازه</Button>}
               </div>}
               <div className={s.needFields}>
                 <div className={s.roleFields}>
@@ -342,11 +346,11 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
                         { k: 'other', label: 'عنوان دیگری وارد کن' }]} />
                   </div>}
                   {customRole && <label>{roles.length ? 'نام عنوان دیگر' : 'عنوان کاری'}
-                    <input value={otherRole} onChange={event => setOtherRole(event.target.value)}
+                    <Input bare value={otherRole} onChange={event => setOtherRole(event.target.value)}
                       maxLength={60} placeholder="مثلاً باریستا" aria-describedby={roleHintId} required />
                   </label>}
                 </div>
-                <label>تعداد نفرات<input name="count" inputMode="numeric" value={toFaDigits(count)}
+                <label>تعداد نفرات<Input bare name="count" inputMode="numeric" value={toFaDigits(count)}
                   aria-invalid={invalidCount} aria-describedby={invalidCount ? countHintId : undefined}
                   onChange={event => setCount(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 3))} required />
                   {invalidCount && <small id={countHintId} className={s.needWarning}>۱ تا ۹۹ نفر وارد کن.</small>}
@@ -364,38 +368,37 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               <p className={s.muted}>{sameHour ? 'ساعت آغاز و پایان باید متفاوت باشند.'
                 : from && until && until < from ? 'پایان این بازه در روز بعد است.'
                 : 'مثلاً ۸ برای ۰۸:۰۰ یا ۸۳۰ برای ۰۸:۳۰'}</p>
-              <fieldset className={s.weekdays}>
-                <legend>تکرار در روزهای هفته</legend>
-                <div>{weekdays.map((name, index) => <label key={name}>
-                  <input type="checkbox" checked={Boolean(mask & (1 << index))} onChange={() => setMask(mask ^ (1 << index))} />
-                  <span>{name}</span>
-                </label>)}</div>
+              <WeekdayPicker
+                legend="تکرار در روزهای هفته"
+                value={[0, 1, 2, 3, 4, 5, 6].filter((day) => mask & (1 << day))}
+                onChange={(days) => setMask(days.reduce((m, day) => m | (1 << day), 0))}
+              >
                 {!mask && <p className={s.needWarning}>حداقل یک روز را انتخاب کن.</p>}
-              </fieldset>
+              </WeekdayPicker>
               {matchingNeed && <div className={s.decision}>
                 <p role="status">{duplicate ? 'برای همین عنوان کاری، روزها و ساعت از قبل یک نیاز ثبت شده است.'
                   : 'یک نیاز دیگر هم برای این بازه ثبت شده است. چیدمان تعداد بالاتر را حساب می‌کند.'}</p>
-                {duplicate && !original && <button className={c.cBtn} type="button" onClick={() => showNeed(matchingNeed)}>
+                {duplicate && !original && <Button surface="staff" tile onClick={() => showNeed(matchingNeed)}>
                   ویرایش نیاز ثبت‌شده
-                </button>}
+                </Button>}
               </div>}
             </fieldset>
           </form>
           : <section className={s.list} aria-label="نیازهای ثبت‌شده">
             <div className={s.head}>
               <h3 ref={needListTitle} tabIndex={-1}>نیازهای ثبت‌شده</h3>
-              {!readOnly && <button type="button" className={c.cBtn} data-tone="cream" data-solid
-                disabled={disabled} onClick={() => showNeed()}>افزودن نیاز</button>}
+              {!readOnly && <Button surface="staff" tile variant="cream"
+                disabled={disabled} onClick={() => showNeed()}>افزودن نیاز</Button>}
             </div>
-            {!needs.length && <p className={s.empty}>نیازی ثبت نشده است.</p>}
+            {!needs.length && <Empty surface="staff" line className={s.empty}>نیازی ثبت نشده است.</Empty>}
             {needs.map(need => <article key={need.id} className={s.card}>
               <div className={s.head}>
                 <strong id={formId + '-need-' + need.id}><bdi>{need.role}</bdi> • {toFaDigits(need.count)} نفر</strong>
                 {!readOnly && remove !== need.id && <div className={s.actions}>
-                  <button type="button" className={c.cBtn} disabled={disabled} aria-describedby={formId + '-need-' + need.id}
-                    onClick={() => showNeed(need)}>ویرایش</button>
-                  <button type="button" className={c.cBtn} disabled={disabled} aria-describedby={formId + '-need-' + need.id}
-                    onClick={() => setRemove(need.id)}>برداشتن</button>
+                  <Button surface="staff" tile disabled={disabled} aria-describedby={formId + '-need-' + need.id}
+                    onClick={() => showNeed(need)}>ویرایش</Button>
+                  <Button surface="staff" tile disabled={disabled} aria-describedby={formId + '-need-' + need.id}
+                    onClick={() => setRemove(need.id)}>برداشتن</Button>
                 </div>}
               </div>
               <p className={s.when}>{toFaDigits(need.from)} تا {toFaDigits(need.until)}{need.until < need.from && ' روز بعد'}</p>
@@ -404,11 +407,11 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               {remove === need.id && <div className={s.decision}>
                 <p>این نیاز از روزهای تکرار برداشته می‌شود.</p>
                 <div className={s.actions}>
-                  <button type="button" className={c.cBtn} disabled={disabled} onClick={() => {
+                  <Button surface="staff" tile disabled={disabled} onClick={() => {
                     change(() => coverageNeedAction({ original: need, remove: true }), 'نیاز برداشته شد.')
                     setRemove(null)
-                  }}>تأیید برداشتن</button>
-                  <button type="button" className={c.cBtn} onClick={() => setRemove(null)}>لغو</button>
+                  }}>تأیید برداشتن</Button>
+                  <Button surface="staff" tile onClick={() => setRemove(null)}>لغو</Button>
                 </div>
               </div>}
             </article>)}

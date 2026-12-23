@@ -2,7 +2,15 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useState, useTransition } from 'react'
-import { faMoney, faNum } from '../kit'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Field, FieldHint, FieldLabel, Input, NumberInput } from '@/ui/Field'
+import { faNum } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { MoveKeys } from '@/ui/MoveKeys'
+import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
 import type { DeskItem, DeskShelf } from './data'
@@ -100,45 +108,43 @@ export function ShelvesView({
   }
 
   const list = (
-    <section className={R.jarList} aria-label="قفسه‌ها">
-      <button type="button" className={R.jarNew} onClick={() => pick(0)} aria-current={isNew || undefined}>
+    <Card as="section" className={R.jarList} aria-label="قفسه‌ها">
+      <Button surface="staff" tile variant="cream" onClick={() => pick(0)} aria-current={isNew || undefined}>
         + قفسه تازه
-      </button>
+      </Button>
       {shelves.map((s) => {
         const n = items.filter((i) => i.choices.includes(s.id)).length
         return (
-          <button key={s.id} type="button" className={R.jarCard} aria-current={(editing?.id === s.id && !isNew) || undefined} onClick={() => pick(s.id)}>
+          <Press key={s.id} className={R.jarCard} aria-current={(editing?.id === s.id && !isNew) || undefined} onClick={() => pick(s.id)}>
             <b>{s.name}</b>
             <span>{s.options.map((o) => o.label).join('، ')}</span>
             <small>{n ? `در ${faNum(n)} نوشیدنی` : 'هنوز روی هیچ نوشیدنی نیست'}</small>
-          </button>
+          </Press>
         )
       })}
-    </section>
+    </Card>
   )
 
   const editor = editing && (
     <section className={`${R.jarPaper} ${kit.night}`} aria-label={isNew ? 'قفسه تازه' : `قفسه «${editing.name}»`}>
       <header className={R.jarHead}>
         {!wide && (
-          <button type="button" className={R.jarBack} onClick={() => (dirty ? onError('اول ذخیره کن یا «رها کن» را بزن.') : (setPicked(null), setDraft(null)))}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+          <Button surface="staff" tile onClick={() => (dirty ? onError('اول ذخیره کن یا «رها کن» را بزن.') : (setPicked(null), setDraft(null)))}>
+            <Icon name="arrowRight" size={18} stroke={2.2} />
             همه قفسه‌ها
-          </button>
+          </Button>
         )}
         <h3>{isNew ? 'قفسه تازه' : editing.name || 'بی‌نام'}</h3>
       </header>
 
-      <label className={kit.field}>
-        <span className={kit.label}>نام قفسه</span>
-        <input className={kit.input} value={editing.name} maxLength={30} onChange={(e) => edit({ name: e.target.value })} placeholder="مثلاً شیر" autoFocus={isNew} />
-      </label>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">نام قفسه</FieldLabel>
+        <Input surface="staff" value={editing.name} maxLength={30} onChange={(e) => edit({ name: e.target.value })} placeholder="مثلاً شیر" autoFocus={isNew} />
+      </Field>
 
       <div className={R.optBlock}>
         <p className={R.optTitle}>گزینه‌ها</p>
-        <p className={kit.hint}>مهمان کنار دکمه + یکی را انتخاب می‌کند. اولی پیش‌فرض است؛ با فلش‌ها ترتیب را عوض کن. فرق قیمت را با «گران‌تر» یا «ارزان‌تر» بنویس، یا خالی بگذار تا همان قیمت بماند.</p>
+        <FieldHint surface="staff" as="p">مهمان کنار دکمه + یکی را انتخاب می‌کند. اولی پیش‌فرض است؛ با فلش‌ها ترتیب را عوض کن. فرق قیمت را با «گران‌تر» یا «ارزان‌تر» بنویس، یا خالی بگذار تا همان قیمت بماند.</FieldHint>
         {priceLocked && <p className={R.optLock}>فرق قیمت‌ها با کلید «قیمت‌ها» عوض می‌شود؛ اینجا فقط دیده می‌شوند.</p>}
         <ol className={R.optList}>
           {editing.options.map((o, n) => {
@@ -146,55 +152,36 @@ export function ShelvesView({
             return (
               <li key={o.id} className={R.optRow} data-default={n === 0 || undefined}>
                 <span className={R.optMark}>{n === 0 ? 'پیش‌فرض' : faNum(n + 1)}</span>
-                <input className={kit.input} value={o.label} maxLength={30} aria-label={`نام گزینه ${faNum(n + 1)}`} onChange={(e) => setOpt(n, { label: e.target.value })} placeholder={n === 0 ? 'مثلاً شیر معمولی' : 'مثلاً شیر بادام'} />
+                <Input surface="staff" value={o.label} maxLength={30} aria-label={`نام گزینه ${faNum(n + 1)}`} onChange={(e) => setOpt(n, { label: e.target.value })} placeholder={n === 0 ? 'مثلاً شیر معمولی' : 'مثلاً شیر بادام'} />
                 <span className={R.optPrice}>
-                  <span className={R.optSign} role="radiogroup" aria-label={`فرق قیمت ${o.label || 'گزینه'}`}>
-                    <button type="button" role="radio" aria-checked={!less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: false })), setOpt(n, { extra: o.extra ? Math.abs(o.extra) : o.extra }))}>
+                  <Segmented radio inline label={`فرق قیمت ${o.label || 'گزینه'}`}>
+                    <Segment on={!less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: false })), setOpt(n, { extra: o.extra ? Math.abs(o.extra) : o.extra }))}>
                       گران‌تر
-                    </button>
-                    <button type="button" role="radio" aria-checked={less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: true })), setOpt(n, { extra: o.extra ? -Math.abs(o.extra) : o.extra }))}>
+                    </Segment>
+                    <Segment on={less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: true })), setOpt(n, { extra: o.extra ? -Math.abs(o.extra) : o.extra }))}>
                       ارزان‌تر
-                    </button>
-                  </span>
-                  <input
-                    className={`${kit.input} ${R.optMoney}`}
-                    inputMode="numeric"
-                    dir="ltr"
+                    </Segment>
+                  </Segmented>
+                  <NumberInput
+                    surface="staff" className={R.optMoney} money max={100_000_000}
                     aria-label={`چقدر ${less ? 'ارزان‌تر' : 'گران‌تر'} (تومان)`}
                     placeholder="همان قیمت"
-                    value={o.extra === null ? '' : faMoney(Math.abs(o.extra))}
+                    value={o.extra === null ? null : Math.abs(o.extra)}
                     disabled={priceLocked}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\D/g, '')
-                      setOpt(n, { extra: digits ? (less ? -1 : 1) * Math.min(100_000_000, Number(digits)) : null })
-                    }}
+                    onValue={(v) => setOpt(n, { extra: v === null ? null : (less ? -1 : 1) * v })}
                   />
                 </span>
-                <span className={R.optKeys}>
-                  <button type="button" onClick={() => moveOpt(n, -1)} disabled={n === 0} aria-label={`«${o.label || 'گزینه'}» یکی بالاتر`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 14 6-6 6 6" />
-                    </svg>
-                  </button>
-                  <button type="button" onClick={() => moveOpt(n, 1)} disabled={n === editing.options.length - 1} aria-label={`«${o.label || 'گزینه'}» یکی پایین‌تر`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 10 6 6 6-6" />
-                    </svg>
-                  </button>
-                  <button type="button" onClick={() => edit({ options: editing.options.filter((_, k) => k !== n) })} disabled={editing.options.length <= 2} aria-label={`حذف گزینه «${o.label || faNum(n + 1)}»`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M7 7l10 10M17 7 7 17" />
-                    </svg>
-                  </button>
-                </span>
+                <MoveKeys name={o.label || 'گزینه'} first={n === 0} last={n === editing.options.length - 1} onMove={(d) => moveOpt(n, d)} className={R.optKeys}>
+                  <CloseKey variant="bare" small label={`حذف گزینه «${o.label || faNum(n + 1)}»`} onClick={() => edit({ options: editing.options.filter((_, k) => k !== n) })} disabled={editing.options.length <= 2} />
+                </MoveKeys>
               </li>
             )
           })}
         </ol>
         {editing.options.length < 8 && (
-          <button type="button" className={R.optAdd} onClick={() => edit({ options: [...editing.options, newOption()] })}>
+          <Button surface="staff" tile variant="dashed" className={R.optAdd} onClick={() => edit({ options: [...editing.options, newOption()] })}>
             + گزینه دیگر
-          </button>
+          </Button>
         )}
       </div>
 
@@ -204,13 +191,13 @@ export function ShelvesView({
           {users.length ? (
             <div className={R.jarUsers}>
               {users.map((i) => (
-                <button key={i.id} type="button" onClick={() => onOpen(i)}>
+                <Press key={i.id} onClick={() => onOpen(i)}>
                   {i.title}
-                </button>
+                </Press>
               ))}
             </div>
           ) : (
-            <p className={kit.hint}>هنوز هیچ. هر نوشیدنی را باز کن و در «قیمت و انتخاب‌ها» این قفسه را تیک بزن.</p>
+            <FieldHint surface="staff" as="p">هنوز هیچ. هر نوشیدنی را باز کن و در «قیمت و انتخاب‌ها» این قفسه را تیک بزن.</FieldHint>
           )}
         </div>
       )}
@@ -219,29 +206,29 @@ export function ShelvesView({
         {sure ? (
           <>
             <span data-warn="">قفسه «{editing.name}» از همه نوشیدنی‌ها برداشته شود؟</span>
-            <button type="button" className={kit.btnGhost} onClick={() => setSure(false)} disabled={busy}>
+            <Button surface="staff" variant="ghost" onClick={() => setSure(false)} disabled={busy}>
               نه
-            </button>
-            <button type="button" className={kit.btnDanger} onClick={remove} disabled={busy}>
+            </Button>
+            <Button surface="staff" variant="danger" onClick={remove} disabled={busy}>
               بله، بردار
-            </button>
+            </Button>
           </>
         ) : (
           <>
             {!isNew && (
-              <button type="button" className={R.jarDelete} onClick={() => setSure(true)} disabled={busy}>
+              <Button surface="staff" variant="textDanger" onClick={() => setSure(true)} disabled={busy}>
                 برداشتن قفسه
-              </button>
+              </Button>
             )}
             <span>{busy ? 'در حال ذخیره…' : dirty ? 'تغییرها ذخیره نشده' : isNew ? 'نام و گزینه‌ها را بنویس' : 'همه چیز ذخیره است'}</span>
             {dirty && (
-              <button type="button" className={kit.btnGhost} onClick={() => (setDraft(null), isNew && setPicked(null))} disabled={busy}>
+              <Button surface="staff" variant="ghost" onClick={() => (setDraft(null), isNew && setPicked(null))} disabled={busy}>
                 رها کن
-              </button>
+              </Button>
             )}
-            <button type="button" className={kit.btn} onClick={save} disabled={busy || !dirty || !editing.name.trim()}>
+            <Button surface="staff" onClick={save} disabled={busy || !dirty || !editing.name.trim()}>
               {isNew ? 'بساز' : 'ذخیره'}
-            </button>
+            </Button>
           </>
         )}
       </footer>

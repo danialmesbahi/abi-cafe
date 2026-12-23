@@ -3,8 +3,19 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
-import { Sheet, faMoney, faNum, useToast } from '../kit'
-import kit from '../rooms.module.css'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Sheet } from '@/ui/Sheet'
+import { faMoney, faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { Input, SearchField, Textarea } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
 import styles from './today.module.css'
@@ -239,7 +250,7 @@ export function TodayBoard({ board }: { board: Board }) {
     const used = e.kind === 'opt' ? (uses.get(e.shelf) ?? 0) : 0
     return (
       <li key={e.key}>
-        <button type="button" className={styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
+        <Press className={withGroup ? cardClass('night', styles.row) : styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
           {/* a shelf option has no drawing: its shelf is the head above it */}
           {e.kind === 'item' && (
             <span className={styles.frame}>
@@ -253,7 +264,7 @@ export function TodayBoard({ board }: { board: Board }) {
           )}
           <span className={styles.rowText}>
             <span className={styles.rowName}>
-              {special && <Star />}
+              {special && <Icon name="star" filled stroke={0} size={16} className={styles.star} label="ویژه" />}
               <span className={styles.rowTitle}>{e.title}</span>
             </span>
             <span className={styles.facts}>
@@ -283,31 +294,31 @@ export function TodayBoard({ board }: { board: Board }) {
               </>
             )}
           </span>
-        </button>
+        </Press>
       </li>
     )
   }
 
   return (
-    <div className={styles.room}>
+    <SideDesk className={styles.room}>
       {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
           wide screens: one column that stays put while only the menu beside it scrolls */}
-      <div className={styles.side}>
+      <DeskSide>
       {/* the day at a glance: what is on, what ran out, what is pinned (the date sits in the head) */}
       <p className={styles.tally} aria-live="polite">
-        <span>
+        <Card as="span">
           <b>{faNum(entries.length - outList.length)}</b> هست
-        </span>
-        <span data-out={outList.length > 0 || undefined}>
+        </Card>
+        <Card as="span" data-out={outList.length > 0 || undefined}>
           <b>{faNum(outList.length)}</b> تموم شد
-        </span>
-        <span>
+        </Card>
+        <Card as="span">
           <b>{faNum(pinned.length)}</b> ویژه
-        </span>
+        </Card>
       </p>
 
       {/* the tray: everything that ran out today, one tap brings it back */}
-      <section className={styles.tray} data-empty={!outList.length || undefined} aria-labelledby="tray-title">
+      <Card as="section" className={styles.tray} data-empty={!outList.length || undefined} aria-labelledby="tray-title">
         <div className={styles.panelHead}>
           <h2 id="tray-title" className={styles.panelTitle}>
             امروز نداریم
@@ -319,50 +330,41 @@ export function TodayBoard({ board }: { board: Board }) {
             <ul className={styles.trayList}>
               {outList.map((e) => (
                 <li key={e.key}>
-                  <button type="button" className={styles.chip} onClick={() => toggle(e)} aria-label={`برگرداندن «${e.title}»`}>
+                  <Press className={styles.chip} onClick={() => toggle(e)} aria-label={`برگرداندن «${e.title}»`}>
                     <Mark e={e} ink={groupOf.get(e.group)!.ink} alt={groupOf.get(e.group)!.title} small />
                     <span className={styles.chipText}>
                       {e.kind === 'opt' && <small>{groupOf.get(e.group)!.title}</small>}
                       {e.title}
                     </span>
-                    <svg className={styles.chipBack} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M9 14 4 9l5-5" />
-                      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-                    </svg>
-                  </button>
+                    <Icon name="undo" size={18} stroke={2.2} className={styles.chipBack} />
+                  </Press>
                 </li>
               ))}
             </ul>
             <p className={styles.trayHint}>بزن تا دوباره روی منو باشد. فردا صبح همه خودشان برمی‌گردند.</p>
           </>
         ) : (
-          <p className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پیدایش کن و بزن.</p>
+          <Empty surface="staff" line className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پیدایش کن و بزن.</Empty>
         )}
-      </section>
+      </Card>
 
       {/* the day's line for the guests: a paper note on the night wall, so nobody misses that it exists */}
       {board.canAnnounce && (
-        <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
+        <Press className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
           <span className={styles.announceHead}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z" />
-              <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
-            </svg>
+            <Icon name="announce" size={20} />
             <span className={styles.announceTitle}>اعلان امروز</span>
             <span className={styles.announceKey}>{announcement ? 'عوض کن' : 'بنویس'}</span>
           </span>
           <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ یک خط بنویس.'}</span>
           <small className={styles.announceHint}>بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول</small>
-        </button>
+        </Press>
       )}
 
-        <div className={styles.finder}>
-          <div className={styles.search}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
-            <input
+        <Finder className={styles.finder}>
+          <SearchField surface="staff" onClear={q ? () => (setQ(''), field.current?.focus()) : undefined}>
+            <Icon name="search" size={20} />
+            <Input bare
               ref={field}
               type="search"
               aria-label="جستجو در منو"
@@ -379,17 +381,10 @@ export function TodayBoard({ board }: { board: Board }) {
               }}
               placeholder="چی تموم شد؟ لته، latte، chai…"
             />
-            {q && (
-              <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            )}
-          </div>
-        </div>
+          </SearchField>
+        </Finder>
 
-        <div className={styles.specials}>
+        <Card className={styles.specials}>
           <div className={styles.panelHead}>
             <h2 className={styles.panelTitle}>ویژه‌ها</h2>
             <small className={styles.panelNote}>{faNum(pinned.length)} از ۴</small>
@@ -399,29 +394,23 @@ export function TodayBoard({ board }: { board: Board }) {
               {pinned.map((i) => (
                 <li key={i.id} className={styles.special}>
                   {i.thumb ? <img src={i.thumb} alt="" className={styles.specialArt} /> : <span className={styles.specialArt} />}
-                  <button type="button" className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
+                  <Press className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
                     <strong>{i.title}</strong>
                     <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
-                  </button>
-                  <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M6 6l12 12M18 6 6 18" />
-                    </svg>
-                  </button>
+                  </Press>
+                  <CloseKey variant="bare" label={`برداشتن «${i.title}» از ویژه‌ها`} className={styles.unpin} onClick={() => setSpecial(i, false)} />
                 </li>
               ))}
             </ul>
           )}
           {pinned.length < 4 && (
-            <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
+            <Press className={styles.addSpecial} onClick={() => setPinOpen(true)}>
+              <Icon name="plus" size={18} stroke={2.4} />
               {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
-            </button>
+            </Press>
           )}
-        </div>
-      </div>
+        </Card>
+      </DeskSide>
 
       {/* the menu: what the field found, or every category folded */}
       <section ref={menu} className={styles.menu} aria-label="منوی امروز">
@@ -429,22 +418,19 @@ export function TodayBoard({ board }: { board: Board }) {
           found.length ? (
             <ul className={styles.rows}>{found.map((e) => row(e, true))}</ul>
           ) : (
-            <p className={styles.nothing}>«{q.trim()}» روی منوی امروز نیست.</p>
+            <Empty surface="staff" line>«{q.trim()}» روی منوی امروز نیست.</Empty>
           )
         ) : (
           <>
           {/* two sides of one list: the menu's dishes and drinks, or the shelves of choices */}
           {board.shelves.length > 0 && (
-            <div className={styles.sides} data-view={view} role="tablist" aria-label="کدام فهرست">
+            <Segmented tabs look="track" label="کدام فهرست" className={styles.sides}>
               {sides.map((s) => (
-                <button key={s.v} type="button" role="tab" id={`side-${s.v}`} aria-controls="today-list" aria-selected={view === s.v} className={styles.sideKey} onClick={() => pickView(s.v)}>
+                <Segment key={s.v} on={view === s.v} id={`side-${s.v}`} aria-controls="today-list" count={s.offs > 0 ? `${faNum(s.offs)} تموم` : faNum(s.all)} alert={s.offs > 0} onClick={() => pickView(s.v)}>
                   {s.label}
-                  <span className={styles.sideCount} data-out={s.offs > 0 || undefined}>
-                    {s.offs > 0 ? `${faNum(s.offs)} تموم` : faNum(s.all)}
-                  </span>
-                </button>
+                </Segment>
               ))}
-            </div>
+            </Segmented>
           )}
           {view === 'shelves' && board.shelves.length > 0 && <p className={styles.shelfLabel}>هر گزینه با هم از همه‌ی نوشیدنی‌هایی که آن را دارند کم می‌شود.</p>}
           <div className={styles.groups} id="today-list" role={board.shelves.length ? 'tabpanel' : undefined} aria-labelledby={board.shelves.length ? `side-${view}` : undefined}>
@@ -457,26 +443,24 @@ export function TodayBoard({ board }: { board: Board }) {
                   <span className={styles.groupName}>{g.title}</span>
                   {offs > 0 ? <b className={styles.groupOut}>{faNum(offs)} تموم</b> : <span className={styles.groupCount}>{faNum(g.entries.length)}</span>}
                   {!wide && (
-                    <svg className={styles.chev} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
+                    <Icon name="chevronDown" size={18} stroke={2.2} className={styles.chev} />
                   )}
                 </>
               )
               return (
                 <Fragment key={g.key}>
-                <section className={styles.group} data-ink={g.ink} data-open={isOpen || undefined} aria-label={g.title}>
+                <Card as="section" className={styles.group} data-ink={g.ink} data-open={isOpen || undefined} aria-label={g.title}>
                   {wide ? (
                     <h3 className={styles.groupHead}>{head}</h3>
                   ) : (
                     <h3 className={styles.groupH}>
-                      <button type="button" className={styles.groupHead} aria-expanded={isOpen} onClick={() => fold(g.key)}>
+                      <Press className={styles.groupHead} aria-expanded={isOpen} onClick={() => fold(g.key)}>
                         {head}
-                      </button>
+                      </Press>
                     </h3>
                   )}
                   {isOpen && <ul className={styles.rows}>{g.entries.map((e) => row(e))}</ul>}
-                </section>
+                </Card>
                 </Fragment>
               )
             })}
@@ -498,7 +482,7 @@ export function TodayBoard({ board }: { board: Board }) {
       <NoteSheet item={noteFor} note={noteFor ? specials[noteFor.id]!.note : ''} onClose={() => setNoteFor(null)} onSave={(i, note) => (setNoteFor(null), setSpecial(i, true, note))} />
       <AnnounceSheet open={writing} text={announcement} onClose={() => setWriting(false)} onSave={announce} />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -518,14 +502,6 @@ const initial = (s: string) => s.match(/\p{L}/u)?.[0] ?? ''
 
 /** The price the way it is said at the counter: «۱۲۰ هزار», or the whole number when it is not round. */
 const toman = (n: number) => (n % 1000 === 0 ? `${faNum(n / 1000)} هزار` : `${faMoney(n)} تومان`)
-
-function Star() {
-  return (
-    <svg className={styles.star} viewBox="0 0 24 24" width="14" height="14" aria-label="ویژه" role="img">
-      <path fill="currentColor" d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />
-    </svg>
-  )
-}
 
 /**
  * «ویژه‌ی امروز»: the four places on the guests' menu, then the menu itself as rows. Tap a row
@@ -574,21 +550,11 @@ function PinSheet({
       title="ویژه‌ی امروز"
       tone="night"
       bar={
-        <label className={styles.search}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4.5 4.5" />
-          </svg>
+        <SearchField as="label" surface="staff" onClear={q ? () => (setQ(''), setChosen(null)) : undefined}>
+          <Icon name="search" size={20} />
           <span className="sr-only">جستجو در منو</span>
-          <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
-          {q && (
-            <button type="button" className={styles.clear} onClick={() => (setQ(''), setChosen(null))} aria-label="پاک کردن جستجو">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
-          )}
-        </label>
+          <Input bare type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
+        </SearchField>
       }
     >
       <div className={styles.slots} aria-label={`${faNum(pinned.length)} از ۴ جای ویژه پر است`}>
@@ -610,25 +576,23 @@ function PinSheet({
       {panels.length ? (
         <div className={styles.pickPanels}>
           {panels.map(({ group, rows }) => (
-            <section key={group || 'found'} className={styles.pickPanel} aria-label={group || 'نتیجه‌ها'}>
+            <Card as="section" key={group || 'found'} className={styles.pickPanel} aria-label={group || 'نتیجه‌ها'}>
               {group && <h3 className={styles.pickGroup}>{group}</h3>}
               <ul className={styles.pickList}>
                 {rows.map(({ item, group: g, out }) => {
                   const isOpen = chosen === item.id
                   return (
                     <li key={item.id} className={styles.pickItem} data-open={isOpen || undefined}>
-                      <button type="button" className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
+                      <Press className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
                         {item.thumb ? <img src={item.thumb} alt="" loading="lazy" className={styles.mark} /> : <span className={styles.mark}>{item.title.trim().charAt(0)}</span>}
                         <span className={styles.rowText}>
                           <span className={styles.rowName}>{item.title}</span>
                           {(needle || out) && <small className={styles.rowSub}>{[needle && g, out && 'امروز تموم شده'].filter(Boolean).join(' • ')}</small>}
                         </span>
                         <span className={styles.pickPlus} aria-hidden="true">
-                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                            <path d="M12 5v14M5 12h14" />
-                          </svg>
+                          <Icon name="plus" size={18} stroke={2.4} />
                         </span>
-                      </button>
+                      </Press>
                       {isOpen && (
                         <form
                           className={styles.pickNote}
@@ -639,23 +603,23 @@ function PinSheet({
                         >
                           <label className={styles.noteField}>
                             <span>یک جمله زیر نامش برای مهمان‌ها (اختیاری)</span>
-                            <input value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
+                            <Input bare value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
                             <small>{faNum(note.length)} / ۹۰</small>
                           </label>
-                          <button type="submit" className={kit.btnCream}>
+                          <Button type="submit" surface="staff" variant="cream">
                             ویژه‌اش کن
-                          </button>
+                          </Button>
                         </form>
                       )}
                     </li>
                   )
                 })}
               </ul>
-            </section>
+            </Card>
           ))}
         </div>
       ) : (
-        <p className={styles.nothing}>«{needle}» روی منو نیست.</p>
+        <Empty surface="staff" line>«{needle}» روی منو نیست.</Empty>
       )}
     </Sheet>
   )
@@ -680,12 +644,12 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
         >
           <label className={styles.noteField}>
             <span>یک جمله زیر نامش، روی منو و صفحه‌ی اول</span>
-            <input value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
+            <Input bare value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
             <small>{faNum(text.length)} / ۹۰</small>
           </label>
-          <button type="submit" className={kit.btnCream}>
+          <Button type="submit" surface="staff" variant="cream">
             بنویس
-          </button>
+          </Button>
         </form>
       )}
     </Sheet>
@@ -703,25 +667,25 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
     <Sheet open={open} onClose={onClose} title="اعلان امروز" tone="night">
       <label className={styles.noteField}>
         <span>یک خط کوتاه بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول؛ تا وقتی پاکش کنی می‌ماند</span>
-        <textarea value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
+        <Textarea bare value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
         <small>{faNum(value.length)} / ۷۰</small>
       </label>
       <div className={styles.ideas} role="group" aria-label="پیشنهادها">
         {IDEAS.map((idea) => (
-          <button key={idea} type="button" className={styles.idea} onClick={() => setValue(idea)}>
+          <Press key={idea} className={styles.idea} onClick={() => setValue(idea)}>
             {idea}
-          </button>
+          </Press>
         ))}
       </div>
       <div className={styles.sheetKeys}>
         {text && (
-          <button type="button" className={styles.wipe} onClick={() => onSave('')}>
+          <Button surface="staff" tile variant="danger" onClick={() => onSave('')}>
             پاک کردن
-          </button>
+          </Button>
         )}
-        <button type="button" className={kit.btnCream} onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
+        <Button surface="staff" variant="cream" onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
           بنویس
-        </button>
+        </Button>
       </div>
     </Sheet>
   )

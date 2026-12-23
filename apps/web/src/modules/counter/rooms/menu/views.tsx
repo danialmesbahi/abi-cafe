@@ -9,13 +9,22 @@ import { Emblem } from '@/ui/Emblem'
 import { INKS, type Emblem as EmblemKey } from '@/modules/menu/constants'
 import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
 import { JALALI_MONTHS, jalaliDayMonth, toJalali } from '@/lib/jalali'
-import { toFaDigits } from '@/lib/persian'
-import { faNum } from '../kit'
+import { faNum, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { Input, Textarea } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
+import { Toggle } from '@/ui/Toggle'
+import { Chip } from '@/ui/Chip'
+import { MoveKeys } from '@/ui/MoveKeys'
+import { Stepper } from '@/ui/Stepper'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
 import R from './room.module.css'
-import { TimePick } from './Dropdown'
+import { TimePick } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 
 /**
  * The sections of the menu room beside the items: the meals and their categories, the flavour
@@ -72,20 +81,20 @@ export function MealsView({
           const list = cats.filter((c) => (c.meal || 'always') === m.k)
           const ordering = arranging === m.k
           return (
-            <section key={m.k} className={R.mealCol} aria-labelledby={`meal-${m.k}`}>
+            <Card as="section" key={m.k} className={R.mealCol} aria-labelledby={`meal-${m.k}`}>
               <header className={R.mealHead}>
                 <h3 id={`meal-${m.k}`}>{m.label}</h3>
                 {m.k === 'always' ? <small>{m.line}</small> : list.length ? <Hours key={`${list[0]!.servedFrom}-${list[0]!.servedTo}`} from={list[0]!.servedFrom} to={list[0]!.servedTo} label={m.label} onSave={(a, b) => onHours(m.k, a, b)} /> : <small>سرو نمی‌شود</small>}
                 {list.length > 1 && (
-                  <button type="button" className={R.lineKey} aria-pressed={ordering} onClick={() => setArranging(ordering ? null : m.k)}>
+                  <Chip surface="staff" className={R.lineKey} on={ordering} onClick={() => setArranging(ordering ? null : m.k)}>
                     {ordering ? 'تمام' : 'چیدن'}
-                  </button>
+                  </Chip>
                 )}
               </header>
               {list.map((c, n) => (
                 <div key={c.id} className={R.catLine} data-off={!c.visible || undefined} style={ink(c)}>
                   {/* the row opens the category; the switch and the arrows do one thing each */}
-                  <button type="button" className={R.catLineMain} onClick={() => onEdit(c)} aria-label={`ویرایش دسته «${c.title}»`}>
+                  <Press className={R.catLineMain} onClick={() => onEdit(c)} aria-label={`ویرایش دسته «${c.title}»`}>
                     <span className={R.catMark} aria-hidden="true">
                       <Emblem name={c.emblem as EmblemKey} size={18} />
                     </span>
@@ -93,31 +102,18 @@ export function MealsView({
                       <b>{c.title}</b>
                       <small>{[`${faNum(items.filter((i) => i.category === c.id).length)} آیتم`, !c.visible && 'پنهان از مهمان‌ها', c.notes.length > 0 && `${faNum(c.notes.length)} یادداشت`].filter(Boolean).join(' • ')}</small>
                     </span>
-                  </button>
+                  </Press>
                   {ordering ? (
-                    <span className={R.move}>
-                      <button type="button" onClick={() => onMove(c.id, -1)} disabled={n === 0} aria-label={`«${c.title}» یکی بالاتر`}>
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="m6 14 6-6 6 6" />
-                        </svg>
-                      </button>
-                      <button type="button" onClick={() => onMove(c.id, 1)} disabled={n === list.length - 1} aria-label={`«${c.title}» یکی پایین‌تر`}>
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="m6 10 6 6 6-6" />
-                        </svg>
-                      </button>
-                    </span>
+                    <MoveKeys name={c.title} first={n === 0} last={n === list.length - 1} onMove={(d) => onMove(c.id, d)} />
                   ) : (
-                    <button type="button" role="switch" aria-checked={c.visible} className={R.lever} onClick={() => onShown(c, !c.visible)} aria-label={`دسته «${c.title}» روی منوی مهمان‌ها`}>
-                      <span aria-hidden="true" />
-                    </button>
+                    <Toggle bare on={c.visible} onChange={() => onShown(c, !c.visible)} label={`دسته «${c.title}» روی منوی مهمان‌ها`} />
                   )}
                 </div>
               ))}
-              <button type="button" className={R.addLine} onClick={() => onNew(m.k)}>
+              <Press className={R.addLine} onClick={() => onNew(m.k)}>
                 + دسته تازه در {m.label}
-              </button>
-            </section>
+              </Press>
+            </Card>
           )
         })}
       </div>
@@ -143,9 +139,9 @@ function Hours({ from, to, label, onSave }: { from: string; to: string; label: s
       <span aria-hidden="true">تا</span>
       <TimePick value={b} label={`پایان ${label}`} onChange={setB} />
       {changed && (
-        <button type="submit" className={R.hoursSave}>
+        <Button surface="staff" tile size="small" variant="cream" type="submit">
           ذخیره
-        </button>
+        </Button>
       )}
     </form>
   )
@@ -336,9 +332,8 @@ export function FlavorView({
               const r = d ? null : ring.get(i.id)
               if (r) (pos.x += r.dx, pos.y += r.dy)
               return (
-                <button
+                <Press
                   key={i.id}
-                  type="button"
                   className={R.pin}
                   aria-pressed={pickedId === i.id}
                   data-drag={d ? '' : undefined}
@@ -363,7 +358,7 @@ export function FlavorView({
                     {i.title}
                     {d && <b>{`قدرت ${faNum(d.spot!.strength)} • شیرینی ${faNum(d.spot!.sweet)}`}</b>}
                   </span>
-                </button>
+                </Press>
               )
             })}
             {/* an item dragged in from the list shows where it would land */}
@@ -388,31 +383,27 @@ export function FlavorView({
                   <b>{picked.title}</b>
                   <small>{cats.get(picked.category)?.title}</small>
                 </span>
-                <button type="button" className={R.inHandX} onClick={() => setPickedId(null)} aria-label="کنار گذاشتن">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M7 7l10 10M17 7 7 17" />
-                  </svg>
-                </button>
+                <CloseKey variant="bare" small label="کنار گذاشتن" className={R.inHandX} onClick={() => setPickedId(null)} />
               </div>
               {placed ? (
                 <>
-                  <Stepper label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
-                  <Stepper label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
+                  <ScaleStep label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
+                  <ScaleStep label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
                   <div className={R.inHandKeys}>
-                    <button type="button" onClick={() => onOpen(picked)}>
+                    <Button surface="staff" tile variant="cream" size="small" onClick={() => onOpen(picked)}>
                       باز کردن آیتم
-                    </button>
-                    <button type="button" data-quiet="" onClick={() => onPlace(picked, null)}>
+                    </Button>
+                    <Button surface="staff" tile variant="quiet" size="small" onClick={() => onPlace(picked, null)}>
                       برداشتن از نقشه
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : (
                 <>
                   <p className={R.inHandCall}>بکشش روی نقشه، یا جایش را روی نقشه بزن.</p>
-                  <button type="button" className={R.inHandMid} onClick={() => onPlace(picked, { strength: 5, sweetness: 5 })}>
+                  <Button surface="staff" tile onClick={() => onPlace(picked, { strength: 5, sweetness: 5 })}>
                     وسط نقشه بگذارش
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -421,7 +412,7 @@ export function FlavorView({
           )}
         </section>
 
-        <div ref={offRef} className={R.offMap} data-target={(drag?.from === 'map' && drag.moved) || undefined} data-over={drag?.overOff || undefined}>
+        <Card ref={offRef} className={R.offMap} data-target={(drag?.from === 'map' && drag.moved) || undefined} data-over={drag?.overOff || undefined}>
           <h3>
             بیرون از نقشه <i>{faNum(off.length)}</i>
           </h3>
@@ -430,9 +421,8 @@ export function FlavorView({
           ) : off.length ? (
             <div className={R.offList}>
               {off.map((i) => (
-                <button
+                <Press
                   key={i.id}
-                  type="button"
                   aria-pressed={pickedId === i.id}
                   data-carried={(drag?.id === i.id && drag.moved) || undefined}
                   onPointerDown={(e) => begin(e, i, 'list')}
@@ -441,22 +431,15 @@ export function FlavorView({
                   <Thumb i={i} c={cats.get(i.category)} />
                   <span>{i.title}</span>
                   <span className={R.grip} data-grip="" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                      <circle cx="9" cy="6" r="1.6" />
-                      <circle cx="15" cy="6" r="1.6" />
-                      <circle cx="9" cy="12" r="1.6" />
-                      <circle cx="15" cy="12" r="1.6" />
-                      <circle cx="9" cy="18" r="1.6" />
-                      <circle cx="15" cy="18" r="1.6" />
-                    </svg>
+                    <Icon name="grip" size={18} />
                   </span>
-                </button>
+                </Press>
               ))}
             </div>
           ) : (
             <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
           )}
-        </div>
+        </Card>
       </div>
 
       {/* what is carried off the map or in from the list, under the hand (outside the room, whose
@@ -473,7 +456,7 @@ export function FlavorView({
 }
 
 /** a number from 0 to 10 with a key on each side */
-function Stepper({ label, low, high, value, onStep }: { label: string; low: string; high: string; value: number; onStep: (n: 1 | -1) => void }) {
+function ScaleStep({ label, low, high, value, onStep }: { label: string; low: string; high: string; value: number; onStep: (n: 1 | -1) => void }) {
   return (
     <div className={R.stepper} role="group" aria-label={label}>
       <span className={R.stepLabel}>
@@ -482,16 +465,12 @@ function Stepper({ label, low, high, value, onStep }: { label: string; low: stri
           {low} ← {high}
         </small>
       </span>
-      <button type="button" onClick={() => onStep(-1)} disabled={value <= 0} aria-label={`${label} کمتر (${low})`}>
-        −
-      </button>
-      <b aria-live="polite">
-        {faNum(value)}
-        <small> از ۱۰</small>
-      </b>
-      <button type="button" onClick={() => onStep(1)} disabled={value >= 10} aria-label={`${label} بیشتر (${high})`}>
-        +
-      </button>
+      <Stepper less={{ label: `${label} کمتر (${low})`, disabled: value <= 0 }} more={{ label: `${label} بیشتر (${high})`, disabled: value >= 10 }} onStep={onStep}>
+        <b aria-live="polite">
+          {faNum(value)}
+          <small> از ۱۰</small>
+        </b>
+      </Stepper>
     </div>
   )
 }
@@ -509,7 +488,7 @@ export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[];
         <span className={R.headMeta}>سال {toFaDigits(String(nowJ.jy))}؛ هر آیتم فصلی فقط در ماه‌های خودش روی منو و در صفحه اول می‌آید</span>
       </header>
       {list.length ? (
-        <div className={R.year}>
+        <Card className={R.year}>
           <div className={R.yearHead} aria-hidden="true">
             <span />
             {JALALI_MONTHS.map((m, n) => (
@@ -528,12 +507,12 @@ export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[];
               const phase = seasonPhase(i, today)
               return (
                 <li key={i.id} className={R.lane} style={ink(cats.get(i.category))}>
-                  <button type="button" className={R.laneName} onClick={() => onOpen(i)}>
+                  <Press className={R.laneName} onClick={() => onOpen(i)}>
                     <b>{i.title}</b>
                     <small>
                       <em data-phase={phase}>{PHASE[phase]}</em> • {toFaDigits(jalaliDayMonth(i.seasonStart))} تا {toFaDigits(jalaliDayMonth(i.seasonEnd))}
                     </small>
-                  </button>
+                  </Press>
                   {from <= to ? (
                     <span className={R.laneBar} style={{ gridColumn: `${from + 1} / ${to + 2}` }} aria-hidden="true">
                       {i.seasonLabel || seasonAutoLabel(i.seasonStart, i.seasonEnd)}
@@ -545,7 +524,7 @@ export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[];
               )
             })}
           </ul>
-        </div>
+        </Card>
       ) : (
         <p className={R.lead}>هنوز آیتم فصلی ندارید. هر آیتمی را باز کنید و در بخش «فصلی» ماهش را انتخاب کنید، مثل «فقط تیرماه».</p>
       )}
@@ -578,7 +557,7 @@ export function BadgesView({
       <p className={R.lead}>
         «پیشنهاد باریستا» و «ویژه امروز» آیتم را به «پیشنهاد این ساعت» بالای منو می‌برند و «تازه» یک برچسب کنار اسمش می‌گذارد. ویژه امروز و یادداشتش در <Link href="/counter/today">امروز</Link> زده می‌شود.
       </p>
-      <div className={R.marks}>
+      <Card className={R.marks}>
         <div className={R.marksHead} aria-hidden="true">
           <span>آیتم</span>
           <span>ویژه امروز</span>
@@ -588,28 +567,24 @@ export function BadgesView({
         <ul className={R.marksList}>
           {list.map((i) => (
             <li key={i.id} className={R.markRow} data-off={i.status === 'hidden' || undefined}>
-              <button type="button" className={R.markName} onClick={() => onOpen(i)}>
+              <Press className={R.markName} onClick={() => onOpen(i)}>
                 <Thumb i={i} c={cats.get(i.category)} />
                 <span>
                   <b>{i.title}</b>
                   <small>{cats.get(i.category)?.title}</small>
                 </span>
-              </button>
+              </Press>
               <span className={R.markCell}>{i.isSpecial ? <em className={R.special}>ویژه</em> : <span aria-hidden="true">—</span>}</span>
               <span className={R.markCell}>
-                <button type="button" role="switch" aria-checked={i.isRecommended} className={R.lever} onClick={() => onFlag(i, { isRecommended: !i.isRecommended }, i.isRecommended ? `«${i.title}» دیگر پیشنهاد باریستا نیست.` : `«${i.title}» پیشنهاد باریستا شد.`)} aria-label={`«${i.title}»: پیشنهاد باریستا`}>
-                  <span aria-hidden="true" />
-                </button>
+                <Toggle bare on={i.isRecommended} onChange={() => onFlag(i, { isRecommended: !i.isRecommended }, i.isRecommended ? `«${i.title}» دیگر پیشنهاد باریستا نیست.` : `«${i.title}» پیشنهاد باریستا شد.`)} label={`«${i.title}»: پیشنهاد باریستا`} />
               </span>
               <span className={R.markCell}>
-                <button type="button" role="switch" aria-checked={i.isNew} className={R.lever} onClick={() => onFlag(i, { isNew: !i.isNew }, i.isNew ? `برچسب «تازه» از «${i.title}» برداشته شد.` : `«${i.title}» برچسب «تازه» گرفت.`)} aria-label={`«${i.title}»: تازه`}>
-                  <span aria-hidden="true" />
-                </button>
+                <Toggle bare on={i.isNew} onChange={() => onFlag(i, { isNew: !i.isNew }, i.isNew ? `برچسب «تازه» از «${i.title}» برداشته شد.` : `«${i.title}» برچسب «تازه» گرفت.`)} label={`«${i.title}»: تازه`} />
               </span>
             </li>
           ))}
         </ul>
-      </div>
+      </Card>
     </>
   )
 }
@@ -651,27 +626,19 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
         <span className={R.headMeta}>چیزهایی که بالای همه منو و پای آن دیده می‌شوند؛ همین‌جا عوض می‌شوند</span>
       </header>
       <div className={R.signGrid}>
-        <section className={R.signCard} aria-labelledby="sign-prices">
+        <Card as="section" className={R.signCard} aria-labelledby="sign-prices">
           <h3 id="sign-prices">قیمت‌ها روی منو</h3>
           {sign.canSettings ? (
-            <button type="button" role="switch" aria-checked={shown} className={R.signSwitch} onClick={flipPrices} disabled={busy}>
-              <span>
-                <b>{shown ? 'دیده می‌شوند' : 'پنهان‌اند'}</b>
-                <small>{shown ? 'کنار هر آیتم قیمتش آمده' : 'منو بی‌قیمت دیده می‌شود'}</small>
-              </span>
-              <span className={R.lever} data-on={shown || undefined} aria-hidden="true">
-                <span />
-              </span>
-            </button>
+            <Toggle on={shown} onChange={() => flipPrices()} label={shown ? 'دیده می‌شوند' : 'پنهان‌اند'} hint={shown ? 'کنار هر آیتم قیمتش آمده' : 'منو بی‌قیمت دیده می‌شود'} disabled={busy} />
           ) : (
             <>
               <p>{shown ? 'دیده می‌شوند' : 'پنهان‌اند'}</p>
               {locked('settings')}
             </>
           )}
-        </section>
+        </Card>
 
-        <form
+        <Card as="form"
           className={R.signCard}
           aria-labelledby="sign-unit"
           onSubmit={(e) => {
@@ -684,12 +651,12 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
             <>
               <label className={R.signField}>
                 <span className="sr-only">یادداشت واحد قیمت</span>
-                <input value={unit} maxLength={80} onChange={(e) => setUnit(e.target.value)} placeholder="مثلاً قیمت‌ها به تومان است." />
+                <Input bare value={unit} maxLength={80} onChange={(e) => setUnit(e.target.value)} placeholder="مثلاً قیمت‌ها به تومان است." />
                 <small>{faNum(unit.length)} / ۸۰ • پای فهرست قیمت‌ها</small>
               </label>
-              <button type="submit" className={R.signSave} disabled={busy || unit.trim() === kept.unit.trim()}>
+              <Button surface="staff" tile variant="cream" className={R.signSave} type="submit" disabled={busy || unit.trim() === kept.unit.trim()}>
                 ذخیره
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -697,9 +664,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('settings')}
             </>
           )}
-        </form>
+        </Card>
 
-        <form
+        <Card as="form"
           className={R.signCard}
           aria-labelledby="sign-off"
           onSubmit={(e) => {
@@ -712,12 +679,12 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
             <>
               <label className={R.signField}>
                 <span className="sr-only">جمله خارج از منو</span>
-                <textarea value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
+                <Textarea bare value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
                 <small>{faNum(off.length)} / ۶۰۰ • ته منو، روی برگه‌ای با عنوان «خارج از منو»</small>
               </label>
-              <button type="submit" className={R.signSave} disabled={busy || off.trim() === kept.off.trim()}>
+              <Button surface="staff" tile variant="cream" className={R.signSave} type="submit" disabled={busy || off.trim() === kept.off.trim()}>
                 ذخیره
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -725,9 +692,9 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('settings')}
             </>
           )}
-        </form>
+        </Card>
 
-        <form
+        <Card as="form"
           className={R.signCard}
           aria-labelledby="sign-line"
           onSubmit={(e) => {
@@ -747,12 +714,12 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
             <>
               <label className={R.signField}>
                 <span className="sr-only">اعلان امروز</span>
-                <input value={line} maxLength={70} onChange={(e) => setLine(e.target.value)} placeholder="مثلاً امشب ساعت ۸ موسیقی زنده داریم" />
+                <Input bare value={line} maxLength={70} onChange={(e) => setLine(e.target.value)} placeholder="مثلاً امشب ساعت ۸ موسیقی زنده داریم" />
                 <small>{faNum(line.length)} / ۷۰ • بالای منو و روی تخته جلوی کافه</small>
               </label>
-              <button type="submit" className={R.signSave} disabled={busy || line.trim() === kept.line.trim()}>
+              <Button surface="staff" tile variant="cream" className={R.signSave} type="submit" disabled={busy || line.trim() === kept.line.trim()}>
                 {line.trim() || !kept.line ? 'ذخیره' : 'پاک کردن اعلان'}
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -760,7 +727,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               {locked('today')}
             </>
           )}
-        </form>
+        </Card>
       </div>
     </>
   )

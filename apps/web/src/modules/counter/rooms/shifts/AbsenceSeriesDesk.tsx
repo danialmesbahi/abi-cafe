@@ -6,12 +6,14 @@ import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import type { AbsenceSeriesChange, AbsenceSeriesCommand, AbsenceSeriesPreview, AbsenceSeriesResult } from '@/modules/shifts/absenceSeriesContract'
 import { moveDay, validMinute } from '@/modules/shifts/time'
-import c from '../../components/counter.module.css'
+import { Icon } from '@/ui/Icon'
+import { Textarea } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { ClockField } from './ClockField'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import f from './scheduleForms.module.css'
 import s from './absenceSeries.module.css'
 
@@ -96,12 +98,12 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
       footer={<div className={f.stepActions}>
         {error && <p className={f.error} role="alert">{error}</p>}
         <div className={f.footer}>
-          <button type="submit" form={form} className={c.cBtn} data-solid data-tone={operation === 'stop' && data ? 'red' : 'cream'}
-            disabled={!canSubmit}>{busy ? data ? 'در حال ثبت…' : 'در حال بررسی…' : buttonLabel}</button>
-          <button type="button" className={c.cBtn} disabled={busy} onClick={() => {
+          <Button surface="staff" tile variant={operation === 'stop' && data ? 'red' : 'cream'} type="submit" form={form}
+            disabled={!canSubmit}>{busy ? data ? 'در حال ثبت…' : 'در حال بررسی…' : buttonLabel}</Button>
+          <Button surface="staff" tile disabled={busy} onClick={() => {
             if (!data) close()
             else { focusSettings.current = true; setData(null); setError('') }
-          }}>{data ? 'بازگشت به تنظیم‌ها' : 'انصراف'}</button>
+          }}>{data ? 'بازگشت به تنظیم‌ها' : 'انصراف'}</Button>
         </div>
       </div>}>
       <form id={form} className={f.stack} aria-busy={busy} onSubmit={event => { event.preventDefault(); void submit() }}>
@@ -111,10 +113,10 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
         </section>
         {!data ? <fieldset className={f.step} disabled={busy}>
           <h3 ref={heading} tabIndex={-1}>تغییر نوبت‌های آینده</h3>
-          <div className={f.segmented} role="group" aria-label="نوع تغییر تکرار">
-            <button type="button" aria-pressed={operation === 'move'} onClick={() => choose('move')}>تغییر زمان یا دلیل</button>
-            <button type="button" aria-pressed={operation === 'stop'} onClick={() => choose('stop')}>توقف تکرار</button>
-          </div>
+          <Segmented label="نوع تغییر تکرار">
+            <Segment on={operation === 'move'} onClick={() => choose('move')}>تغییر زمان یا دلیل</Segment>
+            <Segment on={operation === 'stop'} onClick={() => choose('stop')}>توقف تکرار</Segment>
+          </Segmented>
           {operation === 'stop' ? <p className={f.muted}>پس از تأیید، نوبت‌های مشخص‌شده از تقویم برداشته می‌شوند.</p> : <>
             {source.series?.exception && <p className={s.note}>این نوبت جداگانه تغییر کرده و به همین شکل می‌ماند. بازه و دلیل زیر برای نوبت‌های عادی آینده است.</p>}
             {whole ? <p className={f.muted}>آغاز نوبت‌های تمام‌روز از ابتدای روز است.</p> : <div className={f.columns}>
@@ -122,15 +124,15 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
               <ClockField label="ساعت پایان جدید" value={clocks.end} onChange={end => { setClocks(value => ({ ...value, end })); setError('') }} />
             </div>}
             <div className={f.field}>روز پایان بازه مبنا
-              <button type="button" className={c.cBtn} aria-label="انتخاب روز پایان جدید" aria-haspopup="dialog" aria-expanded={picker}
+              <Button surface="staff" tile aria-label="انتخاب روز پایان جدید" aria-haspopup="dialog" aria-expanded={picker}
                 aria-describedby={form + '-end'} data-selected-date={last} onClick={openDatePicker(() => setPicker(true))}>
-                <time id={form + '-end'} dateTime={last}>{dateLabel(last)}</time> <ShiftChevron direction="down" />
-              </button>
+                <time id={form + '-end'} dateTime={last}>{dateLabel(last)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
+              </Button>
             </div>
             <p className={f.muted}>{timingIssue || (whole ? 'روز پایان هم کامل در بازه حساب می‌شود.'
               : 'برای بازه شبانه، روز پایان را بعد از روز آغاز انتخاب کن.')}</p>
             <label className={f.field}>دلیل جدید عدم حضور
-              <textarea rows={2} maxLength={SHIFT_REASON_MAX} required value={reason}
+              <Textarea bare rows={2} maxLength={SHIFT_REASON_MAX} required value={reason}
                 onChange={event => { setReason(event.target.value); setError('') }} />
             </label>
             {!changed && <p className={f.muted}>برای تغییر نوبت‌ها، بازه یا دلیل تازه را وارد کن.</p>}
@@ -152,7 +154,7 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
       </form>
     </ShiftSheet>
     <ShiftSheet compact open={picker} title="انتخاب روز پایان جدید" tone="night" onClose={() => setPicker(false)}>
-      {picker && <WeekDatePicker day={last} today={today} onPick={day => { setLast(day); setPicker(false); setError('') }} />}
+      {picker && <MonthCalendar day={last} today={today} onPick={day => { setLast(day); setPicker(false); setError('') }} />}
     </ShiftSheet>
   </>
 }

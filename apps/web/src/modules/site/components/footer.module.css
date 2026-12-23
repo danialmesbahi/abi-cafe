@@ -229,10 +229,6 @@
   align-items: center;
   gap: 0.6rem;
 }
-.insta .latin {
-  font-size: 0.86rem;
-  color: var(--muted);
-}
 
 .cell {
   display: grid;

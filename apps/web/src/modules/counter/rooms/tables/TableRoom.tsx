@@ -4,8 +4,17 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { TABLE_NAME_MAX, type TableState } from '@/modules/tables/limits'
-import keys from '../../components/counter.module.css'
-import { faNum, useToast } from '../kit'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { FieldHint, FieldLabel, Input } from '@/ui/Field'
+import { faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { DeskCounts, DeskPanel, DeskRecord, DeskRow, DeskRows, ListDesk, type DeskState } from '@/ui/ListDesk'
+import { Card } from '@/ui/Card'
+import { AddressLine } from '@/ui/AddressLine'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
 import { blockTableAction, createTableAction, pauseTableAction, renameTableAction } from './actions'
@@ -28,6 +37,7 @@ const STATE_HINT: Record<TableState, string> = {
   paused: 'منو با این کارت باز می‌شود، ولی بازدیدش به حساب این میز نمی‌آید.',
   blocked: 'این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید. منو باز می‌شود، بی‌میز.',
 }
+const DOT: Record<TableState, DeskState> = { active: 'on', paused: 'off', blocked: 'gone' }
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 /**
@@ -106,106 +116,109 @@ export function TableRoom({ board }: { board: TablesBoard }) {
   return (
     <>
       <CallDutySheet open={duties} onClose={() => setDuties(false)} duties={board.duties} people={board.people} />
-      <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
-        <aside className={styles.side} aria-label="فهرست میزها">
-          <form className={styles.maker} onSubmit={create}>
-            <TableGlyph />
-            <input
-              ref={nameRef}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={TABLE_NAME_MAX}
-              placeholder="میز تازه: مثلاً میز ۵"
-              aria-label="نام یا شماره میز تازه"
-              autoComplete="off"
-              enterKeyHint="done"
-            />
-            <button type="submit" className={styles.make} disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
-              <PlusGlyph />
-            </button>
-          </form>
+      <ListDesk
+        label="فهرست میزها"
+        reading={reading}
+        className={`${kit.night} ${styles.room}`}
+        side={
+          <>
+            <form className={styles.maker} onSubmit={create}>
+              <Icon name="qr" size={20} />
+              <Input bare
+                ref={nameRef}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={TABLE_NAME_MAX}
+                placeholder="میز تازه: مثلاً میز ۵"
+                aria-label="نام یا شماره میز تازه"
+                autoComplete="off"
+                enterKeyHint="done"
+              />
+              <Button surface="staff" tile round variant="cream" type="submit" disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
+                <Icon name="plus" size={20} stroke={2.4} />
+              </Button>
+            </form>
 
-          <div className={styles.filters} role="group" aria-label="وضعیت">
-            {FILTERS.map((f) => (
-              <button key={f.v} type="button" className={styles.filter} aria-pressed={filter === f.v} onClick={() => setFilter(f.v)}>
-                {f.label}
-                <i>{faNum(count(f.v))}</i>
-              </button>
-            ))}
-          </div>
+            <Segmented label="وضعیت" look="track">
+              {FILTERS.map((f) => (
+                <Segment key={f.v} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
+                  {f.label}
+                </Segment>
+              ))}
+            </Segmented>
 
-          <button type="button" className={styles.dutyKey} onClick={() => setDuties(true)}>
-            زنگ میزها: کی جواب می‌دهد؟
-          </button>
+            <Button surface="staff" tile onClick={() => setDuties(true)}>
+              زنگ میزها: کی جواب می‌دهد؟
+            </Button>
 
-          <div className={styles.listPanel}>
-            {shown.length ? (
-              <ul className={styles.list}>
-                {shown.map((x) => (
-                  <li key={x.id}>
-                    <button type="button" className={styles.row} aria-current={x.id === selected || undefined} onClick={() => open(x.id)}>
-                      <span className={styles.dot} data-s={x.state} aria-hidden="true" />
-                      <span className={styles.rowText}>
-                        <b>{x.name}</b>
-                        <small>{x.state === 'blocked' ? (x.blockedAt ? `مسدود از ${dayOf(x.blockedAt)}` : 'مسدود') : x.state === 'paused' ? 'QR خاموش' : `${faNum(x.week)} اسکن در ۷ روز`}</small>
-                      </span>
-                      {x.state !== 'blocked' && (
-                        <span className={styles.rowNum}>
-                          <b data-zero={x.today === 0 || undefined}>{faNum(x.today)}</b>
-                          <small>امروز</small>
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.nothing}>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</p>
-            )}
-            {live.length > 0 && filter !== 'blocked' && (
-              <button type="button" className={`${keys.cBtn} ${styles.printAll}`} onClick={() => print(live.map((x) => x.id))}>
-                <PrintGlyph />
-                چاپ همه کارت‌ها ({faNum(live.length)})
-              </button>
-            )}
-          </div>
-
-          {board.local && (
-            <p className={styles.warn} role="note">
-              این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
-            </p>
-          )}
-        </aside>
-
-        <div className={styles.main}>
-          {t ? (
-            <Dossier
-              key={t.id}
-              t={t}
-              onBack={() => setReading(false)}
-              onPause={(paused) => setPaused(t, paused)}
-              onPrint={() => print([t.id])}
-              onSaid={toast.say}
-              onFail={toast.fail}
-              onChanged={() => router.refresh()}
-              onBlocked={() => {
-                setTables((all) => all.map((y) => (y.id === t.id ? { ...y, state: 'blocked', qr: null, blockedAt: new Date().toISOString() } : y)))
-                toast.say(`QR «${t.name}» برای همیشه مسدود شد.`)
-                router.refresh()
-              }}
-            />
-          ) : (
-            <div className={kit.empty}>
-              {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
-              {!tables.length && (
-                <button type="button" className={kit.btn} onClick={() => nameRef.current?.focus()}>
-                  میز تازه
-                </button>
+            <DeskPanel>
+              {shown.length ? (
+                <DeskRows>
+                  {shown.map((x) => (
+                    <DeskRow
+                      key={x.id}
+                      on={x.id === selected}
+                      state={DOT[x.state]}
+                      name={x.name}
+                      note={x.state === 'blocked' ? (x.blockedAt ? `مسدود از ${dayOf(x.blockedAt)}` : 'مسدود') : x.state === 'paused' ? 'QR خاموش' : `${faNum(x.week)} اسکن در ۷ روز`}
+                      onClick={() => open(x.id)}
+                      num={
+                        x.state !== 'blocked' && (
+                          <>
+                            <b data-zero={x.today === 0 || undefined}>{faNum(x.today)}</b>
+                            <small>امروز</small>
+                          </>
+                        )
+                      }
+                    />
+                  ))}
+                </DeskRows>
+              ) : (
+                <Empty surface="staff" line>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</Empty>
               )}
-            </div>
-          )}
-        </div>
-      </div>
+              {live.length > 0 && filter !== 'blocked' && (
+                <Button surface="staff" tile className={styles.printAll} onClick={() => print(live.map((x) => x.id))}>
+                  <Icon name="print" size={20} />
+                  چاپ همه کارت‌ها ({faNum(live.length)})
+                </Button>
+              )}
+            </DeskPanel>
+
+            {board.local && (
+              <Card as="p" className={styles.warn} role="note">
+                این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
+              </Card>
+            )}
+          </>
+        }
+      >
+        {t ? (
+          <Dossier
+            key={t.id}
+            t={t}
+            onBack={() => setReading(false)}
+            onPause={(paused) => setPaused(t, paused)}
+            onPrint={() => print([t.id])}
+            onSaid={toast.say}
+            onFail={toast.fail}
+            onChanged={() => router.refresh()}
+            onBlocked={() => {
+              setTables((all) => all.map((y) => (y.id === t.id ? { ...y, state: 'blocked', qr: null, blockedAt: new Date().toISOString() } : y)))
+              toast.say(`QR «${t.name}» برای همیشه مسدود شد.`)
+              router.refresh()
+            }}
+          />
+        ) : (
+          <Empty surface="staff">
+            {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
+            {!tables.length && (
+              <Button surface="staff" onClick={() => nameRef.current?.focus()}>
+                میز تازه
+              </Button>
+            )}
+          </Empty>
+        )}
+      </ListDesk>
 
       {printing && <PrintCards tables={live.filter((x) => printing.includes(x.id))} site={board.site} onDone={() => setPrinting(null)} />}
       {toast.view}
@@ -267,15 +280,9 @@ function Dossier({
   }
 
   return (
-    <article className={styles.dossier} aria-labelledby="table-title">
-      <button type="button" className={styles.back} onClick={onBack}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m9 6 6 6-6 6" />
-        </svg>
-        همه میزها
-      </button>
+    <DeskRecord labelledBy="table-title" back="همه میزها" onBack={onBack}>
 
-      <section className={styles.card}>
+      <Card as="section" className={styles.card}>
         <header className={styles.top}>
           <div className={styles.titleBox}>
             <h2 id="table-title" className={styles.title}>
@@ -286,10 +293,10 @@ function Dossier({
             </p>
           </div>
           {!blocked && (
-            <button type="button" className={kit.btn} onClick={onPrint}>
-              <PrintGlyph />
+            <Button surface="staff" onClick={onPrint}>
+              <Icon name="print" size={20} />
               چاپ کارت
-            </button>
+            </Button>
           )}
         </header>
 
@@ -305,99 +312,85 @@ function Dossier({
                 <span className={styles.tentName}>{t.name}</span>
               </figure>
               <div className={styles.faceText}>
-                <button type="button" role="switch" aria-checked={t.state === 'active'} className={styles.switchRow} onClick={() => onPause(t.state === 'active')}>
-                  <span className={styles.switchText}>
-                    <b>{t.state === 'active' ? 'QR روشن است' : 'QR خاموش است'}</b>
-                    <small>{STATE_HINT[t.state]}</small>
-                  </span>
-                  <span className={styles.lever} aria-hidden="true">
-                    <span />
-                  </span>
-                </button>
-                <div className={styles.share}>
-                  <span className={styles.shareLabel}>نشانی کارت</span>
-                  <span className={styles.link} dir="ltr">
-                    {link}
-                  </span>
-                </div>
+                <Toggle on={t.state === 'active'} onChange={() => onPause(t.state === 'active')} label={t.state === 'active' ? 'QR روشن است' : 'QR خاموش است'} hint={STATE_HINT[t.state]} />
+                <AddressLine label="نشانی کارت" className={styles.share}>
+                  {link}
+                </AddressLine>
               </div>
             </div>
 
             <div className={styles.keys}>
-              <button type="button" className={keys.cBtn} onClick={() => navigator.clipboard?.writeText(t.url).then(() => onSaid('نشانی کپی شد.'), () => onFail('کپی نشد؛ نشانی را از روی کارت بخوان.'))}>
-                <CopyGlyph />
+              <Button surface="staff" tile onClick={() => navigator.clipboard?.writeText(t.url).then(() => onSaid('نشانی کپی شد.'), () => onFail('کپی نشد؛ نشانی را از روی کارت بخوان.'))}>
+                <Icon name="copy" size={20} />
                 کپی نشانی
-              </button>
-              <button type="button" className={keys.cBtn} aria-expanded={renaming} onClick={() => (setRenaming((v) => !v), setName(t.name))}>
-                <PenGlyph />
+              </Button>
+              <Button surface="staff" tile aria-expanded={renaming} onClick={() => (setRenaming((v) => !v), setName(t.name))}>
+                <Icon name="pen" size={20} />
                 تغییر نام
-              </button>
+              </Button>
             </div>
 
             {renaming && (
               <form className={styles.rename} onSubmit={rename}>
-                <label className={kit.label} htmlFor="tb-rename">
+                <FieldLabel surface="staff" as="label" htmlFor="tb-rename">
                   نام یا شماره میز
-                </label>
+                </FieldLabel>
                 <div className={styles.renameRow}>
-                  <input id="tb-rename" className={kit.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" autoFocus />
-                  <button type="submit" className={kit.btn} disabled={busy || !tidy(name) || tidy(name) === t.name}>
+                  <Input id="tb-rename" surface="staff" value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" autoFocus />
+                  <Button type="submit" surface="staff" disabled={busy || !tidy(name) || tidy(name) === t.name}>
                     نگه دار
-                  </button>
+                  </Button>
                 </div>
-                <span className={kit.hint}>QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</span>
+                <FieldHint surface="staff">QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</FieldHint>
               </form>
             )}
           </>
         )}
-      </section>
+      </Card>
 
-      <p className={styles.tally} aria-label="اسکن‌های این کارت">
-        <span>
-          <b>{faNum(t.today)}</b> امروز
-        </span>
-        <span>
-          <b>{faNum(t.week)}</b> ۷ روز
-        </span>
-        <span>
-          <b>{faNum(t.month)}</b> ۳۰ روز
-        </span>
-      </p>
+      <DeskCounts
+        label="اسکن‌های این کارت"
+        counts={[
+          { n: faNum(t.today), word: 'امروز' },
+          { n: faNum(t.week), word: '۷ روز' },
+          { n: faNum(t.month), word: '۳۰ روز' },
+        ]}
+      />
       <p className={styles.note}>{t.guests ? `${faNum(t.guests)} مهمان در ۳۰ روز گذشته منو را از این میز باز کرده‌اند.` : 'در ۳۰ روز گذشته کسی منو را از این میز باز نکرده.'}</p>
 
       {!blocked && (
-        <section className={styles.danger} aria-labelledby="tb-block">
+        <Card as="section" className={styles.danger} aria-labelledby="tb-block">
           <div className={styles.dangerHead}>
             <span className={styles.dangerText}>
               <b id="tb-block">مسدود کردن برای همیشه</b>
               <small>برای کارتی که گم شده یا از آن کپی گرفته‌اند. برای خاموشی چندروزه، همان کلید بالا کافی است.</small>
             </span>
             {!blocking && (
-              <button type="button" className={keys.cBtn} data-tone="red" aria-expanded={false} onClick={() => setBlocking(true)}>
+              <Button surface="staff" tile variant="danger" aria-expanded={false} onClick={() => setBlocking(true)}>
                 مسدود کردن…
-              </button>
+              </Button>
             )}
           </div>
           {blocking && (
             <form className={styles.confirm} onSubmit={block}>
-              <p className={kit.hint}>برنمی‌گردد. QR این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید و برای همین میز باید کارت تازه بسازی و چاپ کنی.</p>
-              <label className={kit.label} htmlFor="tb-typed">
+              <FieldHint surface="staff" as="p">برنمی‌گردد. QR این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید و برای همین میز باید کارت تازه بسازی و چاپ کنی.</FieldHint>
+              <FieldLabel surface="staff" as="label" htmlFor="tb-typed">
                 برای تأیید، نام میز را بنویس: «{t.name}»
-              </label>
-              <input id="tb-typed" className={kit.input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
+              </FieldLabel>
+              <Input id="tb-typed" surface="staff" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
               <div className={styles.confirmKeys}>
-                <button type="submit" className={`${keys.cBtn} ${styles.final}`} data-tone="red" data-solid disabled={busy || tidy(typed) !== t.name}>
+                <Button surface="staff" tile variant="red" type="submit" className={styles.final} disabled={busy || tidy(typed) !== t.name}>
                   برای همیشه مسدود کن
-                </button>
-                <button type="button" className={keys.cBtn} onClick={() => (setBlocking(false), setTyped(''))}>
+                </Button>
+                <Button surface="staff" tile onClick={() => (setBlocking(false), setTyped(''))}>
                   نه، بماند
-                </button>
+                </Button>
               </div>
             </form>
           )}
-        </section>
+        </Card>
       )}
-    </article>
+    </DeskRecord>
   )
 }
 
@@ -426,45 +419,3 @@ function PrintCards({ tables, site, onDone }: { tables: Table[]; site: string; o
   )
 }
 
-const icon = { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
-function PrintGlyph() {
-  return (
-    <svg {...icon}>
-      <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
-      <path d="M7 14h10v6H7z" />
-    </svg>
-  )
-}
-function PlusGlyph() {
-  return (
-    <svg {...icon} strokeWidth={2.4}>
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  )
-}
-function TableGlyph() {
-  return (
-    <svg {...icon}>
-      <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
-      <rect x="14" y="4.5" width="5.5" height="5.5" rx="1" />
-      <rect x="4.5" y="14" width="5.5" height="5.5" rx="1" />
-      <path d="M14 14h2.2v2.2M19.5 14v.01M17.3 17.3h2.2v2.2M14 19.5h2.2" />
-    </svg>
-  )
-}
-function CopyGlyph() {
-  return (
-    <svg {...icon}>
-      <rect x="8" y="8" width="12" height="12" rx="2" />
-      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-    </svg>
-  )
-}
-function PenGlyph() {
-  return (
-    <svg {...icon}>
-      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
-      <path d="m13.5 6.5 4 4" />
-    </svg>
-  )
-}

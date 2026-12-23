@@ -1,6 +1,6 @@
 /* The survey, one question at a time (the home page asks the first one: FirstAsk).
    Top: a thin bar of one step per question (each step a full tap target) and «۲ از ۷».
-   Middle: the question large, its answers as the site's toggles or field.
+   Middle: the question large, its answers as the site's chips or field.
    Bottom: «بعدی» and «قبلی», pushed to the end of the screen so the thumb finds them.
    No card, no frame, no pictures: paper, the abi blues, the site's keys. */
 .runner {
@@ -104,7 +104,7 @@
   color: var(--fg-soft);
 }
 
-/* answers: toggles in an even grid; long labels get two columns, then one */
+/* answers: chips in an even grid; long labels get two columns, then one */
 .choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -114,8 +114,8 @@
 .choices[data-long] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.choices :global(.toggle),
-.row :global(.toggle) {
+.choices :global(.chip),
+.row :global(.chip) {
   min-height: var(--tap);
   font-size: 0.92rem;
   white-space: normal;
@@ -136,7 +136,7 @@
   }
 }
 
-/* a rating or a scale: one row of numbered toggles, ends named below */
+/* a rating or a scale: one row of numbered chips, ends named below */
 .row {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
@@ -151,7 +151,7 @@
 .scale {
   gap: 4px;
 }
-.scale :global(.toggle) {
+.scale :global(.chip) {
   padding-inline: 0;
   border-radius: 10px;
 }

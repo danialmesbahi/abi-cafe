@@ -5,14 +5,10 @@
    cream only for the one main action; choices are pills. Only the counter's ladder of colours. */
 
 .room {
-  display: grid;
   gap: 16px;
   padding-bottom: 120px;
 }
 /* phones and tablets: the card first, then the list; the save floats over the page while needed */
-.side {
-  display: contents;
-}
 .card {
   order: 1;
 }
@@ -29,35 +25,16 @@
     height: 128px;
   }
   .room {
-    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-    align-items: start;
     gap: 24px;
     padding-bottom: 40px;
-  }
-  .side {
-    position: sticky;
-    top: 16px;
-    display: grid;
-    gap: 12px;
-    max-height: calc(100dvh - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  .side::-webkit-scrollbar {
-    display: none;
   }
 }
 
 /* ─────────── the café's card */
 
 .card {
+  --card-r: 20px;
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 /* a drawn map of the shore (no tiles from anywhere): streets, the sea, and the café's pin */
 .map {
@@ -375,96 +352,13 @@
 
 /* ─────────── keys: 12px tiles, cream solid only for the main action */
 
-.tile,
-.tileMain,
-.tileSm,
-.tileAdd,
-.tileIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    background-color var(--t-fast),
-    opacity var(--t-fast);
-}
-.tile:hover,
-.tileSm:hover,
-.tileAdd:hover,
-.tileIcon:hover {
-  background: var(--c-raise-2);
-}
-.tile:active,
-.tileMain:active,
-.tileSm:active,
-.tileAdd:active,
-.tileIcon:active {
-  transform: scale(0.96);
-}
-.tileMain {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-  font-weight: 900;
-}
-.tile:disabled,
-.tileMain:disabled {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
-}
-.tileSm {
-  min-height: 40px;
-  padding: 0 12px;
-  font-size: 0.8rem;
-}
-.tileSm[data-dashed],
-.tileAdd {
-  background: transparent;
-  box-shadow: none;
-  outline: 1px dashed var(--c-line-strong);
-  outline-offset: -1px;
-  color: var(--abi-200);
-}
-.tileSm[data-quiet] {
-  background: transparent;
-  box-shadow: none;
-  color: var(--abi-200);
-}
-.tileAdd {
-  justify-self: start;
-}
-.tileIcon {
-  flex: none;
-  width: 44px;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--abi-200);
-}
-
 /* ─────────── the list: «من»'s night boxes */
 
 .box {
+  --card-r: 20px;
   display: grid;
   gap: 14px;
   padding: 18px;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   scroll-margin-top: 80px;
 }
 .boxHead {
@@ -504,27 +398,14 @@
 
 /* fields on the night */
 .field {
-  display: grid;
   align-content: start;
-  gap: 6px;
   min-width: 0;
 }
-.labelRow,
 .groupHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-}
-.label {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--c-label);
-}
-.count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--c-text-3);
 }
 .hint {
   display: flex;
@@ -687,61 +568,6 @@ textarea.in {
   color: var(--abi-200);
 }
 
-/* the prices switch: a lever, saffron when on */
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  text-align: start;
-  cursor: pointer;
-}
-.switch > span:first-child {
-  flex: 1;
-  display: grid;
-  gap: 2px;
-}
-.switch small {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--c-text-3);
-}
-.lever {
-  position: relative;
-  flex: none;
-  width: 50px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  transition: background-color var(--t-base);
-}
-.lever::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  inset-inline-start: 4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--abi-200);
-  transition: inset-inline-start var(--t-base) var(--ease-stamp);
-}
-.switch[aria-checked='true'] .lever {
-  background: color-mix(in oklab, var(--gold) 32%, transparent);
-}
-.switch[aria-checked='true'] .lever::after {
-  inset-inline-start: 24px;
-  background: var(--gold);
-}
-
 /* ─────────── the week as bars along the day */
 
 .week {
@@ -891,22 +717,6 @@ textarea.in {
 }
 .pill {
   justify-self: stretch;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.pill[aria-pressed='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
 }
 /* a day written exactly */
 .dayEdit {

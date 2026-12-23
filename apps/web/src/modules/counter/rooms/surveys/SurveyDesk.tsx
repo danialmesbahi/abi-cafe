@@ -4,8 +4,17 @@ import { useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { MOOD_LABELS } from '@/modules/voices/constants'
-import keys from '../../components/counter.module.css'
-import { faNum, useToast } from '../kit'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { Input, SearchField } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { DeskCounts, DeskDot, DeskPanel, DeskRecord, DeskRow, DeskRows, ListDesk, type DeskState } from '@/ui/ListDesk'
+import { Card } from '@/ui/Card'
+import { AddressLine } from '@/ui/AddressLine'
+import { Glyph } from '@/ui/Glyph'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
 import { Composer, TYPE } from './Composer'
@@ -13,6 +22,7 @@ import type { NoteSurvey } from './data'
 import styles from './desk.module.css'
 
 type Status = NoteSurvey['status']
+const DOT: Record<Status, DeskState> = { open: 'on', closed: 'off', draft: undefined }
 const STATUS: { v: Status; label: string; hint: string }[] = [
   { v: 'open', label: 'باز', hint: 'مهمان‌ها با نشانی و QR پاسخ می‌دهند.' },
   { v: 'draft', label: 'پیش‌نویس', hint: 'فقط اینجا دیده می‌شود؛ مهمان‌ها هنوز آن را نمی‌بینند.' },
@@ -34,15 +44,6 @@ function metaOf(s: NoteSurvey) {
   const bits = [STATUS.find((t) => t.v === s.status)!.label, `${faNum(s.questions.length)} پرسش`]
   if (s.status === 'open' && s.closesAt) bits.push(`تا ${dayOf(s.closesAt)}`)
   return bits.join(' • ')
-}
-
-function Glass() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="m16 16 4.5 4.5" />
-    </svg>
-  )
 }
 
 /**
@@ -93,74 +94,70 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
 
   return (
     <>
-      <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
-        <aside className={styles.side} aria-label="فهرست نظرسنجی‌ها">
-          <label className={styles.search}>
-            <Glass />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کردن نظرسنجی" aria-label="پیدا کردن نظرسنجی" />
-            {q && (
-              <button type="button" className={styles.clear} onClick={() => setQ('')} aria-label="پاک کردن جست‌وجو">
-                ×
-              </button>
-            )}
-          </label>
+      <ListDesk
+        label="فهرست نظرسنجی‌ها"
+        reading={reading}
+        className={`${kit.night} ${styles.room}`}
+        side={
+          <>
+            <SearchField as="label" surface="staff" onClear={q ? () => setQ('') : undefined}>
+              <Icon name="search" size={20} stroke={2.2} />
+              <Input bare type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کردن نظرسنجی" aria-label="پیدا کردن نظرسنجی" />
+            </SearchField>
 
-          <div className={styles.filters} role="group" aria-label="وضعیت">
-            {FILTERS.map((f) => (
-              <button key={f.v || 'all'} type="button" className={styles.filter} aria-pressed={filter === f.v} onClick={() => setFilter(f.v)}>
-                {f.label}
-                <i>{faNum(count(f.v))}</i>
-              </button>
-            ))}
-          </div>
+            <Segmented label="وضعیت" look="track">
+              {FILTERS.map((f) => (
+                <Segment key={f.v || 'all'} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
+                  {f.label}
+                </Segment>
+              ))}
+            </Segmented>
 
-          <div className={styles.listPanel}>
-            {shown.length ? (
-              <ul className={styles.list}>
-                {shown.map((x) => (
-                  <li key={x.id}>
-                    <button type="button" className={styles.row} aria-current={x.id === selected || undefined} onClick={() => open(x.id)}>
-                      <span className={styles.dot} data-s={x.status} aria-hidden="true" />
-                      <span className={styles.rowText}>
-                        <b>{x.title}</b>
-                        <small>{metaOf(x)}</small>
-                      </span>
-                      <span className={styles.rowNum}>
-                        {x.results.total > 0 ? (
+            <DeskPanel>
+              {shown.length ? (
+                <DeskRows>
+                  {shown.map((x) => (
+                    <DeskRow
+                      key={x.id}
+                      on={x.id === selected}
+                      state={DOT[x.status]}
+                      name={x.title}
+                      note={metaOf(x)}
+                      onClick={() => open(x.id)}
+                      num={
+                        x.results.total > 0 ? (
                           <>
                             <b>{faNum(x.results.total)}</b>
-                            {x.results.last7Days > 0 && <small>{faNum(x.results.last7Days)} این هفته</small>}
+                            {x.results.last7Days > 0 && <small data-lit="">{faNum(x.results.last7Days)} این هفته</small>}
                           </>
                         ) : (
                           <small>بی‌پاسخ</small>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.nothing}>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</p>
-            )}
-            <button type="button" className={`${keys.cBtn} ${styles.newKey}`} onClick={() => setWriting('new')}>
-              <span aria-hidden="true">+</span> نظرسنجی تازه
-            </button>
-          </div>
-        </aside>
-
-        <div className={styles.main}>
-          {s ? (
-            <Dossier key={s.id} s={s} qr={qr[s.id]} site={site} onBack={() => setReading(false)} onStatus={(v) => setStatus(s, v)} onWrite={() => setWriting(s)} onCopied={() => toast.say('نشانی کپی شد.')} />
-          ) : (
-            <div className={kit.empty}>
-              هنوز نظرسنجی‌ای نیست. اولی را بنویس، بعد بازش کن تا مهمان‌ها با QR میزها پاسخ بدهند.
-              <button type="button" className={kit.btn} onClick={() => setWriting('new')}>
-                نظرسنجی تازه
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+                        )
+                      }
+                    />
+                  ))}
+                </DeskRows>
+              ) : (
+                <Empty surface="staff" line>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</Empty>
+              )}
+              <Button surface="staff" tile className={styles.newKey} onClick={() => setWriting('new')}>
+                <span aria-hidden="true">+</span> نظرسنجی تازه
+              </Button>
+            </DeskPanel>
+          </>
+        }
+      >
+        {s ? (
+          <Dossier key={s.id} s={s} qr={qr[s.id]} site={site} onBack={() => setReading(false)} onStatus={(v) => setStatus(s, v)} onWrite={() => setWriting(s)} onCopied={() => toast.say('نشانی کپی شد.')} />
+        ) : (
+          <Empty surface="staff">
+            هنوز نظرسنجی‌ای نیست. اولی را بنویس، بعد بازش کن تا مهمان‌ها با QR میزها پاسخ بدهند.
+            <Button surface="staff" onClick={() => setWriting('new')}>
+              نظرسنجی تازه
+            </Button>
+          </Empty>
+        )}
+      </ListDesk>
 
       <Composer
         survey={writing}
@@ -192,15 +189,9 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
   const rated = s.results.questions.find((x) => x.type === 'rating')
   const average = rated && rated.type === 'rating' ? rated.average : null
   return (
-    <article className={styles.dossier} aria-labelledby="survey-title">
-      <button type="button" className={styles.back} onClick={onBack}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m9 6 6 6-6 6" />
-        </svg>
-        همه نظرسنجی‌ها
-      </button>
+    <DeskRecord labelledBy="survey-title" back="همه نظرسنجی‌ها" onBack={onBack}>
 
-      <section className={styles.card}>
+      <Card as="section" className={styles.card}>
         <header className={styles.top}>
           <div className={styles.titleBox}>
             <h2 id="survey-title" className={styles.title}>
@@ -211,70 +202,58 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
               {s.closesAt && ` • ${s.status === 'closed' ? 'بسته شد' : 'بسته می‌شود'} ${dayOf(s.closesAt)}`}
             </p>
           </div>
-          <button type="button" className={kit.btn} onClick={onWrite}>
+          <Button surface="staff" onClick={onWrite}>
             ویرایش پرسش‌ها
-          </button>
+          </Button>
         </header>
         {s.intro && <p className={styles.intro}>{s.intro}</p>}
 
         <div className={styles.statusRow}>
-          <div className={styles.seg} role="radiogroup" aria-label="وضعیت نظرسنجی">
+          <Segmented radio look="track" label="وضعیت نظرسنجی" className={styles.seg}>
             {STATUS.map((t) => (
-              <button key={t.v} type="button" role="radio" aria-checked={s.status === t.v} data-v={t.v} onClick={() => s.status !== t.v && onStatus(t.v)}>
-                {t.v === 'open' && <span className={styles.dot} data-s="open" aria-hidden="true" />}
+              <Segment on={s.status === t.v} key={t.v} data-v={t.v} onClick={() => s.status !== t.v && onStatus(t.v)}>
+                {t.v === 'open' && <DeskDot state="on" className={styles.segDot} />}
                 {t.label}
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
           <p className={styles.hint}>{STATUS.find((t) => t.v === s.status)!.hint}</p>
         </div>
 
         <div className={styles.share}>
           {qr && <span className={styles.qr} dangerouslySetInnerHTML={{ __html: qr }} />}
-          <div className={styles.shareText}>
-            <span className={styles.shareLabel}>نشانی کوتاه برای میزها و پوستر</span>
-            <span className={styles.link} dir="ltr">
-              {url.replace(/^https?:\/\//, '')}
-            </span>
-          </div>
+          <AddressLine label="نشانی کوتاه برای میزها و پوستر" className={styles.shareText}>
+            {url.replace(/^https?:\/\//, '')}
+          </AddressLine>
         </div>
         <div className={styles.keys}>
-          <button type="button" className={keys.cBtn} onClick={() => (navigator.clipboard?.writeText(url), onCopied())}>
+          <Button surface="staff" tile onClick={() => (navigator.clipboard?.writeText(url), onCopied())}>
             کپی نشانی
-          </button>
+          </Button>
           {qr && (
-            <a className={keys.cBtn} href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} download={`qr-${s.slug}.svg`}>
+            <Button surface="staff" tile href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} download={`qr-${s.slug}.svg`}>
               QR برای چاپ
-            </a>
+            </Button>
           )}
-          <a className={keys.cBtn} href={`/surveys/${s.slug}`} target="_blank" rel="noreferrer">
+          <Button surface="staff" tile href={`/surveys/${s.slug}`} target="_blank" rel="noreferrer">
             دیدن مثل مهمان
-          </a>
+          </Button>
           {s.results.total > 0 && (
-            <a className={keys.cBtn} href={`/api/surveys/${s.id}/export.csv`}>
+            <Button surface="staff" tile href={`/api/surveys/${s.id}/export.csv`} external>
               خروجی اکسل
-            </a>
+            </Button>
           )}
         </div>
-      </section>
+      </Card>
 
-      <p className={styles.tally} aria-label="در یک نگاه">
-        <span>
-          <b>{faNum(s.results.total)}</b> پاسخ
-        </span>
-        <span>
-          <b>{faNum(s.results.last7Days)}</b> این هفته
-        </span>
-        {average !== null ? (
-          <span>
-            <b>{avgOf(average)}</b> امتیاز
-          </span>
-        ) : (
-          <span>
-            <b>{faNum(s.questions.length)}</b> پرسش
-          </span>
-        )}
-      </p>
+      <DeskCounts
+        label="در یک نگاه"
+        counts={[
+          { n: faNum(s.results.total), word: 'پاسخ' },
+          { n: faNum(s.results.last7Days), word: 'این هفته' },
+          average !== null ? { n: avgOf(average), word: 'امتیاز' } : { n: faNum(s.questions.length), word: 'پرسش' },
+        ]}
+      />
 
       {s.results.total === 0 ? (
         <section className={styles.waiting}>
@@ -284,9 +263,9 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
           <ol className={styles.preview}>
             {s.questions.map((x, n) => (
               <li key={x.id ?? n}>
-                <span className={styles.glyph} aria-hidden="true">
+                <Glyph>
                   {TYPE[x.type].glyph}
-                </span>
+                </Glyph>
                 <span>{x.prompt}</span>
                 <small>{TYPE[x.type].label}</small>
               </li>
@@ -300,7 +279,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
           ))}
         </div>
       )}
-    </article>
+    </DeskRecord>
   )
 }
 
@@ -308,18 +287,18 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
   const [more, setMore] = useState(false)
   const t = TYPE[q.type]
   return (
-    <section className={styles.q} data-wide={q.type === 'text' || undefined} aria-labelledby={`q-${q.id}`}>
+    <Card as="section" className={styles.q} data-wide={q.type === 'text' || undefined} aria-labelledby={`q-${q.id}`}>
       <header className={styles.qHead}>
-        <span className={styles.glyph} aria-hidden="true">
+        <Glyph>
           {t?.glyph}
-        </span>
+        </Glyph>
         <h3 id={`q-${q.id}`} className={styles.qTitle}>
           <span className={styles.qNum}>{faNum(n + 1)}.</span> {q.prompt}
         </h3>
         <span className={styles.qCount}>{faNum(q.answered)} نفر</span>
       </header>
 
-      {q.answered === 0 && <p className={styles.none}>هنوز کسی به این پرسش جواب نداده.</p>}
+      {q.answered === 0 && <Empty surface="staff" line className={styles.none}>هنوز کسی به این پرسش جواب نداده.</Empty>}
 
       {q.answered > 0 && (q.type === 'single' || q.type === 'multiple' || q.type === 'mood') && (
         <ul className={styles.bars}>
@@ -366,9 +345,9 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
             ))}
           </ul>
           {q.latest.length > 6 && (
-            <button type="button" className={`${keys.cBtn} ${styles.more}`} aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            <Button surface="staff" tile className={styles.more} aria-expanded={more} onClick={() => setMore((m) => !m)}>
               {more ? 'کمتر' : `${faNum(Math.min(50, q.latest.length) - 6)} جواب دیگر`}
-            </button>
+            </Button>
           )}
         </>
       )}
@@ -378,6 +357,6 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
           {faNum(q.answered)} صدا رسیده؛ در «صداها» شنیده می‌شوند. <Link href="/counter/voices">رفتن به صداها</Link>
         </p>
       )}
-    </section>
+    </Card>
   )
 }

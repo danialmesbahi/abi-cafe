@@ -1,8 +1,7 @@
-import Link from 'next/link'
 import type { Ref } from 'react'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { at, dayLabel, elapsed, local, status, verdict } from './attendanceView'
 import { clock } from './timelineLogic'
 import s from './attendance.module.css'
@@ -84,11 +83,11 @@ export function AttendanceEntry({ row, asOf, name, review, dayPortion, target, r
       </div>)}
     </details>}
     {(review || receiptHref) && <div className={s.recordActions}>
-      {review && <button type="button" className={c.cBtn} onClick={() => review(row)}>
+      {review && <Button surface="staff" tile onClick={() => review(row)}>
         {state === 'resolved' ? 'اصلاح تصمیم' : 'بررسی نوبت'}
-      </button>}
-      {receiptHref && <Link className={c.cBtn} href={receiptHref} scroll={false}
-        aria-label={['دیدن رسید', name, at(row.start)].filter(Boolean).join(' • ')}>دیدن رسید</Link>}
+      </Button>}
+      {receiptHref && <Button surface="staff" tile href={receiptHref} scroll={false}
+        aria-label={['دیدن رسید', name, at(row.start)].filter(Boolean).join(' • ')}>دیدن رسید</Button>}
     </div>}
   </article>
 }

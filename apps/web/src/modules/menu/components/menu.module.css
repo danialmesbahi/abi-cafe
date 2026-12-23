@@ -14,7 +14,7 @@
 
 /* ─────────── the menu's bar: the header's own signboard (global .signboard) holding the search,
    the die, the moods, the meals and the categories, every control from the design system (the
-   search is the site's .searchfield, the moods .toggle keys that stay down).
+   search is the site's .searchfield, the moods, chips that stay down).
    On a phone it lies on the table's edge under the hero, then stays at the top while reading in
    the header's place (the menu holds the header tucked away, HeaderShell), two tiers high and
    always the same height: the search key, the meals and the moods' key; then every meal's
@@ -54,18 +54,7 @@
 .search {
   grid-area: search;
 }
-.searchClear {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tint-2);
-  color: var(--fg);
-  cursor: pointer;
-}
+
 /* a desktop's side menu: the flavour map and the die, a row of their own under the moods */
 .tools {
   grid-area: tools;
@@ -87,36 +76,8 @@
   --btn-face: var(--abi-900);
   color: var(--cream);
 }
-/* the keys stay paper and their signs carry the colour: a white die in three-quarter view (its lit
-   top, two sky sides, a saffron pip on top), and for «چی سفارش بدم؟» the barista's own face */
-.dieTop {
-  fill: var(--bone);
-}
-.dieLeft {
-  fill: var(--abi-100);
-}
-.dieRight {
-  fill: var(--abi-200);
-}
-.dieEdge {
-  fill: none;
-  stroke: var(--abi-900);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  opacity: 0.45;
-}
-.dieRim {
-  fill: none;
-  stroke: var(--abi-900);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.dieSun {
-  fill: var(--saffron);
-}
-.diePips {
-  fill: var(--abi-900);
-}
+/* the keys stay paper and their signs carry the colour: the dock's painted die (ui/DockArt), and for
+   «چی سفارش بدم؟» the barista's own face */
 .tools .die3d {
   width: 24px;
   height: 24px;
@@ -212,7 +173,7 @@
   font-weight: 900;
   color: rgb(var(--ink-rgb) / 0.72);
 }
-/* the moods: .toggle keys that stay down while they are on */
+/* the moods: chips (ui/Chip) that stay down while they are on */
 .moods {
   grid-area: moods;
   display: flex;
@@ -1201,8 +1162,6 @@
   opacity: 0.85;
 }
 
-
-
 /* ─────────── only this season: one quiet line, never louder than the menu */
 
 .season {
@@ -1311,10 +1270,6 @@
   font-size: var(--step--1);
   color: var(--fg-muted);
   line-height: 1.85;
-}
-.emptyCat {
-  padding-block: var(--s2);
-  color: var(--fg-muted);
 }
 
 /* ─────────── the grid of items */
@@ -1520,22 +1475,9 @@
   --temp: var(--abi-400);
 }
 .beans {
-  display: inline-flex;
-  gap: 1.5px;
-}
-.beans svg {
-  fill: color-mix(in oklab, var(--walnut) 20%, transparent);
-}
-.beans svg[data-on] {
-  fill: #6b3f22;
-}
-.beans path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.1;
-}
-.beans svg:not([data-on]) path {
-  stroke: transparent;
+  --tally-on: #6b3f22;
+  --tally-off: color-mix(in oklab, var(--walnut) 20%, transparent);
+  --glyph-cut: #fff;
 }
 .cardFoot {
   display: flex;
@@ -1683,18 +1625,7 @@
   rotate: -8deg;
 }
 /* a seasonal item: a red calendar tab, and a red rim around the card */
-.cardSeason {
-  position: absolute;
-  inset-block-start: -0.55rem;
-  inset-inline-end: 0.8rem;
-  padding: 0.1rem 0.6rem 0.2rem;
-  border-radius: 6px;
-  background: var(--red-ink);
-  color: var(--cream-soft);
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  box-shadow: 0 2px 0 #7c1f12;
-}
+
 .card[data-season] {
   border-color: var(--red-ink);
   box-shadow: 0 0 0 1px var(--red-ink);
@@ -1793,11 +1724,6 @@
 .menuFoot .note {
   margin: 0;
 }
-.priceNote {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--fg-soft);
-}
 
 /* ─────────── search results */
 
@@ -1807,59 +1733,6 @@
 .resultsCount {
   font-weight: 800;
   color: var(--fg-tile);
-}
-.noResults {
-  padding: var(--s3) 0;
-  color: var(--fg-muted);
-}
-
-.steam {
-  position: absolute;
-  z-index: 2;
-  top: 2%;
-  left: 50%;
-  width: 34%;
-  translate: -50% 0;
-  overflow: visible;
-}
-.steam path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .steam path {
-    stroke-dasharray: 40 90;
-    animation: steam 2.8s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 0.7s);
-  }
-}
-@keyframes steam {
-  0% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.85;
-  }
-  100% {
-    stroke-dashoffset: -120;
-    opacity: 0;
-  }
-}
-
-.miniHead {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--fg-tile);
-  margin-block-end: 0.45rem;
-}
-.fine {
-  font-size: 0.78rem;
-  color: var(--fg-muted);
-  line-height: 1.8;
 }
 
 /* taste */
@@ -1884,14 +1757,16 @@
   gap: 3px;
   margin: 0;
 }
-.beans .on {
-  color: #5b3220;
+.taste .beans {
+  --tally-on: #5b3220;
+  --glyph-cut: var(--paper);
 }
-.cubes .on {
-  color: var(--abi-400);
+.taste .cubes {
+  --tally-on: var(--abi-400);
 }
-.taste .off {
-  color: color-mix(in oklab, var(--abi-900) 12%, transparent);
+.taste :is(.beans, .cubes) {
+  --tally-off: color-mix(in oklab, var(--abi-900) 12%, transparent);
+  --tally-gap: 3px;
 }
 
 /* in the cup */
@@ -1944,28 +1819,6 @@
 .share {
   margin-inline-start: auto;
   color: var(--fg-tile);
-}
-
-.variants {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.variants button {
-  min-height: 40px;
-  padding: 0 0.9rem;
-  border: 1.5px solid var(--ink-line);
-  border-radius: var(--r-pill);
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
-}
-.variants button[aria-checked='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
 }
 
 /* ─────────── the tray */

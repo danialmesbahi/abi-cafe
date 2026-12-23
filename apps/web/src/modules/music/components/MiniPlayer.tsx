@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useSitePath } from '@/i18n/useSitePath'
 import { nextTrack, prevTrack, togglePause, usePlayer, voiceStep } from '@/modules/voices/components/player'
-import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import styles from './mini.module.css'
 
 /** How long the open card waits, untouched, before it folds back into the little record. */
@@ -97,22 +98,21 @@ export function MiniPlayer() {
         </Link>
         {/* like the deck's keys, left to right in every language: previous, play / pause, next */}
         <div className={styles.keys}>
-          <button type="button" className="btn btn--blue btn--round" aria-label={voice ? 'نوار قبلی' : 'صفحه قبلی'} disabled={!steps} onClick={() => (voice ? voiceStep(-1) : prevTrack())}>
-            <PrevIcon size={20} />
-          </button>
-          <button type="button" className={`btn btn--cream btn--round ${styles.play}`} aria-label={p.playing ? (voice ? 'مکث' : 'توقف موسیقی') : voice ? 'پخش' : 'پخش موسیقی'} onClick={togglePause}>
-            {p.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
-          </button>
-          <button type="button" className="btn btn--blue btn--round" aria-label={voice ? 'نوار بعدی' : 'صفحه بعدی'} disabled={!steps} onClick={() => (voice ? voiceStep(1) : nextTrack())}>
-            <NextIcon size={20} />
-          </button>
+          <Button variant="blue" round aria-label={voice ? 'نوار قبلی' : 'صفحه قبلی'} disabled={!steps} onClick={() => (voice ? voiceStep(-1) : prevTrack())}>
+            <Icon name="prev" size={20} />
+          </Button>
+          <Button variant="cream" round className={styles.play} aria-label={p.playing ? (voice ? 'مکث' : 'توقف موسیقی') : voice ? 'پخش' : 'پخش موسیقی'} onClick={togglePause}>
+            {p.playing ? <Icon name="pause" size={22} /> : <Icon name="play" size={22} />}
+          </Button>
+          <Button variant="blue" round aria-label={voice ? 'نوار بعدی' : 'صفحه بعدی'} disabled={!steps} onClick={() => (voice ? voiceStep(1) : nextTrack())}>
+            <Icon name="next" size={20} />
+          </Button>
         </div>
       </div>
 
-      <button
-        type="button"
+      <Button
         data-puck
-        className={`btn btn--round ${styles.puck}`}
+        round className={styles.puck}
         aria-expanded={open}
         aria-controls="mini-card"
         aria-label={`«${title}»، ${p.playing ? 'در حال پخش' : 'مکث'}`}
@@ -138,10 +138,10 @@ export function MiniPlayer() {
         )}
         {!p.playing && !p.loading && (
           <span className={styles.paused} aria-hidden="true">
-            <PauseIcon size={10} />
+            <Icon name="pause" size={10} />
           </span>
         )}
-      </button>
+      </Button>
     </div>
   )
 }

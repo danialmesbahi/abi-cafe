@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import type { JournalCategory, Post } from '@/payload-types'
+import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
+import { ChipLink } from '@/ui/Chip'
 import { PostCard } from './PostCard'
 import styles from './journal.module.css'
 
@@ -43,26 +46,25 @@ export function JournalIndex({
 
       <nav className={styles.chipsBar} aria-label="بخش‌های مجله">
         <div className={`wrap ${styles.chips}`}>
-          <Link href="/journal" className={styles.chip} aria-current={!activeCategory ? 'page' : undefined}>
+          <ChipLink href="/journal" on={!activeCategory}>
             همه
-          </Link>
+          </ChipLink>
           {categories.map((c) => (
-            <Link key={c.id} href={`/journal/category/${c.slug}`} className={styles.chip} aria-current={activeCategory?.id === c.id ? 'page' : undefined}>
+            <ChipLink key={c.id} href={`/journal/category/${c.slug}`} on={activeCategory?.id === c.id}>
               {c.title}
-            </Link>
+            </ChipLink>
           ))}
         </div>
       </nav>
 
       <div className="wrap">
         {!lead ? (
-          <div className="empty">
-            <p className="empty__title">هنوز نوشته‌ای در این بخش نیست.</p>
+          <Empty title="هنوز نوشته‌ای در این بخش نیست.">
             <p>به‌زودی. تا آن موقع، سری به بخش‌های دیگر بزنید.</p>
-            <Link href="/journal" className="btn btn--blue">
+            <Button href="/journal" variant="blue">
               همه نوشته‌ها
-            </Link>
-          </div>
+            </Button>
+          </Empty>
         ) : (
           <>
             {showLead && (

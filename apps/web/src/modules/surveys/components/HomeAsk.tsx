@@ -1,5 +1,6 @@
 import { VOICE_LIMITS } from '@abi/contracts/constants'
 import type { SiteSetting } from '@/payload-types'
+import { Kicker } from '@/ui/Kicker'
 import { isAskable } from '../handoff'
 import type { PublicSurvey } from '../queries'
 import { googleMapsReview, instagramDm } from '../ways'
@@ -25,7 +26,7 @@ export async function HomeAsk({ survey, voices, site, titleId }: { survey?: Publ
 
   const head = (
     <header className={styles.head}>
-      <p className="kicker">نظرت را بگو</p>
+      <Kicker>نظرت را بگو</Kicker>
       <h2 id={titleId} className={`display ${styles.title}`}>
         به آبی بگو
       </h2>

@@ -2,7 +2,9 @@
 
 import { useId } from 'react'
 import { SHIFT_REASON_MAX, type Absence, type AbsenceDecisionScope, type Span } from '@/modules/shifts/contract'
-import kit from '../rooms.module.css'
+import { Textarea } from '@/ui/Field'
+import { Card } from '@/ui/Card'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { absencePeriod } from './timelineLogic'
 import s from './absenceConflictDecision.module.css'
 
@@ -32,17 +34,14 @@ export function AbsenceConflictDecision({ conflicts, scope, onScope, reason, onR
   const canKeepTime = conflicts.some(conflict => conflict.remaining.length > 0)
   const keepTime = canKeepTime && scope === 'overlap'
 
-  return <section className={s.panel} aria-labelledby={id + '-title'}>
+  return <Card as="section" className={s.panel} aria-labelledby={id + '-title'}>
     <h3 id={id + '-title'}>عدم حضورهای هم‌زمان</h3>
     {canKeepTime && <fieldset className={s.scope} aria-describedby={id + '-effect'}>
-      <legend>کدام زمان رد شود؟</legend>
-      <div className={s.choices}>
-        {scopes.map(option => <label key={option.value} className={s.choice}>
-          <input type="radio" name={id + '-scope'} checked={scope === option.value}
-            onChange={() => onScope(option.value)} />
-          <span>{option.label}</span>
-        </label>)}
-      </div>
+      <legend id={id + '-scope'}>کدام زمان رد شود؟</legend>
+      <ChipRow radio wrap aria-labelledby={id + '-scope'}>
+        {scopes.map(option => <Chip key={option.value} kind="radio" surface="staff" on={scope === option.value}
+          onClick={() => onScope(option.value)}>{option.label}</Chip>)}
+      </ChipRow>
     </fieldset>}
     <p id={id + '-effect'} className={s.hint} role="status">
       {keepTime ? 'با ثبت شیفت، زمان‌های هم‌زمان رد می‌شوند. بازه‌های دیگر در برنامه می‌مانند.'
@@ -68,7 +67,7 @@ export function AbsenceConflictDecision({ conflicts, scope, onScope, reason, onR
       </li>)}
     </ul>
     <label htmlFor={id + '-reason'} className={s.field}>دلیل رد عدم حضور</label>
-    <textarea id={id + '-reason'} className={kit.textarea + ' ' + s.input} rows={2}
+    <Textarea surface="staff" id={id + '-reason'} className={s.input} rows={2}
       required maxLength={SHIFT_REASON_MAX} value={reason} onChange={event => onReason(event.target.value)} />
-  </section>
+  </Card>
 }

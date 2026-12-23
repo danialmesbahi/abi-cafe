@@ -1,6 +1,7 @@
 'use client'
 
 import { SKINS, skinOf, type Skin } from '@/modules/menu/skins'
+import { Swatch, Swatches } from '@/ui/Swatches'
 import styles from './skinPicker.module.css'
 
 /**
@@ -23,22 +24,22 @@ export function SkinPicker({
 }) {
   const options = [{ value: follow.value, label: follow.label, skin: follow.skin }, ...SKINS.map((s) => ({ value: s.value as string, label: s.label as string, skin: s.value }))]
   return (
-    <div className={styles.grid} role="radiogroup" aria-label={label}>
+    <Swatches label={label} className={styles.grid}>
       {options.map((o) => {
         const s = skinOf(o.skin)
-        const on = value === o.value
         return (
-          <button
+          <Swatch
             key={o.value || 'follow'}
-            type="button"
-            role="radio"
-            aria-checked={on}
+            on={value === o.value}
+            label={o.label}
+            named
+            bare
             className={styles.opt}
             data-follow={o.value === follow.value || undefined}
             onClick={() => onChange(o.value)}
             style={{ '--f': s.frame, '--p': s.panel, '--k': s.key, '--w': 'dark' in s && s.dark ? 'rgb(251 243 220 / 0.85)' : 'rgb(27 37 99 / 0.55)' } as React.CSSProperties}
           >
-            <span className={styles.card} aria-hidden="true">
+            <span className={styles.card}>
               <span className={styles.well} />
               <span className={styles.lines}>
                 <i />
@@ -46,10 +47,9 @@ export function SkinPicker({
               </span>
               <span className={styles.key} />
             </span>
-            <span className={styles.name}>{o.label}</span>
-          </button>
+          </Swatch>
         )
       })}
-    </div>
+    </Swatches>
   )
 }

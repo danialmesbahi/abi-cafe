@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import React from 'react'
 
 /** Admin branding: the real café mark, not a generic CMS logo. */
 export function AdminLogo() {

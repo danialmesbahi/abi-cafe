@@ -1,0 +1,15 @@
+/* Tally (ui/Tally): a row of marks, the lit ones first */
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tally-gap, 1.5px);
+  color: var(--tally-on, currentColor);
+}
+.tally > svg {
+  flex: none;
+}
+/* the rest of the scale: the same mark, dim, without its seam */
+.off {
+  color: var(--tally-off, color-mix(in oklab, currentColor 22%, transparent));
+  --glyph-cut: transparent;
+}

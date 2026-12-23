@@ -4,9 +4,13 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { PASS_BATCH_MAX, avatarSrc } from '@abi/contracts/games'
-import { toFaDigits } from '@/lib/persian'
-import { Sheet, faNum, useDialog, useToast } from '../kit'
-import kit from '../rooms.module.css'
+import { faNum, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Dialog, Sheet, SheetActions, useDialog } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import type { Ticket } from './data'
 import { issuePassesAction, replacePassAction, revokePassAction } from './actions'
 import styles from './tickets.module.css'
@@ -121,7 +125,7 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
   return (
     <div className={styles.booth}>
       <section className={styles.machine} aria-labelledby="tb-new">
-        <div className={styles.machineText}>
+        <div>
           <h2 id="tb-new" className={styles.machineTitle}>
             بلیت تازه
           </h2>
@@ -129,21 +133,21 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
         </div>
         <div className={styles.machineRow}>
           <div className={styles.stepper} role="group" aria-label="چند نفر؟">
-            <button type="button" className={`btn btn--ghost-light btn--round ${styles.step}`} onClick={() => setCount((c) => Math.min(PASS_BATCH_MAX, c + 1))} disabled={count >= PASS_BATCH_MAX} aria-label="یک نفر بیشتر">
+            <Button variant="ghostLight" round className={styles.step} onClick={() => setCount((c) => Math.min(PASS_BATCH_MAX, c + 1))} disabled={count >= PASS_BATCH_MAX} aria-label="یک نفر بیشتر">
               +
-            </button>
+            </Button>
             <output className={styles.count} aria-live="polite">
               <b>{faNum(count)}</b>
               <span>نفر</span>
             </output>
-            <button type="button" className={`btn btn--ghost-light btn--round ${styles.step}`} onClick={() => setCount((c) => Math.max(1, c - 1))} disabled={count <= 1} aria-label="یک نفر کمتر">
+            <Button variant="ghostLight" round className={styles.step} onClick={() => setCount((c) => Math.max(1, c - 1))} disabled={count <= 1} aria-label="یک نفر کمتر">
               −
-            </button>
+            </Button>
           </div>
-          <button type="button" className={`btn btn--cream ${styles.issue}`} onClick={issue} disabled={busy} aria-busy={busy}>
-            <TicketGlyph />
+          <Button variant="cream" className={styles.issue} onClick={issue} disabled={busy} aria-busy={busy}>
+            <Icon name="ticket" size={22} />
             {faNum(count)} بلیت بده
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -152,7 +156,7 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
           بلیت‌های امروز
         </h2>
         {batches.length === 0 ? (
-          <p className={styles.empty}>امروز هنوز بلیتی داده نشده.</p>
+          <Empty surface="staff">امروز هنوز بلیتی داده نشده.</Empty>
         ) : (
           <div className={styles.tables}>
             {batches.map((b) => {
@@ -169,19 +173,19 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                     </div>
                     <div className={styles.tableKeys}>
                       {waiting.length > 0 && (
-                        <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => setShow({ batch: b.id, id: waiting[0]!.id })} aria-label="نشان دادن بلیت‌ها برای اسکن" title="نشان بده">
-                          <QrGlyph />
-                        </button>
+                        <Button variant="ghostLight" round className={styles.iconKey} onClick={() => setShow({ batch: b.id, id: waiting[0]!.id })} aria-label="نشان دادن بلیت‌ها برای اسکن" title="نشان بده">
+                          <Icon name="qr" size={20} />
+                        </Button>
                       )}
                       {waiting.length > 0 && (
-                        <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => print(b.id)} aria-label="چاپ بلیت‌های این میز" title="چاپ">
-                          <PrintGlyph />
-                        </button>
+                        <Button variant="ghostLight" round className={styles.iconKey} onClick={() => print(b.id)} aria-label="چاپ بلیت‌های این میز" title="چاپ">
+                          <Icon name="print" size={20} />
+                        </Button>
                       )}
                       {b.tickets.length < PASS_BATCH_MAX && (
-                        <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => oneMore(b.id)} aria-label="یک بلیت دیگر برای این میز" title="یک نفر دیگر">
+                        <Button variant="ghostLight" round className={styles.iconKey} onClick={() => oneMore(b.id)} aria-label="یک بلیت دیگر برای این میز" title="یک نفر دیگر">
                           +
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </header>
@@ -207,25 +211,24 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                         </span>
                         <span className={styles.rowKeys}>
                           {t.state === 'new' && (
-                            <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => setShow({ batch: b.id, id: t.id })} aria-label={`نشان دادن بلیت نفر ${faNum(t.seat)}`}>
-                              <QrGlyph />
-                            </button>
+                            <Button variant="ghostLight" round className={styles.iconKey} onClick={() => setShow({ batch: b.id, id: t.id })} aria-label={`نشان دادن بلیت نفر ${faNum(t.seat)}`}>
+                              <Icon name="qr" size={20} />
+                            </Button>
                           )}
                           {t.state === 'active' && (
-                            <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => replace(t)} aria-label={`بلیت تازه به جای بلیت نفر ${faNum(t.seat)}`} title="گوشی عوض شده؟ بلیت تازه">
-                              <SwapGlyph />
-                            </button>
+                            <Button variant="ghostLight" round className={styles.iconKey} onClick={() => replace(t)} aria-label={`بلیت تازه به جای بلیت نفر ${faNum(t.seat)}`} title="گوشی عوض شده؟ بلیت تازه">
+                              <Icon name="refresh" size={20} />
+                            </Button>
                           )}
                           {(t.state === 'new' || t.state === 'active') && (
-                            <button
-                              type="button"
-                              className={`btn btn--ghost-light btn--round ${styles.iconKey} ${styles.iconDanger}`}
+                            <Button
+                              variant="ghostLight" round className={`${styles.iconKey} ${styles.iconDanger}`}
                               onClick={() => (t.state === 'active' ? setAsking(t) : revoke(t))}
                               aria-label={`باطل کردن بلیت نفر ${faNum(t.seat)}`}
                               title="باطل کن"
                             >
-                              ×
-                            </button>
+                              <Icon name="close" size={18} stroke={2.6} />
+                            </Button>
                           )}
                         </span>
                       </li>
@@ -246,14 +249,14 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
             <p className={styles.askLine}>
               {asking.name ? `«${asking.name}»` : `نفر ${faNum(asking.seat)}`} الان در بخش بازی است. با باطل شدن بلیت، دیگر نمی‌تواند وارد شود.
             </p>
-            <div className={kit.sheetActions}>
-              <button type="button" className={kit.btnDanger} onClick={() => revoke(asking)}>
+            <SheetActions>
+              <Button surface="staff" variant="danger" onClick={() => revoke(asking)}>
                 باطل کن
-              </button>
-              <button type="button" className={kit.btnGhost} onClick={() => setAsking(null)}>
+              </Button>
+              <Button surface="staff" variant="ghost" onClick={() => setAsking(null)}>
                 نه، بماند
-              </button>
-            </div>
+              </Button>
+            </SheetActions>
           </>
         )}
       </Sheet>
@@ -291,15 +294,13 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
     if (n) onMove(n.id)
   }
   return (
-    <dialog className={styles.show} {...dialog} aria-label={`بلیت نفر ${faNum(t.seat)} از ${faNum(batch.tickets.length)}`}>
+    <Dialog className={styles.show} {...dialog} aria-label={`بلیت نفر ${faNum(t.seat)} از ${faNum(batch.tickets.length)}`}>
       <div className={styles.showIn}>
         <div className={styles.showTop}>
           <span className={styles.showCount}>
             نفر {faNum(t.seat)} از {faNum(batch.tickets.length)}
           </span>
-          <button type="button" className={styles.showClose} onClick={onClose} aria-label="بستن">
-            ×
-          </button>
+          <CloseKey variant="tile" onClick={onClose} />
         </div>
         <div className={styles.bigTicket} data-scanned={scanned || undefined}>
           <div className={styles.bigStub} aria-hidden="true">
@@ -320,23 +321,19 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
           )}
         </div>
         <div className={styles.showKeys}>
-          <button type="button" className={`btn btn--cream btn--round ${styles.showArrow}`} onClick={() => go(-1)} disabled={list.length < 2} aria-label="بلیت قبلی">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </button>
-          <button type="button" className="btn btn--ghost-light" onClick={onPrint}>
-            <PrintGlyph />
+          <Button variant="cream" round className={styles.showArrow} onClick={() => go(-1)} disabled={list.length < 2} aria-label="بلیت قبلی">
+            <Icon name="chevronRight" size={22} stroke={2.6} />
+          </Button>
+          <Button variant="ghostLight" onClick={onPrint}>
+            <Icon name="print" size={20} />
             چاپ این میز
-          </button>
-          <button type="button" className={`btn btn--cream btn--round ${styles.showArrow}`} onClick={() => go(1)} disabled={list.length < 2} aria-label="بلیت بعدی">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 6l-6 6 6 6" />
-            </svg>
-          </button>
+          </Button>
+          <Button variant="cream" round className={styles.showArrow} onClick={() => go(1)} disabled={list.length < 2} aria-label="بلیت بعدی">
+            <Icon name="chevronLeft" size={22} stroke={2.6} />
+          </Button>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
 
@@ -369,36 +366,3 @@ function PrintStrip({ batch, onDone }: { batch?: Batch; onDone: () => void }) {
   )
 }
 
-function TicketGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" />
-      <path d="M14.5 8v1.6M14.5 11.2v1.6M14.5 14.4V16" />
-    </svg>
-  )
-}
-function QrGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="4" width="6" height="6" rx="1" />
-      <rect x="14" y="4" width="6" height="6" rx="1" />
-      <rect x="4" y="14" width="6" height="6" rx="1" />
-      <path d="M14 14h2v2M20 14v.01M18 18h2v2M14 20h2" />
-    </svg>
-  )
-}
-function PrintGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
-      <path d="M7 14h10v6H7z" />
-    </svg>
-  )
-}
-function SwapGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 9a7 7 0 0 1 12.5-3.5L19 7M19 3v4h-4M19 15a7 7 0 0 1-12.5 3.5L5 17M5 21v-4h4" />
-    </svg>
-  )
-}

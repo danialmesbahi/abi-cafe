@@ -6,18 +6,14 @@
    on the one you are in, the category's ink as a soft tile). */
 
 .room {
+  --side-w: 272px;
   --paper-ink: var(--abi-900);
   --panel: var(--c-panel);
   --panel-edge: var(--c-edge);
   --hair: var(--c-hair);
   --lit-red: color-mix(in oklab, var(--red) 60%, #fff);
   --lit-teal: color-mix(in oklab, var(--siniz) 45%, #fff);
-  display: grid;
   gap: 12px;
-  min-width: 0;
-}
-.side {
-  display: contents;
 }
 .find {
   order: 1;
@@ -37,24 +33,12 @@
 }
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: 272px minmax(0, 1fr);
     gap: 22px;
-    align-items: start;
   }
   .side {
-    grid-column: 1;
-    grid-row: 1;
     /* held in the room's frame (HeldPage.tsx): its first card 19px below the top, level with the
        board over the list (its 3px rim goes above) */
-    position: sticky;
-    top: 16px;
-    display: grid;
     gap: 10px;
-    max-height: calc(var(--screen, 100dvh) - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     scrollbar-width: thin;
   }
   .stage,
@@ -83,53 +67,6 @@
   }
 }
 
-
-/* ─────────── the field and the meals: under the top bar on phones, heading the side on wide screens */
-
-.find {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + 60px);
-  z-index: 5;
-  display: grid;
-  gap: 8px;
-  margin-inline: -16px;
-  padding: 8px 16px 10px;
-  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 0 var(--hair);
-  transition:
-    top 320ms var(--ease-slide),
-    padding-top 320ms var(--ease-slide);
-}
-:global(html):has(header[data-away]) .find {
-  top: 0;
-  padding-top: calc(env(safe-area-inset-top) + 8px);
-}
-@media (min-width: 640px) {
-  .find {
-    margin-inline: -24px;
-    padding-inline: 24px;
-  }
-}
-@media (min-width: 1024px) {
-  .find,
-  :global(html):has(header[data-away]) .find {
-    position: static;
-    margin: 0;
-    padding: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    transition: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .find {
-    transition: none;
-  }
-}
 .find > * {
   min-width: 0;
 }
@@ -140,72 +77,8 @@
 .search {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 14px 4px;
-  border-radius: 16px;
-  background: var(--c-raise-2);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-300);
-  transition: background-color var(--t-fast);
 }
-.search:focus-within {
-  background: var(--c-raise-2);
-}
-.search svg {
-  flex: none;
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-size: 1rem; /* 16px: the phone never zooms in */
-  font-weight: 700;
-  outline: none;
-}
-.search input::placeholder {
-  color: rgb(255 255 255 / 0.45);
-}
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-.clear {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--abi-300);
-  cursor: pointer;
-}
-.slash {
-  display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .slash {
-    flex: none;
-    display: grid;
-    place-items: center;
-    min-width: 26px;
-    height: 26px;
-    margin-inline-end: 10px;
-    border-radius: 7px;
-    background: var(--c-raise-2);
-    color: var(--abi-300);
-    font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 800;
-  }
-}
+
 .sectionsKey {
   flex: none;
   display: inline-flex;
@@ -231,32 +104,8 @@
 }
 
 /* the meals: the guest menu's own tabs, each with its hours */
-.meals {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-}
-.meals button {
-  min-width: 0;
-  display: grid;
-  justify-items: center;
-  gap: 0;
-  min-height: 48px;
-  padding: 4px 2px;
-  border: 0;
-  border-radius: 13px;
-  background: none;
-  color: var(--c-text-2);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.9rem;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
+.meals small {
+  display: block;
 }
 .meals small {
   font-weight: 600;
@@ -264,17 +113,8 @@
   color: var(--abi-300);
   white-space: nowrap;
 }
-.meals button[aria-checked='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.meals button[aria-checked='true'] small {
+.meals [aria-checked='true'] small {
   color: var(--abi-700);
-}
-@media (hover: hover) {
-  .meals button[aria-checked='false']:hover {
-    background: var(--c-raise);
-  }
 }
 
 /* ─────────── the side's sections and categories */
@@ -404,22 +244,7 @@
   transform: scale(0.97);
 }
 .guestLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  border-radius: 12px;
-  color: var(--abi-300);
-  font-weight: 700;
-  font-size: 0.84rem;
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .guestLink:hover {
-    background: var(--c-raise);
-    color: var(--cream);
-  }
 }
 
 /* ─────────── a section's head */
@@ -493,204 +318,6 @@
   .filters::-webkit-scrollbar {
     display: none;
   }
-  .pickWrap,
-  .reset {
-    flex: none;
-  }
-}
-
-/* a filter: a key that opens the counter's own list */
-.pickWrap {
-  position: relative;
-}
-.pickWrap[data-open] {
-  z-index: 30;
-}
-.pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 12px 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.84rem;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.pick em {
-  font-style: normal;
-  font-weight: 800;
-  color: var(--abi-300);
-}
-.pick svg {
-  color: var(--abi-300);
-  transition: transform var(--t-fast);
-}
-.pick[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.pick[data-on] {
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: none;
-}
-.pick[data-on] em,
-.pick[data-on] svg {
-  color: var(--abi-700);
-}
-@media (hover: hover) {
-  .pick:not([data-on]):hover {
-    background: var(--c-raise-2);
-  }
-}
-.pickDim {
-  display: none;
-}
-/* the list: a night card under the key */
-.pickMenu {
-  /* laid over everything; Dropdown places it under (or over) its key */
-  position: fixed;
-  z-index: 80;
-  display: grid;
-  gap: 2px;
-  min-width: 230px;
-  max-height: min(60vh, 420px);
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  list-style: none;
-  border-radius: 16px;
-  background: var(--abi-900);
-  box-shadow:
-    inset 0 0 0 1px rgb(152 191 226 / 0.22),
-    0 22px 44px -16px rgb(0 0 0 / 0.9);
-  color: var(--cream);
-  animation: pickIn 160ms var(--ease-slide);
-}
-@keyframes pickIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-.pickTitle {
-  padding: 6px 10px 4px;
-  color: var(--abi-300);
-  font-size: 0.74rem;
-  font-weight: 900;
-}
-.pickMenu [role='option'] {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 11px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  outline: none;
-}
-.pickMenu [role='option']:focus-visible,
-.pickMenu [role='option']:hover {
-  background: var(--c-raise-2);
-}
-.pickMenu [role='option'][aria-selected='true'] {
-  background: rgb(234 241 249 / 0.12);
-  color: var(--cream);
-  font-weight: 900;
-}
-.pickTick {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  color: transparent;
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
-}
-.pickMenu [aria-selected='true'] .pickTick {
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: none;
-}
-.pickName {
-  flex: 1;
-}
-.pickMenu [role='option'] i {
-  font-style: normal;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--abi-200);
-  font-size: 0.76rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-/* a phone: the list rises from the bottom as a sheet, over a dimmed page */
-@media (max-width: 639px) {
-  .pickDim {
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    display: block;
-    background: rgb(5 7 26 / 0.6);
-  }
-  .pickMenu {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    inset-inline: 0;
-    z-index: 71;
-    min-width: 0;
-    max-height: 70dvh;
-    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
-    border-radius: 24px 24px 0 0;
-    animation: pickUp 220ms var(--ease-slide);
-  }
-  .pickTitle {
-    padding: 4px 10px 8px;
-    font-size: 0.86rem;
-    color: var(--cream);
-  }
-  .pickMenu [role='option'] {
-    min-height: 52px;
-    font-size: 1rem;
-  }
-}
-@keyframes pickUp {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pickMenu,
-  .pick svg {
-    animation: none;
-    transition: none;
-  }
-}
-.reset {
-  min-height: 40px;
-  padding: 0 10px;
-  border: 0;
-  background: none;
-  color: var(--abi-300);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.82rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 /* ─────────── the items: a card per category, a quiet row per item */
@@ -776,12 +403,7 @@
   color: var(--abi-900);
 }
 
-
 .cat {
-  border-radius: 18px;
-  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the board held over it */
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
 }
 .catHead {
@@ -844,35 +466,6 @@
 .catKeys {
   gap: 6px !important;
 }
-.catKeys button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
-  color: var(--abi-200);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-.catKeys button[aria-pressed='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-}
-@media (hover: hover) {
-  .catKeys button:not([aria-pressed='true']):hover {
-    background: var(--c-raise);
-    color: var(--cream);
-  }
-}
 /* phones add from the key at the thumb */
 .wideKey {
   display: none !important;
@@ -897,21 +490,6 @@
 }
 .emptyCat b {
   color: var(--cream);
-}
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 36px 16px;
-  border-radius: 18px;
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.16);
-  color: var(--abi-200);
-  text-align: center;
-}
-.empty p {
-  max-width: 44ch;
-  margin: 0;
-  line-height: 1.9;
 }
 
 .rows {
@@ -1050,14 +628,22 @@
   display: none;
 }
 .hasIcon {
+  position: relative;
+  display: inline-grid;
   flex: none;
   color: var(--lit-teal);
 }
 .hasIcon:not([data-ok]) {
   color: var(--c-label);
 }
-.hasCross {
-  stroke: color-mix(in oklab, var(--abi-300) 70%, transparent);
+/* missing: crossed by one stroke, corner to corner */
+.hasIcon:not([data-ok])::after {
+  --cross: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--cross) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  pointer-events: none;
 }
 .price {
   flex: none;
@@ -1095,72 +681,6 @@
   a.price:hover {
     background: var(--c-raise-2);
   }
-}
-/* the switch: on the menu or not (the counter's lever, as in «امروز») */
-.lever {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.lever span {
-  position: relative;
-  width: 44px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-  transition: background-color var(--t-fast);
-}
-.lever span::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--abi-300);
-  transition:
-    inset-inline-start var(--t-fast),
-    background-color var(--t-fast);
-}
-.lever[aria-checked='true'] span {
-  background: var(--siniz);
-}
-.lever[aria-checked='true'] span::after {
-  inset-inline-start: 21px;
-  background: var(--cream);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lever span,
-  .lever span::after {
-    transition: none;
-  }
-}
-.move {
-  flex: none;
-  display: flex;
-  gap: 4px;
-}
-.move button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  cursor: pointer;
-}
-.move button:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 
 .catList {
@@ -1208,42 +728,14 @@
 }
 
 /* the key at the thumb (phones) */
-.fab {
-  position: fixed;
-  z-index: 29;
-  inset-inline-start: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 56px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.95rem;
-  box-shadow:
-    0 16px 32px -8px rgb(0 0 0 / 0.9),
-    0 4px 10px -2px rgb(0 0 0 / 0.5);
-  cursor: pointer;
-}
-.fab span {
-  font-size: 1.35rem;
-  line-height: 1;
-}
-.fab:active {
-  transform: scale(0.95);
-}
-@media (min-width: 1024px) {
-  .fab {
-    display: none;
-  }
-}
 
 /* ─────────── meals and categories */
+.mealHead .lineKey {
+  margin-inline-start: auto;
+}
+.mealHead .hours + .lineKey {
+  margin-inline-start: 0;
+}
 
 .mealGrid {
   display: grid;
@@ -1261,9 +753,6 @@
   }
 }
 .mealCol {
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
 }
 .mealHead {
@@ -1287,12 +776,7 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
-.mealHead .lineKey {
-  margin-inline-start: auto;
-}
-.mealHead .hours + .lineKey {
-  margin-inline-start: 0;
-}
+
 .mealHead .hours {
   margin-inline-start: auto;
 }
@@ -1304,31 +788,12 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
-.timePick {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--abi-300);
-  font-weight: 900;
-  direction: ltr;
-}
 .hours[data-form] {
   flex-wrap: wrap;
   gap: 8px;
   font-size: 0.86rem;
 }
-.hoursSave {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
+
 .catLine {
   display: flex;
   align-items: center;
@@ -1378,36 +843,6 @@
   color: var(--c-label);
   font-size: 0.74rem;
   font-weight: 700;
-}
-.catLine .move button {
-  width: 36px;
-  height: 40px;
-  background: none;
-}
-.lineKey[aria-pressed='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-}
-.lineKey {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
-  color: var(--abi-200);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .lineKey:hover,
-  .catLine .move button:not(:disabled):hover {
-    background: var(--c-raise);
-    color: var(--cream);
-  }
 }
 .addLine {
   display: block;
@@ -1782,7 +1217,7 @@
 }
 .stepper {
   display: grid;
-  grid-template-columns: 1fr 44px 70px 44px;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 6px;
 }
@@ -1796,23 +1231,8 @@
   font-size: 0.68rem;
   font-weight: 700;
 }
-.stepper button {
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise-2);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 900;
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-.stepper button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
 .stepper b {
+  min-width: 70px;
   text-align: center;
   font-size: 1.15rem;
   font-weight: 900;
@@ -1849,34 +1269,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.inHandKeys button,
-.inHandMid {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-.inHandKeys button[data-quiet],
-.inHandMid {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
-  color: var(--abi-100);
-}
 
 /* what has no place yet: a tray to drag from, and to drop onto to take an item off the map */
 .offMap {
   display: grid;
   gap: 8px;
   padding: 12px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   transition:
     box-shadow var(--t-fast),
     background-color var(--t-fast);
@@ -1974,9 +1372,6 @@
   display: grid;
   gap: 6px;
   padding: 12px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow-x: auto;
 }
 .yearHead,
@@ -2091,9 +1486,6 @@
 /* ─────────── the marks */
 
 .marks {
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
 }
 .marksHead,
@@ -2196,9 +1588,6 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .signCard h3 {
   margin: 0;
@@ -2246,20 +1635,6 @@
   display: grid;
   gap: 6px;
   padding: 6px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
-}
-.jarNew {
-  min-height: 46px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.9rem;
-  cursor: pointer;
 }
 .jarCard {
   position: relative;
@@ -2332,21 +1707,7 @@
   font-weight: 400;
   font-size: 1.35rem;
 }
-.jarBack {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
+
 .optBlock {
   display: grid;
   gap: 8px;
@@ -2407,34 +1768,6 @@
   align-items: center;
   gap: 6px;
 }
-.optSign {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--c-raise);
-}
-.optSign button {
-  min-height: 38px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--abi-100);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-.optSign button[aria-checked='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.optSign button:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
 .optMoney {
   flex: 1;
   min-width: 120px;
@@ -2442,24 +1775,7 @@
 .optKeys {
   grid-column: 3;
   grid-row: 1;
-  display: flex;
-  gap: 4px;
   justify-content: flex-end;
-}
-.optKeys button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 40px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--c-raise);
-  color: var(--cream);
-  cursor: pointer;
-}
-.optKeys button:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 @container jar (min-width: 760px) {
   .optRow {
@@ -2477,17 +1793,6 @@
 }
 .optAdd {
   justify-self: start;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.86rem;
-  cursor: pointer;
 }
 .jarUsers {
   display: flex;
@@ -2524,17 +1829,6 @@
 .jarBar > span[data-warn] {
   color: var(--red-lit);
 }
-.jarDelete {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--red-lit);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
 
 /* ─────────── the item page: a wide screen gives it the whole room, side menu and all, so nothing else asks for attention */
 @media (min-width: 1024px) {
@@ -2547,42 +1841,7 @@
 }
 
 /* ─────────── the signboard, written in place */
-.signSwitch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 6px 6px 6px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.signSwitch > span:first-child {
-  flex: 1;
-  display: grid;
-}
-.signSwitch b {
-  font-weight: 900;
-}
-.signSwitch small {
-  color: var(--abi-300);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.signSwitch .lever {
-  pointer-events: none;
-}
-.signSwitch[aria-checked='true'] .lever span {
-  background: var(--siniz);
-}
-.signSwitch[aria-checked='true'] .lever span::after {
-  inset-inline-start: 21px;
-  background: var(--cream);
-}
+
 .signField {
   display: grid;
   gap: 6px;
@@ -2618,20 +1877,6 @@
 }
 .signSave {
   justify-self: start;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  font-size: 0.86rem;
-  cursor: pointer;
-}
-.signSave:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .signCard .signLock {
   margin: 0;
@@ -2662,61 +1907,6 @@
     grid-column: 1 / -1;
     grid-row: 3;
   }
-}
-
-/* a form's slot that opens the counter's own list (the item's category, a category's meal) */
-.dropField {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1.5px solid var(--c-line-strong);
-  border-radius: 16px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  text-align: start;
-  cursor: pointer;
-}
-.dropField em {
-  font-style: normal;
-}
-.dropField svg {
-  flex: none;
-  color: var(--abi-300);
-  transition: transform var(--t-fast);
-}
-.dropField[aria-expanded='true'] {
-  border-color: var(--abi-300);
-  background: var(--c-raise-2);
-}
-.dropField[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.dropField[data-small] {
-  width: auto;
-  min-width: 64px;
-  min-height: 44px;
-  padding: 0 10px;
-  gap: 4px;
-  border-radius: 12px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-.pickWrap[data-look='field'] {
-  width: 100%;
-}
-.timePick .pickWrap[data-look='field'] {
-  width: auto;
-}
-.pickMenu[data-small] {
-  min-width: 120px;
-  max-height: min(46vh, 320px);
 }
 /* the signboard's cards: the key that saves sits at the foot of each, level across a row */
 .signCard > button[type='submit'] {

@@ -7,15 +7,19 @@ import { MAX_APPROVED_ATTENDANCE_MS } from '@/modules/shifts/attendance/recordSt
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { onePosition, positionMessage } from './position'
 import { instant, moveDay, validMinute } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
+import { Checkbox, Input, Textarea } from '@/ui/Field'
+import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
+import { Press } from '@/ui/Press'
+import { WeekdayPicker } from './WeekdayPicker'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
-import counter from '../../components/counter.module.css'
-import { Dropdown } from '../menu/Dropdown'
-import { ShiftChevron } from './ShiftChevron'
+import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './attendance.module.css'
 
 export type Editor =
@@ -226,37 +230,37 @@ export function AttendanceForms({
               {decision === 'approve' && (
                 <div className={s.reviewTimes}>
                   <div className={s.reviewEndpoints}>
-                    <div className={s.reviewEndpoint}>
+                    <Card className={s.reviewEndpoint}>
                       <small>روز ورود</small>
-                      <button type="button" className={counter.cBtn} aria-label="انتخاب روز ورود" aria-haspopup="dialog"
+                      <Button surface="staff" tile aria-label="انتخاب روز ورود" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-start'}
                         aria-expanded={picker === 'start'} data-selected-date={startDay} onClick={openDatePicker(() => setPicker('start'))}>
-                        <time id={reviewId + '-start'} dateTime={startDay}>{dateLabel(startDay)}</time> <ShiftChevron direction="down" />
-                      </button>
+                        <time id={reviewId + '-start'} dateTime={startDay}>{dateLabel(startDay)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
+                      </Button>
                       <ClockField label="ساعت ورود" value={startTime} onChange={time => {
                         setStartTime(time)
                         if (!outdated) setError('')
                       }} />
-                    </div>
-                    <div className={s.reviewEndpoint}>
+                    </Card>
+                    <Card className={s.reviewEndpoint}>
                       <small>روز خروج{missingDeparture && <> • <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time></>}</small>
                       {missingDeparture ?
                         <div className={s.reviewDayChoice} role="group" aria-label="روز خروج" aria-describedby={reviewId + '-end'}>
-                          {(['same', 'next'] as const).map(choice => <button key={choice} type="button" className={counter.cBtn}
+                          {(['same', 'next'] as const).map(choice => <Button surface="staff" tile key={choice}
                             aria-pressed={departureDay === choice} onClick={() => {
                               setDayChoice(choice)
                               if (!outdated) setError('')
-                            }}>{choice === 'same' ? 'همان روز' : 'روز بعد'}</button>)}
-                        </div> : <button type="button" className={counter.cBtn} aria-label="انتخاب روز خروج" aria-haspopup="dialog"
+                            }}>{choice === 'same' ? 'همان روز' : 'روز بعد'}</Button>)}
+                        </div> : <Button surface="staff" tile aria-label="انتخاب روز خروج" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-end'}
                         aria-expanded={picker === 'end'} data-selected-date={endDay} onClick={openDatePicker(() => setPicker('end'))}>
-                        <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time> <ShiftChevron direction="down" />
-                      </button>}
+                        <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
+                      </Button>}
                       <ClockField label="ساعت خروج" value={endTime} onChange={time => {
                         setEndTime(time)
                         if (!outdated) setError('')
                       }} />
-                    </div>
+                    </Card>
                   </div>
                   <small>ساعت‌ها به وقت تهران‌اند. مثلاً ۸ یا ۸۳۰ وارد کن.</small>
                   {inferredNext && <small role="status">با توجه به ساعت خروج، روز بعد انتخاب شد.</small>}
@@ -269,7 +273,7 @@ export function AttendanceForms({
               )}
               <label>
                 دلیل تصمیم
-                <textarea name="reason" required maxLength={500} />
+                <Textarea bare name="reason" required maxLength={500} />
               </label>
             </>
           )}
@@ -277,7 +281,7 @@ export function AttendanceForms({
             <>
               <label>
                 تاریخ اثر
-                <input
+                <Input bare
                   name="effective"
                   type="date"
                   min={today}
@@ -294,7 +298,7 @@ export function AttendanceForms({
                 <div className={s.pair}>
                   <label>
                     ساعت روزانه
-                    <input
+                    <Input bare
                       name="hours"
                       type="text"
                       inputMode="numeric"
@@ -307,7 +311,7 @@ export function AttendanceForms({
                   </label>
                   <label>
                     دقیقه اضافه بر ساعت
-                    <input
+                    <Input bare
                       name="minutes"
                       type="text"
                       inputMode="numeric"
@@ -320,15 +324,7 @@ export function AttendanceForms({
                   </label>
                 </div>
                 {durationError && <p id={durationHelp} role="alert">{durationErrors[durationError]}</p>}
-                <fieldset className={s.days}>
-                  <legend>روزهای کاری</legend>
-                  {weekdays.map((n, i) => (
-                    <label key={n}>
-                      <input type="checkbox" name="weekday" value={i} defaultChecked={plan?.weekdays.includes(i)} />
-                      {n}
-                    </label>
-                  ))}
-                </fieldset>
+                <WeekdayPicker legend="روزهای کاری" name="weekday" defaultValue={plan?.weekdays} />
               </div>
               <p>موظفی از ابتدای روز انتخابی تا نسخه بعدی حساب می‌شود. برای پایان موظفی، مدت روزانه را صفر بگذار.</p>
               {plans.length > 0 && (
@@ -347,18 +343,18 @@ export function AttendanceForms({
           {editor.kind === 'fence' && (
             <>
               <label className={s.check}>
-                <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+                <Checkbox checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
                 بررسی محدوده محل کافه
               </label>
               {enabled ? (
                 <>
-                  <button type="button" onClick={()=>void locateCafe()}>{locating ? 'در حال دریافت مکان…' : 'استفاده از مکان فعلی من در کافه'}</button>
+                  <Press onClick={()=>void locateCafe()}>{locating ? 'در حال دریافت مکان…' : 'استفاده از مکان فعلی من در کافه'}</Press>
                   {positionHint && <p role="status">{positionHint}</p>}
                   <div className={s.pair}>
                     {(['latitude', 'longitude'] as const).map((key, i) => (
                       <label key={key}>
                         {i ? 'طول جغرافیایی مرکز' : 'عرض جغرافیایی مرکز'}
-                        <input
+                        <Input bare
                           type="number"
                           step="any"
                           dir="ltr"
@@ -374,7 +370,7 @@ export function AttendanceForms({
                   </div>
                   <label>
                     شعاع به متر
-                    <input
+                    <Input bare
                       type="number"
                       step="1"
                       required
@@ -391,7 +387,7 @@ export function AttendanceForms({
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          <button className={counter.cBtn} data-solid data-tone="brass"
+          <Button surface="staff" tile variant="brass"
             disabled={outdated || (editor.kind === 'review' && decision === 'approve' && (!startTime || !endTime || !!timingIssue))}>
             {busy
               ? 'در حال ثبت…'
@@ -400,13 +396,13 @@ export function AttendanceForms({
                 : editor.kind === 'review'
                   ? 'ثبت تصمیم'
                   : 'ذخیره محدوده'}
-          </button>
+          </Button>
         </fieldset>
       </form>
     </ShiftSheet>
     {picker && row && <ShiftSheet open compact tone="night" title={picker === 'start' ? 'انتخاب روز ورود' : 'انتخاب روز خروج'}
       onClose={() => setPicker(null)}>
-      <WeekDatePicker day={picker === 'start' ? startDay : endDay} today={today} todayLabel="انتخاب امروز" onPick={day => {
+      <MonthCalendar day={picker === 'start' ? startDay : endDay} today={today} todayLabel="انتخاب امروز" onPick={day => {
         if (picker === 'start') setStartDay(day)
         else setRecordedEndDay(day)
         if (!outdated) setError('')

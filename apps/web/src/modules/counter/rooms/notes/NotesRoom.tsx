@@ -5,9 +5,14 @@ import { useState, useTransition } from 'react'
 import type { PeerNoteDesk, SentNoteVM } from '@/modules/team/peerNotes'
 import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { whenFa } from '@/modules/team/when'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
+import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
 import rows from '../../components/forYou.module.css'
-import { faNum, useToast } from '../kit'
-import kit from '../rooms.module.css'
 import { setPeerNoteActiveAction } from '../tasks/peerActions'
 import { TaskComposer } from '../tasks/TaskComposer'
 import styles from './notes.module.css'
@@ -57,15 +62,15 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
   return (
     <div className={styles.room}>
       <div className={styles.bar}>
-        <button type="button" className={`${kit.btnCream} ${styles.write}`} onClick={() => setOpen(true)} disabled={!desk.people.length}>
+        <Button surface="staff" variant="cream" className={styles.write} onClick={() => setOpen(true)} disabled={!desk.people.length}>
           <span aria-hidden="true">+</span> یادداشت تازه
-        </button>
+        </Button>
         <p className={styles.barHint}>
           {desk.people.length ? 'برای یک نفر، چند نفر، همه یا یک شیفت؛ اگر صبر نمی‌کند، فوری.' : 'همکار فعال دیگری ثبت نشده است.'}
         </p>
       </div>
 
-      <section className={styles.sent} aria-labelledby="peer-sent-title">
+      <Card as="section" className={styles.sent} aria-labelledby="peer-sent-title">
         <h2 id="peer-sent-title" className={styles.sentTitle}>
           یادداشت‌هایی که فرستادی
           <span className={rows.count}>{faNum(live.length)}</span>
@@ -80,9 +85,7 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
                   data-urgent={(note.active && isUrgent(note)) || undefined}>
                   <article className={rows.row} aria-labelledby={`peer-sent-${note.id}`}>
                     <span className={rows.noteMark} data-on={all || undefined} aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M6 4h9l3 3v13H6zM10 11h5m-5 4h5" />
-                      </svg>
+                      <Icon name="note" size={18} />
                     </span>
                     <div className={rows.body}>
                       <h3 className={rows.text} id={`peer-sent-${note.id}`}>
@@ -100,20 +103,20 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
                         <span>{whenFa(note.createdAt, new Date(serverNow))}</span>
                       </div>
                     </div>
-                    <button type="button" className={rows.action} data-tone="quiet" disabled={busy}
+                    <Press className={rows.action} data-tone="quiet" disabled={busy}
                       onClick={() => takeBack(note, !note.active)}
                       aria-label={`${note.active ? 'پس گرفتن' : 'دوباره فرستادن'} «${note.text}»`}>
                       {note.active ? 'پس گرفتن' : 'دوباره بفرست'}
-                    </button>
+                    </Press>
                   </article>
                 </li>
               )
             })}
           </ul>
         ) : (
-          <p className={styles.empty}>هنوز یادداشتی نفرستادی. اولی را با «یادداشت تازه» بنویس.</p>
+          <Empty surface="staff" line>هنوز یادداشتی نفرستادی. اولی را با «یادداشت تازه» بنویس.</Empty>
         )}
-      </section>
+      </Card>
 
       <TaskComposer key={version} variant="peer" open={open} onClose={() => setOpen(false)}
         others={desk.people} schedule={desk.schedule} asOf={serverNow}

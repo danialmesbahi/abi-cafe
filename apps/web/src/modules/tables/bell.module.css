@@ -161,10 +161,6 @@
   color: inherit;
   cursor: pointer;
 }
-.hintClose svg {
-  width: 12px;
-  height: 12px;
-}
 /* the time left: a line along the note's foot that runs out from the far end toward the key's side */
 .hintTrack {
   position: absolute;

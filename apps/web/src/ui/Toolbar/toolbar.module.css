@@ -1,0 +1,42 @@
+@layer reset, ui;
+/* The one toolbar (Toolbar.tsx): a wrapping strip of small tools. Its ink is --tool-ink (navy),
+   pressed tools take the ink as their face and --tool-paper (cream) as their words. */
+
+@layer ui {
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .tool {
+    color: var(--tool-ink, var(--abi-900));
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    padding-inline: 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    transition: background-color var(--t-fast);
+  }
+  @media (hover: hover) {
+    .tool:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tool-ink, var(--abi-900)) 7%, transparent);
+    }
+  }
+  .tool[aria-pressed='true'] {
+    background: var(--tool-ink, var(--abi-900));
+    color: var(--tool-paper, var(--cream));
+  }
+  .tool:disabled {
+    opacity: 0.35;
+  }
+  .gap {
+    inline-size: 1.5px;
+    block-size: 24px;
+    margin-inline: 4px;
+    background: color-mix(in srgb, var(--tool-ink, var(--abi-900)) 15%, transparent);
+  }
+}

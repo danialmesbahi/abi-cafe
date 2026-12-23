@@ -5,43 +5,8 @@
 
 .room {
   --panel-edge: var(--c-edge);
-  display: grid;
-  gap: 14px;
-}
-/* phones and tablets: the list is the page; a table opens over it */
-@media (max-width: 1023.98px) {
-  .room[data-reading] .side,
-  .room:not([data-reading]) .main {
-    display: none;
-  }
-}
-@media (min-width: 1024px) {
-  .room {
-    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-    align-items: start;
-    gap: 22px;
-  }
-  .side {
-    position: sticky;
-    top: 16px;
-    max-height: calc(100dvh - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .back {
-    display: none !important;
-  }
 }
 
-/* ─────────── the side: a field that makes a table, four state keys, the list */
-
-.side {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-}
 .maker {
   display: flex;
   align-items: center;
@@ -78,226 +43,28 @@
 .maker input::placeholder {
   color: rgb(255 255 255 / 0.45);
 }
-.make {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--abi-900);
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast),
-    transform var(--t-fast);
-}
-.make:active {
-  transform: scale(0.94);
-}
-.make:disabled {
-  background: var(--c-raise);
-  color: var(--c-text-3);
-  cursor: default;
-}
 
-.filters {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 2px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--night) 70%, transparent);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-}
-.filter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 40px; /* with the track, 44px */
-  padding-inline: 6px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-300);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.filter i {
-  min-inline-size: 20px;
-  padding-inline: 5px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font-size: 0.7rem;
-  font-style: normal;
-  line-height: 20px;
-  text-align: center;
-}
-.filter[aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.filter[aria-pressed='true'] i {
-  background: var(--night);
-}
-
-.listPanel {
-  display: grid;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
-}
-.list {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  inline-size: 100%;
-  min-height: 60px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.row:hover {
-  background: var(--c-raise);
-}
-.row[aria-current] {
-  background: var(--c-raise-2);
-  box-shadow: inset -3px 0 0 var(--abi-300);
-}
-.rowText {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
-.rowText b {
-  overflow: hidden;
-  font-size: 0.94rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rowText small,
-.rowNum small {
-  color: var(--c-text-3);
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-.rowNum {
-  flex: none;
-  display: grid;
-  justify-items: end;
-  line-height: 1.3;
-}
-.rowNum b {
-  font-size: 1rem;
-  font-weight: 900;
-}
-.rowNum b[data-zero] {
-  color: var(--c-text-3);
-}
-/* the state as a dot: teal while the QR counts, a hollow ring while it is off, a struck ring when blocked */
-.dot {
-  flex: none;
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 50%;
-  background: var(--c-line-strong);
-}
-.dot[data-s='active'] {
-  background: var(--ok-lit);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ok-lit) 22%, transparent);
-}
-.dot[data-s='paused'] {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--c-line-strong);
-}
-.dot[data-s='blocked'] {
-  background: linear-gradient(135deg, transparent 42%, var(--c-line-strong) 42% 58%, transparent 58%);
-  box-shadow: inset 0 0 0 2px var(--c-line-strong);
-}
-.nothing {
-  padding: 18px 12px;
-  color: var(--c-text-3);
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-align: center;
-}
-.printAll {
+.printAll:global(.pill--tile) {
   inline-size: 100%;
   border-radius: 14px;
   background: var(--c-tint);
 }
 .warn {
+  --card-r: 16px;
   padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   color: var(--c-text-3);
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.8;
 }
 
-/* ─────────── the table in hand */
+/* ─────────── the table in hand (ui/ListDesk: the record, its way back, its counts) */
 
-.main {
-  display: grid;
-  min-width: 0;
-}
-.dossier {
-  display: grid;
-  gap: 12px;
-  container-type: inline-size;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  min-height: 44px;
-  padding-inline: 10px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  cursor: pointer;
-}
 .card {
+  --card-r: 20px;
   display: grid;
   gap: 14px;
   padding: 16px;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .top {
   display: flex;
@@ -400,95 +167,11 @@
   gap: 12px;
   min-width: 0;
 }
-.switchRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  inline-size: 100%;
-  min-height: 64px;
-  padding: 10px 12px 10px 8px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.switchRow:hover {
-  background: var(--c-raise-2);
-}
-.switchRow:focus-visible {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 2px;
-}
-.switchText {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.switchText b {
-  font-size: 0.95rem;
-  font-weight: 800;
-}
-.switchText small {
-  color: var(--c-text-3);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.7;
-}
+
 /* the menu room's lever: «on» is the runner's teal */
-.lever {
-  position: relative;
-  flex: none;
-  inline-size: 44px;
-  block-size: 26px;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-  transition: background-color var(--t-fast);
-}
-.lever span {
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: 50%;
-  background: var(--abi-300);
-  transition:
-    inset-inline-start var(--t-fast),
-    background-color var(--t-fast);
-}
-.switchRow[aria-checked='true'] .lever {
-  background: var(--siniz);
-}
-.switchRow[aria-checked='true'] .lever span {
-  inset-inline-start: 21px;
-  background: var(--cream);
-}
 
 .share {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
   padding-inline: 4px;
-}
-.shareLabel {
-  color: var(--c-label);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-.link {
-  overflow: hidden;
-  color: var(--abi-100);
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .keys {
   display: grid;
@@ -510,31 +193,6 @@
   min-width: 0;
 }
 
-.tally {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  color: var(--c-text-3);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-.tally > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 0 8px;
-  border-radius: 14px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
-  white-space: nowrap;
-}
-.tally b {
-  color: var(--cream);
-  font-size: 1.1rem;
-  font-weight: 900;
-}
 .note {
   margin-top: -4px;
   padding-inline: 4px;
@@ -545,12 +203,10 @@
 
 /* the way out for good: a night box, red only in its key */
 .danger {
+  --card-r: 20px;
   display: grid;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .dangerHead {
   display: flex;
@@ -582,7 +238,7 @@
   border-top: 1px solid var(--c-hair);
 }
 /* the final red key stays a quiet outline until the name is typed right */
-.confirmKeys .final[data-solid]:disabled {
+.confirmKeys .final:disabled {
   background: color-mix(in oklab, var(--red-lit) 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-lit) 24%, transparent);
   color: color-mix(in oklab, var(--red-lit) 70%, transparent);
@@ -596,10 +252,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lever,
-  .lever span,
-  .qr,
-  .make {
+  .qr {
     transition: none;
   }
 }
@@ -680,17 +333,7 @@
 }
 
 /* ─────────── زنگ میزها: who answers which reason */
-.dutyKey {
-  min-height: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--c-edge);
-  border-radius: 12px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
+
 .dutyHint {
   margin: 0 0 12px;
   color: var(--c-text-3);

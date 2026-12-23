@@ -216,6 +216,13 @@
   background: var(--abi-50, #eef4fb);
   box-shadow: 0 3px 0 var(--abi-900);
 }
+:global(:root[data-mode='dark']) .drink[aria-pressed='true'] {
+  /* at night the chosen drink is the light key: cream face, navy words */
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-300);
+}
 .drink[aria-pressed='true'] img {
   transform: translateY(-4px) scale(1.08);
 }

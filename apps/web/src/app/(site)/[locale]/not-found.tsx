@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <div className="wrap empty" style={{ minHeight: '60vh', alignContent: 'center' }}>
       <TrackNotFound />
-      <p className="display tile-cut" style={{ fontSize: 'clamp(5rem, 30vw, 14rem)', lineHeight: 1, color: 'var(--ink)' }}>
+      <p className="display tile-cut" style={{ fontSize: 'clamp(5rem, 30vw, 14rem)', lineHeight: 1, color: 'var(--fg)' }}>
         ۴۰۴
       </p>
       <p className="empty__title">این صفحه روی دیوار نیست.</p>

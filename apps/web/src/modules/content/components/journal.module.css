@@ -5,7 +5,13 @@
   padding-block: var(--s4) var(--s4);
   background:
     radial-gradient(ellipse 40% 80% at 85% 0%, var(--abi-200), transparent 70%),
-    var(--abi-50);
+    var(--tint-1);
+}
+/* at night the same morning glow is the blue hour's, so the title and the lede keep the shell's words */
+:global(:root[data-mode='dark']) .masthead {
+  background:
+    radial-gradient(ellipse 40% 80% at 85% 0%, rgb(34 63 115 / 0.55), transparent 70%),
+    var(--tint-1);
 }
 .crumbs {
   display: flex;

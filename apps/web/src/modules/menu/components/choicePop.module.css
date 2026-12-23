@@ -169,6 +169,11 @@
   background: var(--st-go);
   color: var(--st-go-ink);
 }
+/* the slip is an object on the table and keeps its dress at night: its pressed key keeps the card's
+   own word colour, above the night's light-key rule in global.css */
+:global(:root[data-mode='dark']) .keys :global(.toggle[aria-pressed='true']) {
+  color: var(--st-go-ink);
+}
 /* the keyboard's place: a stitched line inside the tile, like a postmark's edge */
 .keys :global(.toggle:focus-visible) {
   outline: 1.5px dashed currentColor;

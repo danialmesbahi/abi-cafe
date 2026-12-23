@@ -42,7 +42,7 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
           return (
             <li key={r.tier} data-now={now || undefined} data-ahead={ahead || undefined} aria-current={now ? 'step' : undefined}>
               <span className={h.tideArt} data-tide-on="">
-                <Image src={r.art} alt="" width={1800} height={1200} sizes="176px" />
+                <Image src={r.art} alt="" width={1536} height={1024} sizes="176px" />
                 {ahead && (
                   <span className={h.lock}>
                     <Glyph name="lock" size={14} />

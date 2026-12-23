@@ -734,12 +734,12 @@ Four materials, each with one job and one share of a screen:
   light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is dark,
   because it is an object lying on the page. **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with
   the guest's face on it (`CardFront`). The five cards (since 2026-12-19, Danial's choice «تیتانیوم»; prompt
-  `design/generated/v2/prompt-member-card-prem-a.txt`; since 2026-12-22 the emblem is etched several times larger and runs off the card,
-  built from that art by `design/generated/v2/cards/prem/big/build.py`, art in `/brand/cards/v5/`) are anodised brushed titanium, each league in its
+  `design/generated/v2/prompt-member-card-prem-a.txt`; since 2026-12-23 the emblem is very large and runs off the card, redrawn as clean
+  vector line art by GPT Image (prompt `design/generated/v2/prompt-member-card-prem-c.txt`, art in `/brand/cards/v6/`)) are anodised brushed titanium, each league in its
   own colour with one emblem etched to the raw metal in one even fine line: موج siniz teal (a صدف shell), مد cobalt (a crescent moon), توفان
   brick (a lenj), عمق night navy (a tail), نهنگ black (a whale of stars). Three corners hold the rest: the rank's name top right in Lalezar,
   the café's mark top left (`Logo`, made silver), and the holder low on the right, their face in a thin metal ring beside their name
-  (Vazirmatn 800) and number, over a soft pool of shade so no line of the emblem runs through them. The words are struck in the same
+  (Vazirmatn 800) and number, on the right third the art leaves empty. The words are struck in the same
   bright metal (`--etch`, a band of light across each letter), with a 1px rim of light; `--plate` per `data-rank` holds the colour while the art
   loads. Never flat, poster or cartoon art here: premium and quiet. Under it the صدف of the window big in Lalezar, one muted line saying those are what the league counts, a
   strip of sea (`Waterline.tsx`: a pale sine wave, the sailed part in `--abi-600`, a lenj with a saffron sail moving from this league at the start

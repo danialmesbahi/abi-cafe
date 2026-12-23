@@ -1,5 +1,5 @@
 /* The card itself: anodised brushed titanium in the league's own colour, the emblem etched to
-   the raw metal and large enough to run off the edge; the words are struck in that same bright metal. Sized by its holder; 3:2 always.
+   the raw metal in one clean line, large enough to run off the left and bottom edges; the words are struck in that same bright metal. Sized by its holder; 3:2 always.
    --plate is the league's titanium (behind the art while it loads); a hairline rim of light keeps
    the edge from melting into a dark page. */
 .card {
@@ -76,16 +76,6 @@
   align-items: center;
   gap: 3cqw;
   max-width: 62cqw;
-  isolation: isolate;
-}
-/* a pool of shade under the holder, so a line of the emblem never runs through their name */
-.holder::before {
-  content: '';
-  position: absolute;
-  inset: -7cqw -9cqw;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.42), transparent);
-  pointer-events: none;
 }
 .face {
   flex: none;

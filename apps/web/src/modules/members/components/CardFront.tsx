@@ -16,7 +16,7 @@ export function CardFront({ tier, name, no, seat, seats, hero = false, sizes, fa
   const rank = RANKS[tier] ?? RANKS[0]
   return (
     <span className={styles.card} data-rank={rank.slug} data-tide-on="">
-      <Image src={rank.art} alt="" width={1800} height={1200} sizes={sizes} priority={hero} className={styles.art} />
+      <Image src={rank.art} alt="" width={1536} height={1024} sizes={sizes} priority={hero} className={styles.art} />
       <span className={`display ${styles.rank}`}>{rank.name}</span>
       <Logo variant="paper" height={48} decorative className={styles.logo} lazy={!hero} />
       <span className={styles.holder}>

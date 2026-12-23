@@ -21,7 +21,6 @@ export async function Frame({ staff, children }: { staff: Staff; children: React
   const me = { name: staff.name, title: staff.title, ink: TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo }
   return (
     <FrameGate
-      signedIn
       slim={slim}
       badges={voices ? { voices } : {}}
       chrome={

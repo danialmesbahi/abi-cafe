@@ -18,7 +18,10 @@ const listSelect = {
   layout: true,
   pinned: true,
   updatedAt: true,
+  member: true,
 } as const
+/** a guest's story carries its writer's name only; nothing else of the card comes along */
+const onlyName = { members: { name: true } } as const
 
 const published = { _status: { equals: 'published' } } as const
 /** How many stories hang on one page of the wall. */
@@ -42,14 +45,14 @@ export async function getPosts({ page = 1, limit = PER_PAGE, category, author, t
     page,
     limit,
     depth: 1,
-    select: listSelect,
+    select: listSelect, populate: onlyName,
   })
 }
 
 /** The story in the big frame: the one the desk pinned (the newest of them), if any. */
 export async function getPinned(): Promise<Post | null> {
   const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'posts', where: { and: [published, { pinned: { equals: true } }] }, sort: '-publishedAt', limit: 1, depth: 1, select: listSelect })
+  const res = await payload.find({ collection: 'posts', where: { and: [published, { pinned: { equals: true } }] }, sort: '-publishedAt', limit: 1, depth: 1, select: listSelect, populate: onlyName })
   return (res.docs[0] as Post | undefined) ?? null
 }
 
@@ -108,7 +111,7 @@ export async function searchStories(q: string, limit = 24): Promise<Post[]> {
     .slice(0, limit)
   if (!hits.length) return []
   const payload = await getPayloadClient()
-  const { docs } = await payload.find({ collection: 'posts', where: { and: [published, { slug: { in: hits.map((h) => h.slug) } }] }, limit, depth: 1, select: listSelect })
+  const { docs } = await payload.find({ collection: 'posts', where: { and: [published, { slug: { in: hits.map((h) => h.slug) } }] }, limit, depth: 1, select: listSelect, populate: onlyName })
   const bySlug = new Map((docs as Post[]).map((d) => [d.slug, d]))
   return hits.flatMap((h) => bySlug.get(h.slug) ?? [])
 }
@@ -129,7 +132,11 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     limit: 1,
     depth: 2,
   })
-  return res.docs[0] ?? null
+  const post = res.docs[0]
+  if (!post) return null
+  // whose story it is, is closed to the public API; the page signs it with the name and face only
+  const signed = await payload.findByID({ collection: 'posts', id: post.id, depth: 2, select: { member: true }, populate: { members: { name: true, avatar: true, photo: true } }, overrideAccess: true })
+  return { ...post, member: signed.member }
 }
 
 export async function getRelatedPosts(post: Post, limit = 3) {
@@ -149,7 +156,7 @@ export async function getRelatedPosts(post: Post, limit = 3) {
     sort: '-publishedAt',
     limit: limit - manual.length,
     depth: 1,
-    select: listSelect,
+    select: listSelect, populate: onlyName,
   })
   let docs = [...manual, ...(res.docs as Post[])]
   if (docs.length < limit) {
@@ -159,7 +166,7 @@ export async function getRelatedPosts(post: Post, limit = 3) {
       sort: '-publishedAt',
       limit: limit - docs.length,
       depth: 1,
-      select: listSelect,
+      select: listSelect, populate: onlyName,
     })
     docs = [...docs, ...(more.docs as Post[])]
   }

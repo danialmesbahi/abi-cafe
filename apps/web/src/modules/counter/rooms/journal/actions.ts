@@ -70,8 +70,10 @@ export async function saveStoryAction(id: number | null, s: Story, mode: 'draft'
     const payload = await getPayloadClient()
     // untouched special blocks may only be blocks this story already had
     let known = new Set<string>()
+    let live = false
     if (id !== null) {
       const stored = await payload.findByID({ collection: 'posts', id, draft: true, depth: 0, user: me, overrideAccess: false })
+      live = (await payload.count({ collection: 'posts', where: { and: [{ id: { equals: id } }, { _status: { equals: 'published' } }] }, user: me, overrideAccess: false })).totalDocs > 0
       known = new Set(((stored.content as { root?: { children?: unknown[] } } | null)?.root?.children ?? []).map((c) => JSON.stringify(c)))
     }
     const blocks = s.blocks.filter((b) => b.kind !== 'raw' || known.has(JSON.stringify(b.node)))
@@ -94,7 +96,8 @@ export async function saveStoryAction(id: number | null, s: Story, mode: 'draft'
       notesOpen: s.notesOpen,
       _status: mode === 'publish' ? 'published' : 'draft',
     } as never
-    const draft = mode === 'draft'
+    // a draft beside the story that is on the site; a story that never was there is kept as itself
+    const draft = mode === 'draft' && live
     const doc = id === null ? await payload.create({ collection: 'posts', data, draft, user: me, overrideAccess: false }) : await payload.update({ collection: 'posts', id, data, draft, user: me, overrideAccess: false })
     if (mode !== 'draft') await logRoom('journal', `${title}: ${mode === 'publish' ? 'منتشر شد' : 'از سایت برداشته شد'}`, me)
     revalidatePath('/counter/journal')
@@ -126,7 +129,7 @@ export async function returnStoryAction(id: number, note: string): Promise<Done>
     const payload = await getPayloadClient()
     const post = await payload.findByID({ collection: 'posts', id, depth: 0, user: me, overrideAccess: false })
     if (!post.member || post._status === 'published') return { ok: false, error: 'این نوشته روی میز مهمان نیست.' }
-    const doc = await payload.update({ collection: 'posts', id, data: { guestState: 'returned', guestNote: words }, draft: true, user: me, overrideAccess: false })
+    const doc = await payload.update({ collection: 'posts', id, data: { guestState: 'returned', guestNote: words, _status: 'draft' }, user: me, overrideAccess: false })
     await logRoom('journal', `برگشت پیش نویسنده: ${doc.title}`, me)
     revalidatePath('/counter/journal')
     return { ok: true }

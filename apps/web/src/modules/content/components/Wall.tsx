@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { formatDate, toFaDigits } from '@/lib/persian'
+import { personOf } from '../guests'
 import type { JournalCategory, Post } from '@/payload-types'
 import { Icon } from '@/ui/Icon'
 import { MediaImage } from '@/ui/MediaImage'
@@ -38,6 +39,7 @@ export function WorkLine({ post, date = true }: { post: Post; date?: boolean }) 
   const section = post.category && typeof post.category === 'object' ? (post.category as JournalCategory).title : null
   return (
     <span className={s.line}>
+      {post.member ? <span>نوشته {personOf(post.member).name}</span> : null}
       {section && <span>{section}</span>}
       {date && post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
       {post.readingTime ? <span>{toFaDigits(post.readingTime)} دقیقه</span> : null}

@@ -589,8 +589,20 @@ Four materials, each with one job and one share of a screen:
 - **The gramophone rests when out of sight**: scrolled away, the music plays on but the record on
   the platter, the horn's waves and the analyser stop; the time ticking on the deck never
   re-renders the crate, and swiping the crate re-renders nothing (phones stay cool).
-- **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
-  while you read, one clear share box, and "read next".
+- **Journal, the gallery wall** (`modules/content/components/Wall.tsx`): the café's own walls. Stories
+  hang from a cobalt rail as framed works of different widths, each on two wires with its label under
+  it; the lead (pinned at the desk, else the newest) hangs large. A story with no cover is framed
+  words. The last frame is empty, dashed: «جای نوشته تو». The home page's section is the same wall.
+- **A story** is a calm reading page: name, standfirst and writer beside the framed cover, «در یک نگاه»,
+  its contents list (beside the text on wide pages, folded on a phone) from three headings on, three
+  keys (به دلم نشست، نگه‌اش دار، دفتر یادبود) that also stand in a small bar within reach, the menu
+  items it speaks of, one share box, «دفتر یادبود» and "read next" on the wall. A reading bar replaces
+  the header while you read.
+- **«دفتر یادبود»**: guests' notes under a story, signed with the card's name and face; the café answers
+  with its seal. A new note shows to its writer alone («منتظر خواندن») until the counter has read it.
+- **«جای نوشته تو»** (`/journal/write`): the empty frame as a page to write on; its dashed edge turns
+  solid when there is enough to hang. Kept on the phone until sent. **«قفسه من»** (`/journal/mine`) holds
+  what the guest kept, wrote and said.
 - **Voices as cassettes** («کاست‌های آبی», `/voices`): a quiet player card (the blue cassette
   radio with the tape in its window, washed in the colour of the tape's feeling; title, «از …»,
   feeling, plays; previous / play / next) beside a plain list to search and narrow (all, the

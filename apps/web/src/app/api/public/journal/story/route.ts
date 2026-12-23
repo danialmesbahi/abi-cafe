@@ -33,7 +33,8 @@ export async function POST(req: Request) {
   const data = { title: s.title, excerpt: firstLines(s.text) || null, category: section?.id ?? null, content: textToLexical(s.text) as never, guestState: 'waiting' as const, guestAt: now }
   try {
     if (s.id) {
-      const { docs } = await payload.update({ collection: 'posts', where: own(s.id, guest.id), data, draft: true, overrideAccess: true, depth: 0 })
+      // onto the story itself, not only a newer version of it: the writer's shelf reads the story
+      const { docs } = await payload.update({ collection: 'posts', where: own(s.id, guest.id), data: { ...data, _status: 'draft' }, overrideAccess: true, depth: 0 })
       if (!docs.length) return json({ error: 'not_found' }, 404)
       return json({ ok: true, id: docs[0]!.id })
     }

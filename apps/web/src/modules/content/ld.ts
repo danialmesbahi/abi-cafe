@@ -46,7 +46,7 @@ export function listLd(o: { type?: 'Blog' | 'CollectionPage'; name: string; desc
     datePublished: p.publishedAt ?? undefined,
     dateModified: p.updatedAt ?? undefined,
     image: mediaAbsoluteUrl(p.cover as never, 'og') ?? undefined,
-    author: authorsOf(p).length ? authorsOf(p).map((a) => (isDesk(a) ? { '@id': ORG_ID } : { '@type': 'Person', name: a.name, url: absolute(authorPath(a)) })) : { '@id': ORG_ID },
+    author: p.member ? guestLd(typeof p.member === 'object' ? (p.member.name ?? 'مهمان آبی') : 'مهمان آبی') : authorsOf(p).length ? authorsOf(p).map((a) => (isDesk(a) ? { '@id': ORG_ID } : { '@type': 'Person', name: a.name, url: absolute(authorPath(a)) })) : { '@id': ORG_ID },
   }))
   return {
     '@context': 'https://schema.org',

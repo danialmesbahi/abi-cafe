@@ -166,7 +166,7 @@ export function WritingDesk({ desk, guests }: { desk: Desk; guests?: boolean }) 
         {s.status === 'published' && (
           <span className={styles.sheetStats}>
             <span>{faNum(s.reads)} خواندن</span>
-            <span>{faNum(s.likes)} دل</span>
+            <span>{faNum(s.likes)} پسند</span>
             <span>{faNum(s.notes)} یادداشت</span>
           </span>
         )}
@@ -249,6 +249,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
   const [dirty, setDirty] = useState(false)
   const [changed, setChanged] = useState(false)
   const [details, setDetails] = useState(false)
+  const aside = useRef<HTMLElement>(null)
   const [sure, setSure] = useState(false)
   const [busy, start] = useTransition()
   const nodes = useRef(new Map<string, HTMLElement>())
@@ -303,7 +304,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
       setChanged(true)
       if (mode === 'publish') setStatus('published')
       if (mode === 'unpublish') setStatus('draft')
-      toast.say(mode === 'publish' ? 'منتشر شد؛ روی سایت است.' : mode === 'unpublish' ? 'از سایت برداشته شد و روی میز ماند.' : status === 'published' ? 'نگه داشته شد. خواننده‌ها تا «انتشار تغییرها» نسخه‌ی قبلی را می‌بینند.' : 'روی میز نگه داشته شد.')
+      toast.say(mode === 'publish' ? 'منتشر شد؛ روی سایت است.' : mode === 'unpublish' ? 'از سایت برداشته شد و روی میز ماند.' : status === 'published' ? 'نگه داشته شد. خواننده‌ها تا «انتشار» نسخه قبلی را می‌بینند.' : 'روی میز نگه داشته شد.')
     })
   }
 
@@ -348,14 +349,14 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           {dirty && ' • تغییر نگه‌داشته‌نشده'}
         </span>
         <span className={styles.barGrow} />
-        <Press className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>
+        <Press className={styles.detailsBtn} aria-expanded={details} onClick={() => (setDetails(!details), !details && requestAnimationFrame(() => aside.current?.scrollIntoView({ block: 'start' })))}>
           جزئیات
         </Press>
         <Button surface="staff" variant="ghost" style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
           نگه دار
         </Button>
         <Button surface="staff" variant="cream" disabled={busy || !title.trim()} onClick={() => save('publish')}>
-          {status === 'published' ? 'انتشار تغییرها' : 'انتشار'}
+          انتشار
         </Button>
       </header>
 
@@ -473,7 +474,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           )}
         </article>
 
-        <aside className={styles.details} data-open={details || undefined}>
+        <aside ref={aside} className={styles.details} data-open={details || undefined}>
           <Field surface="staff" as="label">
             <FieldLabel surface="staff">بخش مجله</FieldLabel>
             <Select surface="staff" value={category ?? ''} onChange={(e) => (setCategory(e.target.value ? Number(e.target.value) : null), touch())}>

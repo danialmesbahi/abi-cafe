@@ -4,7 +4,7 @@ import path from 'node:path'
 import { ImageResponse } from 'next/og'
 import { toFaDigits } from '@/lib/persian'
 import { clip } from '@/lib/seo'
-import { getJournalCategories, getPostBySlug } from '@/modules/content/queries'
+import { getAuthor, getJournalCategories, getPostBySlug, getTerms } from '@/modules/content/queries'
 import { offSections } from '@/modules/engine/server'
 import { sectionOfPath } from '@/modules/engine/sections'
 import { menuHighlights } from '@/modules/menu/highlights'
@@ -20,7 +20,8 @@ import { visualWord } from '../shape'
  * café's domain draw text of their choosing.
  *
  *   /card/menu.png, /card/about.png, /card/journal.png, /card/voices.png
- *   /card/journal/category/<slug>.png, /card/journal/<slug>.png
+ *   /card/journal/category/<slug>.png, /card/journal/author/<slug>.png, /card/journal/tag/<slug>.png,
+ *   /card/journal/write.png, /card/journal/<slug>.png
  */
 
 const NAVY = '#1f2466'
@@ -48,10 +49,19 @@ async function cardFor(parts: string[]): Promise<Card | null> {
     return { title: 'درباره آبی', line: `کافه هنری در ${site.city || 'بوشهر'}` }
   }
   if (key === 'journal') return { title: 'مجله آبی', line: 'روایت‌ها، هنرمندان و طعم‌های بوشهر' }
+  if (key === 'journal/write') return { title: 'در مجله آبی بنویس', line: 'با اسم خودت روی دیوار قاب می‌شود' }
   if (key === 'voices') return { title: 'صداهای آبی', line: 'پیام‌های صوتی آدم‌های کافه' }
   if (parts[0] === 'journal' && parts[1] === 'category' && parts[2] && parts.length === 3) {
     const cat = (await getJournalCategories()).find((c) => c.slug === parts[2])
     return cat ? { title: cat.title, line: cat.description ? clip(cat.description, 70) : 'از مجله کافه آبی' } : null
+  }
+  if (parts[0] === 'journal' && parts[1] === 'author' && parts[2] && parts.length === 3) {
+    const author = await getAuthor(parts[2])
+    return author ? { title: author.name, line: author.role ? `${author.role}، نویسنده مجله آبی` : 'نویسنده مجله آبی' } : null
+  }
+  if (parts[0] === 'journal' && parts[1] === 'tag' && parts[2] && parts.length === 3) {
+    const tag = (await getTerms()).tags.find((t) => t.slug === parts[2])
+    return tag ? { title: tag.title, line: 'از مجله کافه آبی' } : null
   }
   if (parts[0] === 'journal' && parts[1] && parts.length === 2) {
     const post = await getPostBySlug(parts[1])

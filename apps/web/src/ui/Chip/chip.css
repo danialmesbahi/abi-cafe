@@ -68,17 +68,18 @@
   color: var(--abi-950);
 }
 
-/* the counter's chip: a pill chalked on the night wall; on, it is a cream token */
+/* the counter's chip: a pill chalked on the night wall; on, it is a cream token. On a paper
+   card, set --chip-ink, --chip-edge, --chip-on and --chip-on-ink on the card. */
 .chip--staff,
 .chip--staff:hover,
 .chip--staff:active {
   min-height: 40px;
   padding: 0 16px;
-  border: 1.5px solid var(--c-line-strong);
+  border: 1.5px solid var(--chip-edge, var(--c-line-strong));
   border-radius: 999px;
   background: transparent;
   box-shadow: none;
-  color: var(--abi-100);
+  color: var(--chip-ink, var(--abi-100));
   font-size: 0.88rem;
   transform: none;
   transition:
@@ -89,10 +90,10 @@
 .chip--staff[aria-pressed='true'],
 .chip--staff[aria-checked='true'],
 .chip--staff[aria-current='page'] {
-  border-color: var(--cream);
-  background: var(--cream);
+  border-color: var(--chip-on, var(--cream));
+  background: var(--chip-on, var(--cream));
   box-shadow: none;
-  color: var(--abi-900);
+  color: var(--chip-on-ink, var(--abi-900));
   transform: none;
 }
 .chip:focus-visible {

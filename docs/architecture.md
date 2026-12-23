@@ -13,7 +13,8 @@ apps/web/src/
                 (rooms/<room>/: data.ts reads, actions.ts server actions, the room's UI)
     media/      image uploads (sharp sizes, blur placeholders)
     menu/       categories, items, queries → view models, menu UI
-    content/    journal posts, sections, tags, authors, rich-text blocks, article UI
+    content/    journal posts, sections, tags, authors, rich-text blocks, article UI, the guestbook
+                (`journal-notes`), likes and kept stories (`journal-marks`), guests' own stories
     surveys/    surveys (block-built questions), responses, aggregation, runner UI, admin results
     voices/     voice uploads + moderation, player, recorder, listening room, admin panel
     music/      the gramophone: tracks, sleeves, the player that keeps spinning across pages
@@ -135,6 +136,20 @@ can be extracted behind the same contracts.
   geo, map link), the menu (sections with meal hours, items with picture, vegan tag, prices and
   variants), articles and breadcrumbs. `/llms.txt` is the same facts as plain text for AI engines.
 - `sitemap.xml` gives real `lastmod` dates (newest change of the menu, journal, voices, globals).
+- **The journal for search and answer engines** (`modules/content/ld.ts`): each story is a `BlogPosting`
+  with its writer (`Person` with page, bio and links; a guest by name), dates, section, tags, sources
+  (`citation`), counts and the guestbook's notes as `Comment`s; lists are `Blog` / `CollectionPage` with
+  an `ItemList`. The visible page says the same things: byline, «به‌روز شد», «در یک نگاه» (short full
+  sentences to quote), headings with their own addresses, sources. Writers and tags have pages; a tag
+  with fewer than `TAG_WORTH` stories, the search, and «قفسه من» are `noindex`. `/journal/feed.xml` is the
+  RSS feed; `/llms-full.txt` gives each story with writer, dates, key points and sources. The desk's
+  checklist (`checkup.ts`, unit-tested) tells the writer what is still missing.
+- **Guests in the journal** (`app/api/public/journal/*`: `me`, `mark`, `note`, `story`, `shelf`): reading is
+  open and static; everything else needs the guest card (`journalGuest`, `needGuest` on the page). Notes
+  and stories wait for the journal room; nothing is public before a person approved it. The page never
+  carries a guest's data: who liked or wrote what is asked for after it opens. `/journal/mine` is
+  personal, so `src/proxy.ts` keeps it out of the CDN. Deleting the card removes likes, kept stories and
+  what was never published, and unsigns the rest (`forget.ts`).
 - Every menu item has its own page, `/menu/<slug>` (`app/(site)/[locale]/menu/[slug]`, `ItemPage.tsx`,
   `modules/menu/itemPage.ts`): its title, price, what is in it, when and where it is served, and its
   shelf-mates, with its own `MenuItem` JSON-LD. The sitemap, the menu's JSON-LD and `/llms-full.txt` point
@@ -207,7 +222,7 @@ writes answer 503), under repair (proxy answers 503 + Retry-After with the door 
 cards, menu story links). Counter modes: on, under repair (door stays, room and its writes
 closed), off (nobody holds the key: `keysOf()` drops it, so doors, rooms, actions and Payload
 access all close; the key board hides it and keeps it on people's rings for later).
-The journal starts off (`DEFAULT_MODES`).
+Every section starts on (`DEFAULT_MODES` is empty); what the owner has saved in the panel wins.
 
 - Stored in the `engine-room` global and `engine-log` collection, both closed to every
   Payload route (`access: false`); only `engine/server.ts` and `engine/load.ts` (through

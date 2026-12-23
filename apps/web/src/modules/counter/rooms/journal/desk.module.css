@@ -119,6 +119,10 @@
   font-size: 1.25rem;
   line-height: 1.4;
 }
+/* with no picture, the stamp stands beside the name */
+.sheetTitle:first-child {
+  padding-inline-end: 4.6rem;
+}
 .sheetExcerpt {
   font-size: 0.86rem;
   line-height: 1.8;
@@ -192,6 +196,13 @@
 }
 .state[data-s='published'] {
   color: var(--ok-lit);
+}
+/* a phone keeps the keys on one line; the state is a small line under them */
+@media (max-width: 599px) {
+  .bar .state {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 .barGrow {
   flex: 1;
@@ -274,6 +285,7 @@
   color: var(--abi-900);
   resize: none;
   overflow: hidden;
+  field-sizing: content;
 }
 .title {
   font-family: var(--font-display);
@@ -530,11 +542,16 @@
 
 .details {
   display: none;
+  scroll-margin-top: 170px;
   gap: 14px;
   padding: 18px;
   border-radius: 20px;
   background: var(--cream-soft);
   color: var(--abi-900);
+  --chip-ink: var(--abi-900);
+  --chip-edge: rgb(27 37 99 / 0.3);
+  --chip-on: var(--abi-900);
+  --chip-on-ink: var(--cream);
 }
 .details[data-open] {
   display: grid;

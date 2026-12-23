@@ -62,7 +62,7 @@ test('desktop home: full composition renders every section', async ({ page }) =>
       await expect(post).toHaveAttribute('target', '_blank')
     }
   }
-  // the journal starts off in the engine room and shows only with posts
+  // the journal shows only with posts (and while «موتورخانه» has it on)
   if (await page.locator('section[data-slot="journal"]').count()) {
     await expect(page.getByRole('heading', { name: 'تازه‌ها از آبی' })).toBeVisible()
   }

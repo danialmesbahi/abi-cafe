@@ -13,7 +13,7 @@ test('footer: hours, place and links in the light frame; the necklace goes back 
   await expect(footer.getByText('ساعت‌ها')).toBeVisible()
   // the live line comes from the hours the manager entered, in Bushehr's time
   await expect(footer.getByText(/الان (باز|بسته) است|دقیقه تا بستن/)).toBeVisible()
-  // a section switched off in «موتورخانه» (the journal, at first) leaves the footer
+  // a section switched off in «موتورخانه» leaves the footer
   const journal = await isOn('/journal')
   for (const href of ['/menu', ...(journal ? ['/journal'] : []), '/voices', '/surveys', '/about', '/privacy']) {
     await expect(footer.locator(`a[href="${href}"]`)).toBeVisible()

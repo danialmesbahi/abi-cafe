@@ -1,7 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { adminApi, KEEPER } from './helpers'
+import { adminApi, guestCard, KEEPER } from './helpers'
 
 let admin: APIRequestContext
 const created: string[] = []
@@ -13,6 +13,9 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   for (const id of created) await admin.delete(`/api/voices/${id}`)
 })
+
+// a tape belongs to a guest with a card (the sign-in itself: guest-gate.spec.ts)
+test.beforeEach(async ({ context }) => guestCard(context, 'سارا'))
 
 /** Press REC on the recorder, speak for a moment after the beep, stop. */
 async function speak(page: Page, ms = 3200) {
@@ -74,6 +77,8 @@ test('record a tape → write its label with a photo → send → pending → ap
   // the tape in the recorder takes its label as it is written, photo and all
   await expect(page.getByText(title).first()).toBeVisible()
   await expect(page.locator('img[src^="blob:"]').first()).toBeVisible()
+  // and the card's name is already on it
+  await expect(page.getByLabel('اسمت روی برچسب')).toHaveValue('سارا')
   await page.getByRole('button', { name: 'ادامه' }).click()
   await expect(page.getByRole('heading', { name: 'نوارت آماده است' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'عاشق' })).toBeVisible()
@@ -183,6 +188,7 @@ test('a voice without publication consent can never be approved', async ({ page 
 
 test('microphone denied shows guidance and the file fallback', async ({ browser }) => {
   const ctx = await browser.newContext({ permissions: [] })
+  await guestCard(ctx, 'سارا')
   const page = await ctx.newPage()
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))
@@ -194,7 +200,8 @@ test('microphone denied shows guidance and the file fallback', async ({ browser 
   await ctx.close()
 })
 
-test('public upload endpoint rejects spoofed files, spoofed photos and cross-site posts', async ({ request, baseURL }) => {
+test('public upload endpoint rejects spoofed files, spoofed photos and cross-site posts', async ({ context, baseURL }) => {
+  const request = context.request // (the guest's own card with it)
   const token = (await (await request.get('/api/public/token?for=voice')).json()).token
   await new Promise((r) => setTimeout(r, 1700))
   const meta = JSON.stringify({ mood: 'calm', theme: 'story', durationMs: 3000, peaks: Array(16).fill(0.5), consentTerms: true, consentPublish: false, formToken: token })

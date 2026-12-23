@@ -13,11 +13,11 @@ import { addMonths, daysBetween, fromJalali, toJalali } from '@/lib/jalali'
  *    The seats are dealt on the 1st of each month, from the month that just closed.
  */
 export const RANKS = [
-  { slug: 'mowj', name: 'موج', art: '/brand/cards/v4/mowj.webp' },
-  { slug: 'madd', name: 'مد', art: '/brand/cards/v4/madd.webp' },
-  { slug: 'toofan', name: 'توفان', art: '/brand/cards/v4/toofan.webp' },
-  { slug: 'omgh', name: 'عمق', art: '/brand/cards/v4/omgh.webp' },
-  { slug: 'nahang', name: 'نهنگ', art: '/brand/cards/v4/nahang.webp' },
+  { slug: 'mowj', name: 'موج', art: '/brand/cards/v5/mowj.webp' },
+  { slug: 'madd', name: 'مد', art: '/brand/cards/v5/madd.webp' },
+  { slug: 'toofan', name: 'توفان', art: '/brand/cards/v5/toofan.webp' },
+  { slug: 'omgh', name: 'عمق', art: '/brand/cards/v5/omgh.webp' },
+  { slug: 'nahang', name: 'نهنگ', art: '/brand/cards/v5/nahang.webp' },
 ] as const
 export const NAHANG = RANKS.length - 1
 const OMGH = NAHANG - 1
@@ -40,9 +40,9 @@ export const DEFAULT_RULES: CardRules = {
   tomansPerPoint: 10_000,
   dailyStamps: 3,
   windowDays: 90,
-  maddAt: 100,
-  toofanAt: 300,
-  omghAt: 800,
+  maddAt: 200,
+  toofanAt: 500,
+  omghAt: 1_200,
   nahangSeats: 40,
   absenceDays: 30,
   keepPercent: 100,
@@ -236,8 +236,8 @@ export function keepOf(all: readonly Line[], rules: CardRules, standing: Pick<St
  * A rank asks for more than points: both its line and its own missions (written per rank in
  * «قواعد کارت آبی»). A rank whose missions are done stays open for good, even if a streak later
  * lapses, so a card never loses a rank for this; what is open is kept on the member
- * (`unlockedTier`), raised the next time the card is read. Surveys are anonymous, so they can
- * never be a mission. `invite` cannot be counted yet: it shows as «به‌زودی» and never blocks.
+ * (`unlockedTier`), raised the next time the card is read. Surveys are not a mission: an answer
+ * given for a reward says little. `invite` cannot be counted yet: it shows as «به‌زودی» and never blocks.
  */
 export const MISSION_KINDS = ['weeks', 'voice', 'games', 'profile', 'invite'] as const
 export type MissionKind = (typeof MISSION_KINDS)[number]

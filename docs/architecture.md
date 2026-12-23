@@ -46,6 +46,17 @@ Rules the code follows:
   responses and events). They go through `app/api/public/*`, which validate with the shared
   contracts, check origin, verify a signed time-stamped form token, rate-limit, and only then
   call Payload's Local API.
+- **Reading is open, acting asks for the card** (Danial, 2026-12-22). A voice, a survey, a table
+  call, a game ticket (and later comments, likes, writing) belong to a signed-in guest:
+  - the browser asks with `await needGuest('voice')` (`modules/members/gate.ts`) before the action:
+    true at once for a guest with a card, otherwise the one sign-in sheet (`SignInSheet.tsx`,
+    mounted by `SignInGate` in the site layout) opens over the page and the action carries on after it;
+  - the route decides with `requireGuest()` (`modules/members/guard.ts`): `{ id, name }`, or a 401
+    `signed_out`, after which the page calls `needGuest(…, { again: true })` once and sends again;
+  - the row keeps the card in `member` (hidden from the panel, read by its own key or «همکاران»);
+    `deleteMember` empties it. A new kind of action does all three and adds its reason to `WHY`;
+  - an urgent table call never asks. While cards are off (`MEMBERS_ENABLED`, or «کارت آبی» not fully
+    on in «موتورخانه») nobody can sign in, so nobody is asked and `id` is null.
 - Private fields (IP hashes, moderator notes, moderation trail) have field-level `read`
   access, so they never appear in public API output even when the document is public.
 - Staff work happens in the rooms of `/counter`, never in the raw Payload panel. Every room
@@ -170,7 +181,7 @@ Guests who ordered play together in real time: دوز now; منچ, تخته‌ن
 
 ## Calling from a table («صدا زدن»)
 
-Scanning a table's QR (`/m/<code>`) opens an hour's sitting: a signed cookie sent only to `/api/public/table/*`, so the pages the CDN keeps never carry it. A guest calls for one of five fixed reasons, the last of which («کار خیلی فوری») rings as a looping siren, (`modules/tables/limits.ts`); the people who answer each reason are set in «میزها و QR» (`call-duties`). The calls are rows in `table-calls`, and they end by age, never by a cron.
+Scanning a table's QR (`/m/<code>`) opens an hour's sitting: a signed cookie sent only to `/api/public/table/*`, so the pages the CDN keeps never carry it. A guest calls for one of five fixed reasons, the last of which («کار خیلی فوری») rings as a looping siren, (`modules/tables/limits.ts`); the people who answer each reason are set in «میزها و QR» (`call-duties`). The calls are rows in `table-calls`, and they end by age, never by a cron. Every reason but the urgent one asks for the guest's card, and the counter's alert shows their name.
 
 Live delivery is `modules/tables/calls.ts`: one version number and its waiters on `globalThis` (one web process, as `lib/live.ts`). Phones hold a plain long ask of at most 20 s, answered the moment anything moves, so it crosses Arvan and the proxies untouched and heals itself by asking again. Only staff on duty hold one; others look in every 20 s (a held request would keep e2e's `networkidle` waiting forever). A staff device reports the calls on its screen (`heard`), which is what tells the guest the bell really reached someone: otherwise the guest is told it did not get through after 10 s.
 

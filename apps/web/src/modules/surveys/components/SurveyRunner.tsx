@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MOODS, type AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
+import { needGuest } from '@/modules/members/gate'
 import { toFaDigits } from '@/lib/persian'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { MOOD_LABELS } from '@/modules/voices/constants'
@@ -52,11 +53,13 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         setAnswers(s.answers ?? {})
         setI(Math.min(s.i ?? 0, qs.length - 1))
         // the first answer was given on the home page: carry on from the next question
-        if (s.begun) {
-          startedAt.current = Date.now()
-          setStage('questions')
-          track('survey_start', { survey: survey.slug, from: 'home' })
-        }
+        if (s.begun)
+          void needGuest('survey').then((ok) => {
+            if (!ok) return
+            startedAt.current = Date.now()
+            setStage('questions')
+            track('survey_start', { survey: survey.slug, from: 'home' })
+          })
       }
     } catch {
       /* storage unavailable: fine */
@@ -78,7 +81,8 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     if (stage === 'questions') cardRef.current?.focus({ preventScroll: true })
   }, [i, stage])
 
-  const begin = () => {
+  const begin = async () => {
+    if (!(await needGuest('survey'))) return
     startedAt.current = Date.now()
     setStage('questions')
     track('survey_start', { survey: survey.slug })
@@ -111,7 +115,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     setI((x) => Math.max(0, Math.min(qs.length - 1, x + d)))
   }
 
-  const send = async () => {
+  const send = async (again = false) => {
     const missing = qs.findIndex((x) => x.required && !isAnswered(x))
     if (missing >= 0) {
       setI(missing)
@@ -144,6 +148,10 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         return
       }
       const body = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> }
+      if (body.error === 'signed_out') {
+        if (!again && (await needGuest('survey', { again: true }))) return void send(true)
+        return setError('برای فرستادن باید وارد شوی. پاسخ‌هایت نگه داشته شده.'), setStage('error')
+      }
       if (body.error === 'already_submitted') return setStage('already')
       if (body.error === 'closed') return setError('این نظرسنجی همین حالا بسته شد. ممنون از وقتی که گذاشتی.'), setStage('error')
       if (body.error === 'token') token.current = await fetchToken('survey')
@@ -176,10 +184,10 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         <Kicker>{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</Kicker>
         <h1 className={`display ${styles.title}`}>{survey.title}</h1>
         {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
-        <Button className={styles.begin} onClick={begin}>
+        <Button className={styles.begin} onClick={() => void begin()}>
           {answeredCount > 0 ? 'ادامه' : 'شروع'} <span className="arrow arrow--fwd" aria-hidden="true" />
         </Button>
-        <p className={styles.fine}>بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.</p>
+        <p className={styles.fine}>پاسخت با کارت آبی‌ات ثبت می‌شود، هر کارت یک بار.</p>
       </div>
     )
 

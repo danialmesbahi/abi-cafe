@@ -730,14 +730,22 @@ Four materials, each with one job and one share of a screen:
   also holds each league's gift and up to four perks (empty shows nothing to anyone), the keep line (a percent of the entry line),
   and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
   «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
+- **The quick sign-in** (`members/components/SignInSheet.tsx`, 2026-12-22): the site's own window over the page the guest is on, short enough to
+  share a phone's screen with the keyboard. An icon disc, a title in the words of what they pressed («برای گذاشتن صدا، وارد شو»), one line, one
+  field that already has the keyboard, one key; the same head carries the code and, for a new guest, «اسمت چیه؟». No card art, no steps, no
+  leagues here: those wait on «کارت من». When it goes, the thing they pressed carries on; only the microphone waits for one more tap
+  («سارا، حالا گوشی را بردار»).
 - **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; the plan in `docs/profiles-plan-fa.md` §۸, redesigned 2026-12-18): the site's own
   light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is dark,
   because it is an object lying on the page. **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with
   the guest's face on it (`CardFront`). The five cards (since 2026-12-19, Danial's choice «تیتانیوم»; prompt
-  `design/generated/v2/prompt-member-card-prem-a.txt`, art in `/brand/cards/v4/`) are anodised brushed titanium, each league in its
-  own colour with one emblem etched to the raw metal: موج siniz teal (a صدف shell), مد cobalt (a crescent moon over the tide), توفان
-  brick (a lenj), عمق night navy (a tail), نهنگ black (a whale of stars). The rank name, the guest's name and number and the face's ring
-  are struck in the same bright metal (`--etch`), with a 1px rim of light; `--plate` per `data-rank` holds the colour while the art
+  `design/generated/v2/prompt-member-card-prem-a.txt`; since 2026-12-22 the emblem is etched several times larger and runs off the card,
+  built from that art by `design/generated/v2/cards/prem/big/build.py`, art in `/brand/cards/v5/`) are anodised brushed titanium, each league in its
+  own colour with one emblem etched to the raw metal in one even fine line: موج siniz teal (a صدف shell), مد cobalt (a crescent moon), توفان
+  brick (a lenj), عمق night navy (a tail), نهنگ black (a whale of stars). Three corners hold the rest: the rank's name top right in Lalezar,
+  the café's mark top left (`Logo`, made silver), and the holder low on the right, their face in a thin metal ring beside their name
+  (Vazirmatn 800) and number, over a soft pool of shade so no line of the emblem runs through them. The words are struck in the same
+  bright metal (`--etch`, a band of light across each letter), with a 1px rim of light; `--plate` per `data-rank` holds the colour while the art
   loads. Never flat, poster or cartoon art here: premium and quiet. Under it the صدف of the window big in Lalezar, one muted line saying those are what the league counts, a
   strip of sea (`Waterline.tsx`: a pale sine wave, the sailed part in `--abi-600`, a lenj with a saffron sail moving from this league at the start
   to the next at the end; a progressbar for screen readers), one sentence («۱۸۰ صدف تا لیگ توفان») and one key, «نشان دادن کد به صندوق», which opens
@@ -754,7 +762,7 @@ Four materials, each with one job and one share of a screen:
   scrolls to it. Last, one list of four rows: «پنج لیگ آبی» (five bars, the guest's own in saffron), «دفتر کارت», «تنظیمات کارت», and «تنظیمات سایت» (the site's look, apart from the card).
   A new card gets three plain lines on how it works instead of the last stamp. **«پنج لیگ آبی»** (`Leagues.tsx`, words from `members/club.ts`) is
   a sheet: three number tiles first (toman per صدف, the window's days, the days one stamp keeps a league), then the five leagues as rows with
-  their card art cropped to its etched emblem (a league not reached keeps the full art and wears a small lock, never a fade: dark metal under a veil reads as nothing), the name in Lalezar, two small facts «ورود» and «ماندن» (label over value), «اینجایی» on a saffron pill and «… صدف مانده» on an
+  the whole card (its emblem is large enough to read this small; a league not reached keeps the full art and wears a small lock, never a fade: dark metal under a veil reads as nothing), the name in Lalezar, two small facts «ورود» and «ماندن» (label over value), «اینجایی» on a saffron pill and «… صدف مانده» on an
   outlined pill for the leagues ahead, gifts in brass and perks under a dashed rule; then «قاعده‌ها» (Lalezar title, one muted line), five short
   sentences with the manager's numbers on a pale blue panel. Its × is the menu's own close key (`CloseKey` in `menu/components/popFold.tsx`, the one on an item's sheet: a solid navy round key), never a copy; like the menu's sheets, a profile sheet focuses itself when it opens, so the × never sits in its lifted focus look before the mouse reaches it. The sign-in page opens the same sheet from a key beside the sign-in sheet (see below). **«دفتر کارت»** (`CardBook.tsx`) is a sheet:
   the stamps by Jalali month a page at a time, then voices, games and league changes; each thing once. Settings are a page of their own in

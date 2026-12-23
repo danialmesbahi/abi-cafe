@@ -257,7 +257,7 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
       <LastStamp card={card} />
       {!falls && !fresh && <Down card={card} />}
       <NavList label="بیشتر از کارت">
-        <NavRow art={<LeagueSteps at={card.standing.tier} past={card.standing.tier} />} name="پنج لیگ آبی" note="خط هر لیگ، مزیت‌ها و قاعده‌ها" onClick={onLeagues} />
+        <NavRow art={<LeagueSteps at={card.standing.tier} past={card.standing.tier} />} name="پنج لیگ آبی" note={card.perks.any ? 'خط هر لیگ، مزیت‌ها و قاعده‌ها' : 'خط هر لیگ و قاعده‌ها؛ مزیت‌ها به‌زودی'} onClick={onLeagues} />
         <NavRow art={<Icon name="bullets" size={18} stroke={1.9} />} name="دفتر کارت" note="مهرها، صداها و بازی‌ها" onClick={onBook} />
         <NavRow art={<Icon name="person" size={18} stroke={1.9} />} name="تنظیمات کارت" note="اسم و چهره، کد کارت، حساب" onClick={onSettings} />
         <NavRow art={<Icon name="sun" size={18} stroke={1.9} />} name="تنظیمات سایت" note="ظاهر روز و شب، روی همین گوشی" onClick={onSite} />
@@ -266,7 +266,6 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
         <Icon name="logout" size={18} stroke={1.9} />
         {leaving ? 'در حال خروج…' : 'خروج از حساب'}
       </Press>
-      {!card.perks.any && <p className={h.fine}>مزیت‌ها و هدیه‌های هر لیگ را کافه به‌زودی می‌نویسد.</p>}
     </div>
   )
 }

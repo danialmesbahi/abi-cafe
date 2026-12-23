@@ -228,7 +228,7 @@ export function AttendanceClock({
           <p>{positionMessage[missingLocation]}</p>
           <small>پیشخوان را از نشانی امن و در مرورگر اصلی گوشی باز کن.</small>
         </div> : <>
-          <LocationPermission variant="room" />
+          <LocationPermission />
           {needsCheckoutReview && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
           {!restart && punchForm}
           {clock.canRestart && <button type="button" className={s.clockLink} disabled={busy}

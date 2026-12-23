@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, useTransition, type FocusEve
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { faNum, useToast } from '../kit'
+import { onePosition } from '../shifts/position'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'
@@ -92,18 +93,14 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
     el?.focus({ preventScroll: true })
   }
 
-  function locate() {
-    if (!navigator.geolocation) return toast.fail('این دستگاه موقعیت نمی‌دهد.')
+  async function locate() {
     setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setLocating(false)
-        setB((x) => ({ ...x, lat: Math.round(p.coords.latitude * 1e6) / 1e6, lng: Math.round(p.coords.longitude * 1e6) / 1e6 }))
-        toast.say('جای فعلی تو ثبت شد؛ اگر توی کافه‌ای، همین درست است.')
-      },
-      () => (setLocating(false), toast.fail('موقعیت گرفته نشد. اجازه‌ی مکان را بده یا پیوند نقشه را بنویس.')),
-      { enableHighAccuracy: true, timeout: 12000 },
-    )
+    const position = await onePosition()
+    setLocating(false)
+    if (!position.ok) return toast.fail(position.error === 'unsupported' ? 'این دستگاه موقعیت نمی‌دهد.' : 'موقعیت گرفته نشد. اجازه مکان را بده یا پیوند نقشه را بنویس.')
+    const { latitude, longitude } = position.sample
+    setB((x) => ({ ...x, lat: Math.round(latitude * 1e6) / 1e6, lng: Math.round(longitude * 1e6) / 1e6 }))
+    toast.say('جای فعلی تو ثبت شد؛ اگر توی کافه‌ای، همین درست است.')
   }
 
   // which line of the card the focused field is (data-spot on the field's wrapper)

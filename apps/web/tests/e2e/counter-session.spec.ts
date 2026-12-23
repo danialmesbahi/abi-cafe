@@ -1,6 +1,20 @@
 import { expect, test, type Page } from '@playwright/test'
 import { KEEPER } from './helpers'
 
+test('a signed-out counter opens the login form without refreshing the protected page', async ({ page }) => {
+  // A returning browser already has the scripts that used to refresh the page during the redirect.
+  await page.goto('/counter/login')
+  await expect(page.getByRole('form', { name: 'پشت پیشخوان' })).toBeVisible()
+  const visits: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/counter') visits.push(request.resourceType())
+  })
+  await page.goto('/counter', { waitUntil: 'commit' })
+  await expect(page).toHaveURL(/\/counter\/login$/)
+  await expect(page.getByLabel('نام کاربری')).toBeVisible()
+  expect(visits).toEqual(['document'])
+})
+
 test('the password toggle has its own 44px touch target and preserves the text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/counter/login')

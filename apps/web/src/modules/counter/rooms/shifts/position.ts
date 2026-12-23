@@ -11,7 +11,14 @@ export const positionMessage = {
 type PositionResult = { ok: true; sample: NonNullable<PositionSample> }
   | { ok: false; error: keyof typeof positionMessage }
 
+/**
+ * The only door to the phone's location in the whole site (tests/unit/location.test.ts keeps it so),
+ * and it opens only inside «پشت پیشخوان»: a guest is never asked, on any page.
+ */
+const inCounter = () => /^\/counter(\/|$)/.test(window.location.pathname)
+
 export function positionPrerequisite() {
+  if (!inCounter()) return 'unsupported' as const
   if (!window.isSecureContext) return 'insecure' as const
   if (!navigator.geolocation) return 'unsupported' as const
   return null
@@ -20,11 +27,15 @@ export function positionPrerequisite() {
 export async function onePosition(): Promise<PositionResult> {
   const missing = positionPrerequisite()
   if (missing) return { ok: false, error: missing }
+  const { state } = await readGeoPermission()
   return new Promise((resolve) => {
-    // A browser can leave the permission prompt open before its own timeout starts.
-    const timer = window.setTimeout(() => resolve({ ok: false, error: 'timeout' }), 8500)
+    // A browser can leave the permission prompt open before its own timeout starts. While it may
+    // still be asking, the person gets time to read and answer; one press is then enough.
+    const timer = window.setTimeout(() => resolve({ ok: false, error: 'timeout' }), state === 'granted' ? 8500 : 45_000)
     function finish(value: PositionResult) {
       window.clearTimeout(timer)
+      if (value.ok) rememberGrant(true)
+      else if (value.error === 'denied') rememberGrant(false)
       resolve(value)
     }
     try {
@@ -61,6 +72,25 @@ export async function readGeoPermission(): Promise<{ state: GeoPermission; statu
   } catch {
     return { state: 'unknown' }
   }
+}
+
+/**
+ * This phone has said yes before. iPhones forget that between visits and answer «prompt» again, so
+ * the browser's own word is not enough to know that the person needs no explanation any more.
+ */
+const GRANTED_KEY = 'abi-counter-geo'
+export function grantedBefore(): boolean {
+  try {
+    return localStorage.getItem(GRANTED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+function rememberGrant(yes: boolean) {
+  try {
+    if (yes) localStorage.setItem(GRANTED_KEY, '1')
+    else localStorage.removeItem(GRANTED_KEY)
+  } catch {}
 }
 
 /** Where to turn location back on once the phone has said no (a browser cannot ask again by itself). */

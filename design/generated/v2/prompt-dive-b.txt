@@ -1,0 +1,17 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (official Cafe Abi illustrations: the lenj, the sea with the old town, the gulls, the humpback): loose confident hand-drawn navy ink outlines #1b2563, flat fills, sky blue #6fa5d4, deeper blue #3a70a6, cobalt #2b5690, warm cream #f4e5bf, small warm accents (coral red #d8412f, amber #e9b43f, sand), fine ink hatching where the form turns, subtle risograph print texture and paper grain, charming, artistic, calm, naturalistic proportions like a good field-guide plate. No gradients, no photorealism, no 3D render, no cartoon faces, no smiles, no people, no text, no letters, no numbers, no logos anywhere.
+
+These are LAYERS of one animated underwater scene (the guest dives from the harbour of Bushehr down into the Persian Gulf). They float over blue water of any shade, from sky blue to near-black navy, so EVERY file must be a PNG with a real, FULLY TRANSPARENT alpha background: no colour, no water, no checkerboard, no paper, no glow, no shadow behind, no white or cream halo around the outline, no bubbles. Nothing may be cut by the frame unless it is said below; leave about 4% empty margin around each subject. Same soft daylight from above, same line weight and same finish in all of them.
+
+Create these files (the reef and the bottom of the Persian Gulf):
+
+1) design/generated/v2/dive/seabed.png  (2800x900)
+The sea floor seen straight from the side, for the bottom edge of a wide screen. A gently rolling floor of pale sand with a few ink ripples fills the lowest 30% of the image, solid and opaque from the left edge to the right edge and down to the bottom edge. On it, growing in natural clusters with open sand between them: low table corals, brain corals, two purple-blue sea fans, tufts of ribbon seagrass, a few round rocks, one old iron anchor half sunk in the sand a little right of the middle, one resting starfish, a few shells. The tallest things reach about 80% of the image height near the left and right ends and stay low (under 45%) in the middle. Everything above the floor and between the plants is fully transparent. The sand touches the left, right and bottom edges; nothing touches the top edge.
+
+2) design/generated/v2/dive/reef-left.png  (1100x1500, portrait)
+A reef outcrop that enters from the LEFT edge and the bottom-left corner: a dark rock shelf covered with branching staghorn coral, a coral-red sea fan, a blue sponge cluster, soft corals and a few strands of seagrass, tallest at the left edge and falling away towards the lower right. It is cut only by the left and bottom edges of the frame; the upper right half is empty and transparent.
+
+3) design/generated/v2/dive/reef-right.png  (1100x1500, portrait)
+A different outcrop entering from the RIGHT edge and the bottom-right corner, tallest at the right edge, falling away towards the lower left: a different mix (table coral, tube sponges, one amber sea fan, long ribbon seagrass, a small giant clam). Cut only by the right and bottom edges; the upper left half is empty and transparent.
+
+4) design/generated/v2/dive/kelp.png  (600x1600, portrait)
+One tall loose bunch of long ribbon seaweed growing from a small rock at the bottom centre, five or six leaves of different heights swaying a little to the right, blue-green and deep blue with ink veins. The rock touches the bottom edge.

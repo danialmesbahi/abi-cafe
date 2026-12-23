@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { NAME_MAX } from '@abi/contracts/games'
 import { CHARACTERS, faceOf, type CharacterSlug, type MemberView } from '@abi/contracts/members'
 import { CharacterFace } from './CharacterFace'
@@ -77,12 +77,12 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
 
 /**
  * The last step of signing up: a name and a face, then the card exists. `quick` asks for the name
- * alone (the sheet over another page, SignInSheet.tsx): the card keeps the face it was given.
+ * alone (the sheet over another page, SignInSheet.tsx) and is the field that takes the keyboard:
+ * the card keeps the face it was given.
  */
-export function ProfileForm({ member, quick, onDone }: { member: MemberView; quick?: boolean; onDone: (m: MemberView) => void }) {
-  const nameInput = useRef<HTMLInputElement>(null)
+export function ProfileForm({ member, quick, onDone }: { member: MemberView; quick?: RefObject<HTMLInputElement | null>; onDone: (m: MemberView) => void }) {
   useEffect(() => {
-    if (quick) nameInput.current?.focus({ preventScroll: true })
+    quick?.current?.focus({ preventScroll: true })
   }, [quick])
   const [name, setName] = useState(member.name)
   const [avatar, setAvatar] = useState<CharacterSlug>(faceOf(member.avatar))
@@ -116,7 +116,7 @@ export function ProfileForm({ member, quick, onDone }: { member: MemberView; qui
       <Field>
         <label htmlFor="card-name">اسم روی کارت</label>
         <SearchField>
-          <Input bare id="card-name" ref={nameInput} maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
+          <Input bare id="card-name" ref={quick} maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
         </SearchField>
       </Field>
       {!quick && (

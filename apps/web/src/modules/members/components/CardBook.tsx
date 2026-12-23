@@ -138,7 +138,7 @@ export function CardBook({ card }: { card: MemberCard }) {
         ) : (
           <Empty line className={s.empty}>اولین صدایی که بگذاری یا بازی‌ای که با کارتت بکنی، این‌جا می‌نشیند.</Empty>
         )}
-        <p className={s.meta}>نظرسنجی‌های آبی بی‌نام‌اند، برای همین این‌جا نمی‌آیند.</p>
+        <p className={s.meta}>این‌جا فقط صداها و بازی‌ها می‌آیند. پاسخ نظرسنجی‌ها هم با کارتت ثبت می‌شود.</p>
       </section>
     </div>
   )

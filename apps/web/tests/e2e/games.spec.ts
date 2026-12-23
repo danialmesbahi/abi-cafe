@@ -1,5 +1,5 @@
 import { devices, expect, test, type Browser, type Page } from '@playwright/test'
-import { KEEPER } from './helpers'
+import { guestCard, KEEPER } from './helpers'
 
 /**
  * «بازی‌های آبی»: the cashier hands out two tickets, two guests open them on their phones, see
@@ -10,15 +10,18 @@ test.describe.configure({ mode: 'serial' })
 
 const latin = (s: string) => s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g, '')
 
-async function phone(browser: Browser): Promise<Page> {
+/** A guest's phone, their card on it: a ticket opens for nobody else. */
+async function phone(browser: Browser, name = 'مهمان'): Promise<Page> {
   const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'fa-IR' })
+  await guestCard(ctx, name)
   return ctx.newPage()
 }
 
 async function enter(page: Page, code: string, name: string) {
   await page.goto(`/games/join#${code}`, { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1, name: 'خوش آمدی!' })).toBeVisible({ timeout: 20_000 })
-  await page.getByLabel('اسمت چیه؟').fill(name)
+  // the name on their card is already written
+  await expect(page.getByLabel('اسمت چیه؟')).toHaveValue(name)
   await page.getByRole('button', { name: 'بریم تو' }).click()
   await expect(page.getByText(`سلام ${name}`)).toBeVisible()
 }
@@ -56,8 +59,8 @@ test('the ticket booth gives one ticket per person, each with its own code', asy
 
 test('two guests meet in the hall and play a round of دوز; a used ticket opens nowhere else', async ({ browser }) => {
   test.skip(codes.length < 2, 'needs the tickets from the booth')
-  const sara = await phone(browser)
-  const omid = await phone(browser)
+  const sara = await phone(browser, SARA)
+  const omid = await phone(browser, OMID)
   await enter(sara, codes[0]!, SARA)
   await enter(omid, codes[1]!, OMID)
 

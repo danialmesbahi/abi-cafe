@@ -59,6 +59,7 @@ export function PointsRoom({ board, opened = null }: { board: PointsBoard; /** a
   const looking = useRef('')
 
   useEffect(() => setStamps(board.stamps), [board.stamps])
+  useEffect(() => amountRef.current?.focus(), []) // a card opened from the guest's file: straight to the bill
   useEffect(() => setCanScan(Boolean(navigator.mediaDevices?.getUserMedia)), [])
 
   const value = parseToman(amount)
@@ -297,7 +298,7 @@ export function PointsRoom({ board, opened = null }: { board: PointsBoard; /** a
             />
             <label className={styles.billNo}>
               <span>
-                شماره فاکتور <small>اگر روی کاغذ هست</small>
+                شماره فاکتور <small>(اگر دارد)</small>
               </span>
               <Input
                 bare

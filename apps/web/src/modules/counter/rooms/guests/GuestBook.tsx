@@ -79,7 +79,7 @@ export function GuestBook({ found, query, rows, faces, tags, today, empty }: { f
                       </Link>
                       <span className={styles.sub}>
                         {r.no != null && <>عضو {toFaDigits(memberNoLabel(r.no))}</>}
-                        {r.last4 && <> • <span dir="ltr">••• {toFaDigits(r.last4)}</span></>}
+                        {r.last4 && <> • موبایل {toFaDigits(r.last4)}</>}
                       </span>
                       {(r.gift || r.line || r.tags.length > 0) && (
                         <div className={styles.marks}>
@@ -135,7 +135,7 @@ export function GuestBook({ found, query, rows, faces, tags, today, empty }: { f
       )}
       <Pager label="صفحه‌های فهرست" page={query.page} size={PAGE_SIZE} total={found.rows.length} href={(page) => ROOM + writeQuery(query, { page })} />
       {rows.length > 0 && (
-        <Button surface="staff" variant="ghost" className={styles.export} href={`${ROOM}/export${writeQuery(query)}`} prefetch={false} external download>
+        <Button surface="staff" tile variant="quiet" className={styles.export} href={`${ROOM}/export${writeQuery(query)}`} prefetch={false} external download>
           <Icon name="download" size={18} /> گرفتن همین فهرست (CSV)
         </Button>
       )}

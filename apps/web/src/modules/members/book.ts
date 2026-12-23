@@ -4,7 +4,9 @@ import { cache } from 'react'
 import { characterSrc, normalizeCardCode, normalizeMobile } from '@abi/contracts/members'
 import { daysBetween } from '@/lib/jalali'
 import { getPayloadClient } from '@/lib/payload'
+import { toFaDigits } from '@/lib/persian'
 import { tehranDate, tehranHour } from '@/lib/tehran'
+import { CALL_REASON } from '@/modules/tables/limits'
 import { findByCode, isLive, linesOf, loadPerks, loadRules, seatsNow, standingFor, stillBlocking, activityOf, VOICE_NOTE, type Drizzle } from './card'
 import { cleanTags, stateOf, tagsOf, usualGap, usualWeekday, weekStarts, weeksOf, type GuestRow, type GuestState } from './crm'
 import { NAHANG, RANKS, addDays, cleanGiven, earnedTier, giftsWaiting, keepOf, rankEvents, standingOf, type Keep, type Line } from './ranks'
@@ -148,7 +150,7 @@ const faceSrc = (d: FaceDoc) => photoUrl(d.photo) ?? characterSrc(d.avatar)
 
 export const FILE_WEEKS = 26
 
-export type EventKind = 'bill' | 'gift' | 'fix' | 'voice' | 'game' | 'rank' | 'note' | 'handed' | 'joined'
+export type EventKind = 'bill' | 'gift' | 'fix' | 'voice' | 'game' | 'survey' | 'call' | 'rank' | 'note' | 'handed' | 'joined'
 
 /** One line of the guest's story, newest first. */
 export interface GuestEvent {
@@ -227,12 +229,16 @@ export async function loadGuest(id: number): Promise<GuestFile | null> {
     | null
   if (!doc) return null
   const today = tehranDate()
-  const [{ standing, rules, docs, gate }, perks, activity, notes, people] = await Promise.all([
+  const theirs = { where: { member: { equals: id } }, sort: '-createdAt', limit: 40, overrideAccess: true } as const
+  const [{ standing, rules, docs, gate }, perks, activity, notes, people, surveys, calls] = await Promise.all([
     standingFor(id),
     loadPerks(),
     activityOf(id),
     payload.find({ collection: 'member-notes', where: { member: { equals: id } }, sort: '-createdAt', limit: 200, depth: 1, overrideAccess: true }),
     payload.find({ collection: 'users', pagination: false, limit: 500, depth: 0, select: { name: true }, overrideAccess: true }),
+    // only that they answered, and which one: what they answered stays with the survey
+    payload.find({ collection: 'survey-responses', ...theirs, depth: 1, select: { survey: true, createdAt: true } }),
+    payload.find({ collection: 'table-calls', ...theirs, depth: 0, select: { tableName: true, reason: true, createdAt: true } }),
   ])
   const staff = new Map(people.docs.map((u) => [u.id, nameOf(u)]))
   const live = docs.filter(isLive)
@@ -248,7 +254,7 @@ export async function loadGuest(id: number): Promise<GuestFile | null> {
     ...live.map((d): GuestEvent => {
       const by = staff.get(d.staff as number) ?? ''
       const base = { id: `p${d.id}`, by, at: d.createdAt, day: d.day, points: d.points }
-      if (d.reason === 'order') return { ...base, kind: 'bill', title: d.billNo ? `فاکتور ${d.billNo}` : 'فاکتور', note: '', amount: d.orderAmount ?? 0 }
+      if (d.reason === 'order') return { ...base, kind: 'bill', title: d.billNo ? `فاکتور ${toFaDigits(d.billNo)}` : 'فاکتور', note: '', amount: d.orderAmount ?? 0 }
       return { ...base, kind: d.reason === 'gift' ? 'gift' : 'fix', title: d.reason === 'gift' ? 'صدف هدیه' : 'اصلاح دستی', note: d.note ?? '' }
     }),
     ...activity.voices.map((v): GuestEvent => ({ id: `v${v.id}`, kind: 'voice', title: v.title ? `صدا: ${v.title}` : 'یک صدا گذاشت', note: VOICE_NOTE[v.status] ?? '', by: '', at: v.createdAt, day: dayOf(v.createdAt) })),
@@ -256,6 +262,8 @@ export async function loadGuest(id: number): Promise<GuestFile | null> {
       const at = g.activatedAt ?? g.createdAt
       return { id: `g${g.id}`, kind: 'game', title: 'بازی‌های آبی', note: 'با بلیت خودش بازی کرد', by: '', at, day: dayOf(at) }
     }),
+    ...surveys.docs.map((r): GuestEvent => ({ id: `s${r.id}`, kind: 'survey', title: `جواب نظرسنجی${r.survey && typeof r.survey === 'object' ? ` «${r.survey.title}»` : ''}`, note: '', by: '', at: r.createdAt, day: dayOf(r.createdAt) })),
+    ...calls.docs.map((c): GuestEvent => ({ id: `c${c.id}`, kind: 'call', title: `صدا زدن از ${c.tableName}`, note: CALL_REASON[c.reason]?.label ?? '', by: '', at: c.createdAt, day: dayOf(c.createdAt) })),
     ...rankEvents(linesOf(live), rules, today, gate.unlocked).map((e): GuestEvent => ({ id: `r${e.day}`, kind: 'rank', title: `لیگ ${RANKS[e.tier]!.name}`, note: e.tier > e.was ? 'یک پله بالا رفت' : 'یک پله پایین آمد', by: '', at: `${e.day}T20:29:00Z`, day: e.day })),
     ...given.filter((g) => g.at).map((g): GuestEvent => ({ id: `h${g.tier}`, kind: 'handed', title: `هدیه لیگ ${RANKS[g.tier]!.name} تحویل شد`, note: '', by: staff.get(g.by ?? -1) ?? '', at: g.at, day: dayOf(g.at) })),
     ...notes.docs.map((n): GuestEvent => ({ id: `n${n.id}`, kind: 'note', title: n.text, note: '', by: nameOf(n.staff), at: n.createdAt, day: dayOf(n.createdAt), noteId: n.id })),

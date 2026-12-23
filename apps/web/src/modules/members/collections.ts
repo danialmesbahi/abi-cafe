@@ -82,10 +82,10 @@ export const Members: CollectionConfig = {
     { name: 'tags', type: 'json', access: inBook, label: { fa: 'برچسب‌ها', en: 'Tags' }, admin: { hidden: true }, hooks: { beforeChange: [({ value }) => (value == null ? value : cleanTags(value))] } },
     // «عضو ۰۰۷»: handed out in order when the card is made
     { name: 'memberNo', type: 'number', unique: true, index: true, label: { fa: 'شماره عضویت', en: 'Member no.' }, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
-    // the card's permanent code (./cardCode.ts): found only by its HMAC and kept sealed, like the phone number. Only «امتیاز» can issue a new one.
+    // the card's permanent code (./cardCode.ts): found only by its HMAC and kept sealed, like the phone number. Only «مهر فاکتور» can issue a new one.
     { name: 'codeKey', type: 'text', unique: true, index: true, admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
     { name: 'codeSecret', type: 'text', admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
-    // the rank gifts already handed over at the till (./ranks.ts → giftsWaiting); only «امتیاز» adds one
+    // the rank gifts already handed over at the till (./ranks.ts → giftsWaiting); only «مهر فاکتور» adds one
     { name: 'rankGifts', type: 'json', admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
     // the highest rank whose missions are done (./ranks.ts); empty on a card from before missions existed
     { name: 'unlockedTier', type: 'number', admin: { hidden: true }, access: { read: () => false, create: () => false, update: () => false } },
@@ -305,7 +305,7 @@ export const CardRulesGlobal: GlobalConfig = {
     .concat({ name: 'perks', type: 'json', label: { fa: 'مزیت‌ها و هدیه هر لیگ', en: 'Perks' }, admin: { hidden: true } }),
 }
 
-/** A guest asked for a printed card. Staff see it in «امتیاز» and mark it done; no date or price is promised. */
+/** A guest asked for a printed card. Staff see it in «مهر فاکتور» and mark it done; no date or price is promised. */
 export const MemberPrintRequests: CollectionConfig = {
   slug: 'member-print-requests',
   labels: { singular: { fa: 'درخواست کارت چاپی', en: 'Card print request' }, plural: { fa: 'درخواست‌های کارت چاپی', en: 'Card print requests' } },

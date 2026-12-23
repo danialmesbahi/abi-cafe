@@ -29,7 +29,7 @@ import { SmsError, showsCodeOnScreen, smsDriver } from './sms'
 const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
 export const MEMBER_COOKIE = 'abi_member'
 /** The privacy text a guest accepts by asking for a code (bump it when /privacy changes). */
-export const CONSENT_VERSION = '1405-09'
+export const CONSENT_VERSION = '1405-10'
 const SESSION_MS = MEMBER_SESSION_DAYS * 86_400_000
 const DAY = 86_400_000
 

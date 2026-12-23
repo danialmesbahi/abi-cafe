@@ -23,6 +23,15 @@ export function BookFilters({ query, tags, leagues, sorts, marks }: { query: Boo
     if (query.q !== text.trim()) setText(query.q)
   }
   useEffect(() => () => window.clearTimeout(wait.current), [])
+  // on a phone the states run off the side: keep the chosen one in sight
+  const strip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = strip.current?.nextElementSibling
+    const on = row?.querySelector('[aria-current]')
+    if (!row || !on) return
+    const [a, b] = [on.getBoundingClientRect(), row.getBoundingClientRect()]
+    row.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2) })
+  }, [query.state])
 
   const go = (change: Partial<BookQuery>) => start(() => router.replace(`/counter/guests${writeQuery({ ...query, q: text.trim() }, change)}`, { scroll: false }))
   function type(v: string) {
@@ -32,7 +41,7 @@ export function BookFilters({ query, tags, leagues, sorts, marks }: { query: Boo
   }
 
   return (
-    <div className={styles.filters} role="search" aria-label="جستجو در مهمان‌ها" data-busy={busy || undefined}>
+    <div ref={strip} className={styles.filters} role="search" aria-label="جستجو در مهمان‌ها" data-busy={busy || undefined}>
       <SearchField surface="staff" as="label" onClear={text ? () => (type(''), field.current?.focus()) : undefined}>
         <Icon name="search" size={20} />
         <span className="sr-only">جستجوی مهمان</span>
@@ -53,10 +62,10 @@ export function BookFilters({ query, tags, leagues, sorts, marks }: { query: Boo
         />
       </SearchField>
       <div className={styles.pulls}>
-        <Dropdown look="key" label="لیگ" prefix="لیگ:" all="همه" value={query.league === null ? '' : RANKS[query.league]!.slug} options={leagues} onChange={(v) => go({ league: v ? RANKS.findIndex((r) => r.slug === v) : null })} />
-        {(tags.length > 0 || query.tag) && <Dropdown look="key" label="برچسب" prefix="برچسب:" all="همه" value={query.tag ?? ''} options={tags.map((t) => ({ k: t.tag.slice(0, TAG_LEN), label: t.tag, count: t.count }))} onChange={(v) => go({ tag: v || null })} />}
-        <Dropdown look="key" label="نشانه" prefix="نشانه:" all="همه" value={query.mark ?? ''} options={marks} onChange={(v) => go({ mark: (v || null) as MarkKey | null })} />
-        <Dropdown look="key" label="ترتیب" prefix="ترتیب:" value={query.sort} options={sorts} onChange={(v) => go({ sort: v as SortKey })} />
+        <Dropdown look="key" label="لیگ" prefix="لیگ" all="همه" value={query.league === null ? '' : RANKS[query.league]!.slug} options={leagues} onChange={(v) => go({ league: v ? RANKS.findIndex((r) => r.slug === v) : null })} />
+        {(tags.length > 0 || query.tag) && <Dropdown look="key" label="برچسب" prefix="برچسب" all="همه" value={query.tag ?? ''} options={tags.map((t) => ({ k: t.tag.slice(0, TAG_LEN), label: t.tag, count: t.count }))} onChange={(v) => go({ tag: v || null })} />}
+        <Dropdown look="key" label="نشانه" prefix="نشانه" all="همه" value={query.mark ?? ''} options={marks} onChange={(v) => go({ mark: (v || null) as MarkKey | null })} />
+        <Dropdown look="key" label="ترتیب" prefix="ترتیب" value={query.sort} options={sorts} onChange={(v) => go({ sort: v as SortKey })} />
       </div>
     </div>
   )

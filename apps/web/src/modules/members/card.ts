@@ -15,7 +15,7 @@ import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cl
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
- * in the ledger. Used by the guest's own card and by «امتیاز» behind the counter.
+ * in the ledger. Used by the guest's own card and by «مهر فاکتور» behind the counter.
  */
 const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
 

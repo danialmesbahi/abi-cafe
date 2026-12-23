@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { faMoney, faNum } from '@/lib/persian'
+import { faMoney, faNum, tomanSum } from '@/lib/persian'
 import type { Pulse } from '@/modules/members/book'
 import { onDay } from '@/modules/members/components/memberDates'
 import { Card } from '@/ui/Card'
@@ -11,19 +11,13 @@ import styles from './guests.module.css'
 
 const VS = '۳۰ روز قبلش'
 
-/** Large sums as they are said: «۱۲٫۴ میلیون». */
-function sum(n: number): { value: string; unit: string } {
-  if (n >= 10_000_000) return { value: (n / 1_000_000).toLocaleString('fa-IR', { maximumFractionDigits: 1 }), unit: 'میلیون تومان' }
-  return { value: faMoney(n), unit: 'تومان' }
-}
-
 /** The café's own pulse over its card holders: this month against the one before, and who came each week. */
 export function PulseBoard({ pulse }: { pulse: Pulse }) {
   const last = pulse.weeks.length - 1
   const [at, setAt] = useState(last)
   const top = Math.max(1, ...pulse.weeks.map((w) => w.first + w.back))
   const w = pulse.weeks[at]!
-  const spend = sum(pulse.spend[0])
+  const spend = tomanSum(pulse.spend[0])
   return (
     <section className={styles.pulse} aria-label="مهمان‌ها در ۳۰ روز گذشته">
       <div className={styles.kpis}>

@@ -2,14 +2,15 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
-import { faMoney, faNum, formatWeekday, toFaDigits } from '@/lib/persian'
+import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
+import { faMoney, faNum, formatWeekday, toFaDigits, tomanSum } from '@/lib/persian'
 import type { EventKind, GuestEvent, GuestFile as File } from '@/modules/members/book'
 import { CardFront } from '@/modules/members/components/CardFront'
 import { onDay, relDay } from '@/modules/members/components/memberDates'
 import { NOTE_MAX } from '@/modules/members/crm'
 import { RANKS, memberNoLabel } from '@/modules/members/ranks'
 import { Button } from '@/ui/Button'
-import { Card } from '@/ui/Card'
+import { Card, cardClass } from '@/ui/Card'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Field, Textarea } from '@/ui/Field'
@@ -28,11 +29,11 @@ import styles from './guests.module.css'
 
 const WEEKDAYS = ['شنبه‌ها', 'یکشنبه‌ها', 'دوشنبه‌ها', 'سه‌شنبه‌ها', 'چهارشنبه‌ها', 'پنجشنبه‌ها', 'جمعه‌ها']
 const clock = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' })
-const ICON: Record<EventKind, IconName> = { bill: 'stamp', gift: 'star', fix: 'pen', voice: 'mic', game: 'gamepad', rank: 'trophy', note: 'note', handed: 'check', joined: 'card' }
+const ICON: Record<EventKind, IconName> = { bill: 'stamp', gift: 'star', fix: 'pen', voice: 'mic', game: 'gamepad', survey: 'chat', call: 'hand', rank: 'trophy', note: 'note', handed: 'check', joined: 'card' }
 const VIEWS = [
   { key: 'all', label: 'همه', kinds: null },
   { key: 'bills', label: 'خریدها', kinds: ['bill', 'gift', 'fix'] },
-  { key: 'site', label: 'سایت', kinds: ['voice', 'game', 'rank', 'handed', 'joined'] },
+  { key: 'site', label: 'سایت', kinds: ['voice', 'game', 'survey', 'call', 'rank', 'handed', 'joined'] },
   { key: 'notes', label: 'یادداشت‌ها', kinds: ['note'] },
 ] as const satisfies readonly { key: string; label: string; kinds: readonly EventKind[] | null }[]
 type View = (typeof VIEWS)[number]['key']
@@ -99,11 +100,11 @@ export function GuestFile({ file, tags, canStamp }: { file: File; tags: string[]
 
   const kinds = VIEWS.find((v) => v.key === view)!.kinds as readonly EventKind[] | null
   const events = kinds ? file.events.filter((e) => kinds.includes(e.kind)) : file.events
-  const days = byDay(events.slice(0, shown))
+  const months = byMonth(events.slice(0, shown))
 
   return (
     <SideDesk className={styles.file}>
-      <DeskSide as="aside" keep className={styles.side} aria-label="کارت و مشخصات مهمان">
+      <DeskSide as="aside" className={styles.side} aria-label="کارت و مشخصات مهمان">
         <div className={styles.cardHold} data-blocked={blocked || undefined}>
           <CardFront
             tier={file.tier}
@@ -128,7 +129,7 @@ export function GuestFile({ file, tags, canStamp }: { file: File; tags: string[]
           <TillLine id={file.id} line={file.line} say={toast.say} fail={toast.fail} onSaved={refresh} />
           <TagEditor id={file.id} tags={file.tags} known={tags} fail={toast.fail} onSaved={refresh} />
         </Card>
-        <Card as="section" className={styles.box} aria-label="مشخصات">
+        <Card as="section" className={`${styles.box} ${styles.about}`} aria-label="مشخصات">
           <dl className={styles.facts}>
             <div>
               <dt>موبایل</dt>
@@ -172,7 +173,7 @@ export function GuestFile({ file, tags, canStamp }: { file: File; tags: string[]
             <StateMark state={blocked ? 'blocked' : file.state} />
           </Kpi>
           <Kpi label="بارها" value={faNum(file.visits)} hint={file.first ? `از ${onDay(file.first)}` : 'هنوز فاکتوری مهر نشده'} />
-          <Kpi label="خرید" value={faMoney(file.spend)} unit="تومان" hint={`${faNum(file.bills)} فاکتور`} />
+          <Kpi label="خرید" {...tomanSum(file.spend)} hint={`${faNum(file.bills)} فاکتور`} />
           <Kpi label="میانگین فاکتور" value={file.bills ? faMoney(Math.round(file.spend / file.bills)) : '—'} unit={file.bills ? 'تومان' : undefined} />
         </div>
 
@@ -228,7 +229,7 @@ export function GuestFile({ file, tags, canStamp }: { file: File; tags: string[]
             </Segmented>
           </header>
 
-          <form className={`${kit.night} ${styles.noteForm}`} onSubmit={keepNote} noValidate>
+          <form className={`${kit.night} ${cardClass('night', styles.noteForm)}`} onSubmit={keepNote} noValidate>
             <Field surface="staff" label="یادداشت تازه" hint="فقط همکارهایی که کلید دفتر مهمان‌ها را دارند می‌بینند." error={noteError} count={[note.length, NOTE_MAX]}>
               {(wire) => <Textarea surface="staff" {...wire} rows={2} maxLength={NOTE_MAX} value={note} onChange={(e) => (setNote(e.target.value), setNoteError(undefined))} />}
             </Field>
@@ -239,18 +240,15 @@ export function GuestFile({ file, tags, canStamp }: { file: File; tags: string[]
             )}
           </form>
 
-          {days.length ? (
-            days.map((d) => (
-              <div key={d.day} className={styles.day}>
-                <h3>
-                  {relDay(d.day, file.today)}
-                  <small>{formatWeekday(`${d.day}T12:00:00+03:30`)}</small>
-                </h3>
-                <ol>
-                  {d.events.map((e) => (
-                    <Line key={e.id} e={e} onRemove={(id) => setAsking({ kind: 'note', id })} />
+          {months.length ? (
+            months.map((m) => (
+              <div key={m.label} className={styles.month}>
+                <h3>{m.label}</h3>
+                <Card as="ol" className={styles.events}>
+                  {m.events.map((e) => (
+                    <Line key={e.id} e={e} today={file.today} onRemove={(id) => setAsking({ kind: 'note', id })} />
                   ))}
-                </ol>
+                </Card>
               </div>
             ))
           ) : (
@@ -297,17 +295,20 @@ function habit(f: File): string {
   return f.gap !== null ? `معمولا هر ${faNum(f.gap)} روز می‌آید.` : 'با چند بار آمدن دیگر، عادتش این‌جا پیدا می‌شود.'
 }
 
-function byDay(events: GuestEvent[]) {
-  const out: { day: string; events: GuestEvent[] }[] = []
+function byMonth(events: GuestEvent[]) {
+  const out: { label: string; events: GuestEvent[] }[] = []
   for (const e of events) {
+    const j = toJalali(e.day)
+    const label = `${JALALI_MONTHS[j.jm - 1]} ${toFaDigits(j.jy)}`
     const last = out.at(-1)
-    if (last?.day === e.day) last.events.push(e)
-    else out.push({ day: e.day, events: [e] })
+    if (last?.label === label) last.events.push(e)
+    else out.push({ label, events: [e] })
   }
   return out
 }
 
-function Line({ e, onRemove }: { e: GuestEvent; onRemove: (noteId: number) => void }) {
+function Line({ e, today, onRemove }: { e: GuestEvent; today: string; onRemove: (noteId: number) => void }) {
+  const when = [relDay(e.day, today), formatWeekday(`${e.day}T12:00:00+03:30`), e.kind !== 'rank' && clock.format(new Date(e.at)), e.by]
   return (
     <li className={styles.event} data-kind={e.kind}>
       <span className={styles.eventIcon} aria-hidden="true">
@@ -319,8 +320,7 @@ function Line({ e, onRemove }: { e: GuestEvent; onRemove: (noteId: number) => vo
           {e.note && <span> • {e.note}</span>}
         </p>
         <small>
-          {e.kind !== 'rank' && clock.format(new Date(e.at))}
-          {e.by && ` • ${e.by}`}
+          {when.filter(Boolean).join(' • ')}
         </small>
       </div>
       {(e.amount !== undefined || e.points !== undefined) && (

@@ -1,58 +1,12 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, request, test, type Page } from '@playwright/test'
-import { BASE, KEEPER, isOn } from './helpers'
+import { BASE, axe, getCard, isOn, latin, readCode, signInStaff } from './helpers'
 
 /**
  * «کارت من» end to end: a guest gets a card (the dev SMS shows its code on the page), reads the
- * code that changes every minute; the cashier stamps a bill in «امتیاز» and can take it back; the
+ * code that changes every minute; the cashier stamps a bill in «مهر فاکتور» and can take it back; the
  * guest walks the whole profile page and its sheets, changes settings, asks for a printed card and deletes it all.
  */
 test.describe.configure({ mode: 'serial' })
-
-const axe = async (page: Page) => {
-  await page.waitForTimeout(700) // the page's own fade-in, read halfway, is not a contrast problem
-  const results = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-  const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-  expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
-}
-
-const latin = (s: string) => s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-
-async function signInStaff(page: Page) {
-  await page.goto('/counter/login', { waitUntil: 'networkidle' })
-  await page.getByLabel('نام کاربری').fill(KEEPER.id)
-  await page.getByLabel('رمز', { exact: true }).fill(KEEPER.password)
-  await page.getByRole('button', { name: 'ورود' }).click()
-  await expect(page).not.toHaveURL(/\/counter\/login$/, { timeout: 20_000 })
-}
-
-async function getCard(page: Page, name: string) {
-  const phone = `0912${String(Date.now()).slice(-7)}`
-  await page.goto('/me', { waitUntil: 'networkidle' })
-  await axe(page)
-  await page.getByLabel('شماره موبایل', { exact: true }).fill(phone)
-  await page.waitForTimeout(900) // the form's token refuses anything quicker than a person
-  await page.getByRole('button', { name: 'کد را بفرست' }).click()
-  const code = latin((await page.locator('b.num').first().textContent())!)
-  await axe(page)
-  await page.getByLabel('کد پیامک').fill(code)
-  await expect(page.getByLabel('اسم روی کارت')).toBeVisible()
-  await axe(page)
-  await page.getByLabel('اسم روی کارت').fill(name)
-  await page.getByRole('button', { name: 'کارتم را بساز' }).click()
-  await expect(page.getByRole('button', { name: 'نشان دادن کد به صندوق' })).toBeVisible()
-  return phone
-}
-
-async function readCode(page: Page) {
-  // one press, right under the card
-  await page.getByRole('button', { name: 'نشان دادن کد به صندوق' }).click()
-  const digits = page.locator('[data-pass-code]').first()
-  await expect(digits).toHaveAttribute('data-pass-code', /^\d{8}$/, { timeout: 15_000 })
-  const code = (await digits.getAttribute('data-pass-code'))!
-  await page.getByRole('button', { name: 'بستن' }).click()
-  return code
-}
 
 /** After a new code: the page has read the card again. */
 async function readCodeWhenNot(page: Page, old: string) {
@@ -103,9 +57,9 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await expect(staff.getByRole('img', { name: `چهره ${name}` })).toBeVisible() // the cashier checks the person, not a code that changes
   await expect(staff.getByRole('img', { name: `چهره ${name}` })).toHaveAttribute('src', /\/brand\/avatars\//)
   await axe(staff)
-  await staff.getByLabel('مبلغ سفارش (تومان)').fill('۳۲۹۰۰۰')
+  await staff.getByLabel('مبلغ فاکتور (تومان)').fill('۳۲۹۰۰۰')
   await expect(staff.locator('#points-earned')).toHaveText('۳۲ صدف')
-  await staff.getByRole('button', { name: 'مهرش کن' }).click()
+  await staff.getByRole('button', { name: 'مهر فاکتور' }).click()
   await expect(staff.getByRole('status')).toContainText(`۳۲ صدف برای ${name}`)
   const spike = staff.locator('ol li').filter({ hasText: name }).first()
   await expect(spike).toContainText('+۳۲')
@@ -123,9 +77,9 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   // a fresh stamp on the same card, with the day's slot given back
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
-  await staff.getByLabel('مبلغ سفارش (تومان)').fill('2,500,000')
+  await staff.getByLabel('مبلغ فاکتور (تومان)').fill('2,500,000')
   await expect(staff.locator('#points-earned')).toHaveText('۲۵۰ صدف')
-  await staff.getByRole('button', { name: 'مهرش کن' }).click()
+  await staff.getByRole('button', { name: 'مهر فاکتور' }).click()
   await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
 
   // a new rank: the stamp first, then the old card turns into the new one, once

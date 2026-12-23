@@ -11,6 +11,8 @@ export interface Stamp {
   name: string
   no: number | null
   amount: number
+  /** the printed bill's number, when it was written */
+  billNo: string | null
   points: number
   at: string
   undone: boolean
@@ -62,7 +64,7 @@ async function manualLines(staff: Staff): Promise<ManualLine[]> {
   })
 }
 
-type Doc = { id: number; points: number; orderAmount?: number | null; createdAt: string; reversedBy?: unknown; member?: { name?: string | null; memberNo?: number | null } | number | null }
+type Doc = { id: number; points: number; orderAmount?: number | null; billNo?: string | null; createdAt: string; reversedBy?: unknown; member?: { name?: string | null; memberNo?: number | null } | number | null }
 
 /** Today's stamps, newest on top of the spike. A stamp undone stays on it, struck through. */
 export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
@@ -84,7 +86,7 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
   ])
   const stamps = (docs as unknown as Doc[]).map((d) => {
     const m = d.member && typeof d.member === 'object' ? d.member : null
-    return { id: d.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, amount: d.orderAmount ?? 0, points: d.points, at: d.createdAt, undone: Boolean(d.reversedBy) }
+    return { id: d.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, amount: d.orderAmount ?? 0, billNo: d.billNo ?? null, points: d.points, at: d.createdAt, undone: Boolean(d.reversedBy) }
   })
   // what goes on the card's back
   const prints = await Promise.all(

@@ -15,13 +15,13 @@ import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cl
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
- * in the ledger. Used by the guest's own card and by «امتیاز» behind the counter.
+ * in the ledger. Used by the guest's own card and by «مهر فاکتور» behind the counter.
  */
 const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
 
 type Row = Record<string, unknown>
-type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
-type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; note?: string | null; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
+export type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
+export type LedgerDoc = { id: number; points: number; orderAmount?: number | null; billNo?: string | null; staff?: unknown; reason: string; note?: string | null; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
 
 const isTaken = (e: unknown, field: string) => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === field) ?? false
 
@@ -61,8 +61,8 @@ async function ledgerOf(memberId: number): Promise<LedgerDoc[]> {
 }
 
 /** A stamp undone and its undoing cancel out: neither counts, neither is listed. */
-const isLive = (d: LedgerDoc) => !d.reverses && !d.reversedBy
-const linesOf = (docs: LedgerDoc[]): Line[] => docs.filter(isLive).map((d) => ({ day: d.day, points: d.points }))
+export const isLive = (d: LedgerDoc) => !d.reverses && !d.reversedBy
+export const linesOf = (docs: LedgerDoc[]): Line[] => docs.filter(isLive).map((d) => ({ day: d.day, points: d.points }))
 
 /** This month's table of نهنگ, dealt from the ledger as it stood when last month closed. */
 export async function seatsNow(rules: CardRules, today = tehranDate()): Promise<Map<number, number>> {
@@ -267,7 +267,7 @@ function monthsOf(live: LedgerDoc[]): MonthTotal[] {
   return [...out.values()]
 }
 
-const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
+export const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
 const REASON: Record<string, string> = { order: 'خرید', correction: 'اصلاح صندوق', gift: 'هدیه آبی' }
 
 /** Each rank's perks and gift, as the manager wrote them (empty until then). */
@@ -311,7 +311,8 @@ export async function loadMissions(): Promise<MissionsByRank> {
   return cleanMissions(((await payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true })) as { missions?: unknown }).missions)
 }
 
-async function activityOf(memberId: number) {
+/** What the guest has done on the site while signed in, for their own card and for «دفتر مهمان‌ها». */
+export async function activityOf(memberId: number) {
   const payload = await getPayloadClient()
   const [voices, games] = await Promise.all([
     payload.find({ collection: 'voices', where: { member: { equals: memberId } }, sort: '-createdAt', limit: 40, depth: 0, overrideAccess: true }),

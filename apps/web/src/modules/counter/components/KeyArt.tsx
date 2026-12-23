@@ -51,6 +51,7 @@ const ROOM_ICON: Record<MarkName, IconName> = {
   home: 'roomHome',
   voices: 'roomVoices',
   points: 'roomPoints',
+  guests: 'roomGuests',
   tables: 'roomTables',
   surveys: 'roomSurveys',
   games: 'roomGames',

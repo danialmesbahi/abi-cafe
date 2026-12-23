@@ -1,53 +1,15 @@
 'use server'
 
-import { MANUAL_POINTS_MAX, POINTS_NOTE_MAX, characterSrc, normalizeCardCode, parseMemberNo, parseToman } from '@abi/contracts/members'
+import { MANUAL_POINTS_MAX, POINTS_NOTE_MAX, normalizeBillNo, normalizeCardCode, parseMemberNo, parseToman } from '@abi/contracts/members'
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { cleanFa, formatNumber, toFaDigits } from '@/lib/persian'
 import { rateLimit } from '@/lib/security'
 import { tehranDate } from '@/lib/tehran'
-import { findByCode, givenOf, loadPerks, openGrant, renewCode, signGrant, standingFor, stillBlocking } from '@/modules/members/card'
+import { findByCode, givenOf, loadPerks, openGrant, renewCode, standingFor } from '@/modules/members/card'
 import { DEFAULT_RULES, RANKS, cleanMissions, cleanPerks, giftsWaiting, memberNoLabel, rulesProblem, type CardRules, type MissionsByRank, type PerksByRank } from '@/modules/members/ranks'
-import { photoUrl, type PhotoDoc } from '@/modules/members/server'
 import { actor, logRoom, say, type Done } from '../server'
-
-export interface FoundCard {
-  grant: string
-  name: string
-  /** the face to check against the person at the till */
-  face: string
-  isPhoto: boolean
-  no: number | null
-  tier: number
-  seat: number | null
-  seats: number
-  held: number
-  today: number
-  cap: number
-  rate: number
-  /** the missions still standing between this card and its next rank */
-  blocked: { rank: string; missions: string[] } | null
-  /** what the card's rank gives, to honour at the till */
-  perks: string[]
-  /** rank gifts reached and not yet handed over */
-  gifts: { tier: number; rank: string; gift: string }[]
-}
-
-type MemberDoc = { id: number; name?: string | null; memberNo?: number | null; status?: string | null; avatar?: string | null; photo?: PhotoDoc }
-
-async function cardOf(id: number): Promise<MemberDoc | null> {
-  const payload = await getPayloadClient()
-  const m = (await payload.findByID({ collection: 'members', id, depth: 1, overrideAccess: true }).catch(() => null)) as MemberDoc | null
-  return m?.status === 'active' ? m : null
-}
-
-/** Whose card it is and where it stands, as the desk shows it. */
-async function foundCard(m: MemberDoc): Promise<FoundCard> {
-  const [{ standing, rules, docs, gate }, perks, given] = await Promise.all([standingFor(m.id), loadPerks(), givenOf(m.id)])
-  const day = tehranDate()
-  const today = docs.filter((d) => d.day === day && d.reason === 'order' && !d.reversedBy).length
-  return { grant: signGrant(m.id), name: m.name || 'بی‌نام', face: photoUrl(m.photo) ?? characterSrc(m.avatar, 'idle'), isPhoto: Boolean(photoUrl(m.photo)), no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint, blocked: stillBlocking(standing, gate), perks: perks[standing.tier]?.perks ?? [], gifts: giftsWaiting(standing.tier, perks, given) }
-}
+import { cardOf, foundCard, type FoundCard } from './found'
 
 /** A rank's gift handed over at the till: kept on the card, so it is never given twice. */
 export async function giveRankGiftAction(grant: string, tier: number): Promise<Done> {
@@ -82,7 +44,7 @@ export async function findCardAction(raw: string): Promise<Done<{ card: FoundCar
     if (id === null) return { ok: false, error: 'این کد به کارتی نخورد. شاید کارت کد تازه گرفته.' }
     const m = await cardOf(id)
     if (!m) return { ok: false, error: 'این کارت بسته شده.' }
-    return { ok: true, card: await foundCard(m) }
+    return { ok: true, card: await foundCard(m, me) }
   } catch (e) {
     return { ok: false, error: say(e) }
   }
@@ -110,7 +72,7 @@ export async function findManualCardAction(raw: string): Promise<Done<{ card: Fo
     if (id === null) return { ok: false, error: code ? 'این کد به کارتی نخورد.' : 'کارتی با این شماره عضویت نیست.' }
     const m = await cardOf(id)
     if (!m) return { ok: false, error: 'این کارت بسته شده.' }
-    return { ok: true, card: await foundCard(m) }
+    return { ok: true, card: await foundCard(m, me) }
   } catch (e) {
     return { ok: false, error: say(e) }
   }
@@ -143,7 +105,7 @@ export async function manualPointsAction(grant: string, kind: 'gift' | 'correcti
     const label = memberNoLabel(m.memberNo ?? 0)
     await logRoom('points', `${kind === 'gift' ? 'هدیه' : 'اصلاح دستی'} کارت ${label}: ${n > 0 ? '+' : '−'}${formatNumber(Math.abs(n))} صدف («${note}»)`, me)
     revalidatePath('/counter/points')
-    return { ok: true, id: doc.id as number, tier: after !== before.tier ? RANKS[after]!.name : null, card: await foundCard(m) }
+    return { ok: true, id: doc.id as number, tier: after !== before.tier ? RANKS[after]!.name : null, card: await foundCard(m, me) }
   } catch (e) {
     return { ok: false, error: say(e) }
   }
@@ -163,44 +125,51 @@ export async function undoManualAction(id: number): Promise<Done> {
   }
 }
 
-const slotClash = (e: unknown) => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === 'daySlot') ?? false
+const clash = (e: unknown, field: 'daySlot' | 'billSlot') => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === field) ?? false
 
-/** One stamp: the collection works out the points and holds the day's cap (see `MemberPoints`). */
-export async function stampAction(grant: string, rawAmount: string): Promise<Done<{ id: number; points: number; rose: string | null }>> {
+/**
+ * One bill stamped: the collection works out the points, holds the day's cap and refuses a bill
+ * already stamped (see `MemberPoints`). The bill's number is optional; a till may not print one.
+ */
+export async function stampAction(grant: string, rawAmount: string, rawBill = ''): Promise<Done<{ id: number; points: number; billNo: string | null; rose: string | null }>> {
   try {
     const me = await actor('points')
     const memberId = openGrant(grant)
     if (!memberId) return { ok: false, error: 'وقت این کارت گذشت. کد را دوباره بخوان.' }
     const amount = parseToman(String(rawAmount ?? ''))
-    if (!amount) return { ok: false, error: 'مبلغ سفارش را بنویس.' }
+    if (!amount) return { ok: false, error: 'مبلغ فاکتور را بنویس.' }
+    const typed = String(rawBill ?? '').trim()
+    const billNo = typed ? normalizeBillNo(typed) : null
+    if (typed && !billNo) return { ok: false, error: 'شماره فاکتور فقط عدد و حرف انگلیسی است.' }
     const m = await cardOf(memberId)
     if (!m) return { ok: false, error: 'این کارت بسته شده.' }
     const payload = await getPayloadClient()
-    // a second tap on the same bill
+    // a second tap on the same bill (one with its own number is held by the number)
     const twin = await payload.count({
       collection: 'member-points',
       where: { and: [{ member: { equals: memberId } }, { orderAmount: { equals: amount } }, { reversedBy: { exists: false } }, { createdAt: { greater_than: new Date(Date.now() - 20_000).toISOString() } }] },
       overrideAccess: true,
     })
-    if (twin.totalDocs) return { ok: false, error: 'همین الان همین مبلغ مهر خورد.' }
+    if (!billNo && twin.totalDocs) return { ok: false, error: 'همین الان همین مبلغ مهر خورد.' }
 
     const before = (await standingFor(memberId)).standing.tier
     for (let attempt = 0; ; attempt++) {
       try {
         const doc = await payload.create({
           collection: 'member-points',
-          data: { member: memberId, orderAmount: amount, reason: 'order' } as never,
+          data: { member: memberId, orderAmount: amount, reason: 'order', ...(billNo ? { billNo } : {}) } as never,
           user: me,
           overrideAccess: false,
           depth: 0,
         })
         const after = (await standingFor(memberId)).standing.tier
-        await logRoom('points', `مهر کارت ${memberNoLabel(m.memberNo ?? 0)}: ${formatNumber(doc.points)} صدف برای ${formatNumber(amount)} تومان`, me)
+        await logRoom('points', `مهر کارت ${memberNoLabel(m.memberNo ?? 0)}: ${formatNumber(doc.points)} صدف برای ${formatNumber(amount)} تومان${billNo ? `، فاکتور ${toFaDigits(billNo)}` : ''}`, me)
         revalidatePath('/counter/points')
-        return { ok: true, id: doc.id as number, points: doc.points, rose: after > before ? RANKS[after]!.name : null }
+        return { ok: true, id: doc.id as number, points: doc.points, billNo, rose: after > before ? RANKS[after]!.name : null }
       } catch (e) {
-        // two tills at once: the slot was taken a moment ago, so count again
-        if (attempt >= 2 || !slotClash(e)) throw e
+        if (clash(e, 'billSlot')) return { ok: false, error: `فاکتور ${toFaDigits(billNo ?? '')} همین الان مهر خورد.` }
+        // two tills at once: the day's slot was taken a moment ago, so count again
+        if (attempt >= 2 || !clash(e, 'daySlot')) throw e
       }
     }
   } catch (e) {

@@ -98,6 +98,7 @@ export interface Config {
     'member-photos': MemberPhoto;
     'member-points': MemberPoint;
     'member-print-requests': MemberPrintRequest;
+    'member-notes': MemberNote;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'cafe-tables': CafeTable;
@@ -143,6 +144,7 @@ export interface Config {
     'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     'member-points': MemberPointsSelect<false> | MemberPointsSelect<true>;
     'member-print-requests': MemberPrintRequestsSelect<false> | MemberPrintRequestsSelect<true>;
+    'member-notes': MemberNotesSelect<false> | MemberNotesSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
@@ -245,6 +247,7 @@ export interface User {
         | 'voices'
         | 'surveys'
         | 'tables'
+        | 'guests'
         | 'points'
         | 'games'
         | 'reports'
@@ -1033,6 +1036,15 @@ export interface Member {
   lastSeenAt?: string | null;
   seenTier?: number | null;
   staffNote?: string | null;
+  tags?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   memberNo?: number | null;
   codeKey?: string | null;
   codeSecret?: string | null;
@@ -1240,6 +1252,8 @@ export interface MemberPoint {
   note?: string | null;
   day: string;
   daySlot?: string | null;
+  billNo?: string | null;
+  billSlot?: string | null;
   reverses?: (number | null) | MemberPoint;
   reversedBy?: (number | null) | MemberPoint;
   updatedAt: string;
@@ -1254,6 +1268,18 @@ export interface MemberPrintRequest {
   member: number | Member;
   status: 'open' | 'done';
   doneBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-notes".
+ */
+export interface MemberNote {
+  id: number;
+  member: number | Member;
+  text: string;
+  staff?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1614,6 +1640,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'member-print-requests';
         value: number | MemberPrintRequest;
+      } | null)
+    | ({
+        relationTo: 'member-notes';
+        value: number | MemberNote;
       } | null)
     | ({
         relationTo: 'tracks';
@@ -2361,6 +2391,7 @@ export interface MembersSelect<T extends boolean = true> {
   lastSeenAt?: T;
   seenTier?: T;
   staffNote?: T;
+  tags?: T;
   memberNo?: T;
   codeKey?: T;
   codeSecret?: T;
@@ -2440,6 +2471,8 @@ export interface MemberPointsSelect<T extends boolean = true> {
   note?: T;
   day?: T;
   daySlot?: T;
+  billNo?: T;
+  billSlot?: T;
   reverses?: T;
   reversedBy?: T;
   updatedAt?: T;
@@ -2453,6 +2486,17 @@ export interface MemberPrintRequestsSelect<T extends boolean = true> {
   member?: T;
   status?: T;
   doneBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-notes_select".
+ */
+export interface MemberNotesSelect<T extends boolean = true> {
+  member?: T;
+  text?: T;
+  staff?: T;
   updatedAt?: T;
   createdAt?: T;
 }

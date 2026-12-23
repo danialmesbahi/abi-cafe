@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Press } from '@/ui/Press'
 import { Card, cardClass } from '@/ui/Card'
+import { Delta, Kpi } from '@/ui/Kpi'
 import { SegmentLink, Segmented } from '@/ui/Segmented'
 import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import type { ItemRow, Pair, Ranked, Rate, Stats as Data } from './data'
@@ -39,39 +40,6 @@ const VIEW_LABEL: Record<ViewKey, string> = {
   surveys: 'نظرسنجی',
   games: 'بازی',
   health: 'سلامت سایت',
-}
-
-/* ─────────── the comparison under each number */
-
-type Kind = 'count' | 'rate' | 'score'
-function Delta({ now, prev, kind = 'count', better = 'up', vs }: { now: number | null; prev: number | null; kind?: Kind; better?: 'up' | 'down'; vs: string }) {
-  if (now == null || prev == null || (kind === 'count' && now === 0 && prev === 0)) return <span className={styles.delta} data-flat="">{now == null ? 'بی‌داده' : 'بدون تغییر'}</span>
-  if (kind === 'count' && prev === 0) return <span className={styles.delta} data-good="">تازه</span>
-  const diff = kind === 'count' ? (now - prev) / prev : now - prev
-  const size = kind === 'count' ? Math.abs(diff) * 100 : kind === 'rate' ? Math.abs(diff) * 100 : Math.abs(diff)
-  const said = kind === 'score' ? fa1(size) : fa(size)
-  if ((kind === 'score' ? size < 0.05 : size < 0.5)) return <span className={styles.delta} data-flat="">بدون تغییر</span>
-  const up = diff > 0
-  const unit = kind === 'count' ? '٪' : kind === 'rate' ? ' واحد' : ''
-  return (
-    <span className={styles.delta} data-good={up === (better === 'up') ? '' : undefined} data-bad={up !== (better === 'up') ? '' : undefined}>
-      <Icon name="caret" size={10} className={up ? undefined : styles.down} />
-      <span className="sr-only">{up ? 'بیشتر از' : 'کمتر از'} {vs}: </span>
-      {said}
-      {unit}
-    </span>
-  )
-}
-
-function Kpi({ label, value, hint, children, tone }: { label: string; value: string; hint?: string; children?: React.ReactNode; tone?: 'voice' }) {
-  return (
-    <Card className={styles.kpi} data-tone={tone}>
-      <span className={styles.kpiLabel}>{label}</span>
-      <b className={styles.kpiValue}>{value}</b>
-      {children}
-      {hint && <span className={styles.kpiHint}>{hint}</span>}
-    </Card>
-  )
 }
 
 function Report({ title, note, children, wide }: { title: string; note?: React.ReactNode; children: React.ReactNode; wide?: boolean }) {

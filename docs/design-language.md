@@ -716,12 +716,14 @@ Four materials, each with one job and one share of a screen:
   runner's teal and the card's address, night keys (`.cBtn`), three quiet cells. Blocking for good is
   its own night box at the foot, red only in its key, and asks for the table's name typed. Cards print
   one per A6 page, portalled into `<body>`. On phones the list is the page and a table opens over it.
-- **«امتیاز»** (`rooms/points/PointsRoom.tsx`): laid out like «امروز». The side that stays put is
+- **«مهر فاکتور»** (`rooms/points/PointsRoom.tsx`; the room was «امتیاز» until 2026-12-23): laid out like «امروز». The side that stays put is
   the day's receipts on a brass spike (one rod through a punched hole in every night box, its point
   on top, its foot below; an undone receipt stays, struck through). Beside it the desk: one big
   night field for the card's eight digits with a camera key; once found, the guest's face and name set large to check against the person, and the member's real card
   (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
-  points live (the points are called «صدف», Danial's choice 2026-12-16), the one cream key «مهرش کن». A rank's gift waiting for this
+  points live (the points are called «صدف», Danial's choice 2026-12-16), the one cream key «مهر فاکتور». The sum has the keyboard the moment a card is found, with a small field for the number printed
+  on the bill beside it; a bill that already has its stamp is refused in one line. What «دفتر مهمان‌ها» left for the till (the one line, the
+  labels) stands under the name, and a key opens the guest's file. A rank's gift waiting for this
   card is a cream paper tag with a saffron edge and one key «دادمش»; the rank's perks are a short list under the name. A rubber stamp
   comes down on the card, then the desk clears for the next guest. Two underlined keys under the desk, only for the «تنظیمات» key:
   «هدیه و اصلاح دستی» (`ManualSheet.tsx`), a night sheet like the manager's ledger book: find a card by its code or membership
@@ -730,6 +732,15 @@ Four materials, each with one job and one share of a screen:
   also holds each league's gift and up to four perks (empty shows nothing to anyone), the keep line (a percent of the entry line),
   and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
   «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
+- **«دفتر مهمان‌ها»** (`rooms/guests/`, 2026-12-23): the café's book of its card holders, and the one idea in it is **the beat** («ضرب آمدن»,
+  `ui/Rhythm`): a bar for each week someone came, a dot for each they did not, so a regular, a gap and a guest who went quiet are read without a
+  number. On top (`PulseBoard`) four `Kpi` tiles of the last 30 days against the 30 before, and twelve weeks as bars, saffron for a first
+  visit and light blue for a return, one week in hand at a time. Then the list (`GuestBook`): a search that also takes a full phone number or a card's
+  code, four `Dropdown` keys, the states as chips with counts, and rows with the face, the name, the state, the league, the beat, the last visit
+  and the money. On a phone each row is a card of three lines, never a table that scrolls sideways. A state is a small shape and a word
+  (`marks.tsx`), never colour alone. A guest's file (`GuestFile`) holds the real card and what the café writes (the line for the till, labels) in
+  the side, and beside it the numbers, 26 weeks of the beat with one sentence said from it («بیشتر پنجشنبه‌ها، حدود ساعت ۱۹ تا ۲۱ می‌آید.»), the
+  league, and one history by month: bills, gifts, voices, games, surveys, table calls and notes. The phone number is masked everywhere.
 - **The quick sign-in** (`members/components/SignInSheet.tsx`, 2026-12-22): the site's own window over the page the guest is on, short enough to
   share a phone's screen with the keyboard. An icon disc, a title in the words of what they pressed («برای گذاشتن صدا، وارد شو»), one line, one
   field that already has the keyboard, one key; the same head carries the code and, for a new guest, «اسمت چیه؟». No card art, no steps, no

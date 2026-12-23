@@ -27,6 +27,8 @@
   border: 1.5px solid var(--rule-strong);
   border-radius: var(--r-2);
   background: var(--bg-raised);
+  /* its own ink, so a field on the night wall (a staff sheet) never takes the cream around it */
+  color: var(--fg);
   transition:
     border-color var(--t-fast),
     box-shadow var(--t-fast);

@@ -124,6 +124,21 @@
   line-height: 1;
   color: var(--cream);
 }
+/* a new number surfaces */
+.number b {
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .number b {
+    animation: surface 320ms var(--ease-stamp) both;
+  }
+}
+@keyframes surface {
+  from {
+    opacity: 0.2;
+    transform: translateY(14px) scale(0.8);
+  }
+}
 .number small {
   font-family: var(--font-text);
   font-size: var(--step-0);

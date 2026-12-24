@@ -134,7 +134,7 @@ becomes a `ui/` component the moment a second place needs it.
 |---|---|
 | `Logo`, `Emblem`, `Whale`, `Waveform` | the café's marks (`MediaImage` for CMS pictures with their skeleton) |
 | `MenuKey`, `PhoneKey` (`ui/HeroLinks`) | the hero's two big keys, the model for every key |
-| `BackToTop`, `InstallApp` (+ `useInstall`), `ThemeMode` | site-wide controls |
+| `BackToTop`, `InstallApp` (+ `useInstall`), `ThemeMode` | site-wide controls. `BackToTop` steps aside while a block marked `data-clear-corner` (one with its own things to press in that corner, e.g. the surveys' sea) is under it |
 | `AppFeel`, `KeyMagnet`, `SiteMotion`, `LiveRefresh`, `ServiceWorker` | behaviours mounted once in a root layout |
 
 ## How to add or change a component

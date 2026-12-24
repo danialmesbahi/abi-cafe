@@ -15,7 +15,7 @@
 }
 .lede {
   margin: 0;
-  max-inline-size: 38ch;
+  max-inline-size: 46ch;
   font-size: var(--step-1);
   line-height: 1.8;
   color: var(--fg-deep);
@@ -66,13 +66,17 @@
   padding-block: calc(var(--header-space) + 0.9rem) calc(1.1rem + env(safe-area-inset-bottom));
   padding-inline: var(--gutter) calc(var(--gutter) - 0.35rem);
 }
-/* the rope: a knot for each question, the guest on the lit one */
-.rope {
+/* the rope: a knot for each question, and the guest on it */
+.way {
+  position: relative;
   grid-area: 1 / 2 / -1 / 3;
   align-self: center;
+  block-size: min(100%, 34rem, var(--n) * 76px);
+}
+.rope {
   display: flex;
   flex-direction: column;
-  block-size: min(100%, 34rem);
+  block-size: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -82,28 +86,27 @@
   flex: 1 1 0;
   display: grid;
   min-block-size: 24px;
-  max-block-size: 76px;
 }
-.rope li + li::before {
+/* from the edge of one knot to the edge of the next: never behind a knot */
+.rope li + li::before,
+.rope li + li::after {
   content: '';
   position: absolute;
   inset-inline-start: calc(50% - 2px);
-  /* from the edge of one knot to the edge of the next: never behind a knot, nor through the halo */
-  inset-block-start: calc(-50% + var(--above, 6px));
-  block-size: calc(100% - var(--above, 6px) - var(--below, 6px));
+  inset-block-start: calc(-50% + 6px);
+  block-size: calc(100% - 12px);
   inline-size: 4px;
   background: rgb(234 241 249 / 0.26);
 }
-.rope li[data-state='current'] {
-  --below: 24px;
-}
-.rope li[data-state='current'] + li {
-  --above: 24px;
-}
-.rope li[data-state='done']::before,
-.rope li[data-state='passed']::before,
-.rope li[data-state='current']::before {
+/* the way already gone lights up from above as the guest passes */
+.rope li + li::after {
   background: rgb(234 241 249 / 0.85);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 700ms var(--ease-slide);
+}
+.rope li[data-behind]::after {
+  transform: none;
 }
 .rope button {
   position: relative;
@@ -114,35 +117,54 @@
   padding: 0;
 }
 .rope span {
-  display: grid;
-  place-items: center;
   box-sizing: border-box;
   inline-size: 12px;
   block-size: 12px;
   border: 2.5px solid rgb(234 241 249 / 0.6);
   border-radius: 50%;
-  color: var(--abi-900);
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  line-height: 1;
+  transition:
+    border-color 300ms,
+    background-color 300ms;
 }
-.rope [data-state='done'] span {
+.rope [data-state='done'] span,
+.rope [data-state='current'] span {
   border-color: var(--cream);
   background: var(--cream);
-}
-.rope [data-state='current'] span {
-  inline-size: 38px;
-  block-size: 38px;
-  /* Lalezar's digits stand 0.085em above the middle of their line */
-  padding-block-start: 0.17em;
-  border: 0;
-  background: var(--cream);
-  box-shadow: 0 0 0 5px rgb(234 241 249 / 0.2);
 }
 @media (hover: hover) {
   .rope button:hover span {
     border-color: var(--cream);
   }
+}
+/* one knot's length tall, moved by whole knots: always exactly on one */
+.diver {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: calc(100% / var(--n));
+  display: grid;
+  place-items: center;
+  transform: translate3d(0, calc(var(--i) * 100%), 0);
+  transition: transform 900ms var(--ease-slide);
+  pointer-events: none;
+}
+.diver b {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 38px;
+  block-size: 38px;
+  /* Lalezar's digits stand 0.085em above the middle of their line */
+  padding-block-start: 0.17em;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 3px 0 var(--cream-edge);
+  color: var(--abi-900);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1;
 }
 .q {
   grid-area: 1 / 1;
@@ -162,6 +184,10 @@
   line-height: 1.28;
   color: var(--fg);
   text-wrap: balance;
+  /* the water is a little thicker right behind the words */
+  text-shadow:
+    0 0 3px var(--w-3),
+    0 0 22px var(--w-2);
 }
 .prompt[data-long] {
   font-size: clamp(1.6rem, 6.6vw, 2.6rem);
@@ -170,7 +196,10 @@
 .help {
   margin: 0;
   font-size: var(--step-0);
-  color: var(--fg-soft);
+  color: var(--fg-muted);
+  text-shadow:
+    0 0 3px var(--w-3),
+    0 0 14px var(--w-3);
 }
 .answers {
   container-type: inline-size;
@@ -199,69 +228,118 @@
   mask: linear-gradient(180deg, transparent, #000 1.4rem);
   pointer-events: none;
 }
-.nav :global(.btn--big) {
+.nav .onward {
   flex: 1;
 }
-/* the way back stands exactly as tall as the big key beside it, on the same ground */
-.nav :global(.btn--round) {
-  --depth: 5px;
-  inline-size: auto;
-  block-size: auto;
-  aspect-ratio: 1;
+/* «رد شو» turning into «بعدی» is the same key filling with light */
+.onward {
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    background-color 260ms,
+    color 260ms;
+}
+.nav .back {
+  flex: none;
+  padding-inline: 1.1em;
 }
 @media (min-width: 900px) {
   .nav::before {
     content: none;
   }
+  /* the question has one fixed room and the keys stand under it: they never move between questions */
   .dive {
-    grid-template-rows: 1fr auto auto 1.2fr;
+    align-content: center;
+    grid-template-rows: minmax(min(27rem, 58svh), auto) auto;
     column-gap: 3rem;
-    row-gap: 0;
+    row-gap: 1.6rem;
     padding-inline: var(--gutter);
   }
-  .rope {
-    block-size: min(100% - 2rem, 34rem);
-  }
   .q {
-    grid-area: 2 / 1;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     align-items: center;
     column-gap: clamp(2.5rem, 6vw, 6rem);
   }
   .nav {
-    grid-area: 3 / 1;
     position: static;
-    margin-block-start: 2.6rem;
   }
-  .nav :global(.btn--big) {
+  .nav .onward {
     flex: 0 1 13rem;
   }
 }
 
-/* going down, the next question comes up from below; going back, from above */
+/* ─────────── moving: the question goes with the water. Down: the old one leaves upwards while the next
+   rises from below, its answers one after another; back: the other way round. */
 @media (prefers-reduced-motion: no-preference) {
   .q {
-    animation: from-below 620ms var(--ease-slide) both;
+    --from: 26svh;
+    animation: arrive 900ms var(--ease-slide) 140ms both;
   }
   .q[data-dir='-1'] {
-    animation-name: from-above;
+    --from: -26svh;
   }
-  .dive[data-first] > .q,
-  .dive[data-first] > .rope,
-  .dive[data-first] > .nav {
-    animation: from-below 760ms var(--ease-slide) 220ms both;
+  .q[data-out] {
+    --to: -30svh;
+    animation: leave 460ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+  .q[data-out][data-dir='-1'] {
+    --to: 30svh;
+  }
+  .answers :is([role='radio'], [role='checkbox']) {
+    animation: rise 620ms var(--ease-slide) calc(260ms + var(--k, 0) * 55ms) both;
+  }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(2) { --k: 1; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(3) { --k: 2; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(4) { --k: 3; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(5) { --k: 4; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(n + 6) { --k: 5; }
+  .q[data-out] .answers :is([role='radio'], [role='checkbox']) {
+    animation: none;
+  }
+  .way,
+  .nav {
+    animation: arrive 900ms var(--ease-slide) 260ms both;
+    --from: 40svh;
+  }
+  /* down from the surface the water is empty first: the harbour passes, then the question comes */
+  .dive[data-first] :is(.q, .way, .nav) {
+    animation-delay: 620ms;
+  }
+  .dive[data-first] .answers :is([role='radio'], [role='checkbox']) {
+    animation-delay: calc(760ms + var(--k, 0) * 55ms);
+  }
+  .dive[data-out] {
+    position: absolute;
+    inset: 0;
+    animation: leave 460ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+    --to: -40svh;
+  }
+  .dive[data-out='up'] {
+    --to: 60svh;
   }
 }
-@keyframes from-below {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 64px, 0);
+@media (prefers-reduced-motion: reduce) {
+  .q[data-out],
+  .dive[data-out] {
+    display: none;
   }
 }
-@keyframes from-above {
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translate3d(0, -64px, 0);
+    transform: translate3d(0, var(--from), 0);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translate3d(0, var(--to), 0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 34px;
   }
 }
 
@@ -307,17 +385,18 @@
 @media (prefers-reduced-motion: no-preference) {
   .whale {
     animation:
-      whale-in 1900ms var(--ease-slide) both,
-      whale-rest 11s ease-in-out 1900ms infinite;
+      whale-in 2300ms var(--ease-slide) 250ms both,
+      whale-rest 11s ease-in-out 2550ms infinite;
   }
   .finalWords {
-    animation: from-below 900ms var(--ease-slide) 500ms both;
+    --from: 40svh;
+    animation: arrive 1100ms var(--ease-slide) 700ms both;
   }
 }
 @keyframes whale-in {
   from {
     opacity: 0;
-    transform: translate3d(46%, 22%, 0) rotate(5deg);
+    transform: translate3d(70%, 34%, 0) rotate(7deg);
   }
 }
 @keyframes whale-rest {

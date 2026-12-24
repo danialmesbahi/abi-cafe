@@ -1,32 +1,40 @@
-/* The surveys' sea (Sea.tsx): the harbour's sky, the water's edge with the lenj on it, and one
-   tall column of water that gets deeper with every answer. The palette is the café's own blues;
-   at night the same sea is darker. Only transforms and opacity move. */
+/* The surveys' sea (Sea.tsx): Bushehr's harbour as the hero draws it, the water's edge in front of it
+   with the lenj, and everything under it down to the sea floor. One camera goes down (--depth, 0 to 1):
+   every layer passes by its own transform, nearer ones faster, so the whole way is one movement and no
+   screen ever jumps to the next. Only transforms and opacity move. */
+@layer reset, ui;
 
-/* the sea's own blues, by day and by night (also for a patch of it: the home page, the counter) */
+/* the sea's own blues, by day and by night (also for a patch of it: the counter's preview) */
 .tones {
-  --s-top: #8fc0ea;
-  --s-mid: #bfdcf3;
-  --s-low: #e3f0f9;
-  --w-0: var(--abi-500);
+  --w-0: var(--abi-600);
   --w-1: var(--abi-700);
   --w-2: var(--abi-800);
   --w-3: var(--abi-900);
   --w-4: var(--abi-950);
   --swell-far: var(--abi-400);
+  --swell-back: var(--abi-500);
+  --ink: var(--abi-900);
+  --foam: 0.9;
 }
-:root[data-mode='dark'] .tones {
-  --s-top: #0b1033;
-  --s-mid: var(--abi-900);
-  --s-low: #34508f;
-  --w-0: var(--abi-800);
-  --w-1: var(--abi-900);
-  --w-2: #161d50;
-  --w-3: var(--abi-950);
-  --w-4: var(--night);
-  --swell-far: var(--abi-700);
-}
+/* the harbour keeps Bushehr's hour, like the hero, whatever the site's theme */
 .scene {
   composes: tones;
+  /* one unit of depth, in screens; where the water's edge stands; the sea seen between it and the horizon */
+  --way: 460svh;
+  --shore: max(56svh, 25rem);
+  --band: 15svh;
+  --sea-h: 104vw;
+  --top-room: var(--header-space);
+  /* the far lenj sails small along the horizon, behind the near one; the sky by the words stays clear */
+  --sail-top: 34.5%;
+  --sail-w: 8vw;
+  --gulls-left: 40%;
+  --cloud-left: 21%;
+  --drift: 7vw;
+  --go: 1350ms;
+  --go-ease: cubic-bezier(0.5, 0.05, 0.15, 1);
+  --fg: var(--abi-900);
+  --fg-deep: var(--abi-900);
   position: relative;
   isolation: isolate;
   /* clip, not hidden: the keys of a question stick to the bottom of a short screen */
@@ -36,12 +44,40 @@
   margin-block-start: calc(-1 * var(--header-space));
   background: var(--w-1);
 }
+.scene[data-daypart='night'] {
+  --w-0: #24406f;
+  --w-1: #1c2f63;
+  --w-2: var(--abi-900);
+  --w-3: #141a4a;
+  --w-4: var(--abi-950);
+  --swell-far: #3c5f8d;
+  --swell-back: #2f5080;
+  --ink: var(--abi-950);
+  --foam: 0.45;
+  --fg: var(--cream);
+  --fg-deep: var(--abi-100);
+}
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .scene {
+    --shore: max(56svh, 25rem);
+    --band: 19svh;
+    --sea-h: max(40vw, 62svh);
+    --sail-top: 35.5%;
+    --sail-w: 3.6vw;
+  }
+}
+.world {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
 
 /* ─────────── the water */
 .water {
   position: absolute;
   inset: 0;
-  z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
@@ -50,38 +86,222 @@
   inset-inline: 0;
   inset-block-start: 0;
   block-size: 400%;
-  background: linear-gradient(180deg, var(--w-0) 6%, var(--w-1) 24%, var(--w-2) 48%, var(--w-3) 74%, var(--w-4) 100%);
+  background: linear-gradient(180deg, var(--w-0) 12%, var(--w-1) 30%, var(--w-2) 52%, var(--w-3) 76%, var(--w-4) 100%);
   transform: translate3d(0, calc(var(--depth) * -75%), 0);
-  transition: transform 1100ms var(--ease-slide);
+  transition: transform var(--go, 1100ms) var(--go-ease, var(--ease-slide));
 }
-/* the light from above: a few broad, soft beams that thin out on the way down */
+/* the light from above: broad, soft beams from one far sun, thinning out on the way down */
 .light {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: calc(var(--shore, 0px) - 10px);
   inset-inline: -20%;
-  block-size: 58%;
+  block-size: 62%;
   background: repeating-linear-gradient(
     104deg,
     transparent 0 7%,
-    rgb(234 241 249 / 0.16) 11% 14%,
-    transparent 19% 24%,
-    rgb(234 241 249 / 0.1) 26% 31%,
-    transparent 36% 43%
+    rgb(234 241 249 / 0.17) 11% 13%,
+    transparent 18% 24%,
+    rgb(234 241 249 / 0.1) 26% 30%,
+    transparent 35% 43%
   );
-  -webkit-mask: linear-gradient(180deg, #000 10%, transparent);
-  mask: linear-gradient(180deg, #000 10%, transparent);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 12%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 12%, transparent);
+}
+.light2 {
+  background: repeating-linear-gradient(
+    99deg,
+    transparent 0 12%,
+    rgb(234 241 249 / 0.13) 15% 16%,
+    transparent 20% 31%,
+    rgb(234 241 249 / 0.09) 33% 38%,
+    transparent 41% 53%
+  );
+}
+.scene[data-daypart='night'] .light {
+  opacity: 0.35;
+}
+/* the small things that hang in seawater; two tiles of them, passing as the camera goes */
+.specks {
+  position: absolute;
+  inset: -340px 0 0;
+  background:
+    radial-gradient(1.6px 1.6px at 22% 18%, rgb(234 241 249 / 0.55) 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 64% 34%, rgb(234 241 249 / 0.5) 50%, transparent 52%),
+    radial-gradient(2.1px 2.1px at 82% 71%, rgb(234 241 249 / 0.34) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 38% 63%, rgb(234 241 249 / 0.45) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 9% 88%, rgb(234 241 249 / 0.4) 50%, transparent 52%);
+  background-size: 340px 340px;
   opacity: 0.8;
 }
-:root[data-mode='dark'] .light {
-  opacity: 0.4;
-}
-/* a still patch of water (the home page's card, the counter's preview): one screen of the column */
+/* a still patch of water (the counter's preview, the home page): one screen of the column */
 .water[data-still] .column {
-  block-size: 260%;
-  inset-block-start: -40%;
+  block-size: 220%;
   transition: none;
 }
 
+/* ─────────── what lives in it */
+.sealife {
+  position: absolute;
+  inset: 0;
+}
+.pass {
+  position: absolute;
+  inset-block-start: 50svh;
+  transform: translate3d(calc((var(--depth) - var(--at)) * var(--swim) * -100vw), calc((var(--at) - var(--depth)) * var(--rate) * var(--way)), 0);
+  transition: transform var(--go) var(--go-ease);
+}
+.pass[data-far] {
+  visibility: hidden;
+  transition:
+    transform var(--go) var(--go-ease),
+    visibility 0s var(--go);
+}
+.pass img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.life {
+  block-size: auto;
+}
+.pass[data-far] .life {
+  animation-play-state: paused;
+}
+/* places across, in % from the left of the picture (it is a picture: the same in both directions) */
+.school {
+  left: 34%;
+  inline-size: 74vw;
+  margin-block-start: -45svh;
+}
+.turtle {
+  left: -6%;
+  inline-size: 46vw;
+  margin-block-start: 12svh;
+}
+.angels {
+  left: 54%;
+  inline-size: 40vw;
+  margin-block-start: -37svh;
+}
+.shark {
+  left: 4%;
+  inline-size: 112vw;
+  margin-block-start: -38svh;
+}
+/* the biggest is the farthest off: more water before it */
+.shark img {
+  opacity: 0.72;
+}
+.jelly {
+  left: 8%;
+  inline-size: 26vw;
+  margin-block-start: -34svh;
+}
+.ray {
+  left: 40%;
+  inline-size: 58vw;
+  margin-block-start: 14svh;
+}
+.reefStart {
+  right: -5vw;
+  inline-size: 50vw;
+}
+.reefEnd {
+  left: -5vw;
+  inline-size: 50vw;
+}
+/* the reef's walls go on below the frame: they thin out into the water instead of ending in a cut */
+.reefStart img,
+.reefEnd img {
+  -webkit-mask: linear-gradient(180deg, #000 72%, transparent 98%);
+  mask: linear-gradient(180deg, #000 72%, transparent 98%);
+}
+.floor {
+  inset-block: auto 0;
+  left: calc(50% - 107.5vw);
+  inline-size: 215vw;
+}
+/* the deep dims the sand, never greys it */
+.scene .floor img {
+  filter: brightness(0.86);
+}
+/* weed in front, rooted under the frame, bending with the swell */
+.floor .kelp {
+  position: absolute;
+  inset-block-end: -3%;
+  inline-size: 24vw;
+  transform-origin: 50% 100%;
+}
+.floor .kelpStart {
+  left: calc(50% + 28vw);
+}
+.floor .kelpEnd {
+  left: calc(50% - 54vw);
+  inline-size: 22vw;
+}
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .floor .kelpStart {
+    left: 63%;
+    inline-size: 11vw;
+  }
+  .floor .kelpEnd {
+    left: 27%;
+    inline-size: 8vw;
+  }
+  .school {
+    left: 32%;
+    inline-size: 36vw;
+    margin-block-start: -45svh;
+  }
+  .turtle {
+    left: 40%;
+    inline-size: 19vw;
+    margin-block-start: 18svh;
+  }
+  .angels {
+    left: 78%;
+    inline-size: 15vw;
+    margin-block-start: -36svh;
+  }
+  .shark {
+    left: 22%;
+    inline-size: 56vw;
+    margin-block-start: -44svh;
+  }
+  .jelly {
+    left: 90%;
+    inline-size: 9vw;
+    margin-block-start: -30svh;
+  }
+  .ray {
+    left: 44%;
+    inline-size: 24vw;
+    margin-block-start: 18svh;
+  }
+  .reefStart {
+    right: -3vw;
+    inline-size: 21vw;
+  }
+  .reefEnd {
+    left: -3vw;
+    inline-size: 21vw;
+  }
+  .floor {
+    left: 0;
+    inline-size: 100%;
+  }
+}
+/* water between the guest and what lives in it: the words stay clear, the far things look far */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--w-2), var(--w-3));
+  opacity: 0;
+  transition: opacity var(--go) var(--go-ease);
+}
+.scene[data-deep] .veil {
+  opacity: 0.5;
+}
 .bubbles {
   position: absolute;
   inset: 0;
@@ -97,18 +317,58 @@
   block-size: var(--size);
   border: 1.5px solid rgb(234 241 249 / 0.6);
   border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, rgb(255 255 255 / 0.7) 0 9%, transparent 14%);
   opacity: 0;
 }
-.bubbles i:nth-child(1) { inset-inline-start: 12%; --size: 9px; animation-delay: 40ms; }
-.bubbles i:nth-child(2) { inset-inline-start: 21%; --size: 18px; animation-delay: 160ms; }
-.bubbles i:nth-child(3) { inset-inline-start: 34%; --size: 7px; animation-delay: 0ms; }
-.bubbles i:nth-child(4) { inset-inline-start: 52%; --size: 13px; animation-delay: 220ms; }
-.bubbles i:nth-child(5) { inset-inline-start: 66%; --size: 8px; animation-delay: 90ms; }
-.bubbles i:nth-child(6) { inset-inline-start: 77%; --size: 22px; animation-delay: 260ms; }
-.bubbles i:nth-child(7) { inset-inline-start: 88%; --size: 11px; animation-delay: 130ms; }
+.bubbles i:nth-child(1) { inset-inline-start: 10%; --size: 6px; animation-delay: 460ms; animation-duration: 2100ms; }
+.bubbles i:nth-child(2) { inset-inline-start: 19%; --size: 6px; animation-delay: 40ms; animation-duration: 1500ms; }
+.bubbles i:nth-child(3) { inset-inline-start: 26%; --size: 9px; animation-delay: 500ms; animation-duration: 1500ms; }
+.bubbles i:nth-child(4) { inset-inline-start: 33%; --size: 14px; animation-delay: 220ms; animation-duration: 1900ms; }
+.bubbles i:nth-child(5) { inset-inline-start: 44%; --size: 22px; animation-delay: 60ms; animation-duration: 1900ms; }
+.bubbles i:nth-child(6) { inset-inline-start: 48%; --size: 6px; animation-delay: 400ms; animation-duration: 1900ms; }
+.bubbles i:nth-child(7) { inset-inline-start: 59%; --size: 8px; animation-delay: 100ms; animation-duration: 1900ms; }
+.bubbles i:nth-child(8) { inset-inline-start: 64%; --size: 22px; animation-delay: 460ms; animation-duration: 2000ms; }
+.bubbles i:nth-child(9) { inset-inline-start: 70%; --size: 14px; animation-delay: 200ms; animation-duration: 2100ms; }
+.bubbles i:nth-child(10) { inset-inline-start: 80%; --size: 8px; animation-delay: 140ms; animation-duration: 2200ms; }
+.bubbles i:nth-child(11) { inset-inline-start: 86%; --size: 22px; animation-delay: 340ms; animation-duration: 1900ms; }
+.bubbles i:nth-child(12) { inset-inline-start: 92%; --size: 9px; animation-delay: 360ms; animation-duration: 1900ms; }
 @media (prefers-reduced-motion: no-preference) {
   .bubbles i {
-    animation: bubble 1500ms cubic-bezier(0.3, 0.1, 0.5, 1) both;
+    animation: bubble 1900ms cubic-bezier(0.3, 0.1, 0.5, 1) both;
+  }
+  .light {
+    animation: shimmer 9s ease-in-out infinite alternate;
+  }
+  .light2 {
+    animation: shimmer 7s ease-in-out -4s infinite alternate-reverse;
+  }
+  .specks {
+    animation: hang 46s linear infinite;
+  }
+  .life {
+    animation: swim 11s ease-in-out infinite;
+  }
+  .jelly .life {
+    animation: pulse 5.5s ease-in-out infinite;
+  }
+  .shark .life {
+    animation-duration: 17s;
+  }
+  .turtle .life {
+    animation: paddle 7s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kelp {
+    animation: sway 7s ease-in-out infinite;
+  }
+  .kelpEnd {
+    animation: sway 8.5s ease-in-out -3s infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    --go: 1ms;
   }
 }
 @keyframes bubble {
@@ -116,132 +376,238 @@
     opacity: 0;
     transform: translate3d(0, 0, 0) scale(0.7);
   }
-  25% {
-    opacity: 0.75;
+  20% {
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(-9px, -46svh, 0) scale(0.95);
   }
   100% {
     opacity: 0;
-    transform: translate3d(14px, -88svh, 0) scale(1.15);
+    transform: translate3d(10px, -94svh, 0) scale(1.2);
+  }
+}
+@keyframes shimmer {
+  from {
+    opacity: 1;
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  to {
+    opacity: 0.55;
+    transform: translate3d(1.5%, 0, 0);
+  }
+}
+@keyframes hang {
+  to {
+    transform: translate3d(0, 340px, 0);
+  }
+}
+@keyframes swim {
+  0%,
+  100% {
+    transform: translate3d(1.5%, 0, 0) rotate(0.6deg);
+  }
+  50% {
+    transform: translate3d(-2.5%, -3%, 0) rotate(-1.2deg);
+  }
+}
+@keyframes paddle {
+  0%,
+  100% {
+    transform: translate3d(2%, 2%, 0) rotate(2.5deg);
+  }
+  50% {
+    transform: translate3d(-4%, -5%, 0) rotate(-3deg);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: skewX(-3deg);
+  }
+  50% {
+    transform: skewX(4deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: translate3d(0, 3%, 0) scale(1.03, 0.97);
+  }
+  45% {
+    transform: translate3d(1%, -4%, 0) scale(0.96, 1.03);
   }
 }
 
-/* ─────────── the surface */
+/* ─────────── the surface: the hero's sky and Gulf, cut by the water's edge in front */
+.surface {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: var(--shore);
+  transform: translate3d(0, calc(var(--depth) * -1 * var(--way)), 0);
+  transition: transform var(--go) var(--go-ease);
+}
+.air {
+  position: absolute;
+  inset: 0 0 -12px;
+  overflow: hidden;
+  background: var(--sky);
+}
+/* the sea drawing hangs with its horizon --band above the water's edge */
+.distance {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 0 calc(12px + var(--band) - 0.7 * var(--sea-h));
+}
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% - 26px);
+  block-size: 96px;
+}
+.wave {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -240px;
+}
+.wave b {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 480px 96px;
+  mask-size: 480px 96px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+.wave b:nth-child(1) {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 96'%3E%3Cpath d='M0 9Q55 31 110 11Q180 35 250 7Q300 27 350 12Q415 33 480 9V96H0Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 96'%3E%3Cpath d='M0 9Q55 31 110 11Q180 35 250 7Q300 27 350 12Q415 33 480 9V96H0Z'/%3E%3C/svg%3E");
+  background: linear-gradient(180deg, var(--c) 46%, transparent);
+}
+.wave b:nth-child(2) {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 96'%3E%3Cpath d='M0 9Q55 31 110 11Q180 35 250 7Q300 27 350 12Q415 33 480 9' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M36 44Q58 38 74 46'/%3E%3Cpath d='M196 48Q214 41 236 49'/%3E%3Cpath d='M292 40Q306 35 322 42'/%3E%3Cpath d='M420 50Q436 43 452 50'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 96'%3E%3Cpath d='M0 9Q55 31 110 11Q180 35 250 7Q300 27 350 12Q415 33 480 9' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M36 44Q58 38 74 46'/%3E%3Cpath d='M196 48Q214 41 236 49'/%3E%3Cpath d='M292 40Q306 35 322 42'/%3E%3Cpath d='M420 50Q436 43 452 50'/%3E%3C/g%3E%3C/svg%3E");
+  background: var(--ink);
+}
+.wave b:nth-child(3) {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 96'%3E%3Cg fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M112 18Q132 26 152 29'/%3E%3Cpath d='M168 30Q172 30.500 178 30'/%3E%3Cpath d='M252 14Q266 22 284 25'/%3E%3Cpath d='M352 19Q368 27 388 29'/%3E%3Cpath d='M4 16Q18 25 34 27'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 96'%3E%3Cg fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M112 18Q132 26 152 29'/%3E%3Cpath d='M168 30Q172 30.500 178 30'/%3E%3Cpath d='M252 14Q266 22 284 25'/%3E%3Cpath d='M352 19Q368 27 388 29'/%3E%3Cpath d='M4 16Q18 25 34 27'/%3E%3C/g%3E%3C/svg%3E");
+  background: #fff;
+  opacity: var(--foam);
+}
+.swellFar {
+  --c: var(--swell-far);
+  inset-block: -22px 22px;
+  scale: 0.8;
+}
+.swellBack {
+  --c: var(--swell-back);
+  inset-block: -10px 10px;
+}
+.swell {
+  --c: var(--w-0);
+  inset-block: 4px -4px;
+}
+.lenj {
+  position: absolute;
+  inset-block-end: 60px;
+  inset-inline-end: max(var(--gutter), calc((100% - 68rem) / 2));
+  inline-size: clamp(9rem, 42vw, 19rem);
+  transform-origin: 50% 90%;
+}
+.lenj img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.scene[data-daypart='night'] .lenj {
+  filter: brightness(0.62) saturate(0.85);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swellFar {
+    animation: roll 26s linear infinite reverse;
+  }
+  .swellBack {
+    animation: roll 19s linear infinite;
+  }
+  .swell {
+    animation:
+      roll 13s linear infinite reverse,
+      heave 6s ease-in-out infinite;
+  }
+  .lenj {
+    animation: bob 7s ease-in-out infinite;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translate3d(-240px, 0, 0);
+  }
+  to {
+    transform: translate3d(240px, 0, 0);
+  }
+}
+@keyframes heave {
+  50% {
+    translate: 0 3px;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) translate3d(0, 1px, 0);
+  }
+  50% {
+    transform: rotate(1.8deg) translate3d(0, -5px, 0);
+  }
+}
+/* down in the water the harbour is out of sight and rests */
+.scene[data-deep] .surface *,
+.scene[data-away] .world * {
+  animation-play-state: paused;
+}
+
+/* ─────────── what stands at the surface */
 .shore {
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
   grid-area: 1 / 1;
   min-block-size: 100svh;
+  transform: translate3d(0, calc(var(--depth) * -1 * var(--way)), 0);
+  transition: transform var(--go) var(--go-ease);
 }
-.shore[data-leaving] {
+.shore[data-away] {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 1;
-  block-size: 100%;
+  visibility: hidden;
   pointer-events: none;
+  transition:
+    transform var(--go) var(--go-ease),
+    visibility 0s var(--go);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .shore[data-leaving] {
-    animation: surface-goes 1000ms var(--ease-slide) both;
-  }
+/* the start key is gone before the first question gets there */
+.shore .below {
+  transition: opacity 500ms 500ms;
 }
-@keyframes surface-goes {
-  to {
-    transform: translate3d(0, -100%, 0);
-  }
+.shore[data-away] .below {
+  opacity: 0;
+  transition: opacity 380ms;
 }
+/* the words keep to the sky: the horizon is never behind them */
 .sky {
-  position: relative;
   display: grid;
-  align-content: center;
-  min-block-size: 54svh;
-  padding-block: calc(var(--header-space) + var(--s3)) clamp(8.5rem, 34vw, 11rem);
-  background: linear-gradient(180deg, var(--s-top), var(--s-mid) 55%, var(--s-low));
-  color: var(--fg);
+  align-content: start;
+  min-block-size: var(--shore);
+  padding-block: calc(var(--top-room) + clamp(0.8rem, 4.5svh, 3.6rem)) calc(var(--band) + 2.6rem);
 }
 .copy {
-  position: relative;
   display: grid;
   gap: var(--s1);
   justify-items: start;
   inline-size: min(100% - 2 * var(--gutter), 68rem);
   margin-inline: auto;
-}
-.gulls {
-  position: absolute;
-  inset-inline-end: 9%;
-  inset-block-end: clamp(9rem, 36vw, 15rem);
-  inline-size: clamp(64px, 17vw, 130px);
-  block-size: auto;
-}
-:root[data-mode='dark'] .gulls {
-  display: none;
-}
-@media (max-height: 720px) and (max-width: 639px) {
-  .gulls {
-    display: none;
-  }
-}
-.line {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: -46px;
-  block-size: 64px;
-  pointer-events: none;
-}
-/* a swell: a strip whose top edge is the wave, solid at the crest and gone into the water below */
-.swell,
-.swellBack {
-  position: absolute;
-  inset-block: 0;
-  inset-inline: 0 -240px;
-  background: linear-gradient(180deg, var(--w-0) 48%, transparent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 64'%3E%3Cpath d='M0 11Q30 1 60 11T120 11T180 11T240 11V64H0Z'/%3E%3C/svg%3E") 0 0 / 240px 64px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 64'%3E%3Cpath d='M0 11Q30 1 60 11T120 11T180 11T240 11V64H0Z'/%3E%3C/svg%3E") 0 0 / 240px 64px repeat-x;
-}
-.swellBack {
-  inset-block: -9px 9px;
-  inset-inline: -90px -150px;
-  background: linear-gradient(180deg, var(--swell-far) 48%, transparent);
-}
-.lenj {
-  position: absolute;
-  inset-block-end: 40px;
-  inset-inline-end: max(var(--gutter), calc((100% - 68rem) / 2));
-  inline-size: clamp(8.5rem, 37vw, 17rem);
-  block-size: auto;
-  transform-origin: 50% 90%;
-}
-@media (min-width: 900px) {
-  .sky {
-    min-block-size: 56svh;
-    padding-block-end: 9rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .swell {
-    animation: swell 9s linear infinite;
-  }
-  .swellBack {
-    animation: swell 15s linear infinite reverse;
-  }
-  .lenj {
-    animation: bob 7s ease-in-out infinite;
-  }
-}
-@keyframes swell {
-  to {
-    transform: translate3d(120px, 0, 0);
-  }
-}
-@keyframes bob {
-  0%,
-  100% {
-    transform: rotate(-1.4deg) translate3d(0, 1px, 0);
-  }
-  50% {
-    transform: rotate(1.6deg) translate3d(0, -4px, 0);
-  }
 }
 .below {
   display: grid;
@@ -249,33 +615,72 @@
   gap: var(--s3);
   inline-size: min(100% - 2 * var(--gutter), 68rem);
   margin-inline: auto;
-  padding-block: calc(var(--s5) + 0.5rem) var(--s4);
+  padding-block: 4.6rem var(--s4);
 }
 
-/* the humpback, far below: only a darker patch of the sea */
-.shadow {
+/* ─────────── the picture on the home page: the same place, still, with the reef at its foot */
+.picture {
+  --top-room: 0px;
+  --shore: 27rem;
+  --band: 7rem;
+  min-block-size: 0;
+  margin-block-start: 0;
+}
+.picture .shore {
+  min-block-size: 0;
+}
+.pSchool,
+.pTurtle,
+.pReef {
   position: absolute;
-  z-index: -1;
-  inset-block-end: -1.5rem;
-  inset-inline-end: -14%;
-  inline-size: clamp(19rem, 92vw, 46rem);
   block-size: auto;
-  filter: brightness(0);
-  opacity: 0.16;
-  transform: rotate(-7deg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .shadow {
-    animation: far 13s ease-in-out infinite;
-  }
+.pSchool {
+  left: 1%;
+  inset-block-start: calc(var(--shore) + 0.9rem);
+  inline-size: 46vw;
+  opacity: 0.7;
 }
-@keyframes far {
-  0%,
-  100% {
-    transform: rotate(-7deg);
+.pTurtle {
+  left: 62%;
+  inset-block-end: 27vw;
+  inline-size: 30vw;
+  opacity: 0.9;
+}
+.pReef {
+  inset-block-end: 0;
+  inline-size: 40vw;
+}
+/* the sand and the reef stand under the last words, not behind them */
+.picture .below {
+  padding-block-end: 46vw;
+}
+.pReefStart {
+  right: 0;
+}
+.pReefEnd {
+  left: 0;
+}
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .picture {
+    --shore: 28rem;
+    --band: 10rem;
+    --sea-h: 38vw;
   }
-  50% {
-    transform: rotate(-5deg) translate3d(-3%, -5%, 0);
+  .pSchool {
+    left: 27%;
+    inline-size: 25vw;
+  }
+  .pTurtle {
+    left: 46%;
+    inset-block-end: 5%;
+    inline-size: 14vw;
+  }
+  .pReef {
+    inline-size: 15vw;
+  }
+  .picture .below {
+    padding-block-end: 7rem;
   }
 }
 
@@ -305,12 +710,13 @@
   --field-hint: var(--abi-200);
   --field-halo: rgb(234 241 249 / 0.2);
   --chip-ink: var(--cream);
-  --chip-face: rgb(255 255 255 / 0.1);
+  --chip-face: rgb(38 66 128 / 0.72);
   --chip-rim: rgb(234 241 249 / 0.42);
   --chip-base: rgb(234 241 249 / 0.24);
   --chip-on-ink: var(--abi-900);
   --option-ink: var(--cream);
-  --option-face: rgb(255 255 255 / 0.1);
+  /* smoked glass: what swims behind an answer stays behind it */
+  --option-face: rgb(38 66 128 / 0.72);
   --option-rule: rgb(234 241 249 / 0.42);
   --option-base: rgb(234 241 249 / 0.24);
   --option-on: var(--cream);

@@ -191,3 +191,35 @@ test('every knot sits exactly on the rope and the float exactly on its line', as
   expect(Math.abs(slider!.x + slider!.width / 2 - (mark.x + mark.width / 2))).toBeLessThan(0.6)
   expect(Math.abs(slider!.y + slider!.height / 2 - (mark.y + mark.height / 2))).toBeLessThan(0.6)
 })
+
+test('the list, a survey and every question are one sea: nothing is drawn again, and «قبلی» leads all the way back up', async ({ page }) => {
+  await page.goto('/surveys')
+  const sea = page.locator('[data-daypart][data-clear-corner]')
+  await sea.evaluate((el) => el.setAttribute('data-same', ''))
+  await page.locator(`a[href$="/surveys/${slug}"]`).first().click()
+  await page.getByRole('button', { name: /شروع/ }).click()
+  await page.getByRole('radio', { name: 'آرام' }).click()
+  await expect(page.getByRole('heading', { name: 'امتیاز؟' })).toBeVisible()
+  await expect(sea).toHaveAttribute('data-same', '')
+  // the question that leaves and the one that comes never share the reader: one heading at a time
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1)
+  await page.getByRole('button', { name: 'قبلی' }).click()
+  await expect(page.getByRole('radio', { name: 'آرام' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'قبلی' }).click()
+  // at the surface again, the answer kept
+  await expect(page.getByRole('button', { name: 'ادامه' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'قبلی' })).toHaveCount(0)
+})
+
+test('the back-to-top key steps aside while the home page’s question is under it', async ({ page }) => {
+  await page.goto('/')
+  const visit = page.locator('[data-slot=visit]')
+  const top = page.getByRole('button', { name: 'برگشت به بالای صفحه' })
+  await visit.scrollIntoViewIfNeeded()
+  await visit.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 40, behavior: 'instant' }))
+  await expect(top).toBeHidden()
+  await page.evaluate(() => scrollTo({ top: innerHeight * 1.6, behavior: 'instant' }))
+  await expect(top).toBeVisible()
+  await top.click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+})

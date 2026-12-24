@@ -113,7 +113,7 @@ function Rope({ q, by, value, onChange }: { q: PublicQuestion; by: string; value
   return (
     <div className={s.scale} data-set={value !== null || undefined} style={{ '--at': (at - min) / (max - min) } as CSSProperties}>
       <output className={`display ${s.number}`} aria-hidden="true">
-        {value === null ? <small>روی خط بکش یا بزن</small> : toFaDigits(value)}
+        {value === null ? <small>روی خط بکش یا بزن</small> : <b key={value}>{toFaDigits(value)}</b>}
       </output>
       <div className={s.rope}>
         <span className={s.marks} aria-hidden="true">

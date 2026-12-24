@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import { og } from '@/lib/seo'
 import { offSections } from '@/modules/engine/server'
 import { getSiteSettings } from '@/modules/site/queries'
-import { Shore, Water } from '@/modules/surveys/components/Sea'
-import sea from '@/modules/surveys/components/sea.module.css'
+import { Shore } from '@/modules/surveys/components/Sea'
 import styles from '@/modules/surveys/components/survey.module.css'
 import { SurveyDoors } from '@/modules/surveys/components/SurveyDoors'
 import { Ways, waysOf } from '@/modules/surveys/components/Ways'
@@ -24,21 +23,18 @@ export default async function SurveysPage({ params }: { params: Promise<{ locale
   const { locale } = await params
   const [surveys, site, off] = await Promise.all([getOpenSurveys(), getSiteSettings(locale), offSections()])
   return (
-    <div className={sea.scene}>
-      <Water />
-      <Shore
-        sky={
-          <>
-            <h1 className={`display ${styles.title}`}>به آبی بگو</h1>
-            <p className={styles.lede}>هر چه بگویی، بچه‌های پشت پیشخوان می‌خوانند یا می‌شنوند.</p>
-          </>
-        }
-      >
-        <div className={styles.offer} data-both={surveys.length ? '' : undefined}>
-          <SurveyDoors surveys={surveys.map((s) => ({ id: s.id, slug: s.slug, title: s.title, facts: askFacts(s.questions) }))} />
-          <Ways ways={waysOf(site, !off.includes('voices'))} title={surveys.length ? 'یا از راه دیگری بگو' : undefined} label={surveys.length ? 'راه‌های دیگر گفتن' : 'راه‌های گفتن'} />
-        </div>
-      </Shore>
-    </div>
+    <Shore
+      sky={
+        <>
+          <h1 className={`display ${styles.title}`}>به آبی بگو</h1>
+          <p className={styles.lede}>هر چه بگویی، بچه‌های پشت پیشخوان می‌خوانند یا می‌شنوند.</p>
+        </>
+      }
+    >
+      <div className={styles.offer} data-both={surveys.length ? '' : undefined}>
+        <SurveyDoors surveys={surveys.map((s) => ({ id: s.id, slug: s.slug, title: s.title, facts: askFacts(s.questions) }))} />
+        <Ways ways={waysOf(site, !off.includes('voices'))} title={surveys.length ? 'یا از راه دیگری بگو' : undefined} label={surveys.length ? 'راه‌های دیگر گفتن' : 'راه‌های گفتن'} />
+      </div>
+    </Shore>
   )
 }

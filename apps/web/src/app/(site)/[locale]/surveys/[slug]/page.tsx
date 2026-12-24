@@ -5,8 +5,7 @@ import { og } from '@/lib/seo'
 import { membersEnabled } from '@/modules/members/sms'
 import { SurveyRunner } from '@/modules/surveys/components/SurveyRunner'
 import { getSurveyBySlug } from '@/modules/surveys/queries'
-import { Shore, Water } from '@/modules/surveys/components/Sea'
-import sea from '@/modules/surveys/components/sea.module.css'
+import { Shore } from '@/modules/surveys/components/Sea'
 import styles from '@/modules/surveys/components/survey.module.css'
 import { Button } from '@/ui/Button'
 
@@ -43,20 +42,17 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
 
   if (survey.state === 'open' && survey.questions.length) return <SurveyRunner survey={survey} cards={membersEnabled()} />
   return (
-    <div className={sea.scene}>
-      <Water />
-      <Shore
-        sky={
-          <h1 className={`display ${styles.title}`} data-long="">
-            {survey.state === 'closed' ? 'این نظرسنجی بسته شده.' : 'این نظرسنجی هنوز پرسشی ندارد.'}
-          </h1>
-        }
-      >
-        <p className={styles.lede}>ممنون که سر زدی. از راه‌های دیگر هم می‌توانی بگویی.</p>
-        <Button href="/surveys" variant="cream" size="big" className={styles.other}>
-          به آبی بگو
-        </Button>
-      </Shore>
-    </div>
+    <Shore
+      sky={
+        <h1 className={`display ${styles.title}`} data-long="">
+          {survey.state === 'closed' ? 'این نظرسنجی بسته شده.' : 'این نظرسنجی هنوز پرسشی ندارد.'}
+        </h1>
+      }
+    >
+      <p className={styles.lede}>ممنون که سر زدی. از راه‌های دیگر هم می‌توانی بگویی.</p>
+      <Button href="/surveys" variant="cream" size="big" className={styles.other}>
+        به آبی بگو
+      </Button>
+    </Shore>
   )
 }

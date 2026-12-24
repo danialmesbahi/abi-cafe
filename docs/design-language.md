@@ -261,14 +261,15 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/HomeAsk`; redrawn 2026-12-22 with the
-  surveys' dive): the head on the page's own ground, then a cove of the surveys' sea: the water's edge with the lenj
-  on it (`Waterline`), and under it the survey's first question with the survey's own keys (`Answers`). A tap keeps
-  the answer (`surveys/handoff.ts`) and turns the line of facts into one cream key, «۶ پرسش دیگر», which opens the
-  survey on its second question; the guest can still change the answer first. After it (under the head from 900px)
-  «یا از راه دیگری بگو» (`Ways`, shared with «نظر بده»): a plain list of rows with hairline rules, each row one link
-  with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's red), a direct
-  message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not listed.
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/HomeAsk`; redrawn 2026-12-24): one
+  picture across the whole page (`SeaPicture`), the hero's harbour seen from the water. The words stand in the sky
+  over the old town, the café's lenj rides the water's edge, and under it, between a school of sardines, a turtle
+  and the reef at the foot, are the survey's first question with the survey's own keys (`Answers`) and beside it
+  (under it on a phone) «یا از راه دیگری بگو». A tap keeps the answer (`surveys/handoff.ts`) and turns the line of
+  facts into one cream key, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
+  the answer first. The other ways (`Ways`, shared with «نظر بده») are a plain list of rows with hairline rules, each
+  row one link with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's red),
+  a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not listed.
   Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
   live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
@@ -606,17 +607,24 @@ Four materials, each with one job and one share of a screen:
   says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
-- **Surveys are a dive** (`/surveys`, `SurveyRunner`; from scratch 2026-12-22). The page is the sea (`Sea.tsx`): a
-  survey opens on the surface, the harbour's sky with its name, the hero's lenj on two slow swells, and the cream
-  «شروع» just under the water, the humpback's shadow far below. The start key sends the surface up out of sight and
-  the first question rises from below; every question lies a step deeper, so the water darkens as the guest goes,
-  and the end is the humpback itself, swimming in over the thanks. One tall column of water moves by a transform;
-  only transforms and opacity animate, and all of it stands still under `prefers-reduced-motion`. At night the same
-  sea is darker (`.tones`).
+- **Surveys are a dive** (`/surveys`, `SurveyRunner`; from scratch 2026-12-22, one camera since 2026-12-24). The
+  section's layout holds one sea (`SeaScene` in `Sea.tsx`) for the list and every survey, so nothing is ever drawn
+  again and no step jumps: a page only says how deep it is (`useDive`, 0 the surface, 1 the sea floor) and the
+  camera goes there. The surface is the hero's own sky and Gulf at Bushehr's hour (`HarborView`, shared with
+  `HarborHero`), with inked, foamy swells and the café's lenj in front. On the way down pass a school of sardines,
+  two angelfish, a turtle, a whale shark, a jellyfish, an eagle ray and two walls of reef, far ones slower and near
+  ones faster (`LIFE`: depth, pace, how far it swims); the end is the sea floor with the humpback over the thanks.
+  What passes behind an answer stays behind it: answers are smoked glass, and the words carry a little water of
+  their own. Drawings: `public/brand/dive`, two widths each, from `design/generated/v2/prompt-dive-{a,b}.txt`;
+  they are fetched after the page is quiet, half the way ahead. Only transforms and opacity move, what is out of
+  sight rests, and under `prefers-reduced-motion` the camera cuts and everything stands still.
+  - A step is one movement: the answered question goes up with the water, the next rises from below with its
+    answers one after another, the marker slides along the rope. The keys never move. «قبلی» goes back the same
+    way, and from the first question up to the surface.
   - The way so far is a rope at the side, a knot for each question, the guest on the lit one; every knot goes to its
     question. A circle on a line is measured, not eyed: line, knots, digits and float share one middle (Lalezar's
-    digits stand high, so a digit in a circle is let down 0.085em). The keys are at the thumb: cream «بعدی» or «بفرست», «رد شو» while an optional question is empty, and a
-    round key back up. On wide screens the question stands beside its answers.
+    digits stand high, so a digit in a circle is let down 0.085em). The keys are at the thumb: cream «بعدی» or «بفرست», «رد شو» while an optional question is empty, and
+    «قبلی» beside it. On wide screens the question stands beside its answers.
   - Each kind of question has its own instrument (`Answers.tsx`): a feeling is the line of its sea (`MoodWave`: calm
     is nearly flat, lively is steep), a rating is five bubbles that grow, a scale is the saffron float drawn along a
     rope with its number large above it, choices are `OptionRows` (`several` with a box each), a written answer the

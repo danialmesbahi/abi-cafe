@@ -1,12 +1,12 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { MenuKey, PhoneKey } from '@/ui/HeroLinks'
-import { DAYPARTS, daypartNow, type Daypart } from '../daypart'
+import type { Daypart } from '../daypart'
+import { HarborSea, HarborSky, useDaypart, useHarborDrift } from './HarborView'
 import { HERO_ART } from './heroArt'
 import styles from './harbor.module.css'
-
 
 /**
  * «بندر آبی». The café on the Bushehr seafront, drawn in its own illustration style and
@@ -29,69 +29,14 @@ export function HarborHero({
   /** the hour when the server drew the page, so the sky (and the sun's place in it) does not jump once the page wakes */
   initialPart?: Daypart
 }) {
-  const [part, setPart] = useState<Daypart>(initialPart)
+  const part = useDaypart(initialPart)
   const ref = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    // `?sky=night` (dawn | day | golden | night) previews another hour; otherwise Bushehr's clock.
-    const forced = new URLSearchParams(location.search).get('sky') as Daypart | null
-    if (forced && DAYPARTS.includes(forced)) return setPart(forced)
-    setPart(daypartNow())
-    const t = setInterval(() => setPart(daypartNow()), 5 * 60_000)
-    return () => clearInterval(t)
-  }, [])
-
-  // Parallax: pointer on desktop, scroll everywhere. Writes two CSS variables per frame, at most.
-  useEffect(() => {
-    const el = ref.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    let px = 0
-    let py = 0
-    let visible = true
-    const apply = () => {
-      raf = 0
-      const r = el.getBoundingClientRect()
-      const s = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)))
-      el.style.setProperty('--px', px.toFixed(3))
-      el.style.setProperty('--py', py.toFixed(3))
-      el.style.setProperty('--s', s.toFixed(3))
-    }
-    const kick = () => {
-      if (visible && !raf) raf = requestAnimationFrame(apply)
-    }
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      px = (e.clientX / innerWidth) * 2 - 1
-      py = (e.clientY / innerHeight) * 2 - 1
-      kick()
-    }
-    const io = new IntersectionObserver(([en]) => {
-      visible = Boolean(en?.isIntersecting)
-      // scrolled away: the clouds, gulls and lenj rest until the harbour is back in view
-      el.toggleAttribute('data-away', !visible)
-      kick()
-    })
-    io.observe(el)
-    addEventListener('pointermove', onMove, { passive: true })
-    addEventListener('scroll', kick, { passive: true })
-    return () => {
-      io.disconnect()
-      removeEventListener('pointermove', onMove)
-      removeEventListener('scroll', kick)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
+  useHarborDrift(ref)
 
   return (
-    <section ref={ref} className={styles.hero} data-daypart={part} aria-labelledby="hero-title">
-      <div className={styles.sky} aria-hidden="true">
-        <span className={styles.stars} />
-        <span className={styles.orb} />
-        <img src="/brand/hero/cloud-1.webp" alt="" className={`${styles.cloud} ${styles.cloudA}`} width={1000} height={400} loading="lazy" />
-        <img src="/brand/hero/cloud-2.webp" alt="" className={`${styles.cloud} ${styles.cloudB}`} width={1000} height={400} loading="lazy" />
-        <img src="/brand/hero/gulls.webp" alt="" className={styles.gulls} width={600} height={300} loading="lazy" />
-      </div>
+    <section ref={ref} className={`${styles.view} ${styles.hero}`} data-daypart={part} aria-labelledby="hero-title">
+      <HarborSky />
 
       <div className={styles.copy}>
         {/* One title, one line, two keys. Who and where («کافه آبی، کافه هنری در بوشهر») is the small chip
@@ -129,13 +74,7 @@ export function HarborHero({
         </aside>
       )}
       <div className={styles.scene} aria-hidden="true">
-        <div className={styles.sea}>
-          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) and (min-aspect-ratio: 1/1) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} fetchPriority="high" />
-          <span className={styles.dhowTrack}>
-            <img src="/brand/hero/dhow.webp" alt="" className={styles.dhow} width={900} height={700} loading="lazy" />
-          </span>
-          <span className={styles.glint} />
-        </div>
+        <HarborSea high />
         <div className={styles.front}>
           {/* phones: the palm, cut from the very same drawing (same files and sizes, so the
               browser fetches the picture once) */}

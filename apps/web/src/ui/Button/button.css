@@ -91,7 +91,8 @@
 }
 .btn--ghost-light {
   --btn-bg: #fff;
-  --btn-face: rgb(255 255 255 / 0.1);
+  /* a place whose picture moves behind its keys sets --glass, one glass for all of them */
+  --btn-face: var(--glass, rgb(255 255 255 / 0.1));
   --btn-base: rgb(255 255 255 / 0.55);
   color: #fff;
 }

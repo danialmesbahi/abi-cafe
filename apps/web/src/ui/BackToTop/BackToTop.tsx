@@ -7,6 +7,8 @@ import s from './backtotop.module.css'
 /**
  * Back to the top: once the page has been read a little way down, a small navy key appears in
  * the corner; its rim fills as you go further down the page. One press sails back up.
+ * A block marked data-clear-corner has its own things to press in that corner (the survey's answers): while
+ * one is under the key, the key steps aside.
  * On the menu it keeps its corner: the menu's dock sits between it and the mini player, on their line.
  */
 export function BackToTop() {
@@ -18,7 +20,12 @@ export function BackToTop() {
     const read = () => {
       frame = 0
       const max = document.documentElement.scrollHeight - innerHeight
-      setShown(scrollY > innerHeight * 1.2)
+      const corner = innerHeight - 48
+      const taken = [...document.querySelectorAll('[data-clear-corner]')].some((el) => {
+        const r = el.getBoundingClientRect()
+        return r.top < corner + 40 && r.bottom > corner
+      })
+      setShown(scrollY > innerHeight * 1.2 && !taken)
       setGone(max > 0 ? Math.min(1, scrollY / max) : 0)
     }
     const onScroll = () => {

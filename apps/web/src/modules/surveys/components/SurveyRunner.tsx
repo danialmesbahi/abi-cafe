@@ -1,40 +1,49 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { MOODS, type AnswerValue } from '@abi/contracts/constants'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
 import { needGuest } from '@/modules/members/gate'
 import { toFaDigits } from '@/lib/persian'
-import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
-import { MOOD_LABELS } from '@/modules/voices/constants'
 import { fetchToken } from '@/modules/voices/components/audio'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
-import { Chip, ChipRow } from '@/ui/Chip'
-import { Kicker } from '@/ui/Kicker'
 import { Press } from '@/ui/Press'
+import { askFacts } from '../askTime'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
+import { Answers as AnswerKeys } from './Answers'
+import { Bubbles, Shore, underwater, useDive } from './Sea'
 import styles from './survey.module.css'
 
 type Answers = Record<string, AnswerValue>
 type Stage = 'intro' | 'questions' | 'sending' | 'done' | 'already' | 'error'
 
+/** how long a question that is left stays on its way out (survey.module.css: up, down) */
+const LEAVE_MS = 520
+
 /**
- * One question at a time: a large question, its answers as the site's own toggles and field,
- * a thin progress bar of one step per question at the top and the two keys at the bottom, within
- * reach of the thumb. A feeling, a single choice, a rating or a scale moves on by itself after the
- * tap (the guest can always come back). Answers survive a refresh (sessionStorage) and a failed send.
+ * A survey is a dive: it starts on the surface, under the harbour's sky, and every question lies
+ * a step deeper, down to the humpback at the sea floor. The sea is one place (SeaScene, in the
+ * section's layout) and this only says how deep the camera is; the question that is left goes with
+ * the water as the next one arrives, so nothing on the way ever cuts. One question a screen; the rope
+ * at the side is the way so far and the way left, and each of its knots goes to that question. A
+ * feeling, a single choice or a rating moves on by itself after the tap. The way back goes up a
+ * question, and from the first one up to the surface.
+ * `cards`: guest cards are on, so the start key asks for one first (members/gate.ts).
+ * Answers survive a refresh (sessionStorage) and a failed send.
  */
-export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
+export function SurveyRunner({ survey, cards }: { survey: PublicSurvey; cards: boolean }) {
   const storeKey = surveyStoreKey(survey.id)
   const [stage, setStage] = useState<Stage>('intro')
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<Answers>({})
   const [error, setError] = useState<string | null>(null)
   const [dir, setDir] = useState<1 | -1>(1)
+  // the question on its way out while the next one comes in (its index)
+  const [left, setLeft] = useState<number | null>(null)
   // nothing is written back until what was saved has been read (else the empty first state wins)
   const [restored, setRestored] = useState(false)
   const startedAt = useRef<number>(0)
@@ -83,23 +92,38 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
 
   const begin = async () => {
     if (!(await needGuest('survey'))) return
-    startedAt.current = Date.now()
+    if (!startedAt.current) track('survey_start', { survey: survey.slug })
+    startedAt.current ||= Date.now()
+    setDir(1)
     setStage('questions')
-    track('survey_start', { survey: survey.slug })
   }
 
-  const setAnswer = (v: AnswerValue, autoAdvance = false, wait = 380) => {
+  /** To another question: this one leaves with the water while that one arrives; a page scrolled down on a
+   *  short phone glides back to the question's top. */
+  const now = useRef(0)
+  useEffect(() => void (now.current = i), [i])
+  const moveTo = (to: number) => {
+    if (to < 0 || to >= qs.length || to === now.current) return
+    setLeft(now.current)
+    setDir(to > now.current ? 1 : -1)
+    setError(null)
+    setI(to)
+    if (scrollY > 8) scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  useEffect(() => {
+    if (left === null) return
+    const t = setTimeout(() => setLeft(null), LEAVE_MS)
+    return () => clearTimeout(t)
+  }, [left, i])
+
+  const setAnswer = (v: AnswerValue, autoAdvance = false, wait = 460) => {
     if (!q) return
     setAnswers((a) => ({ ...a, [q.id]: v }))
     setError(null)
     if (autoAdvance && i < qs.length - 1) {
       // The answer was just given, so advance without re-validating against stale state.
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
       const from = i
-      setTimeout(() => {
-        setDir(1)
-        setI((x) => (x === from ? Math.min(qs.length - 1, x + 1) : x))
-      }, reduce ? Math.min(wait, 900) : wait)
+      setTimeout(() => now.current === from && moveTo(from + 1), wait)
     }
   }
 
@@ -110,15 +134,15 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
 
   const go = (d: 1 | -1) => {
     if (d === 1 && q?.required && !isAnswered(q)) return setError('این پرسش پاسخ لازم دارد.')
-    setDir(d)
-    setError(null)
-    setI((x) => Math.max(0, Math.min(qs.length - 1, x + d)))
+    // up from the first question is the surface again; the answers stay
+    if (d === -1 && i === 0) return setError(null), setStage('intro')
+    moveTo(i + d)
   }
 
   const send = async (again = false) => {
     const missing = qs.findIndex((x) => x.required && !isAnswered(x))
     if (missing >= 0) {
-      setI(missing)
+      moveTo(missing)
       return setError('این پرسش پاسخ لازم دارد.')
     }
     setStage('sending')
@@ -158,7 +182,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
       if (body.error === 'invalid_answers' && body.fields) {
         const bad = qs.findIndex((x) => body.fields![x.id])
         if (bad >= 0) {
-          setI(bad)
+          moveTo(bad)
           setStage('questions')
           return setError('این پاسخ پذیرفته نشد؛ دوباره نگاه کن.')
         }
@@ -171,194 +195,147 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     }
   }
 
-  const answeredCount = useMemo(() => qs.filter(isAnswered).length, [qs, answers]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the humpback is waiting at the bottom: have its drawing in hand before the guest gets there
+  const near = stage === 'questions' && i >= qs.length - 2
+  useEffect(() => {
+    if (near) new Image().src = WHALE
+  }, [near])
 
-  /* ---------------------------------------------------------------- stages */
+  const answeredCount = qs.filter(isAnswered).length
+  const over = stage === 'done' || stage === 'already'
+  const asking = !over && stage !== 'intro'
+  useDive(over ? 1 : asking ? 0.2 + 0.68 * (qs.length > 1 ? i / (qs.length - 1) : 0) : 0)
+  // what is over stays for one breath while the water carries it out of sight
+  const fresh = useLinger(stage === 'intro', 1400) && stage !== 'intro'
+  const leavingDive = useLinger(asking, LEAVE_MS)
 
-  if (stage === 'already') return <Final title="پاسخت را قبلاً گرفته‌ایم." body="ممنون. هر نفر یک بار، تا نظرها از همه باشد." />
-  if (stage === 'done') return <Final title="رسید. ممنون!" body={survey.outro ?? 'نظرت به دست ما رسید.'} />
-
-  if (stage === 'intro')
+  const question = (k: number, out?: boolean) => {
+    const x = qs[k]
+    if (!x) return null
     return (
-      <div className={styles.intro} data-stage="intro">
-        <Kicker>{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</Kicker>
-        <h1 className={`display ${styles.title}`}>{survey.title}</h1>
-        {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
-        <Button className={styles.begin} onClick={() => void begin()}>
-          {answeredCount > 0 ? 'ادامه' : 'شروع'} <span className="arrow arrow--fwd" aria-hidden="true" />
-        </Button>
-        <p className={styles.fine}>پاسخت با کارت آبی‌ات ثبت می‌شود، هر کارت یک بار.</p>
-      </div>
-    )
-
-  const last = i === qs.length - 1
-  return (
-    <div className={styles.runner}>
-      <div className={styles.top}>
-        <ol className={styles.steps} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
-          {qs.map((x, k) => (
-            <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : 'todo'}>
-              <Press onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined} />
-            </li>
-          ))}
-        </ol>
-        <p className={styles.count} aria-hidden="true">
-          {toFaDigits(i + 1)} از {toFaDigits(qs.length)}
-        </p>
-      </div>
-
-      {q && (
-        <div key={q.id} ref={cardRef} tabIndex={-1} className={styles.q} data-dir={dir} aria-live="polite">
-          <h2 className={styles.prompt} id={`q-${q.id}`}>
-            {q.prompt}
+      <div key={x.id} ref={out ? undefined : cardRef} tabIndex={-1} className={styles.q} data-dir={dir} data-out={out || undefined} inert={out} aria-hidden={out || undefined} aria-live={out ? undefined : 'polite'}>
+        <div className={styles.ask}>
+          <h2 className={`display ${styles.prompt}`} id={`q-${x.id}`} data-long={x.prompt.length > 60 || undefined}>
+            {x.prompt}
           </h2>
-          {(q.help || !q.required) && <p className={styles.help}>{[q.help, !q.required && !q.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
-          <Question q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} />
-          {error && (
+          {(x.help || !x.required) && <p className={styles.help}>{[x.help, !x.required && !x.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
+        </div>
+        <div className={styles.answers}>
+          <AnswerKeys q={x} value={answers[x.id]} onChange={setAnswer} surveySlug={survey.slug} />
+          {error && !out && (
             <Notice tone="error" role="alert">
               {error}
             </Notice>
           )}
         </div>
-      )}
-
-      <div className={styles.nav}>
-        {last ? (
-          <Button onClick={() => void send()} disabled={stage === 'sending'}>
-            {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
-          </Button>
-        ) : (
-          <Button onClick={() => go(1)}>
-            {q && !isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'} <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Button>
-        )}
-        <Button variant="ghost" onClick={() => go(-1)} disabled={i === 0}>
-          قبلی
-        </Button>
       </div>
-    </div>
+    )
+  }
+
+  return (
+    <>
+      {!over && (
+        <Shore
+          away={stage !== 'intro'}
+          sky={
+            <>
+              <h1 className={`display ${styles.title}`} data-long={survey.title.length > 34 || undefined}>
+                {survey.title}
+              </h1>
+              {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
+            </>
+          }
+        >
+          <div className={styles.start}>
+            <Button variant="cream" size="big" className={styles.begin} onClick={() => void begin()}>
+              {answeredCount > 0 ? 'ادامه' : 'شروع'}
+              <Icon name="arrowDown" size={22} stroke={2.6} />
+            </Button>
+            <p className={styles.facts}>{askFacts(qs)}</p>
+            <p className={styles.fine}>{cards ? `پاسخت با کارت آبی‌ات ثبت می‌شود${survey.oncePerVisitor ? '، هر کارت یک بار' : ''}.` : 'بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.'}</p>
+          </div>
+        </Shore>
+      )}
+      {over && (
+        <Final
+          title={stage === 'done' ? 'رسید. ممنون!' : 'پاسخت را قبلاً گرفته‌ایم.'}
+          body={stage === 'done' ? (survey.outro ?? 'نظرت به دست ما رسید.') : 'ممنون. هر نفر یک بار، تا نظرها از همه باشد.'}
+        />
+      )}
+      {(asking || leavingDive) && q && (
+        <div className={`${underwater} ${styles.dive}`} data-first={fresh || undefined} data-out={!asking ? (over ? 'down' : 'up') : undefined} inert={!asking} aria-hidden={!asking || undefined}>
+          <Bubbles key={`b-${q.id}`} />
+          <div className={styles.way} style={{ '--i': i, '--n': qs.length } as CSSProperties}>
+            <ol className={styles.rope} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
+              {qs.map((x, k) => (
+                <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : k < i ? 'passed' : 'todo'} data-behind={k <= i || undefined}>
+                  <Press onClick={() => moveTo(k)} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined}>
+                    <span />
+                  </Press>
+                </li>
+              ))}
+            </ol>
+            {/* the guest on the rope: slides from knot to knot */}
+            <span className={styles.diver} aria-hidden="true">
+              <b key={i}>{toFaDigits(i + 1)}</b>
+            </span>
+          </div>
+
+          {left !== null && left !== i && question(left, true)}
+          {question(i)}
+
+          <div className={styles.nav}>
+            {i === qs.length - 1 ? (
+              <Button variant="cream" size="big" className={styles.onward} onClick={() => void send()} disabled={stage === 'sending'}>
+                {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
+              </Button>
+            ) : (
+              <Button variant={!isAnswered(q) && !q.required ? 'ghostLight' : 'cream'} size="big" className={styles.onward} onClick={() => go(1)}>
+                {!isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'}
+                <Icon name="arrowDown" size={20} stroke={2.6} />
+              </Button>
+            )}
+            {/* always there, so the big key never changes its place or size */}
+            <Button variant="ghostLight" size="big" className={styles.back} onClick={() => go(-1)}>
+              قبلی
+              <Icon name="arrowUp" size={20} stroke={2.6} />
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
-/** One question's answers, with the site's own toggles and field. Also the staff Composer's preview. */
-export function Question({
-  q,
-  value,
-  onChange,
-  surveySlug,
-}: {
-  q: PublicQuestion
-  value: AnswerValue | undefined
-  onChange: (v: AnswerValue, auto?: boolean, wait?: number) => void
-  surveySlug: string
-}) {
-  const labelled = { 'aria-labelledby': `q-${q.id}` }
-  switch (q.type) {
-    case 'single':
-    case 'mood': {
-      const options = q.type === 'mood' && !q.options.length ? MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })) : q.options
-      const long = options.some((o) => o.label.length > 12)
-      return (
-        <ChipRow grid radio moves {...labelled} className={styles.choices} data-long={long || undefined}>
-          {options.map((o) => (
-            <Chip key={o.value} kind="radio" on={value === o.value} onClick={() => onChange(o.value, true)}>
-              {o.label}
-            </Chip>
-          ))}
-        </ChipRow>
-      )
-    }
-    case 'multiple': {
-      const arr = Array.isArray(value) ? value : []
-      const long = q.options.some((o) => o.label.length > 12)
-      return (
-        <ChipRow grid {...labelled} className={styles.choices} data-long={long || undefined}>
-          {q.options.map((o) => {
-            const on = arr.includes(o.value)
-            return (
-              <Chip key={o.value} kind="check" on={on} onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}>
-                {o.label}
-              </Chip>
-            )
-          })}
-        </ChipRow>
-      )
-    }
-    case 'rating': {
-      const max = q.max ?? 5
-      return (
-        <div>
-          <ChipRow grid radio moves {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
-            {Array.from({ length: max }, (_, k) => k + 1).map((n) => (
-              <Chip key={n} kind="radio" on={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} onClick={() => onChange(n, true)}>
-                {toFaDigits(n)}
-              </Chip>
-            ))}
-          </ChipRow>
-          <p className={styles.ends} aria-hidden="true">
-            <span>خوب نبود</span>
-            <span>عالی بود</span>
-          </p>
-        </div>
-      )
-    }
-    case 'scale': {
-      const min = q.min ?? 0
-      const max = q.max ?? 10
-      return (
-        <div>
-          <ChipRow grid radio moves {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
-            {Array.from({ length: max - min + 1 }, (_, k) => min + k).map((n) => (
-              <Chip key={n} kind="radio" on={value === n} onClick={() => onChange(n, true)}>
-                {toFaDigits(n)}
-              </Chip>
-            ))}
-          </ChipRow>
-          {(q.minLabel || q.maxLabel) && (
-            <p className={styles.ends}>
-              <span>{q.minLabel}</span>
-              <span>{q.maxLabel}</span>
-            </p>
-          )}
-        </div>
-      )
-    }
-    case 'text': {
-      const s = typeof value === 'string' ? value : ''
-      const limit = q.maxLength ?? 600
-      return (
-        <div className={styles.text}>
-          <Textarea aria-labelledby={`q-${q.id}`} className={styles.textarea} maxLength={limit} rows={5} value={s} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
-          <span className={styles.counter}>
-            {toFaDigits(s.length)} / {toFaDigits(limit)}
-          </span>
-        </div>
-      )
-    }
-    case 'voice':
-      return typeof value === 'string' && value ? (
-        <Notice>صدایت ثبت شد و کنار پاسخ‌ها می‌رود.</Notice>
-      ) : (
-        <VoiceRecorder embedded surveySlug={surveySlug} onSubmitted={(id) => onChange(id)} />
-      )
-  }
+/** True while `on`, and for `ms` more after it goes off: time for a way out. */
+function useLinger(on: boolean, ms: number): boolean {
+  const [still, setStill] = useState(on)
+  useEffect(() => {
+    if (on) return setStill(true)
+    const t = setTimeout(() => setStill(false), ms)
+    return () => clearTimeout(t)
+  }, [on, ms])
+  return on || still
 }
 
-function Final({ title, body }: { title: string; body: string }) {
+const WHALE = '/brand/footer/whale-1000.webp'
+
+/** The bottom of the dive: the café's humpback swims in over the thanks. */
+export function Final({ title, body }: { title: string; body: string }) {
   return (
-    <div className={styles.final} data-stage="final" role="status">
-      <span className={styles.tick} aria-hidden="true">
-        <Icon name="check" stroke={2.4} />
-      </span>
-      <h1 className={`display ${styles.title}`}>{title}</h1>
-      <p className={styles.lede}>{body}</p>
-      <div className={styles.finalLinks}>
-        <Button href="/menu">
-          منو
-        </Button>
-        <Button href="/voices" variant="ghost">
-          صداهای آبی
-        </Button>
+    <div className={`${underwater} ${styles.final}`} role="status">
+      <img className={styles.whale} src={WHALE} alt="" width={1000} height={420} decoding="async" />
+      <div className={styles.finalWords}>
+        <h1 className={`display ${styles.title}`}>{title}</h1>
+        <p className={styles.lede}>{body}</p>
+        <div className={styles.finalLinks}>
+          <Button href="/menu" variant="cream" size="big">
+            منو
+          </Button>
+          <Button href="/voices" variant="ghostLight" size="big">
+            صداهای آبی
+          </Button>
+        </div>
       </div>
     </div>
   )

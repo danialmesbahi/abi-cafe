@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import { og } from '@/lib/seo'
+import { membersEnabled } from '@/modules/members/sms'
 import { SurveyRunner } from '@/modules/surveys/components/SurveyRunner'
 import { getSurveyBySlug } from '@/modules/surveys/queries'
+import { Shore } from '@/modules/surveys/components/Sea'
+import styles from '@/modules/surveys/components/survey.module.css'
 import { Button } from '@/ui/Button'
-import { Empty } from '@/ui/Empty'
 
 export const revalidate = 60
 
@@ -38,20 +40,19 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
   const survey = await getSurveyBySlug(decodeURIComponent(slug))
   if (!survey) notFound()
 
+  if (survey.state === 'open' && survey.questions.length) return <SurveyRunner survey={survey} cards={membersEnabled()} />
   return (
-    <div className="wrap" style={{ maxWidth: '46rem', paddingBlock: 'var(--s3) var(--s5)' }}>
-      {survey.state === 'closed' ? (
-        <Empty title="این نظرسنجی بسته شده.">
-          <p>ممنون که سر زدی. هر وقت خواستی می‌توانی برای آبی یک پیام صوتی بگذاری.</p>
-          <Button href="/voices/record">
-            پیام صوتی
-          </Button>
-        </Empty>
-      ) : survey.questions.length === 0 ? (
-        <Empty title="این نظرسنجی هنوز پرسشی ندارد." />
-      ) : (
-        <SurveyRunner survey={survey} />
-      )}
-    </div>
+    <Shore
+      sky={
+        <h1 className={`display ${styles.title}`} data-long="">
+          {survey.state === 'closed' ? 'این نظرسنجی بسته شده.' : 'این نظرسنجی هنوز پرسشی ندارد.'}
+        </h1>
+      }
+    >
+      <p className={styles.lede}>ممنون که سر زدی. از راه‌های دیگر هم می‌توانی بگویی.</p>
+      <Button href="/surveys" variant="cream" size="big" className={styles.other}>
+        به آبی بگو
+      </Button>
+    </Shore>
   )
 }

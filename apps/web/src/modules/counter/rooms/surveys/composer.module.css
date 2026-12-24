@@ -1,6 +1,6 @@
 /* ═══════════════════ writing a survey: one night room over the page. The outline of the survey
    (its opening, its questions, its ending) beside the part in hand, and beside that the guest's own
-   postcard on the site's paper. The bar with «ذخیره» never scrolls away. */
+   screen, a patch of the survey's sea. The bar with «ذخیره» never scrolls away. */
 
 .composer {
   --pad: 16px;
@@ -524,7 +524,7 @@
   line-height: 1.7;
 }
 
-/* ─────────── the guest's postcard, on the site's paper */
+/* ─────────── what the guest sees: a patch of the survey's sea */
 
 .preview {
   display: grid;
@@ -536,12 +536,25 @@
   font-size: 0.76rem;
   font-weight: 800;
 }
-.paper {
+.sea {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  overflow: hidden;
   zoom: 0.82;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--paper);
-  color: var(--fg);
+  padding: 26px 22px 28px;
+  border-radius: 24px;
+}
+.sea > * {
+  max-inline-size: 100%;
+}
+.sea > div {
+  inline-size: 100%;
+}
+.sea h4 {
+  font-size: 2.1rem;
 }
 .voiceNote {
   color: var(--fg-muted);

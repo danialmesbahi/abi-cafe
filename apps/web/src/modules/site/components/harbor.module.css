@@ -3,10 +3,28 @@
    height 125vw). From 760px: front-wide (2400×1100 mirrored, height 45.83vw). Every
    overlay (sign, window glow, lamps) is placed in % of that drawing. */
 
-.hero {
+/* The harbour's view: the sky that follows the hour and the Gulf with the old town on it
+   (HarborView.tsx). The hero stands its café in front of it; the surveys dive from it. Whoever shows
+   it sets --sea-h (the sea drawing's height; its horizon is 30% down) and its own size, and may move the
+   clouds, the gulls and the far lenj (--cloud-left, --drift, --gulls-left, --sail-top, --sail-w). */
+.view {
   --px: 0;
   --py: 0;
   --s: 0;
+  --sky: linear-gradient(180deg, #8fc0ea 0%, #bfdcf3 55%, #e3f0f9 100%);
+  color: var(--abi-900);
+}
+.view[data-daypart='dawn'] {
+  --sky: linear-gradient(180deg, #a9c8e8 0%, #f6d3bd 58%, #fbe7d3 100%);
+}
+.view[data-daypart='golden'] {
+  --sky: linear-gradient(180deg, #7fa9d6 0%, #f3bf95 60%, #f9dcb3 100%);
+}
+.view[data-daypart='night'] {
+  --sky: linear-gradient(180deg, #0b1033 0%, #1b2563 60%, #34508f 100%);
+  color: var(--cream);
+}
+.hero {
   /* --img-h: the drawing's height. Phones use the same wide drawing as desktop (palm on
      the left, the shop and its door on the right), cut to the phone's width */
   --img-h: 64.5vw;
@@ -20,9 +38,7 @@
      keys), so a short screen grows the hero instead of setting the keys on the shop's sign */
   --copy-room: 16.5rem;
   height: max(100svh, calc(var(--front-h) + var(--copy-room)));
-  color: var(--abi-900);
   background: var(--sky);
-  --sky: linear-gradient(180deg, #8fc0ea 0%, #bfdcf3 55%, #e3f0f9 100%);
   transition: background 1.2s ease;
 }
 /* Installed as an app (the PWA) a phone has no browser bars, so «one screen» is about a fifth
@@ -52,17 +68,6 @@
     min-height: 600px;
   }
 }
-.hero[data-daypart='dawn'] {
-  --sky: linear-gradient(180deg, #a9c8e8 0%, #f6d3bd 58%, #fbe7d3 100%);
-}
-.hero[data-daypart='golden'] {
-  --sky: linear-gradient(180deg, #7fa9d6 0%, #f3bf95 60%, #f9dcb3 100%);
-}
-.hero[data-daypart='night'] {
-  --sky: linear-gradient(180deg, #0b1033 0%, #1b2563 60%, #34508f 100%);
-  color: var(--cream);
-}
-
 /* ─── sky */
 .sky {
   position: absolute;
@@ -86,7 +91,7 @@
     background 1s,
     box-shadow 1s;
 }
-.hero[data-daypart='golden'] .orb {
+.view[data-daypart='golden'] .orb {
   top: calc(var(--header-space) + 20%);
   background: #f7b267;
   box-shadow:
@@ -95,25 +100,25 @@
 }
 /* at night the orb is a real crescent: the lit sliver with worn seas and
    craters, a soft terminator, the dark of the disc only just there in earthshine, a cream glow */
-.hero[data-daypart='night'] .orb {
+.view[data-daypart='night'] .orb {
   --crater: color-mix(in oklab, var(--cream) 84%, var(--abi-950));
   background: none;
   box-shadow: none;
   filter: drop-shadow(0 0 10px color-mix(in oklab, var(--cream) 40%, transparent))
     drop-shadow(0 0 40px color-mix(in oklab, var(--cream) 18%, transparent));
 }
-.hero[data-daypart='night'] .orb::before,
-.hero[data-daypart='night'] .orb::after {
+.view[data-daypart='night'] .orb::before,
+.view[data-daypart='night'] .orb::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 50%;
 }
-.hero[data-daypart='night'] .orb::before {
+.view[data-daypart='night'] .orb::before {
   background: radial-gradient(circle at 40% 60%, color-mix(in oklab, var(--abi-400) 10%, transparent), color-mix(in oklab, var(--abi-400) 4%, transparent) 70%);
 }
 /* the earth's shadow takes the top corner toward the sea; the circle that cuts it is the moon's own size */
-.hero[data-daypart='night'] .orb::after {
+.view[data-daypart='night'] .orb::after {
   background:
     radial-gradient(circle at 34% 86%, var(--crater) 0 3%, transparent 6.5%),
     radial-gradient(circle at 11% 58%, var(--crater) 0 2%, transparent 4.5%),
@@ -143,7 +148,7 @@
     radial-gradient(1.5px 1.5px at 94% 10%, #fff 50%, transparent 51%);
   transition: opacity 1.2s ease;
 }
-.hero[data-daypart='night'] .stars {
+.view[data-daypart='night'] .stars {
   opacity: 0.9;
 }
 .cloud {
@@ -166,7 +171,7 @@
   .cloudA {
     bottom: auto;
     top: calc(var(--header-space) + 3%);
-    left: 30%;
+    left: var(--cloud-left, 30%);
     width: clamp(160px, 34vw, 420px);
   }
   .cloudB {
@@ -176,14 +181,14 @@
     width: clamp(120px, 24vw, 300px);
   }
 }
-.hero[data-daypart='night'] .cloud {
+.view[data-daypart='night'] .cloud {
   opacity: 0.18;
 }
 .gulls {
   position: absolute;
   /* phone: over the sea, between the palm and the shop */
   bottom: calc(var(--sea-h) * 0.8 + 6px);
-  left: 64%;
+  left: var(--gulls-left, 64%);
   width: 16vw;
   height: auto;
 }
@@ -203,7 +208,7 @@
     padding-block-start: calc(var(--header-space) + var(--s3));
   }
 }
-.hero[data-daypart='night'] .gulls {
+.view[data-daypart='night'] .gulls {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -219,7 +224,7 @@
 }
 @keyframes drift {
   to {
-    transform: translateX(30vw);
+    transform: translateX(var(--drift, 30vw));
   }
 }
 @keyframes glide {
@@ -345,7 +350,7 @@
 .hero[data-daypart='night'] .headline {
   text-shadow: 0.04em 0.04em 0 var(--abi-700);
 }
-.hero[data-away] * {
+.view[data-away] * {
   animation-play-state: paused;
 }
 .lede {
@@ -403,21 +408,21 @@
 .dhowTrack {
   position: absolute;
   inset-inline: 0;
-  top: 38%;
+  top: var(--sail-top, 38%);
 }
 .dhow {
   position: absolute;
   left: 0;
-  width: 16vw;
+  width: var(--sail-w, 16vw);
   height: auto;
   translate: 0 -92%;
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   .dhowTrack {
-    top: 52%;
+    top: var(--sail-top, 52%);
   }
   .dhow {
-    width: 9vw;
+    width: var(--sail-w, 9vw);
   }
 }
 /* the voyage moves the whole track (a transform: % of the hero's width), not \`left\`, so the
@@ -454,10 +459,10 @@
   inset: 30% 0 0;
   background: radial-gradient(ellipse 30% 20% at 18% 10%, rgb(255 255 255 / 0.28), transparent 70%);
 }
-.hero[data-daypart='golden'] .glint {
+.view[data-daypart='golden'] .glint {
   background: radial-gradient(ellipse 30% 22% at 12% 6%, rgb(247 178 103 / 0.55), transparent 70%);
 }
-.hero[data-daypart='night'] .glint {
+.view[data-daypart='night'] .glint {
   background: radial-gradient(ellipse 18% 30% at 14% 8%, rgb(234 241 249 / 0.3), transparent 70%);
 }
 
@@ -564,8 +569,8 @@
   display: contents;
 }
 .hero[data-daypart='night'] .frontImg,
-.hero[data-daypart='night'] .seaImg,
-.hero[data-daypart='night'] .dhow {
+.view[data-daypart='night'] .seaImg,
+.view[data-daypart='night'] .dhow {
   filter: brightness(0.55) saturate(0.8);
 }
 .hero[data-daypart='golden'] .frontImg {

@@ -1,0 +1,23 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (official Cafe Abi illustrations: the lenj, the sea with the old town, the gulls, the humpback): loose confident hand-drawn navy ink outlines #1b2563, flat fills, sky blue #6fa5d4, deeper blue #3a70a6, cobalt #2b5690, warm cream #f4e5bf, small warm accents (coral red #d8412f, amber #e9b43f, sand), fine ink hatching where the form turns, subtle risograph print texture and paper grain, charming, artistic, calm, naturalistic proportions like a good field-guide plate. No gradients, no photorealism, no 3D render, no cartoon faces, no smiles, no people, no text, no letters, no numbers, no logos anywhere.
+
+These are LAYERS of one animated underwater scene (the guest dives from the harbour of Bushehr down into the Persian Gulf). They float over blue water of any shade, from sky blue to near-black navy, so EVERY file must be a PNG with a real, FULLY TRANSPARENT alpha background: no colour, no water, no checkerboard, no paper, no glow, no shadow behind, no white or cream halo around the outline, no bubbles. Nothing may be cut by the frame unless it is said below; leave about 4% empty margin around each subject. Same soft daylight from above, same line weight and same finish in all of them.
+
+Create these files (the sea life of the Persian Gulf, side view, all swimming towards the LEFT unless said otherwise):
+
+1) design/generated/v2/dive/school.png  (1800x900)
+A loose school of about 22 small slender silvery-blue sardines, all swimming left in one flowing lens-shaped group, well spaced so water shows between them, the fish at the far side a little smaller and paler. Every fish complete.
+
+2) design/generated/v2/dive/angelfish.png  (1000x800)
+Two yellowbar angelfish of the Persian Gulf (Pomacanthus maculosus): deep blue-navy body with a single amber-yellow bar on the flank, long swept dorsal and anal fins, one a little behind and above the other.
+
+3) design/generated/v2/dive/turtle.png  (1200x900)
+One hawksbill sea turtle gliding left and slightly downwards, front flippers spread like wings, patterned amber-brown and cream shell drawn with care, cream underside.
+
+4) design/generated/v2/dive/whaleshark.png  (2000x900)
+One large whale shark gliding left, slightly from below, wide flat mouth closed, blue back with neat cream spots and thin stripes, cream belly, tail with a long upper lobe.
+
+5) design/generated/v2/dive/jelly.png  (700x1100, portrait)
+One jellyfish seen from the side, drifting upwards: a cream and pale-blue translucent-looking bell (still flat fills and ink lines), frilled arms and a few long thin trailing tentacles.
+
+6) design/generated/v2/dive/ray.png  (1200x800)
+One spotted eagle ray gliding left, wings half raised, navy back with cream spots, cream belly, long thin tail complete inside the frame.

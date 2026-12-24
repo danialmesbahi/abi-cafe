@@ -4,10 +4,11 @@ import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { MOODS, VOICE_LIMITS, VOICE_THEMES, isAllowedAudioMime, type Mood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
-import { guestName, needGuest } from '@/modules/members/gate'
+import { guestName, isGuest, needGuest } from '@/modules/members/gate'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Press } from '@/ui/Press'
@@ -365,10 +366,20 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           </div>
 
           {!recording && phase.k !== 'processing' && (
-            <label className={styles.fileAlt}>
-              <input type="file" accept="audio/*" onChange={(e) => void onFile(e.target.files?.[0])} />
-              <span>یا یک فایل صوتی انتخاب کن</span>
-            </label>
+            <Button as="label" variant="ghostLight" size="small" className={styles.fileAlt}>
+              <input
+                type="file"
+                accept="audio/*"
+                onClick={(e) => {
+                  if (isGuest()) return
+                  e.preventDefault()
+                  void needGuest('voice').then(() => setCard(guestName()))
+                }}
+                onChange={(e) => void onFile(e.target.files?.[0])}
+              />
+              <Icon name="music" size={20} />
+              یا یک فایل صوتی انتخاب کن
+            </Button>
           )}
           {formError && !take && <Notice tone="error">{formError}</Notice>}
         </div>

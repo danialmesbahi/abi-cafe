@@ -186,7 +186,7 @@
   text-wrap: balance;
   /* the water is a little thicker right behind the words */
   text-shadow:
-    0 0 3px var(--w-3),
+    0 0 3px var(--w-2),
     0 0 22px var(--w-2);
 }
 .prompt[data-long] {

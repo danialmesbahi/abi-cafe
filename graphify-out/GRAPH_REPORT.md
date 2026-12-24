@@ -1,7 +1,7 @@
 # Graph Report - abi-cafe  (2026-12-24)
 
 ## Corpus Check
-- 1014 files · ~666,335 words
+- 1014 files · ~666,344 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 8, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5b4e93ae`
+- Built from commit: `e94598ea`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -262,16 +262,16 @@
 10. `faNum()` - 101 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `بازگشت «همه بازه‌ها» به فهرست و تمرکز روی ردیف انتخاب قبلی` --semantically_similar_to--> `CalendarBarActions()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/CalendarBarActions.tsx
+- `قرار گرفتن محور ساعت راست‌به‌چپ نزدیک ساعت تداخل در روز انتخاب‌شده` --semantically_similar_to--> `DayBook()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/DayBook.tsx
 - `بررسی دوباره اعتبار کد صندوق هنگام ثبت پس از رفع خطای مکان` --semantically_similar_to--> `stampAttendanceAction()`  [INFERRED] [semantically similar]
   docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/attendanceActions.ts
-- `حفظ تاریخ‌های کنارگذاشته‌شده پس از به‌روزرسانی پیش‌نمایش` --semantically_similar_to--> `saveAbsenceRepeat()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/shifts/absenceSeries.ts
+- `نمایش آخرین نوبت منتظر بررسی روزهای گذشته پس از بازگشت به صفحه` --semantically_similar_to--> `clockDay()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/attendance/read.ts
 - `بازگردانی تغییرات نوبت‌های ثبت‌شده در مدیریت تکرار` --semantically_similar_to--> `undoSeriesChange()`  [INFERRED] [semantically similar]
   docs/design-language.md → apps/web/src/modules/shifts/series.ts
-- `توقف بازگردانی گروهی و تازه‌کردن برنامه هنگام تغییر یکی از شیفت‌ها` --semantically_similar_to--> `undoTeamShifts()`  [INFERRED] [semantically similar]
-  docs/staff-guide-fa.md → apps/web/src/modules/shifts/write.ts
-- `برگشت تمرکز صفحه‌کلید به کادر کد برای ورود کد تازه` --semantically_similar_to--> `AttendanceClock()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AttendanceClock.tsx
 
 ## Import Cycles
 - 2-file cycle: `apps/web/src/modules/counter/session.ts -> apps/web/src/modules/engine/server.ts -> apps/web/src/modules/counter/session.ts`
@@ -1107,7 +1107,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
   docs/phase2-design-fa.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **149 isolated node(s):** `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `احتساب کار تأییدشده روز آزاد با موظفی معلومِ صفر`, `ورود به کارکرد ماه بر اساس نقش`, `بازخوانی و بررسی رسید وقتی پاسخ ثبت طول می‌کشد` (+144 more)
+- **149 isolated node(s):** `باز شدن کارت کنار نوار پس از پایان حرکت قبلی تقویم`, `ساعت هر روز برای شیفت شبانه با دسترسی به ساعت کامل`, `فهرست بازه‌های هر همکار با هدف لمسی کامل`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه` (+144 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2066 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1115,15 +1115,15 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `addMonths` to `DayBook.tsx`, `faNum`, `SeasonFeature.tsx`, `flag`, `Ways.tsx`, `read.ts`, `MyCard.tsx`, `moveDay`, `WritingDesk.tsx`, `LiveRefresh.tsx`, `track`, `members/server.ts`, `[locale]/page.tsx`, `card.ts`, `SurveyRunner.tsx`, `MenuExperience`, `ProfileHome.tsx`, `ItemSheet.tsx`, `menu/queries.ts`, `[locale]/menu/page.tsx`, `Dooz.ts`, `Tapes.tsx`, `Ceremony.tsx`, `[locale]/layout.tsx`, `toFaDigits`, `TicketBooth.tsx`, `Stats.tsx`, `TableBell.tsx`, `ForYou.tsx`, `docker-compose.yml`, `web/package.json`, `revalidate.ts`, `passes.ts`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `TasksRoom.tsx`, `RecordFlow.tsx`, `VoiceRecorder.tsx`, `engine/server.ts`, `Press`, `passes.ts`, `next.config.ts`, `Shell.tsx`, `(payload)/layout.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `Field/index.ts`, `SectionGate.tsx`, `json`, `time.ts`, `track`, `MyCard.tsx`, `counter/actions.ts`, `next`, `react`, `engine/page.tsx`, `PointsRoom.tsx`, `shifts/page.tsx`, `EngineRoom.tsx`, `VoiceRecorder.tsx`, `counter/page.tsx`, `keys.ts`, `Button`, `ranks.ts`, `MusicRoom.tsx`, `ShiftRoom.tsx`, `proxy.ts`, `Chip`, `HeroLinks.tsx`, `serverErrors.ts`, `20261001_224607_v3_staff_keys.ts`, `[locale]/games/page.tsx`, `SurveyResults.tsx`, `tasks/actions.ts`?**
-  _High betweenness centrality (0.108) - this node is a cross-community bridge._
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `toFaDigits()` (e.g. with `Components: one of everything` and `Layout`) actually correct?**
   _`toFaDigits()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `احتساب کار تأییدشده روز آزاد با موظفی معلومِ صفر` to the rest of the system?**
+- **What connects `باز شدن کارت کنار نوار پس از پایان حرکت قبلی تقویم`, `ساعت هر روز برای شیفت شبانه با دسترسی به ساعت کامل`, `فهرست بازه‌های هر همکار با هدف لمسی کامل` to the rest of the system?**
   _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Input` be split into smaller, more focused modules?**
   _Cohesion score 0.09243697478991597 - nodes in this community are weakly interconnected._
-- **Why does `toFaDigits()` connect `toFaDigits` to `DayBook.tsx`, `SeasonFeature.tsx`, `flag`, `Ways.tsx`, `HallView.tsx`, `track`, `Booth.tsx`, `SurveyRunner.tsx`, `MenuExperience`, `ProfileHome.tsx`, `ItemSheet.tsx`, `menu/queries.ts`, `[locale]/menu/page.tsx`, `Dooz.ts`, `Tapes.tsx`, `Ceremony.tsx`, `[locale]/layout.tsx`, `TicketBooth.tsx`, `Stats.tsx`, `TableBell.tsx`, `docker-compose.yml`, `ShiftRoom`, `Input`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `TasksRoom.tsx`, `RecordFlow.tsx`, `VoiceRecorder.tsx`, `passes.ts`, `SeasonPicker.tsx`, `Shell.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `Field/index.ts`, `CallAlerts.tsx`, `Posts.ts`, `room.spec.ts`, `MyCard.tsx`, `WeekBars.tsx`, `engine/page.tsx`, `PointsRoom.tsx`, `useTake.ts`, `VoiceRecorder.tsx`, `jalali.ts`, `keys.ts`, `Button`, `ranks.ts`, `ShiftRoom.tsx`, `Dropdown`, `migrations/index.ts`, `CupArt.tsx`, `tasks/actions.ts`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+- **Why does `react` connect `Button` to `Input`, `DayBook.tsx`, `faNum`, `SeasonFeature.tsx`, `flag`, `Ways.tsx`, `HallView.tsx`, `WritingDesk.tsx`, `LiveRefresh.tsx`, `track`, `Booth.tsx`, `[locale]/page.tsx`, `SurveyRunner.tsx`, `ref_vitest`, `MenuExperience`, `ProfileHome.tsx`, `ItemSheet.tsx`, `menu/queries.ts`, `PricesRoom.tsx`, `[locale]/menu/page.tsx`, `Dooz.ts`, `Tapes.tsx`, `Sea.tsx`, `Ceremony.tsx`, `[locale]/layout.tsx`, `toFaDigits`, `TicketBooth.tsx`, `Stats.tsx`, `TableBell.tsx`, `ForYou.tsx`, `docker-compose.yml`, `Input`, `web/package.json`, `MenuDesk.tsx`, `TasksRoom.tsx`, `RecordFlow.tsx`, `VoiceRecorder.tsx`, `engine/server.ts`, `Press`, `Insights.tsx`, `passes.ts`, `SeasonPicker.tsx`, `Shell.tsx`, `(payload)/layout.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `Field/index.ts`, `CallAlerts.tsx`, `MyCard.tsx`, `WeekBars.tsx`, `next`, `react`, `PointsRoom.tsx`, `useTake.ts`, `shifts/page.tsx`, `EngineRoom.tsx`, `VoiceRecorder.tsx`, `jalali.ts`, `games.ts`, `ranks.ts`, `MusicRoom.tsx`, `ShiftRoom.tsx`, `DoozTable.tsx`, `Dropdown`, `Chip`, `surveys/data.ts`, `Brand.tsx`, `HeroLinks.tsx`, `20261001_224607_v3_staff_keys.ts`, `SurveyResults.tsx`, `SiteSettings.tsx`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Should `DayBook.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08408249603384453 - nodes in this community are weakly interconnected._
 

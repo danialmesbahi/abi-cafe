@@ -134,6 +134,9 @@
   opacity: 0.8;
 }
 /* a still patch of water (the counter's preview, the home page): one screen of the column */
+.water[data-still] {
+  z-index: -1;
+}
 .water[data-still] .column {
   block-size: 220%;
   transition: none;
@@ -229,7 +232,7 @@
 .floor .kelp {
   position: absolute;
   inset-block-end: -3%;
-  inline-size: 24vw;
+  inline-size: min(24vw, 10svh);
   transform-origin: 50% 100%;
 }
 .floor .kelpStart {
@@ -237,7 +240,7 @@
 }
 .floor .kelpEnd {
   left: calc(50% - 54vw);
-  inline-size: 22vw;
+  inline-size: min(22vw, 9svh);
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   .floor .kelpStart {
@@ -642,9 +645,9 @@
   opacity: 0.7;
 }
 .pTurtle {
-  left: 62%;
-  inset-block-end: 27vw;
-  inline-size: 30vw;
+  left: 35%;
+  inset-block-end: 23vw;
+  inline-size: 28vw;
   opacity: 0.9;
 }
 .pReef {
@@ -653,7 +656,7 @@
 }
 /* the sand and the reef stand under the last words, not behind them */
 .picture .below {
-  padding-block-end: 46vw;
+  padding-block-end: 55vw;
 }
 .pReefStart {
   right: 0;
@@ -669,12 +672,12 @@
   }
   .pSchool {
     left: 27%;
-    inline-size: 25vw;
+    inline-size: min(25vw, 22rem);
   }
   .pTurtle {
     left: 46%;
-    inset-block-end: 5%;
-    inline-size: 14vw;
+    inset-block-end: 1.6rem;
+    inline-size: min(14vw, 11.5rem);
   }
   .pReef {
     inline-size: 15vw;

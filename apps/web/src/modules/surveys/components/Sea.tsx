@@ -49,7 +49,7 @@ function Art({ name, sizes: [phone, wide], className, lazy }: { name: keyof type
 const LIFE = [
   { k: 'shark', name: 'whaleshark', sizes: [112, 56], at: 0.57, rate: 0.5, swim: 0.9 },
   { k: 'ray', name: 'ray', sizes: [58, 24], at: 0.78, rate: 0.7, swim: 1.1 },
-  { k: 'school', name: 'school', sizes: [74, 38], at: 0.22, rate: 0.75, swim: 1.6 },
+  { k: 'school', name: 'school', sizes: [74, 38], at: 0.22, rate: 0.86, swim: 1.6 },
   { k: 'turtle', name: 'turtle', sizes: [46, 19], at: 0.45, rate: 0.9, swim: 0.8 },
   { k: 'jelly', name: 'jelly', sizes: [26, 9], at: 0.68, rate: 0.85, swim: 0.1 },
   { k: 'angels', name: 'angelfish', sizes: [40, 15], at: 0.33, rate: 1, swim: 0.7 },
@@ -99,9 +99,9 @@ export function SeaPicture({ initialPart, children }: { initialPart: Daypart; ch
       <div className={s.world} aria-hidden="true">
         <Water still />
         <Art name="school" sizes={[58, 26]} className={`${s.life} ${s.pSchool}`} lazy />
-        <Art name="turtle" sizes={[40, 15]} className={`${s.life} ${s.pTurtle}`} lazy />
-        <Art name="reef-right" sizes={[44, 17]} className={`${s.pReef} ${s.pReefStart}`} lazy />
-        <Art name="reef-left" sizes={[44, 17]} className={`${s.pReef} ${s.pReefEnd}`} lazy />
+        <Art name="turtle" sizes={[28, 14]} className={`${s.life} ${s.pTurtle}`} lazy />
+        <Art name="reef-right" sizes={[40, 15]} className={`${s.pReef} ${s.pReefStart}`} lazy />
+        <Art name="reef-left" sizes={[40, 15]} className={`${s.pReef} ${s.pReefEnd}`} lazy />
         <Harbour />
       </div>
       {children}

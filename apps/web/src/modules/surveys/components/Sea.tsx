@@ -1,6 +1,6 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { HarborSea, HarborSky, harborView, useDaypart, useHarborDrift } from '@/modules/site/components/HarborView'
 import type { Daypart } from '@/modules/site/daypart'
 import s from './sea.module.css'
@@ -47,14 +47,14 @@ function Art({ name, sizes: [phone, wide], className, lazy }: { name: keyof type
  *  bottom); `rate`: how fast it passes as the camera goes (far things slower, near things faster); `swim`:
  *  how far it swims ahead meanwhile, in screens. Their size and place across are in sea.module.css. */
 const LIFE = [
-  { k: 'shark', name: 'whaleshark', sizes: [112, 56], at: 0.57, rate: 0.5, swim: 0.9 },
+  { k: 'shark', name: 'whaleshark', sizes: [104, 56], at: 0.57, rate: 0.5, swim: 0.9 },
   { k: 'ray', name: 'ray', sizes: [58, 24], at: 0.78, rate: 0.7, swim: 1.1 },
-  { k: 'school', name: 'school', sizes: [74, 38], at: 0.22, rate: 0.86, swim: 1.6 },
+  { k: 'school', name: 'school', sizes: [74, 38], at: 0.22, rate: 0.95, swim: 1.6 },
   { k: 'turtle', name: 'turtle', sizes: [46, 19], at: 0.45, rate: 0.9, swim: 0.8 },
   { k: 'jelly', name: 'jelly', sizes: [26, 9], at: 0.68, rate: 0.85, swim: 0.1 },
   { k: 'angels', name: 'angelfish', sizes: [40, 15], at: 0.33, rate: 1, swim: 0.7 },
-  { k: 'reefStart', name: 'reef-right', sizes: [50, 23], at: 0.62, rate: 1.6, swim: 0 },
-  { k: 'reefEnd', name: 'reef-left', sizes: [50, 23], at: 0.85, rate: 1.6, swim: 0 },
+  { k: 'reefStart', name: 'reef-right', sizes: [56, 23], at: 0.62, rate: 2, swim: 0 },
+  { k: 'reefEnd', name: 'reef-left', sizes: [56, 23], at: 0.85, rate: 2, swim: 0 },
 ] as const
 
 /** Puts the camera at a depth, from wherever the page is (SurveyRunner). */
@@ -126,7 +126,7 @@ export function Water({ depth = 0, still }: { depth?: number; still?: boolean })
   )
 }
 
-/** Fish, turtle, whale shark, reef and sea floor: fetched once the page is quiet, half the way ahead of the
+/** Fish, turtle, whale shark, reef and sea floor: fetched once the page is quiet, more than half the way ahead of the
  *  camera, and resting while out of sight. */
 function Sealife({ depth }: { depth: number }) {
   const [awake, setAwake] = useState(false)
@@ -137,7 +137,7 @@ function Sealife({ depth }: { depth: number }) {
   if (!awake && !depth) return null
   return (
     <div className={s.sealife}>
-      {LIFE.filter((l) => l.at < depth + 0.5).map((l) => (
+      {LIFE.filter((l) => l.at < depth + 0.6).map((l) => (
         <span key={l.k} className={`${s.pass} ${s[l.k]}`} data-far={Math.abs(l.at - depth) * l.rate > 0.3 || undefined} style={{ '--at': l.at, '--rate': l.rate, '--swim': l.swim } as CSSProperties}>
           <Art name={l.name} sizes={l.sizes} className={s.life} />
         </span>
@@ -201,13 +201,24 @@ export function Bubbles() {
 /**
  * What stands at the surface: the page's words in the sky, and just under the water whatever the guest starts
  * from. It is part of the picture, so it goes up with the harbour when the guest dives (`away`) and comes
- * back down with it.
+ * back down with it. Long words get more sky: the horizon moves down for them, never through them.
  */
 export function Shore({ sky, children, away }: { sky: ReactNode; children: ReactNode; away?: boolean }) {
+  const copy = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = copy.current
+    const scene = el?.closest<HTMLElement>('[data-daypart]')
+    if (!el || !scene) return
+    const fit = () => scene.style.setProperty('--words', `${el.offsetHeight}px`)
+    fit()
+    const watch = new ResizeObserver(fit)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   return (
     <div className={s.shore} data-away={away || undefined} inert={away}>
       <div className={s.sky}>
-        <div className={s.copy}>{sky}</div>
+        <div ref={copy} className={s.copy}>{sky}</div>
       </div>
       <div className={`${s.below} ${s.under}`}>{children}</div>
     </div>

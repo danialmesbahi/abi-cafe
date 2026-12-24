@@ -21,7 +21,10 @@
   composes: tones;
   /* one unit of depth, in screens; where the water's edge stands; the sea seen between it and the horizon */
   --way: 460svh;
-  --shore: max(56svh, 25rem);
+  /* the words' own height (--words, Shore) pushes the horizon down when they need more sky */
+  --sky-pad: clamp(0.8rem, 4.5svh, 3.6rem);
+  --sky-foot: calc(var(--band) + 2.6rem);
+  --shore: max(56svh, 25rem, calc(var(--top-room) + var(--sky-pad) + var(--words, 10rem) + var(--sky-foot)));
   --band: 15svh;
   --sea-h: 104vw;
   --top-room: var(--header-space);
@@ -59,7 +62,6 @@
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   .scene {
-    --shore: max(56svh, 25rem);
     --band: 19svh;
     --sea-h: max(40vw, 62svh);
     --sail-top: 35.5%;
@@ -174,7 +176,7 @@
 .school {
   left: 34%;
   inline-size: 74vw;
-  margin-block-start: -45svh;
+  margin-block-start: -50svh;
 }
 .turtle {
   left: -6%;
@@ -188,8 +190,8 @@
 }
 .shark {
   left: 4%;
-  inline-size: 112vw;
-  margin-block-start: -38svh;
+  inline-size: 104vw;
+  margin-block-start: -52svh;
 }
 /* the biggest is the farthest off: more water before it */
 .shark img {
@@ -205,13 +207,17 @@
   inline-size: 58vw;
   margin-block-start: 14svh;
 }
+/* when a question stands by a reef, the reef stands on the bottom of the screen */
+.reefStart,
+.reefEnd {
+  inline-size: 56vw;
+  margin-block-start: 41svh;
+}
 .reefStart {
-  right: -5vw;
-  inline-size: 50vw;
+  right: -6vw;
 }
 .reefEnd {
-  left: -5vw;
-  inline-size: 50vw;
+  left: -6vw;
 }
 /* the reef's walls go on below the frame: they thin out into the water instead of ending in a cut */
 .reefStart img,
@@ -272,22 +278,25 @@
     margin-block-start: -44svh;
   }
   .jelly {
-    left: 90%;
-    inline-size: 9vw;
-    margin-block-start: -30svh;
+    left: 91%;
+    inline-size: 8.5vw;
+    margin-block-start: -42svh;
   }
   .ray {
     left: 44%;
     inline-size: 24vw;
     margin-block-start: 18svh;
   }
+  .reefStart,
+  .reefEnd {
+    inline-size: 23vw;
+    margin-block-start: 28svh;
+  }
   .reefStart {
     right: -3vw;
-    inline-size: 21vw;
   }
   .reefEnd {
     left: -3vw;
-    inline-size: 21vw;
   }
   .floor {
     left: 0;
@@ -449,7 +458,9 @@
   inset-block-start: 0;
   block-size: var(--shore);
   transform: translate3d(0, calc(var(--depth) * -1 * var(--way)), 0);
-  transition: transform var(--go) var(--go-ease);
+  transition:
+    transform var(--go) var(--go-ease),
+    block-size 500ms var(--ease-slide);
 }
 .air {
   position: absolute;
@@ -501,6 +512,8 @@
 .swellFar {
   --c: var(--swell-far);
   inset-block: -22px 22px;
+  /* the scale below draws it in from both sides: a tenth more each way, so its ends never show */
+  inset-inline: calc(-300px - 12.5%);
   scale: 0.8;
 }
 .swellBack {
@@ -603,7 +616,8 @@
   display: grid;
   align-content: start;
   min-block-size: var(--shore);
-  padding-block: calc(var(--top-room) + clamp(0.8rem, 4.5svh, 3.6rem)) calc(var(--band) + 2.6rem);
+  transition: min-block-size 500ms var(--ease-slide);
+  padding-block: calc(var(--top-room) + var(--sky-pad)) var(--sky-foot);
 }
 .copy {
   display: grid;
@@ -624,7 +638,7 @@
 /* ─────────── the picture on the home page: the same place, still, with the reef at its foot */
 .picture {
   --top-room: 0px;
-  --shore: 27rem;
+  --shore: max(27rem, calc(var(--sky-pad) + var(--words, 10rem) + var(--sky-foot)));
   --band: 7rem;
   min-block-size: 0;
   margin-block-start: 0;
@@ -666,7 +680,6 @@
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   .picture {
-    --shore: 28rem;
     --band: 10rem;
     --sea-h: 38vw;
   }
@@ -713,13 +726,14 @@
   --field-hint: var(--abi-200);
   --field-halo: rgb(234 241 249 / 0.2);
   --chip-ink: var(--cream);
-  --chip-face: rgb(38 66 128 / 0.72);
+  /* smoked glass: what swims behind an answer or a key stays behind it */
+  --glass: rgb(38 66 128 / 0.74);
+  --chip-face: var(--glass);
   --chip-rim: rgb(234 241 249 / 0.42);
   --chip-base: rgb(234 241 249 / 0.24);
   --chip-on-ink: var(--abi-900);
   --option-ink: var(--cream);
-  /* smoked glass: what swims behind an answer stays behind it */
-  --option-face: rgb(38 66 128 / 0.72);
+  --option-face: var(--glass);
   --option-rule: rgb(234 241 249 / 0.42);
   --option-base: rgb(234 241 249 / 0.24);
   --option-on: var(--cream);

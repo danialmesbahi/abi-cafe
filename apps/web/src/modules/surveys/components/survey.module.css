@@ -357,7 +357,7 @@
 }
 .whale {
   justify-self: center;
-  inline-size: 118%;
+  inline-size: 104%;
   max-inline-size: none;
   block-size: auto;
 }
@@ -379,7 +379,7 @@
   }
   .whale {
     order: 1;
-    inline-size: 112%;
+    inline-size: 104%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

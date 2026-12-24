@@ -611,12 +611,13 @@ Four materials, each with one job and one share of a screen:
   section's layout holds one sea (`SeaScene` in `Sea.tsx`) for the list and every survey, so nothing is ever drawn
   again and no step jumps: a page only says how deep it is (`useDive`, 0 the surface, 1 the sea floor) and the
   camera goes there. The surface is the hero's own sky and Gulf at Bushehr's hour (`HarborView`, shared with
-  `HarborHero`), with inked, foamy swells and the café's lenj in front. On the way down pass a school of sardines,
+  `HarborHero`), with inked, foamy swells and the café's lenj in front; a long title pushes the horizon down, it never
+  runs through the words. On the way down pass a school of sardines,
   two angelfish, a turtle, a whale shark, a jellyfish, an eagle ray and two walls of reef, far ones slower and near
   ones faster (`LIFE`: depth, pace, how far it swims); the end is the sea floor with the humpback over the thanks.
   What passes behind an answer stays behind it: answers are smoked glass, and the words carry a little water of
   their own. Drawings: `public/brand/dive`, two widths each, from `design/generated/v2/prompt-dive-{a,b}.txt`;
-  they are fetched after the page is quiet, half the way ahead. Only transforms and opacity move, what is out of
+  they are fetched after the page is quiet, more than half the way ahead. Only transforms and opacity move, what is out of
   sight rests, and under `prefers-reduced-motion` the camera cuts and everything stands still.
   - A step is one movement: the answered question goes up with the water, the next rises from below with its
     answers one after another, the marker slides along the rope. The keys never move. «قبلی» goes back the same

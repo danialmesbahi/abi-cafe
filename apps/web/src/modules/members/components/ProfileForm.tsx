@@ -27,6 +27,7 @@ export async function sendProfile(change: { name: string; avatar: string; photo?
   }
   const body = (await res.json().catch(() => ({}))) as { member?: MemberView; error?: string; issues?: string[] }
   if (res.ok && body.member) return body.member
+  if (body.error === 'rate_limited') throw new Error('کمی صبر کن و دوباره امتحان کن.')
   if (body.issues?.some((i) => i === 'link' || i === 'digits')) throw new Error('اسم بدون لینک و شماره.')
   if (body.error === 'photo_too_large' || body.error === 'photo_type') throw new Error('این عکس را نتوانستیم بگذاریم. یک عکس دیگر امتحان کن.')
   throw new Error('این را نتوانستیم ذخیره کنیم. یک اسم کوتاه‌تر امتحان کن.')

@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { adminApi, BASE, guestCard, signInOnSheet } from './helpers'
+import { adminApi, BASE, guestCard, ownVisitor, signInOnSheet } from './helpers'
 
 /**
  * «اول وارد شو، بعد ادامه بده»: reading is open to everyone; what a guest does on the site asks for
  * their card first, in one short sheet over the page, and then carries on by itself.
  */
+test.use(ownVisitor)
 test.beforeEach(async ({ request }) => {
   test.skip((await request.get('/api/public/members/me')).status() === 404, 'the cards are switched off here')
 })

@@ -10,8 +10,13 @@ type GalleryFields = { title?: string; layout?: 'strip' | 'contact'; images?: { 
 type BlockNode = { node: { fields: Record<string, unknown> } }
 type QAFields = { pairs?: { question: string; answer: string; id?: string }[] }
 
-const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
+const converters = (idOf?: Map<unknown, string>): JSXConvertersFunction => ({ defaultConverters }) => ({
   ...defaultConverters,
+  // each part of the story has its own address, for the contents list and for a link to that very part
+  heading: ({ node, nodesToJSX }) => {
+    const Tag = node.tag
+    return <Tag id={idOf?.get(node)}>{nodesToJSX({ nodes: node.children })}</Tag>
+  },
   blocks: {
     figure: ({ node }: BlockNode) => {
       const f = node.fields as unknown as FigureFields
@@ -70,7 +75,7 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   },
 })
 
-export function RichText({ data }: { data: unknown }) {
+export function RichText({ data, idOf }: { data: unknown; idOf?: Map<unknown, string> }) {
   if (!data) return null
-  return <LexicalRichText data={data as SerializedEditorState} converters={converters} className={styles.prose} disableContainer={false} />
+  return <LexicalRichText data={data as SerializedEditorState} converters={converters(idOf)} className={styles.prose} disableContainer={false} />
 }

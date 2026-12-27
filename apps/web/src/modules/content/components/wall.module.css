@@ -1,0 +1,281 @@
+/* «دیوار آبی» (Wall.tsx): framed stories on a picture rail. The rail is a thin cobalt bar that every
+   hung work draws its own stretch of (gap included), so a row reads as one rail however many hang
+   on it. Under the mouse a frame swings a little on its cords, as a picture does when you brush past. */
+
+.wall {
+  --gap: clamp(1rem, 0.4rem + 2.6vw, 2.6rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4) var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wall > li {
+  --cord: 20px;
+  --shape: 1 / 1;
+  min-width: 0;
+}
+.wall > li:nth-child(4n + 2),
+.wall > li:nth-child(4n + 3) {
+  --cord: 34px;
+  --shape: 4 / 5;
+}
+/* an odd count opens with a wide one, so no row is left half empty on a phone */
+.wall[data-odd] > li:first-child {
+  --shape: 4 / 3;
+  grid-column: 1 / -1;
+}
+.wall[data-odd] > li:nth-child(4n + 2) {
+  --cord: 20px;
+  --shape: 1 / 1;
+}
+.wall[data-odd] > li:nth-child(4n) {
+  --cord: 34px;
+  --shape: 4 / 5;
+}
+@media (min-width: 900px) {
+  .wall,
+  .wall[data-odd] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: var(--s5);
+  }
+  /* a wide, a square and a tall frame in every row, the next row the other way round */
+  .wall.wall > li:nth-child(6n + 1),
+  .wall.wall > li:nth-child(6n + 5) {
+    --cord: 30px;
+    --shape: 4 / 3;
+    grid-column: span 5;
+  }
+  .wall.wall > li:nth-child(6n + 2),
+  .wall.wall > li:nth-child(6n + 6) {
+    --cord: 54px;
+    --shape: 1 / 1;
+    grid-column: span 4;
+  }
+  .wall.wall > li:nth-child(6n + 3),
+  .wall.wall > li:nth-child(6n + 4) {
+    --cord: 22px;
+    --shape: 4 / 5;
+    grid-column: span 3;
+  }
+}
+
+/* the guest's empty frame, when it would hang alone in the last row, takes the whole of it */
+@media (min-width: 900px) {
+  .wall.wall > .invited:nth-child(3n + 1) {
+    --cord: 26px;
+    --shape: 5 / 1;
+    grid-column: 1 / -1;
+  }
+}
+
+.work {
+  height: 100%;
+}
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.link:focus-visible {
+  outline-offset: 6px;
+}
+
+/* ─── the rail, the cords and the frame */
+.hang {
+  position: relative;
+  display: block;
+}
+.hang[data-hung] {
+  padding-block-start: var(--cord, 28px);
+  transform-origin: 50% 0;
+}
+.hang[data-hung]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline: calc(var(--gap, 0px) / -2 - 1px);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--abi-700);
+}
+/* two cords, from hooks on the rail to the frame's top edge */
+.hang[data-hung]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 24%;
+  height: var(--cord, 28px);
+  border-inline: 1.5px solid color-mix(in oklab, var(--fg) 45%, transparent);
+}
+.frame {
+  display: block;
+  padding: clamp(8px, 4.5%, 20px);
+  border: var(--moulding, clamp(5px, 0.7vw, 9px)) solid var(--abi-900);
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 14px 18px -14px rgb(var(--shade-rgb) / 0.55);
+}
+:global(:root[data-mode='dark']) .frame {
+  border-color: var(--abi-700);
+  background: var(--cream);
+}
+.picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--shape, 3 / 2);
+  background: var(--abi-100);
+  color: var(--abi-900);
+}
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link:hover .frame {
+    animation: swing 1500ms ease-in-out;
+    transform-origin: 50% calc(-1 * var(--cord, 28px));
+  }
+}
+@keyframes swing {
+  18% {
+    transform: rotate(0.9deg);
+  }
+  42% {
+    transform: rotate(-0.6deg);
+  }
+  66% {
+    transform: rotate(0.32deg);
+  }
+  85% {
+    transform: rotate(-0.12deg);
+  }
+}
+
+/* a story without a picture hangs its own first words */
+.plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: 9%;
+  background: var(--abi-700);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.7rem + 1.5vw, 1.7rem);
+  line-height: 1.75;
+}
+.plate > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+/* ─── the label beside the work */
+.label {
+  display: grid;
+  gap: 0.35rem;
+  width: min(100%, 22rem);
+  margin-block-start: 0.9rem;
+}
+.title {
+  font-size: clamp(1rem, 0.92rem + 0.45vw, 1.28rem);
+  font-weight: 800;
+  line-height: 1.65;
+  color: var(--fg);
+}
+.link:hover .title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  text-decoration-color: var(--abi-400);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--fg-soft);
+}
+.line > * + *::before {
+  content: '•';
+  margin-inline: 0.5em;
+  color: var(--abi-400);
+}
+/* two to a row on a phone: section and date, on one line each */
+@media (max-width: 899px) {
+  .wall:not([data-odd]) .line > :nth-child(3),
+  .wall[data-odd] > li:not(:first-child) .line > :nth-child(3) {
+    display: none;
+  }
+}
+.excerpt {
+  font-size: var(--step-0);
+  line-height: 2;
+  color: var(--fg-muted);
+}
+
+/* ─── the lead: the largest frame on the wall */
+.lead .link {
+  --moulding: clamp(7px, 0.9vw, 12px);
+  --cord: 30px;
+  --shape: 3 / 2;
+}
+.lead .label {
+  gap: 0.6rem;
+  width: auto;
+  margin-block-start: 1.1rem;
+}
+.lead .title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 3rem);
+  line-height: 1.35;
+}
+@media (min-width: 900px) {
+  .lead .link {
+    --cord: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .lead .label {
+    margin: 0;
+    padding-block-start: var(--cord);
+  }
+}
+
+/* ─── the empty frame, kept for the guest */
+.vacant .frame {
+  border-style: dashed;
+  border-color: var(--fg-tile);
+  background: none;
+  box-shadow: none;
+}
+:global(:root[data-mode='dark']) .vacant .frame {
+  background: none;
+}
+.vacant .picture {
+  background: none;
+  color: var(--fg-tile);
+}
+.invite {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 0.9rem + 1.2vw, 1.8rem);
+  text-align: center;
+}

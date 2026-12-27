@@ -19,6 +19,7 @@ import { fileURLToPath } from 'url'
 
 import { AnalyticsEvents } from './modules/analytics/collections/AnalyticsEvents'
 import { Posts } from './modules/content/collections/Posts'
+import { JournalMarks, JournalNotes } from './modules/content/collections/Guestbook'
 import { GamePasses } from './modules/games/collections/GamePasses'
 import { CafeTables } from './modules/tables/collections/CafeTables'
 import { CallDuties, TableCalls } from './modules/tables/collections/TableCalls'
@@ -124,6 +125,8 @@ export default buildConfig({
     JournalCategories,
     Tags,
     Authors,
+    JournalNotes,
+    JournalMarks,
     // feedback
     Surveys,
     SurveyResponses,

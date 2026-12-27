@@ -14,7 +14,7 @@ export const setSnapshot = (modes: Modes) => {
   G.__abiEngine = { modes, at: Date.now() }
 }
 
-/** Modes now; before the first load, the defaults (the journal stays off even then). */
+/** Modes now; before the first load, the defaults (every section on). */
 const modesNow = (): Modes => G.__abiEngine?.modes ?? DEFAULT_MODES
 export const guestModeNow = (id: SectionId): GuestMode => modesNow().guest[id] ?? 'on'
 export const counterModeNow = (id: SectionId): CounterMode => modesNow().counter[id] ?? 'on'

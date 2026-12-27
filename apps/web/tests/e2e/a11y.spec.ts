@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { isOn } from './helpers'
 
-const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/voices', '/voices/record', '/surveys', '/privacy', '/about', '/counter/login']
+const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/journal/write', '/journal/mine', '/journal/search?q=قهوه', '/journal/author/abi-team', '/voices', '/voices/record', '/surveys', '/privacy', '/about', '/counter/login']
 
 for (const path of pages) {
   test(`a11y: ${path} has no serious or critical axe violations`, async ({ page }) => {

@@ -46,6 +46,21 @@ export const VOICE_PHOTO_LIMITS = {
 export const PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const isAllowedPhotoMime = (mime: string) => (PHOTO_MIME_TYPES as readonly string[]).includes(baseMime(mime))
 
+/** The journal's guests: a note in a story's guestbook, and a story of their own (text only). */
+export const JOURNAL_LIMITS = {
+  noteMin: 2,
+  noteMax: 600,
+  /** a guest's notes and stories in a day */
+  notesPerDay: 12,
+  storiesPerDay: 3,
+  titleMin: 4,
+  titleMax: 90,
+  storyMin: 300,
+  storyMax: 12_000,
+} as const
+export const JOURNAL_MARKS = ['like', 'save'] as const
+export type JournalMark = (typeof JOURNAL_MARKS)[number]
+
 export const QUESTION_TYPES = ['single', 'multiple', 'rating', 'scale', 'text', 'mood', 'voice'] as const
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 

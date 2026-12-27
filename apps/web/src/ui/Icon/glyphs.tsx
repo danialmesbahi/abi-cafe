@@ -51,6 +51,8 @@ export const glyphs = {
       <path d="M7 14h10v6H7z" />
     </>
   ),
+  heart: <path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />,
+  keep: <path d="M7 4.5h10v15l-5-3.8-5 3.8z" />,
   copy: (
     <>
       <rect x="8" y="8" width="12" height="12" rx="2" />

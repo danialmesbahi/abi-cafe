@@ -3,9 +3,12 @@ import { getPayloadClient } from '@/lib/payload'
 import { formatPrice } from '@/lib/persian'
 import { absolute } from '@/lib/site'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
+import { authorsOf, isRenewed } from '@/modules/content/ld'
+import { personOf } from '@/modules/content/guests'
 import { getMenu } from '@/modules/menu/queries'
 import { itemPath } from '@/modules/menu/itemPage'
 import { getPriceRange } from './queries'
+import type { Post } from '@/payload-types'
 import { offSections } from '@/modules/engine/server'
 import { NOT_TO_CONFUSE, TYPED_NAMES } from '@/lib/jsonld'
 
@@ -36,12 +39,13 @@ export async function llmsText({ full = false } = {}) {
       where: { _status: { equals: 'published' } },
       sort: '-publishedAt',
       limit: full ? 200 : 30,
-      depth: 0,
-      select: full ? { title: true, slug: true, excerpt: true, content: true, publishedAt: true } : { title: true, slug: true, excerpt: true },
+      depth: full ? 1 : 0,
+      select: { title: true, slug: true, excerpt: true, ...(full ? { content: true, publishedAt: true, updatedAt: true, keyPoints: true, sources: true, authors: true, member: true, category: true } : {}) },
     }),
     getPriceRange().catch(() => undefined),
   ])
 
+  const stories = posts.docs as Post[]
   const lines: string[] = []
   lines.push(`# ${site.name} (${site.latinName ?? 'Cafe Abi'})`, '')
   if (site.description) lines.push(`> ${site.description}`, '')
@@ -72,7 +76,7 @@ export async function llmsText({ full = false } = {}) {
   // sections switched off in «موتورخانه» are not listed
   if (!off.includes('about')) lines.push(`- [About](${absolute('/about')}): the café, where and when, questions guests ask`)
   if (!off.includes('menu')) lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu; each item has its own page, ${absolute('/menu/<slug>')}`)
-  if (!off.includes('journal')) lines.push(`- [Journal](${absolute('/journal')}): stories, artists, Bushehr culture`)
+  if (!off.includes('journal')) lines.push(`- [Journal](${absolute('/journal')}): stories, artists, Bushehr culture; feed at ${absolute('/journal/feed.xml')}`)
   if (!off.includes('voices')) lines.push(`- [Voices](${absolute('/voices')}): moderated voice messages from guests`)
   if (!full) lines.push(`- [Full text](${absolute('/llms-full.txt')}): this file plus every menu item's link and every story in full`)
   lines.push('')
@@ -93,17 +97,28 @@ export async function llmsText({ full = false } = {}) {
   if (menu.settings.offMenuNote) lines.push('', menu.settings.offMenuNote)
   lines.push('')
 
-  if (posts.docs.length && !off.includes('journal')) {
+  if (stories.length && !off.includes('journal')) {
     lines.push('## Journal')
-    for (const p of posts.docs) {
+    for (const p of stories) {
       const url = absolute(`/journal/${p.slug}`)
       if (!full) {
         lines.push(`- [${p.title}](${url})${p.excerpt ? `: ${p.excerpt}` : ''}`)
         continue
       }
-      lines.push('', `### ${p.title}`, `${url}${p.publishedAt ? ` (${p.publishedAt.slice(0, 10)})` : ''}`)
+      // who, when and the story in a few sentences first: what an answer engine quotes and credits
+      const by = p.member ? `${personOf(p.member).name} (a guest of the café)` : authorsOf(p).map((a) => (a.role ? `${a.name} (${a.role})` : a.name)).join('، ')
+      const facts = [
+        by && `By: ${by}`,
+        p.category && typeof p.category === 'object' && `Section: ${p.category.title}`,
+        p.publishedAt && `Published: ${p.publishedAt.slice(0, 10)}`,
+        p.updatedAt && isRenewed({ publishedAt: p.publishedAt, updatedAt: p.updatedAt }) && `Updated: ${p.updatedAt.slice(0, 10)}`,
+      ].filter(Boolean)
+      lines.push('', `### ${p.title}`, url)
+      if (facts.length) lines.push(facts.join(' | '))
       if (p.excerpt) lines.push(`> ${p.excerpt}`)
+      if (p.keyPoints?.length) lines.push('', 'Key points:', ...p.keyPoints.map((k) => `- ${k.text}`))
       lines.push('', lexicalToPlainText(p.content))
+      if (p.sources?.length) lines.push('', 'Sources:', ...p.sources.map((s) => `- ${s.title}${s.url ? `: ${s.url}` : ''}`))
     }
   }
 

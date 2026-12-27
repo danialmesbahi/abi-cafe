@@ -1,0 +1,113 @@
+/* The journal's hall (JournalHall.tsx): its name and tools, the sections, the walls. */
+
+.hall {
+  padding-block: var(--s3) var(--s6);
+}
+.head {
+  display: grid;
+  gap: var(--s3);
+  padding-block-end: var(--s3);
+}
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem);
+    align-items: end;
+    gap: var(--s5);
+  }
+}
+.name {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.crumbs {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--fg-soft);
+}
+.crumbs a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  color: var(--fg-cobalt);
+  text-decoration: none;
+}
+.crumbs a:hover {
+  text-decoration: underline;
+}
+.title {
+  font-size: var(--step-4);
+  line-height: 1.25;
+  color: var(--fg);
+}
+.lede {
+  max-width: 38rem;
+  font-size: var(--step-0);
+  line-height: 2;
+  color: var(--fg-muted);
+}
+.tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+.search {
+  min-width: 0;
+}
+
+.sections {
+  position: sticky;
+  z-index: 10;
+  inset-block-start: 0;
+  background: color-mix(in oklab, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.chips {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-block: 0.7rem 0.9rem;
+}
+.chips > * {
+  flex: none;
+}
+
+.walls {
+  display: grid;
+  gap: var(--s5);
+  padding-block-start: var(--s3);
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-block-start: var(--s3);
+}
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* a writer's page: face, craft, how many stories, their own pages */
+.writer {
+  --face-ink: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block-start: 0.6rem;
+}
+.writer p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.writer strong {
+  flex-basis: 100%;
+  color: var(--fg);
+}

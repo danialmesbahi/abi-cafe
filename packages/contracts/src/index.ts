@@ -9,6 +9,8 @@ import { z } from 'zod'
 import { CHARACTERS, type CharacterSlug } from './members'
 import {
   ANALYTICS_EVENTS,
+  JOURNAL_LIMITS,
+  JOURNAL_MARKS,
   MOODS,
   VOICE_LIMITS,
   VOICE_MOODS,
@@ -126,6 +128,34 @@ export function validateAnswers(
   }
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, answers: clean }
 }
+
+/* ----------------------------------------------------------------- journal */
+
+const storySlug = z.string().trim().min(1).max(200)
+
+/** A signed-in guest likes a story or keeps it on their shelf (or takes that back). */
+export const journalMarkSchema = z.object({ slug: storySlug, kind: z.enum(JOURNAL_MARKS), on: z.boolean() })
+
+/** A signed-in guest's note in a story's guestbook, or their answer to a note there. */
+export const journalNoteSchema = z.object({
+  slug: storySlug,
+  body: z.string().trim().min(JOURNAL_LIMITS.noteMin).max(JOURNAL_LIMITS.noteMax),
+  parent: z.number().int().positive().optional(),
+  ...spamGuard,
+})
+
+/** A guest's own story: words only (`## ` opens a heading, `> ` a quote, `- ` a list line). */
+export const journalStorySchema = z.object({
+  /** the story being sent again after the café gave it back, or changed while it waits */
+  id: z.number().int().positive().optional(),
+  title: z.string().trim().min(JOURNAL_LIMITS.titleMin).max(JOURNAL_LIMITS.titleMax),
+  section: z.number().int().positive().nullable().optional(),
+  text: z.string().trim().min(JOURNAL_LIMITS.storyMin).max(JOURNAL_LIMITS.storyMax),
+  /** Required: it is their own writing, and the café may publish and lightly edit it. */
+  consent: z.literal(true),
+  ...spamGuard,
+})
+export type JournalStoryInput = z.infer<typeof journalStorySchema>
 
 /* --------------------------------------------------------------- analytics */
 

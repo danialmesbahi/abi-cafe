@@ -63,6 +63,7 @@ import * as migration_20261109_174616_v37_unlocked_tier from './20261109_174616_
 import * as migration_20261109_175952_member_theme from './20261109_175952_member_theme';
 import * as migration_20261110_105248_v38_tax_percent from './20261110_105248_v38_tax_percent';
 import * as migration_20261110_140000_v39_dinner_items from './20261110_140000_v39_dinner_items';
+import * as migration_20261223_000000_v57_journal_guests from './20261223_000000_v57_journal_guests';
 
 export const migrations = [
   {
@@ -316,6 +317,7 @@ export const migrations = [
   { up: migration_20261217_120000_v52_card_keep_line.up, down: migration_20261217_120000_v52_card_keep_line.down, name: '20261217_120000_v52_card_keep_line' },
   { up: migration_20261222_220000_v53_card_lines.up, down: migration_20261222_220000_v53_card_lines.down, name: '20261222_220000_v53_card_lines' },
   { up: migration_20261222_235500_v54_guest_actions.up, down: migration_20261222_235500_v54_guest_actions.down, name: '20261222_235500_v54_guest_actions' },
+  { up: migration_20261223_000000_v57_journal_guests.up, down: migration_20261223_000000_v57_journal_guests.down, name: '20261223_000000_v57_journal_guests' },
   { up: migration_20261223_010000_v57_guest_book.up, down: migration_20261223_010000_v57_guest_book.down, name: '20261223_010000_v57_guest_book' },
   { up: migration_20261223_010001_v57a_guests_key.up, down: migration_20261223_010001_v57a_guests_key.down, name: '20261223_010001_v57a_guests_key' },
 ];

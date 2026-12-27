@@ -103,4 +103,26 @@
     background: var(--red-lit);
     color: var(--abi-950);
   }
+
+  /* on the guests' pages, by day and by night */
+  .site {
+    border-color: var(--rule-strong);
+    background: var(--tint-1);
+  }
+  .site .key {
+    padding-inline: 14px;
+    color: var(--fg-muted);
+  }
+  .site .key[aria-pressed='true'],
+  .site .key[aria-selected='true'],
+  .site .key[aria-checked='true'],
+  .site .key[aria-current='page'] {
+    border-color: var(--rule-strong);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .site .count:not([data-alert]) {
+    background: var(--tint-2);
+    color: var(--fg);
+  }
 }

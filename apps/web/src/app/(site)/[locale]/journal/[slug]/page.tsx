@@ -1,24 +1,30 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { itemPath } from '@/modules/menu/itemPage'
-import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
+import { breadcrumbJsonLd, JsonLd } from '@/lib/jsonld'
 import { asMedia, mediaAbsoluteUrl } from '@/lib/media'
-import { formatDate, toFaDigits } from '@/lib/persian'
 import { getPayloadClient } from '@/lib/payload'
-import { og, shareCard } from '@/lib/seo'
+import { formatDate, toFaDigits } from '@/lib/persian'
+import { clip, og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
-import { ArticleBar, BackToJournal, ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
-import { PostCard } from '@/modules/content/components/PostCard'
+import styles from '@/modules/content/components/article.module.css'
+import { ArticleBar, ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
+import { Contents } from '@/modules/content/components/Contents'
+import { Guestbook } from '@/modules/content/components/Guestbook'
+import { Crumbs } from '@/modules/content/components/JournalHall'
 import { RichText } from '@/modules/content/components/RichText'
-import { lexicalToPlainText } from '@/modules/content/lexical-text'
+import { StoryBar, StoryDock, StoryKeys, StoryLife } from '@/modules/content/components/StoryLife'
+import { Framed, Wall } from '@/modules/content/components/Wall'
+import { getCounts, getNotes, personOf } from '@/modules/content/guests'
+import { authorPath, authorsOf, isRenewed, storyLd, tagPath } from '@/modules/content/ld'
+import { headingsOf, lexicalToPlainText } from '@/modules/content/lexical-text'
 import { itemsInText } from '@/modules/content/mentions'
 import { getPostBySlug, getRelatedPosts } from '@/modules/content/queries'
+import { itemPath, priceLine } from '@/modules/menu/itemPage'
 import { getMenu } from '@/modules/menu/queries'
-import type { Author, JournalCategory, Tag } from '@/payload-types'
-import { MediaImage } from '@/ui/MediaImage'
-import styles from '@/modules/content/components/article.module.css'
+import type { JournalCategory, Member, Tag } from '@/payload-types'
 import { Button } from '@/ui/Button'
+import { ChipLink } from '@/ui/Chip'
 import { Face } from '@/ui/Face'
 
 export const revalidate = 3600
@@ -39,10 +45,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return {}
   const meta = (post as { meta?: { title?: string; description?: string; image?: unknown } }).meta
   const image = mediaAbsoluteUrl((meta?.image as never) ?? post.cover, 'og')
-  const authors = (post.authors ?? []).filter((a): a is Author => Boolean(a) && typeof a === 'object')
   return {
     title: meta?.title || post.title,
-    description: meta?.description || post.excerpt || lexicalToPlainText(post.content).slice(0, 160),
+    description: meta?.description || post.excerpt || clip(lexicalToPlainText(post.content)),
     alternates: { canonical: `/journal/${post.slug}` },
     openGraph: og(`/journal/${post.slug}`, {
       type: 'article',
@@ -50,28 +55,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: post.excerpt ?? undefined,
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,
-      authors: authors.map((a) => a.name),
+      authors: post.member ? [personOf(post.member as Member | number).name] : authorsOf(post).map((a) => absolute(authorPath(a))),
+      section: post.category && typeof post.category === 'object' ? post.category.title : undefined,
+      tags: (post.tags ?? []).flatMap((t) => (typeof t === 'object' ? [t.title] : [])),
       images: [image ? { url: image, width: 1200, height: 630, alt: post.title } : shareCard(`/journal/${post.slug}`, post.title)],
     }),
-  }
-}
-
-/**
- * Who wrote it, as search engines judge expertise (E-E-A-T): a real person with their bio, picture and
- * own pages, working for the café. The café's own desk («تحریریه آبی») is the café itself, not a person.
- */
-function authorLd(a: Author) {
-  if (/تحریریه|کافه آبی/.test(a.name)) return { '@id': ORG_ID }
-  const avatar = mediaAbsoluteUrl(a.avatar as never, 'card')
-  const sameAs = (a.links ?? []).map((l) => l.url).filter((u) => /^https:\/\//.test(u))
-  return {
-    '@type': 'Person',
-    name: a.name,
-    jobTitle: a.role ?? undefined,
-    description: a.bio ?? undefined,
-    image: avatar ?? undefined,
-    sameAs: sameAs.length ? sameAs : undefined,
-    worksFor: { '@id': ORG_ID },
   }
 }
 
@@ -81,147 +69,196 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!post) notFound()
 
   const category = post.category && typeof post.category === 'object' ? (post.category as JournalCategory) : null
-  const authors = (post.authors ?? []).filter((a): a is Author => Boolean(a) && typeof a === 'object')
+  const authors = authorsOf(post)
+  const guest = post.member ? personOf(post.member as Member | number) : null
   const tags = (post.tags ?? []).filter((t): t is Tag => Boolean(t) && typeof t === 'object')
-  const [related, menu] = await Promise.all([getRelatedPosts(post), getMenu('fa').catch(() => null)])
+  const [related, menu, notes, counts] = await Promise.all([getRelatedPosts(post), getMenu('fa').catch(() => null), getNotes(post.id), getCounts([post.id])])
+  const { likes, notes: noteCount } = counts.get(post.id)!
   const plain = lexicalToPlainText(post.content)
-  // the menu items this story names, linked to their own cards on the menu
+  // the menu items this story names, each with its drawing and today's price
   const onMenu = itemsInText([post.title, post.excerpt, plain].filter(Boolean).join('\n'), menu?.categories.flatMap((c) => c.items) ?? [])
+  const { list: parts, idOf } = headingsOf(post.content)
+  const points = (post.keyPoints ?? []).map((k) => k.text).filter(Boolean)
+  const sources = (post.sources ?? []).filter((x) => x.title)
   const cover = asMedia(post.cover)
   const url = absolute(`/journal/${post.slug}`)
   const layout = post.layout ?? 'essay'
-
-  const articleLd = {
-    '@context': 'https://schema.org',
-    '@type': layout === 'news' ? 'NewsArticle' : 'BlogPosting',
-    headline: post.title,
-    description: post.excerpt ?? undefined,
-    inLanguage: 'fa-IR',
-    mainEntityOfPage: url,
-    url,
-    datePublished: post.publishedAt ?? post.createdAt,
-    dateModified: post.updatedAt,
-    image: mediaAbsoluteUrl(cover, 'og') ?? absolute(shareCard(`/journal/${post.slug}`, post.title).url),
-    author: authors.length ? authors.map(authorLd) : { '@id': ORG_ID },
-    publisher: { '@id': ORG_ID },
-    articleSection: category?.title,
-    keywords: tags.map((t) => t.title).join(', ') || undefined,
-    wordCount: plain.split(/\s+/).filter(Boolean).length,
-    about: { '@id': ORG_ID },
-    mentions: onMenu.length ? onMenu.map((i) => ({ '@type': 'MenuItem', name: i.title, url: absolute(itemPath(i.slug)) })) : undefined,
-  }
-
-  const [next, ...more] = related
+  const renewed = isRenewed(post)
+  const trail = [
+    { name: 'کافه آبی', path: '/' },
+    { name: 'مجله', path: '/journal' },
+    ...(category ? [{ name: category.title, path: `/journal/category/${category.slug}` }] : []),
+    { name: post.title, path: `/journal/${post.slug}` },
+  ]
 
   return (
-    <article className={styles.article} data-layout={layout} id="article">
-      <ArticleBar title={post.title} url={url} targetId="article" titleId="article-title" />
+    <StoryLife slug={post.slug ?? String(post.id)} likes={likes} notes={noteCount}>
+      <article className={styles.article} data-layout={layout} id="article">
+        <ArticleBar title={post.title} url={url} targetId="story-text" titleId="article-title" />
 
-      <header className={styles.head}>
-        <BackToJournal category={category ? { title: category.title, slug: category.slug ?? String(category.id) } : null} />
-        <h1 id="article-title" className={styles.title} data-selectable>
-          {post.title}
-        </h1>
-        {post.excerpt && (
-          <p className={styles.dek} data-selectable>
-            {post.excerpt}
-          </p>
-        )}
-        <div className={styles.byline}>
-          <Face name={authors[0]?.name ?? 'آ'} ink="var(--abi-600)" size={36} className={styles.avatar} />
-          <span className={styles.author}>{authors.length ? authors.map((a) => a.name).join('، ') : 'کافه آبی'}</span>
-          {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
-          {post.readingTime ? <span className={styles.readTime}>{toFaDigits(post.readingTime)} دقیقه مطالعه</span> : null}
-        </div>
-      </header>
-
-      {cover && (
-        <figure className={styles.cover}>
-          <div className={styles.coverFrame}>
-            <MediaImage media={cover} priority sizes="(min-width: 1100px) 900px, 100vw" className={styles.coverImg} />
+        <header className={styles.head} data-cover={cover ? '' : undefined}>
+          <div className={styles.words}>
+            {/* the last step is the title itself, one line below */}
+            <Crumbs trail={trail.slice(0, -1)} here={false} />
+            <h1 id="article-title" className={styles.title} data-selectable>
+              {post.title}
+            </h1>
+            {post.excerpt && (
+              <p className={styles.dek} data-selectable>
+                {post.excerpt}
+              </p>
+            )}
+            <div className={styles.byline}>
+              {guest ? <Face name={guest.name} photo={guest.face} size={44} /> : <Face name={authors[0]?.name ?? 'آبی'} photo={asMedia(authors[0]?.avatar)?.url} ink="var(--abi-600)" size={44} />}
+              <p>
+                <span className={styles.author}>
+                  {guest ? (
+                    <>
+                      {guest.name} <span className={styles.guest}>مهمان آبی</span>
+                    </>
+                  ) : authors.length ? (
+                    authors.map((a, n) => (
+                      <span key={a.id}>
+                        {n > 0 && '، '}
+                        <Link href={authorPath(a)} rel="author">
+                          {a.name}
+                        </Link>
+                      </span>
+                    ))
+                  ) : (
+                    'کافه آبی'
+                  )}
+                </span>
+                <span className={styles.when}>
+                  {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
+                  {renewed && (
+                    <span>
+                      به‌روز شد: <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+                    </span>
+                  )}
+                  {post.readingTime ? <span>{toFaDigits(post.readingTime)} دقیقه مطالعه</span> : null}
+                </span>
+              </p>
+            </div>
           </div>
-          {cover.caption && <figcaption>{cover.caption}</figcaption>}
-        </figure>
-      )}
+          {cover && (
+            <figure className={styles.cover}>
+              <Framed media={cover} priority sizes="(min-width: 960px) 40rem, 100vw" />
+              {cover.caption && <figcaption>{cover.caption}</figcaption>}
+            </figure>
+          )}
+        </header>
 
-      {/* the article's words can be selected and copied (the rest of the site is an app: it can't) */}
-      <div data-selectable>
-        <RichText data={post.content} />
-      </div>
-      <p className={styles.end} aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </p>
-      <ReadSentinel slug={post.slug ?? String(post.id)} />
-
-      <footer className={styles.foot}>
-        {onMenu.length > 0 && (
-          <nav className={styles.onMenu} aria-labelledby="on-menu-title">
-            <h2 id="on-menu-title" className={styles.onMenuTitle}>
-              در منوی آبی
-            </h2>
+        {points.length > 0 && (
+          <section className={styles.points} aria-labelledby="points-title" data-selectable>
+            <h2 id="points-title">در یک نگاه</h2>
             <ul>
-              {onMenu.map((i) => (
-                <li key={i.slug}>
-                  <Link href={`/menu?item=${encodeURIComponent(i.slug)}`}>{i.title}</Link>
-                </li>
+              {points.map((t) => (
+                <li key={t}>{t}</li>
               ))}
             </ul>
-          </nav>
+          </section>
         )}
-        {tags.length > 0 && (
-          <ul className={styles.tags} aria-label="برچسب‌ها">
-            {tags.map((t) => (
-              <li key={t.id}>#{t.title}</li>
-            ))}
-          </ul>
-        )}
-        {authors
-          .filter((a) => a.bio)
-          .map((a) => (
-            <div key={a.id} className={styles.authorCard}>
-              <Face name={a.name} ink="var(--abi-600)" size={36} className={styles.avatar} />
-              <div>
-                <strong>{a.name}</strong>
-                {a.role && <span className={styles.role}> {a.role}</span>}
-                <p>{a.bio}</p>
-              </div>
-            </div>
-          ))}
-        <ShareBar url={url} title={post.title} />
-      </footer>
+        {parts.length > 2 && <Contents parts={parts} folded />}
 
-      {next && (
-        <aside className={styles.related} aria-labelledby="related-title">
-          <h2 id="related-title" className={styles.relatedTitle}>
+        <div className={styles.reading} id="story-text">
+          <aside className={styles.side} aria-label="همراه نوشته">
+            <div>
+              {parts.length > 2 && <Contents parts={parts} />}
+              <StoryBar className={styles.sideBar} />
+            </div>
+          </aside>
+          {/* the article's words can be selected and copied (the rest of the site is an app: it can't) */}
+          <div data-selectable>
+            <RichText data={post.content} idOf={idOf} />
+          </div>
+        </div>
+        <ReadSentinel slug={post.slug ?? String(post.id)} />
+
+        <footer className={styles.foot}>
+          <StoryKeys />
+          {sources.length > 0 && (
+            <section className={styles.sources} aria-labelledby="sources-title">
+              <h2 id="sources-title">منبع‌ها</h2>
+              <ol>
+                {sources.map((x) => (
+                  <li key={x.id ?? x.title}>
+                    {x.url && /^https?:\/\//.test(x.url) ? (
+                      <a href={x.url} className="link-ink" target="_blank" rel={guest ? 'ugc nofollow noopener' : 'noopener'}>
+                        {x.title}
+                      </a>
+                    ) : (
+                      x.title
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {onMenu.length > 0 && (
+            <nav className={styles.onMenu} aria-labelledby="on-menu-title">
+              <h2 id="on-menu-title">در منوی آبی</h2>
+              <ul>
+                {onMenu.map((i) => (
+                  <li key={i.slug}>
+                    <Link href={itemPath(i.slug)}>
+                      {i.image && <img src={i.image.thumb} alt="" width={64} height={64} loading="lazy" />}
+                      <span>
+                        <strong>{i.title}</strong>
+                        <span>{priceLine(i, menu!.settings.showPrices) ?? 'ببین در منو'}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {tags.length > 0 && (
+            <nav className={styles.tags} aria-label="برچسب‌ها">
+              {tags.map((t) => (
+                <ChipLink key={t.id} href={tagPath(t)}>
+                  {t.title}
+                </ChipLink>
+              ))}
+            </nav>
+          )}
+          {authors
+            .filter((a) => a.bio)
+            .map((a) => (
+              <div key={a.id} className={styles.authorCard}>
+                <Face name={a.name} photo={asMedia(a.avatar)?.url} ink="var(--abi-600)" size={56} />
+                <div>
+                  <strong>{a.name}</strong>
+                  {a.role && <span> {a.role}</span>}
+                  <p>{a.bio}</p>
+                  <Link href={authorPath(a)} className="link-ink">
+                    همه نوشته‌های {a.name}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          <ShareBar url={url} title={post.title} />
+        </footer>
+
+        <div className={styles.foot} id="notes">
+          <Guestbook notes={notes} open={post.notesOpen !== false} />
+        </div>
+        <StoryDock />
+      </article>
+
+      {related.length > 0 && (
+        <aside className={`wrap ${styles.related}`} aria-labelledby="related-title">
+          <h2 id="related-title" className="display">
             بعد از این بخوانید
           </h2>
-          <PostCard post={next} />
-          {more.length > 0 && (
-            <div className={styles.moreList}>
-              {more.map((r) => (
-                <PostCard key={r.id} post={r} variant="compact" />
-              ))}
-            </div>
-          )}
-          <Button href="/journal" variant="ghost" className={styles.allLink}>
+          <Wall posts={related} heading="h3" />
+          <Button href="/journal" variant="ghost">
             همه نوشته‌های مجله
           </Button>
         </aside>
       )}
 
-      <JsonLd
-        data={[
-          articleLd,
-          breadcrumbJsonLd([
-            { name: 'کافه آبی', path: '/' },
-            { name: 'مجله', path: '/journal' },
-            ...(category ? [{ name: category.title, path: `/journal/category/${category.slug}` }] : []),
-            { name: post.title, path: `/journal/${post.slug}` },
-          ]),
-        ]}
-      />
-    </article>
+      <JsonLd data={[storyLd({ post, category, tags, plain, onMenu, points, sources, notes, likes, guest: guest?.name }), breadcrumbJsonLd(trail)]} />
+    </StoryLife>
   )
 }

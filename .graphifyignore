@@ -4,6 +4,7 @@ node_modules/
 .next/
 .demo/
 graphify-out/
+.claude/skills/
 design/
 apps/web/public/
 apps/web/print/

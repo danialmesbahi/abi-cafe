@@ -314,6 +314,10 @@
   line-height: 2.15;
   color: var(--fg);
 }
+/* the reading ink at night: a breath softer than the shell's words, for long paragraphs */
+:global(:root[data-mode='dark']) .prose {
+  color: var(--abi-100);
+}
 .prose > * {
   grid-column: content;
 }

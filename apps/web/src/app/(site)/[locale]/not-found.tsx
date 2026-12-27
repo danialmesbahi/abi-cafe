@@ -11,7 +11,7 @@ export default function NotFound() {
       className="wrap"
       style={{ minHeight: '60vh', alignContent: 'center' }}
       art={
-        <span className="display tile-cut" style={{ fontSize: 'clamp(5rem, 30vw, 14rem)', lineHeight: 1, color: 'var(--ink)' }}>
+        <span className="display tile-cut" style={{ fontSize: 'clamp(5rem, 30vw, 14rem)', lineHeight: 1, color: 'var(--fg)' }}>
           ۴۰۴
         </span>
       }

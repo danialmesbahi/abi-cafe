@@ -12,3 +12,10 @@
   background: #fdf1ee;
   color: #7c2114;
 }
+
+/* night: the same red over the blue hour, cream words */
+:root[data-mode='dark'] .notice--error {
+  border-color: rgb(216 65 47 / 0.55);
+  background: color-mix(in oklab, var(--red) 18%, var(--abi-950));
+  color: var(--cream);
+}

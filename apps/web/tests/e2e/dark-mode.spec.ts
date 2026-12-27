@@ -24,13 +24,20 @@ test.describe('device in dark mode', () => {
     expect(await sign.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(43, 86, 144)')
   })
 
+  test('a cassette is an object: its paper label keeps its navy ink at night', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' })
+    const label = page.locator('[class*="__labelText"]').first()
+    await label.scrollIntoViewIfNeeded()
+    expect(await label.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(27, 37, 99)')
+  })
+
   test('a guest who chose light keeps light', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('abi-mode', 'light'))
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     expect(await mode(page)).toBe('light')
   })
 
-  for (const path of ['/', '/menu', '/voices', '/menu/karak']) {
+  for (const path of ['/', '/menu', '/voices', '/voices/record', '/games', '/me', '/menu/karak', '/no-such-page']) {
     test(`no serious contrast or a11y problems on ${path}`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'load' })
       await page.waitForTimeout(900)

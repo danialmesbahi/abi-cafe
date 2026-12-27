@@ -12,6 +12,24 @@ export async function settled(page: Page) {
 }
 
 /**
+ * An address of its own for one visitor (a documentation address, read through X-Forwarded-For or
+ * X-Real-IP whatever TRUSTED_PROXY_HOPS is). The site's limits count by address and live as long as
+ * the server, so a long run, a rerun or a retry would otherwise meet a 429 left by other tests' guests.
+ */
+const newAddress = () => {
+  const ip = `198.51.${100 + Math.floor(Math.random() * 14)}.${1 + Math.floor(Math.random() * 254)}`
+  return { 'X-Forwarded-For': ip, 'X-Real-IP': ip }
+}
+
+/**
+ * `test.use(ownVisitor)`: each test is a visitor of its own, in every context it opens. Not for a page
+ * that talks to the game server: another origin, and its CORS refuses the extra headers.
+ */
+export const ownVisitor = {
+  extraHTTPHeaders: async ({}, use: (headers: Record<string, string>) => Promise<void>) => use(newAddress()),
+}
+
+/**
  * The keeper the tests act as: a dedicated test account when the local .env has one
  * (COUNTER_TEST_USER / COUNTER_TEST_PASSWORD, so the café's real manager password is never
  * needed), otherwise the seeded admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD, as in CI).
@@ -97,7 +115,8 @@ export async function readCode(page: Page) {
  */
 export async function guestCard(ctx: { request: APIRequestContext }, name: string | null) {
   const api = ctx.request
-  const post = (url: string, data: unknown) => api.post(url, { data, headers: { Origin: BASE } })
+  const headers = { Origin: BASE, ...newAddress() }
+  const post = (url: string, data: unknown) => api.post(url, { data, headers })
   const phone = newMobile()
   const { token } = await (await api.get('/api/public/token?for=member')).json()
   await new Promise((r) => setTimeout(r, 900)) // the form's token refuses anything quicker than a person
@@ -106,7 +125,7 @@ export async function guestCard(ctx: { request: APIRequestContext }, name: strin
   const { devCode } = await sent.json()
   expect((await post('/api/public/members/verify', { phone, code: latin(devCode) })).ok()).toBeTruthy()
   if (!name) return
-  const saved = await api.post('/api/public/members/me', { multipart: { meta: JSON.stringify({ name, avatar: 'humpback' }) }, headers: { Origin: BASE } })
+  const saved = await api.post('/api/public/members/me', { multipart: { meta: JSON.stringify({ name, avatar: 'humpback' }) }, headers })
   expect(saved.ok(), await saved.text()).toBeTruthy()
 }
 

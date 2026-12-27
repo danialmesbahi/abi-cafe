@@ -1,5 +1,5 @@
 import { expect, request, test } from '@playwright/test'
-import { BASE, axe, getCard, isOn, latin, readCode, signInStaff } from './helpers'
+import { BASE, axe, getCard, isOn, latin, ownVisitor, readCode, signInStaff } from './helpers'
 
 /**
  * «دفتر مهمان‌ها» and «مهر فاکتور» together: a guest makes a card, the till stamps their printed
@@ -7,6 +7,7 @@ import { BASE, axe, getCard, isOn, latin, readCode, signInStaff } from './helper
  * them, leaves the till a line, writes notes, closes and opens the card.
  */
 test.describe.configure({ mode: 'serial' })
+test.use(ownVisitor)
 
 const letters = (n: number) => [...String(Date.now()).slice(-n)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')
 

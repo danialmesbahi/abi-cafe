@@ -1,5 +1,5 @@
 import { expect, request, test, type Page } from '@playwright/test'
-import { BASE, axe, getCard, isOn, latin, readCode, signInStaff } from './helpers'
+import { BASE, axe, getCard, isOn, latin, ownVisitor, readCode, signInStaff } from './helpers'
 
 /**
  * «کارت من» end to end: a guest gets a card (the dev SMS shows its code on the page), reads the
@@ -7,6 +7,7 @@ import { BASE, axe, getCard, isOn, latin, readCode, signInStaff } from './helper
  * guest walks the whole profile page and its sheets, changes settings, asks for a printed card and deletes it all.
  */
 test.describe.configure({ mode: 'serial' })
+test.use(ownVisitor)
 
 /** After a new code: the page has read the card again. */
 async function readCodeWhenNot(page: Page, old: string) {

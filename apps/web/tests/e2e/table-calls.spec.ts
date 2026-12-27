@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { adminApi, BASE, KEEPER, signInOnSheet } from './helpers'
+import { adminApi, BASE, KEEPER, ownVisitor, signInOnSheet } from './helpers'
 
 /** «صدا زدن»: a guest calls from a table's QR, the counter hears it and answers. */
 
@@ -20,7 +20,31 @@ async function openDuties(page: Page, sheet: Locator) {
 }
 
 test.describe.configure({ mode: 'serial' })
+test.use(ownVisitor)
 test.skip(({ browserName }) => browserName !== 'chromium', 'one browser is enough')
+
+/** What the test puts the keeper on duty for. */
+const DUTIES = ['حساب می‌خوام', 'کار خیلی فوری']
+
+// leave the keeper off duty, also after a failure: a counter page on duty holds a request open,
+// and the other counter tests wait for a quiet network
+test.afterAll(async ({ browser }) => {
+  const ctx = await browser.newContext({ baseURL: BASE })
+  const staff = await ctx.newPage()
+  await signIn(staff)
+  await staff.goto('/counter/tables', { waitUntil: 'domcontentloaded' })
+  await openDuties(staff, staff.getByRole('group', { name: DUTIES[0] }))
+  const api = await adminApi()
+  const myName = (await (await api.get('/api/users/me')).json()).user.name as string
+  await api.dispose()
+  for (const name of DUTIES) {
+    const mine = staff.getByRole('group', { name }).getByRole('button', { name: myName, exact: true })
+    if ((await mine.getAttribute('aria-pressed')) === 'true') await mine.click()
+    await expect(mine).toHaveAttribute('aria-pressed', 'false')
+  }
+  await staff.waitForTimeout(1500) // the keys answer at once; let the server catch up before the page closes
+  await ctx.close()
+})
 
 test('a call rings at the counter, and «دارم میام» reaches the guest', async ({ browser }) => {
   test.setTimeout(150_000)
@@ -114,17 +138,6 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
 
   await alert.getByRole('button', { name: 'دارم میام' }).click()
   await expect(alert).toBeHidden({ timeout: 10_000 })
-
-  // leave the keeper off duty: the other counter tests wait for a quiet network
-  await staff.goto('/counter/tables', { waitUntil: 'domcontentloaded' })
-  await openDuties(staff, bill)
-  const mine = staff.getByRole('group', { name: 'حساب می‌خوام' }).getByRole('button', { name: myName, exact: true })
-  await mine.click()
-  await expect(mine).toHaveAttribute('aria-pressed', 'false')
-  const mineUrgent = staff.getByRole('group', { name: 'کار خیلی فوری' }).getByRole('button', { name: myName, exact: true })
-  await mineUrgent.click()
-  await expect(mineUrgent).toHaveAttribute('aria-pressed', 'false')
-  await staff.waitForTimeout(1500) // the keys answer at once; let the server catch up before the page closes
 
   await guestCtx.close()
   await staffCtx.close()

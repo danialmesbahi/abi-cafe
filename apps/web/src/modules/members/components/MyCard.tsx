@@ -4,16 +4,18 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
 import { toFaDigits } from '@/lib/persian'
-import type { MemberCard } from '../card'
+import type { ClubView, MemberCard } from '../card'
+import { hasAnyPerk } from '../ranks'
 import { CardAbout } from './CardAbout'
 import { CardFront } from './CardFront'
+import { Leagues } from './Leagues'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
 import { ProfileHome, type TabId } from './ProfileHome'
 import s from './profile.module.css'
 
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
-export function MyCard({ initial, card, startTab, rate }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null; rate: number }) {
+export function MyCard({ initial, card, startTab, club }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null; club: ClubView }) {
   const [member, setMember] = useState<MemberView | null>(initial)
   // an old card signing in on a new phone goes straight home, and is told so
   const [welcome, setWelcome] = useState(false)
@@ -28,7 +30,7 @@ export function MyCard({ initial, card, startTab, rate }: { initial: MemberView 
   if (!member)
     return (
       <SignIn
-        rate={rate}
+        club={club}
         onIn={(m) => {
           setWelcome(Boolean(m.name))
           done(m)
@@ -37,7 +39,7 @@ export function MyCard({ initial, card, startTab, rate }: { initial: MemberView 
     )
   if (!member.name)
     return (
-      <Step at={2} title="اسمت روی کارت" lead="این اسم و این چهره روی کارتت می‌نشیند. بعدا هم از تنظیمات عوض می‌شود." rate={rate}>
+      <Step at={2} title="اسمت روی کارت" lead="این اسم و این چهره روی کارتت می‌نشیند. بعدا هم از تنظیمات عوض می‌شود." club={club}>
         <ProfileForm member={member} onDone={done} />
       </Step>
     )
@@ -49,7 +51,7 @@ export function MyCard({ initial, card, startTab, rate }: { initial: MemberView 
  * step this is, one line on what to do, the field and one key. What the card does waits behind a
  * single line under the sheet, so nothing competes with the form.
  */
-function Step({ at, title, lead, rate, children }: { at: 0 | 1 | 2; title: string; lead: React.ReactNode; rate: number; children: React.ReactNode }) {
+function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: string; lead: React.ReactNode; club: ClubView; children: React.ReactNode }) {
   return (
     <div className={s.signin}>
       <section className={s.signinBox} aria-labelledby="signin-title">
@@ -69,7 +71,15 @@ function Step({ at, title, lead, rate, children }: { at: 0 | 1 | 2; title: strin
         <details className={s.signinMore}>
           <summary>کارت آبی چه کار می‌کند؟</summary>
           <div className={s.card}>
-            <CardAbout rate={rate} rows />
+            <CardAbout rate={club.rules.tomansPerPoint} cap={club.rules.dailyStamps} perks={hasAnyPerk(club.perks)} rows />
+          </div>
+        </details>
+      )}
+      {at === 0 && (
+        <details className={s.signinMore}>
+          <summary>لیگ‌ها و قاعده‌هایشان</summary>
+          <div className={s.card}>
+            <Leagues rules={club.rules} perks={club.perks} missions={club.missions} />
           </div>
         </details>
       )}
@@ -81,6 +91,7 @@ const ERRORS: Record<string, string> = {
   phone: 'این شماره موبایل ایران نیست. مثل ۰۹۱۲۳۴۵۶۷۸۹ بنویس.',
   daily: 'امروز به اندازه کافی کد فرستادیم. فردا دوباره امتحان کن.',
   rate_limited: 'کمی صبر کن و دوباره امتحان کن.',
+  sms: 'پیامک کد نرفت. چند دقیقه دیگر دوباره امتحان کن.',
   off: 'کارت آبی هنوز باز نشده.',
   expired: 'وقت این کد تمام شد. یک کد تازه بگیر.',
   spent: 'این کد چند بار اشتباه زده شد. یک کد تازه بگیر.',
@@ -101,7 +112,7 @@ function ErrorLine({ text }: { text: string | null }) {
   )
 }
 
-function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number }) {
+function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView }) {
   const [step, setStep] = useState<'phone' | 'code'>('phone')
   const [phone, setPhone] = useState('')
   const [mobile, setMobile] = useState<string | null>(null)
@@ -193,7 +204,7 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
 
   if (step === 'phone')
     return (
-      <Step at={0} title="کارت آبی بگیر" lead="شماره موبایلت را بزن تا کد ورود را پیامک کنیم." rate={rate}>
+      <Step at={0} title="کارت آبی بگیر" lead="شماره موبایلت را بزن تا کد ورود را پیامک کنیم." club={club}>
         <form className={s.form} onSubmit={send} noValidate>
           <div className="field">
             <label htmlFor="card-phone">شماره موبایل</label>
@@ -219,7 +230,7 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
             {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
           </button>
           <p id="card-consent" className={s.small}>
-            فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
+            فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy#card" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
           </p>
         </form>
       </Step>
@@ -238,7 +249,7 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
           </button>
         </>
       }
-      rate={rate}
+      club={club}
     >
       {devCode && (
         <p className="notice">

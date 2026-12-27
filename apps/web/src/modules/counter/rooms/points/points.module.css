@@ -571,3 +571,172 @@
   background: var(--c-raise);
   color: var(--gold);
 }
+
+/* ─────────── «هدیه و اصلاح دستی»: the manager's ledger book */
+
+.ruleKeys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+}
+.manualFind,
+.manualForm {
+  display: grid;
+  gap: 14px;
+}
+.manualWho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.manualWho .face {
+  width: 56px;
+  height: 56px;
+}
+.manualWho > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.manualWho b {
+  overflow: hidden;
+  color: var(--cream);
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.manualWho span {
+  color: var(--c-label);
+  font-size: 0.8125rem;
+}
+.manualForm input.manualPoints {
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+}
+/* ruled like a notebook page, with a margin rule down its start side */
+.manualBook {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-inline-start: 2px solid color-mix(in srgb, var(--saffron) 40%, transparent);
+  list-style: none;
+}
+.manualBook li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+  padding-inline: 12px 4px;
+  border-block-end: 1px solid var(--c-line);
+}
+.manualBook li[data-undone] {
+  opacity: 0.55;
+}
+.manualBook li[data-undone] .manualText > span {
+  text-decoration: line-through;
+}
+.manualText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.manualText b {
+  overflow: hidden;
+  color: var(--cream);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.manualText b small,
+.manualText > small {
+  color: var(--c-label);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.manualText > span {
+  color: var(--abi-100);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.manualSum {
+  color: var(--saffron);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+/* a rank's gift waiting at the till: a paper tag tied to the card */
+.gifts {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+.giftTag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--abi-900);
+  border-inline-start: 4px solid var(--saffron);
+}
+.giftTag span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.giftTag small {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+.giftTag b {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.giftKey {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* the rules as the guest reads them, under the numbers they come from */
+.rulesPreview {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px dashed color-mix(in oklab, var(--cream) 35%, transparent);
+  border-radius: 12px;
+}
+.rulesPreview dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.rulesPreview dt {
+  color: var(--cream);
+  font-weight: 800;
+}
+.rulesPreview dd {
+  margin: 0;
+  color: color-mix(in oklab, var(--cream) 78%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}

@@ -23,7 +23,7 @@ const G = (d: string) => (
 )
 export const TABS = [
   { id: 'card', label: 'کارت', icon: G('M2.5 5.5h15v9h-15z M2.5 9h15') },
-  { id: 'points', label: 'امتیاز', icon: G('M3 16V11h4v5 M8 16V7h4v9 M13 16V4h4v12') },
+  { id: 'points', label: 'صدف', icon: G('M3 16V11h4v5 M8 16V7h4v9 M13 16V4h4v12') },
   { id: 'activity', label: 'فعالیت', icon: G('M2.5 10.5h3.2l2-5.5 4 10 2-4.5h3.8') },
   { id: 'settings', label: 'تنظیمات', icon: G('M4 6h7 M15 6h1 M4 14h1 M9 14h7 M13 6a2 2 0 1 0 0 .01 M7 14a2 2 0 1 0 0 .01') },
 ] as const
@@ -265,7 +265,7 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
       </div>
 
       <p className="sr-only" role="status">
-        {moment ? `${fa(moment.points)} امتیاز به کارتت اضافه شد.` : ''}
+        {moment ? `${fa(moment.points)} صدف به کارتت اضافه شد.` : ''}
       </p>
       {toast.view}
       {riteDue && <Ceremony member={member} card={card} onClose={seen} />}

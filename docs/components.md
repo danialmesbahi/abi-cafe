@@ -122,6 +122,9 @@ becomes a `ui/` component the moment a second place needs it.
 | `EditColumn`, `EditPanel`, `PanelName`, `EditSection` | `@/ui/EditPanel` | a room's open record: a page that rises over the list on a phone, a panel in the next column on a wide screen; `PanelName` its large name and line of facts | the menu desk's item, the crate's record |
 | `Card` (`cardClass`) | `@/ui/Card` | the one card face: `tone` night (the counter's listed box, `--c-item`, default) or paper (the site's raised card); `as` its element. Reshape or recolour it with `--card-r`, `--card-face`, `--card-edge`, `--card-edge-w`; `cardClass(tone, className)` for an element that must wear it (a `Press`) | every card, panel, tile and box in a room or on the guest card |
 | `SideDesk`, `DeskSide` | `@/ui/SideDesk` | a counter room with a side («امروز»'s frame): on a wide screen the side is one column held in place (`--side-w`, default `minmax(300px, 360px)`) and only the work beside it scrolls; on a phone the side's parts join the page in the room's own order, or stay one block (`keep`) | today, prices, tapes, numbers, shop window, signboard, menu, crate, points |
+| `Kpi`, `Delta` | `@/ui/Kpi` | one number a room is run by on a night tile: `label`, the `value` large with its `unit`, a quiet `hint`; `Delta` inside it says how it moved since the time before (`kind` count, rate, score; `better` up or down; `vs` for a screen reader) | the stats, the guest book and a guest's file |
+| `Rhythm` | `@/ui/Rhythm` | «ضرب آمدن»: a bar for each week someone came and a dot for each they did not; `look` row or wide; ink `--beat`, `--beat-now`, `--beat-off` | the guest book's rows, a guest's file |
+| `Pager` | `@/ui/Pager` | the foot of a long list: which rows these are, and the links before and after (`href(page)`); gone while one page holds everything | the guest book |
 | `AddressLine` | `@/ui/AddressLine` | a web address shown to be read or printed: its small label over it, left to right, cut with «…» | a table's card, a survey's poster |
 | `Glyph` | `@/ui/Glyph` | a small tinted tile holding one sign (decoration; the words say the same) | a survey question's kind |
 | `Facts`, `Fact` | `@/ui/Facts` | a row of quiet pill words that only tell (nothing to press; a `Chip` is the one you press). A `Fact` may start with an icon or a muted lead word in a `<span>` | an item's facts and ingredients, on its sheet and its page |
@@ -159,7 +162,7 @@ What the audit left in its module on purpose, and why:
 
 - **A scene's title.** Each guest page and hero sets its title in Lalezar at its own size in its
   own scene (the menu's hero, the red phone, the hall of games); the shared parts are the type
-  scale and the font token. A counter room's title is `RoomHead`.
+  scale and the font token. A counter room's title is `RoomHead` (`back` gives a page inside a room its way out).
 - **Small layout lines** (a list without bullets, a flex row with a gap, a grid of two): CSS, not
   elements. A component for `display: flex; gap: 8px` would hide the room's layout, not share it.
 - **Objects drawn once for their metaphor**: the menu's category rail with its painted discs, the

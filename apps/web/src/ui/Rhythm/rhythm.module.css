@@ -1,0 +1,47 @@
+@layer reset, ui;
+/* «ضرب آمدن» (Rhythm.tsx): one bar a week, dots for the weeks without a visit. */
+
+@layer ui {
+  .beat {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    block-size: 26px;
+  }
+  .beat i {
+    flex: none;
+    inline-size: 5px;
+    block-size: max(28%, var(--h, 0%));
+    border-radius: 2px;
+    background: var(--beat, var(--abi-400));
+  }
+  .beat i[data-off] {
+    block-size: 3px;
+    border-radius: 50%;
+    inline-size: 3px;
+    margin-inline: 1px;
+    background: var(--beat-off, var(--c-line-strong));
+  }
+  .beat i:last-child:not([data-off]) {
+    background: var(--beat-now, var(--cream));
+  }
+  .wide {
+    display: flex;
+    gap: clamp(2px, 0.7cqi, 6px);
+    block-size: 84px;
+    inline-size: 100%;
+  }
+  .wide i {
+    flex: 1 1 0;
+    inline-size: auto;
+    max-inline-size: 22px;
+    border-radius: 4px;
+  }
+  .wide i[data-off] {
+    flex: 1 1 0;
+    inline-size: auto;
+    block-size: 4px;
+    margin-inline: 0;
+    border-radius: 2px;
+  }
+}

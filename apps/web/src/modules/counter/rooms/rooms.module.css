@@ -43,7 +43,7 @@
   .head {
     margin-top: 4px;
   }
-  .back {
+  .back:not([data-inside]) {
     display: none;
   }
 }

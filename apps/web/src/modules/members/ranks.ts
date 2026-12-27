@@ -414,7 +414,7 @@ export function monthStatus(lines: readonly Line[], orders: readonly Line[], tod
 }
 
 /** Iran's weeks start on Saturday; 1970-01-03 was one. */
-const weekOf = (day: string) => Math.floor((Date.parse(`${day}T00:00:00Z`) / 864e5 - 2) / 7)
+export const weekOf = (day: string) => Math.floor((Date.parse(`${day}T00:00:00Z`) / 864e5 - 2) / 7)
 
 /**
  * How often the guest comes, counted in days with a bill: this month, this Jalali year, and the

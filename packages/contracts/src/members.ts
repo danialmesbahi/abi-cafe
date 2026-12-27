@@ -90,6 +90,15 @@ export function parseToman(raw: string): number | null {
   return Number(d)
 }
 
+/** The number printed on a bill («فاکتور ۱۲۳۴»), as the till's own system writes it. */
+export const BILL_NO_MAX = 20
+
+/** A bill's number as typed (۱۲۳۴، #1234، A-۱۲) → Latin, upper case, no spaces; null when it is not one. */
+export function normalizeBillNo(raw: string): string | null {
+  const d = latinDigits(raw).replace(/[\s#]/g, '').toUpperCase()
+  return d.length <= BILL_NO_MAX && /^[0-9A-Z][0-9A-Z\-/]*$/.test(d) ? d : null
+}
+
 /** «هدیه و اصلاح دستی»: the most one line may give or take, and its note for the guest. */
 export const MANUAL_POINTS_MAX = 1_000
 export const POINTS_NOTE_MAX = 60

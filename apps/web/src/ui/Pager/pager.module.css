@@ -1,0 +1,22 @@
+@layer reset, ui;
+/* The foot of a long list (Pager.tsx). */
+
+@layer ui {
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--c-label);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .shut {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    opacity: 0.35;
+  }
+}

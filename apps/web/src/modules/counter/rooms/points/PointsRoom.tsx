@@ -1,6 +1,6 @@
 'use client'
 
-import { CARD_CODE_LENGTH, normalizeCardCode, parseToman } from '@abi/contracts/members'
+import { BILL_NO_MAX, CARD_CODE_LENGTH, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
@@ -17,8 +17,10 @@ import { Segment, Segmented } from '@/ui/Segmented'
 import { Card, cardClass } from '@/ui/Card'
 import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import kit from '../rooms.module.css'
-import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
+import { TagWords } from '../guests/marks'
+import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction } from './actions'
 import type { PointsBoard, Stamp } from './data'
+import type { FoundCard } from './found'
 import { ManualSheet } from './ManualSheet'
 import { Scanner } from './Scanner'
 import styles from './points.module.css'
@@ -29,19 +31,21 @@ const grouped = (code: string) => `${toFaDigits(code.slice(0, 4))} ${toFaDigits(
 const clock = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' })
 
 /**
- * «امتیاز»: the till's stamp and its receipt spike, laid out like «امروز». The desk reads a
- * card's code (typed, or by the camera), shows whose card it is, takes the bill and stamps it;
+ * «مهر فاکتور»: the till's stamp and its receipt spike, laid out like «امروز». The desk reads a
+ * card's code (typed, or by the camera), shows whose card it is, takes the bill (its amount and,
+ * when the till prints one, its number) and stamps it;
  * every stamp goes on the brass spike beside it, newest on top, and one is undone by a new line
  * in the ledger, never by erasing. On a phone the desk comes first, the spike under it.
  */
-export function PointsRoom({ board }: { board: PointsBoard }) {
+export function PointsRoom({ board, opened = null }: { board: PointsBoard; /** a card opened from the guest's file */ opened?: FoundCard | null }) {
   const router = useRouter()
   const toast = useToast()
   const [, start] = useTransition()
   const [stamps, setStamps] = useState(board.stamps)
   const [code, setCode] = useState('')
-  const [card, setCard] = useState<FoundCard | null>(null)
+  const [card, setCard] = useState<FoundCard | null>(opened)
   const [amount, setAmount] = useState('')
+  const [bill, setBill] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [struck, setStruck] = useState(false)
@@ -55,6 +59,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
   const looking = useRef('')
 
   useEffect(() => setStamps(board.stamps), [board.stamps])
+  useEffect(() => amountRef.current?.focus(), []) // a card opened from the guest's file: straight to the bill
   useEffect(() => setCanScan(Boolean(navigator.mediaDevices?.getUserMedia)), [])
 
   const value = parseToman(amount)
@@ -78,6 +83,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
     }
     setCard(r.card)
     setAmount('')
+    setBill('')
     requestAnimationFrame(() => amountRef.current?.focus())
   }
 
@@ -85,6 +91,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
     setCard(null)
     setCode('')
     setAmount('')
+    setBill('')
     setError(null)
     setStruck(false)
     setRenewing(false)
@@ -107,10 +114,10 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
     if (!card || busy || !earned || full) return
     setBusy(true)
     setError(null)
-    const r = await stampAction(card.grant, amount)
+    const r = await stampAction(card.grant, amount, bill)
     setBusy(false)
     if (!r.ok) return setError(r.error)
-    const line: Stamp = { id: r.id, name: card.name, no: card.no, amount: value ?? 0, points: r.points, at: new Date().toISOString(), undone: false }
+    const line: Stamp = { id: r.id, name: card.name, no: card.no, amount: value ?? 0, billNo: r.billNo, points: r.points, at: new Date().toISOString(), undone: false }
     setStamps((s) => [line, ...s])
     setStruck(true)
     window.setTimeout(reset, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 900)
@@ -214,6 +221,16 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     </p>
                   </div>
                 </div>
+                {(card.line || card.tags.length > 0) && (
+                  <div className={styles.tillLine}>
+                    {card.line && (
+                      <p>
+                        <Icon name="note" size={16} /> {card.line}
+                      </p>
+                    )}
+                    <TagWords tags={card.tags} />
+                  </div>
+                )}
                 <p className={styles.meta}>قبل از مهر، اسم و چهره را با خود مهمان بسنج.</p>
                 <p className={styles.meta}>{faNum(card.held)} صدف در بازه</p>
                 {card.blocked && (
@@ -261,7 +278,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
             </div>
 
             <label className={styles.readLabel} htmlFor="points-amount">
-              مبلغ سفارش (تومان)
+              مبلغ فاکتور (تومان)
             </label>
             <Input bare
               id="points-amount"
@@ -279,6 +296,25 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               }}
               aria-describedby="points-earned points-error"
             />
+            <label className={styles.billNo}>
+              <span>
+                شماره فاکتور <small>(اگر دارد)</small>
+              </span>
+              <Input
+                bare
+                inputMode="numeric"
+                autoComplete="off"
+                dir="ltr"
+                maxLength={BILL_NO_MAX}
+                value={toFaDigits(bill)}
+                disabled={full}
+                onChange={(e) => {
+                  setBill(toLatinDigits(e.target.value))
+                  setError(null)
+                }}
+                aria-describedby="points-error"
+              />
+            </label>
             <p id="points-earned" className={styles.earned} aria-live="polite">
               {full ? `سهم امروز این کارت پر است (${faNum(card.cap)} مهر).` : value ? (earned ? `${faNum(earned)} صدف` : `کمتر از ${faMoney(card.rate)} تومان صدف ندارد`) : `هر ${faMoney(card.rate)} تومان یک صدف`}
             </p>
@@ -287,11 +323,16 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
             </p>
             <div className={styles.keys}>
               <Button surface="staff" tile variant="cream" className={styles.stampKey} type="submit" disabled={busy || !earned || full}>
-                {busy ? 'در حال مهر زدن…' : 'مهرش کن'}
+                {busy ? 'در حال مهر زدن…' : 'مهر فاکتور'}
               </Button>
               <Button surface="staff" tile variant="quiet" onClick={reset} disabled={busy}>
                 کارت دیگر
               </Button>
+              {card.file !== null && (
+                <Button surface="staff" tile variant="quiet" href={`/counter/guests/${card.file}`}>
+                  پرونده مهمان
+                </Button>
+              )}
             </div>
             {renewing ? (
               <Card className={styles.renew} role="group" aria-label="کد تازه">
@@ -345,6 +386,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 <div className={styles.slipSum}>
                   <b>{s.undone ? 'برگشت خورد' : `+${faNum(s.points)}`}</b>
                   <span>{faMoney(s.amount)} تومان</span>
+                  {s.billNo && <span>فاکتور {toFaDigits(s.billNo)}</span>}
                 </div>
                 {!s.undone && (
                   <Button surface="staff" tile variant="quiet" size="small" onClick={() => void undo(s.id)} aria-label={`برگرداندن مهر ${s.name}`}>

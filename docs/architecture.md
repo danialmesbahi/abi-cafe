@@ -21,7 +21,8 @@ apps/web/src/
     games/      «بازی‌های آبی»: game passes (the counter's tickets), the guest page, hall and tables UI
     site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
     engine/     «موتورخانه»: section switches (on, read-only, under repair, off), the gates, the owner's locked panel
-    members/    «کارت آبی», the guest card: members, ranks, points ledger, sign-in by SMS code (`sms.ts`)
+    members/    «کارت آبی», the guest card: members, ranks, points ledger, sign-in by SMS code (`sms.ts`);
+                the café's side of it: `crm.ts` (states, search, pure), `book.ts` (reads for «دفتر مهمان‌ها»), `csv.ts`, `member-notes`
     tables/     café tables and their QR codes, sittings, guest calls and the staff bell
     shifts/     shift planner, recurring series, absences, coverage, attendance (`attendance/`)
     team/       the task board (deadlines, marks and points) and staff notes

@@ -455,7 +455,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
       <form className={`${kit.night} ${styles.rules}`} onSubmit={save} noValidate>
         <FieldHint as="p" surface="staff">این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</FieldHint>
         {RULE_ROWS.map((r) => (
-          <Field key={r.k} surface="staff" id={`rule-${r.k}`} label={r.label} hint={<>{r.hint}{LINE_KEYS.has(r.k) && worth(form[r.k], form.tomansPerPoint)}</>}>
+          <Field key={r.k} surface="staff" id={`rule-${r.k}`} label={r.label} hint={LINE_KEYS.has(r.k) ? <>{r.hint}{worth(form[r.k], form.tomansPerPoint)}</> : r.hint}>
             {(wire) => <Input surface="staff" {...wire} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} />}
           </Field>
         ))}
@@ -472,7 +472,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
           </dl>
         </section>
         <h3 className={styles.rulesHead}>کارهای لازم برای هر لیگ</h3>
-        <FieldHint as="p" surface="staff">مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن لیگ تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</FieldHint>
+        <FieldHint as="p" surface="staff">مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن لیگ تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی جزوشان نیست، چون جوابی که برای جایزه باشد راستش را نمی‌گوید.</FieldHint>
         <Segmented label="لیگ">
           {[1, 2, 3, 4].map((t) => (
             <Segment key={t} on={forRank === t} onClick={() => setForRank(t)}>

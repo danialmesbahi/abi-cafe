@@ -1,5 +1,4 @@
-import { currentMember } from '@/modules/members/server'
-import { membersEnabled } from '@/modules/members/sms'
+import { requireGuest } from '@/modules/members/guard'
 import { randomUUID } from 'crypto'
 import { isAllowedAudioMime, isAllowedPhotoMime, VOICE_LIMITS, VOICE_PHOTO_LIMITS, voiceSubmissionSchema } from '@abi/contracts'
 import { getPayloadClient } from '@/lib/payload'
@@ -13,7 +12,7 @@ const DAILY_LIMIT_PER_VISITOR = 8
 
 /**
  * POST /api/public/voices  (multipart/form-data: `file` + `meta` JSON + optional `photo`)
- * Every submission lands as `pending`; nothing becomes public without a moderator.
+ * Only from a guest with a card (guard.ts). Every submission lands as `pending`; nothing becomes public without a moderator.
  */
 export async function POST(req: Request) {
   const closed = await apiGate('voices', req.method)
@@ -21,7 +20,8 @@ export async function POST(req: Request) {
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
 
   const ip = ipHash(req.headers)
-  const burst = rateLimit(`voice:${ip}`, 4, 10 * 60_000)
+  // a whole café can share one address, so this only stops a flood; a guest's own limit comes below
+  const burst = rateLimit(`voice:${ip}`, 20, 10 * 60_000)
   if (!burst.ok) return json({ error: 'rate_limited', retryAfter: burst.retryAfter }, 429, { 'Retry-After': String(burst.retryAfter) })
 
   const length = Number(req.headers.get('content-length') ?? 0)
@@ -33,6 +33,12 @@ export async function POST(req: Request) {
   } catch {
     return json({ error: 'bad_request' }, 400)
   }
+
+  // (after the form is read: a phone still sending its tape would not hear an earlier answer)
+  const guest = await requireGuest()
+  if (guest instanceof Response) return guest
+  const own = rateLimit(guest.id ? `voice:m${guest.id}` : `voice:ip${ip}`, 4, 10 * 60_000)
+  if (!own.ok) return json({ error: 'rate_limited', retryAfter: own.retryAfter }, 429, { 'Retry-After': String(own.retryAfter) })
 
   const file = form.get('file')
   const metaRaw = form.get('meta')
@@ -73,11 +79,11 @@ export async function POST(req: Request) {
 
   const payload = await getPayloadClient()
 
-  // Durable per-visitor cap (works across server instances).
+  // Durable per-guest cap (works across server instances).
   const recent = await payload.count({
     collection: 'voices',
     overrideAccess: true,
-    where: { and: [{ ipHash: { equals: ip } }, { createdAt: { greater_than: new Date(Date.now() - 864e5).toISOString() } }] },
+    where: { and: [guest.id ? { member: { equals: guest.id } } : { ipHash: { equals: ip } }, { createdAt: { greater_than: new Date(Date.now() - 864e5).toISOString() } }] },
   })
   if (recent.totalDocs >= DAILY_LIMIT_PER_VISITOR * LIMIT_SCALE) return json({ error: 'rate_limited' }, 429)
 
@@ -118,7 +124,7 @@ export async function POST(req: Request) {
         survey: surveyId,
         photo: photoId,
         ipHash: ip,
-        member: membersEnabled() ? (await currentMember())?.id : undefined,
+        member: guest.id ?? undefined,
       },
       file: { data: buffer, mimetype: mime, name: `voice-${randomUUID()}.${ext}`, size: buffer.length },
     })

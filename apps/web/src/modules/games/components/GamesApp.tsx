@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { AVATARS, NAME_MAX, avatarSrc, normalizePassCode, type AvatarSlug } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
+import { guestName, needGuest } from '@/modules/members/gate'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input } from '@/ui/Field'
@@ -45,6 +46,7 @@ const ERRORS: Record<string, string> = {
   expired: 'وقت این بلیت تمام شده. از صندوق بلیت تازه بگیر.',
   revoked: 'این بلیت باطل شده. از صندوق بپرس.',
   rate_limited: 'چند بار پشت هم اشتباه شد. چند دقیقه بعد دوباره امتحان کن.',
+  signed_out: 'برای باز شدن بلیت باید وارد شوی. کدت همین‌جا مانده.',
   network: 'به سایت نرسیدیم. اینترنت گوشی یا Wi‑Fi کافه را نگاه کن و دوباره بزن.',
 }
 
@@ -69,7 +71,12 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
     if (!c) return setError('کد بلیت هشت رقم است.')
     setBusy(true)
     setError(null)
-    const r = await claim(c)
+    let r: Awaited<ReturnType<typeof claim>> = { error: 'signed_out' }
+    // the ticket opens for a guest with a card; the server may know better than this phone does
+    if (await needGuest('game')) {
+      r = await claim(c)
+      if (r.error === 'signed_out' && (await needGuest('game', { again: true }))) r = await claim(c)
+    }
     setBusy(false)
     if (r.pass) {
       if (location.pathname !== '/games') history.replaceState(null, '', '/games')
@@ -155,6 +162,8 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
   const [avatar, setAvatar] = useState<AvatarSlug>((AVATARS.find((a) => a.slug === pass.avatar)?.slug ?? AVATARS[Math.floor(Math.random() * AVATARS.length)]!.slug) as AvatarSlug)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // the first time, the name on their card is already written
+  useEffect(() => setName((n) => n || guestName()), [])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()

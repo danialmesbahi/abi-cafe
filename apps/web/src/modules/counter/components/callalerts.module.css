@@ -59,6 +59,10 @@
   line-height: 1.2;
   color: var(--red-lit);
 }
+/* whose card the call came from */
+.guest {
+  font-weight: 800;
+}
 .call small {
   color: var(--abi-300);
 }

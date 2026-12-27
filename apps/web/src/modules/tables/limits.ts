@@ -26,6 +26,8 @@ export const CALL_REASONS = [
   { key: 'other', label: 'یه کاری داشتم', line: 'کارتون داره' },
   { key: 'urgent', label: 'کار خیلی فوری', line: 'کار خیلی فوری داره' },
 ] as const
+/** The one call that never asks the guest to sign in first. */
+export const OPEN_REASON = 'urgent' satisfies CallReason
 export type CallReason = (typeof CALL_REASONS)[number]['key']
 export const CALL_REASON_KEYS = CALL_REASONS.map((r) => r.key) as CallReason[]
 export const CALL_REASON = Object.fromEntries(CALL_REASONS.map((r) => [r.key, r])) as Record<CallReason, (typeof CALL_REASONS)[number]>
@@ -56,6 +58,8 @@ export interface StaffCall {
   no: number | null
   reason: CallReason
   at: number
+  /** the caller's name on their card (an urgent call can come without one) */
+  guest: string | null
 }
 export interface StaffCalls {
   v: number

@@ -12,7 +12,8 @@ import { FooterGate } from '@/modules/site/components/FooterGate'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { ErrorWatch } from '@/modules/analytics/ErrorWatch'
-import { offSections } from '@/modules/engine/server'
+import { guestMode, offSections } from '@/modules/engine/server'
+import { SignInGate } from '@/modules/members/components/SignInGate'
 import { membersEnabled } from '@/modules/members/sms'
 import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
@@ -77,7 +78,8 @@ export default async function SiteLayout({ children, params }: { children: React
   const meta = localeMeta[locale]
   const [site, priceRange, off] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined), offSections()])
   // the cards have a second switch, on the server: while it is off the header has no way in to them
-  const hidden: string[] = membersEnabled() ? off : [...off, 'members']
+  const cards = membersEnabled()
+  const hidden: string[] = cards ? off : [...off, 'members']
 
   return (
     <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables} suppressHydrationWarning>
@@ -97,6 +99,7 @@ export default async function SiteLayout({ children, params }: { children: React
           <SiteFooter site={site} hidden={hidden} />
         </FooterGate>
         <MiniPlayer />
+        <SignInGate on={cards && (await guestMode('members')) === 'on'} />
         <AnalyticsTracker />
         <WebVitals />
         <ErrorWatch />

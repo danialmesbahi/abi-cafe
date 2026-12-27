@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
+import { needGuest } from '@/modules/members/gate'
 import menu from '@/modules/menu/components/menu.module.css'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
@@ -11,7 +12,7 @@ import { Dialog, useDialog, windowLook as p } from '@/ui/Sheet'
 import { DockArt } from '@/ui/DockArt'
 import { Press } from '@/ui/Press'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
-import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
+import { CALL_REASON, CALL_REASONS, OPEN_REASON, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
 
 const post = (path: string, body: unknown) =>
@@ -205,21 +206,25 @@ export function TableBell() {
     return () => clearTimeout(t)
   }, [until])
 
-  const call = async (reason: CallReason, retry = false) => {
+  const call = async (reason: CallReason, retry = false, again = false) => {
     setError('')
+    if (!again && reason !== OPEN_REASON && !(await needGuest('call'))) return
     const at = Date.now()
     setNow(at)
     setRest((old) => ({ ...old, [reason]: at + 20_000 }))
     try {
       const res = await post('call', { reason, retry })
-      if (res.status === 401) {
+      const why = res.status === 401 || res.status === 429 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined
+      if (why === 'signed_out') {
+        // nothing rang: the key doesn't rest
+        setRest((old) => ({ ...old, [reason]: 0 }))
+        if (!again && (await needGuest('call', { again: true }))) return void call(reason, retry, true)
+        setError('برای صدا زدن باید وارد شوید.')
+      } else if (res.status === 401) {
         noteSitting(0)
         setError('این یک ساعت تموم شده. برای صدا زدن، QR میز را دوباره اسکن کنید.')
       } else if (res.status === 429) {
-        const why = (await res.json().catch(() => null)) as {
-          error?: string
-        } | null
-        setError(why?.error === 'soon' ? 'چند ثانیه دیگه دوباره بزنید.' : 'چند بار پشت هم زنگ زدید. لطفاً کمی صبر کنید.')
+        setError(why === 'soon' ? 'چند ثانیه دیگه دوباره بزنید.' : 'چند بار پشت هم زنگ زدید. لطفاً کمی صبر کنید.')
       } else if (!res.ok && res.status !== 409) setError('زنگ فرستاده نشد. لطفاً یه سر به پیشخوان بزنید.')
     } catch {
       setError('اینترنت گوشی وصل نیست، زنگ فرستاده نشد. لطفاً یه سر به پیشخوان بزنید.')

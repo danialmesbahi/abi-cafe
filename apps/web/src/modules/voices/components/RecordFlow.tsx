@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { VOICE_PHOTO_LIMITS, type VoiceMood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
+import { guestName, isGuest, needGuest } from '@/modules/members/gate'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
@@ -56,7 +57,12 @@ export function RecordFlow() {
   const [theme, setTheme] = useState<VoiceTheme | null>(null)
   const [mood, setMood] = useState<VoiceMood | null>(null)
   const [title, setTitle] = useState('')
-  const [name, setName] = useState('')
+  // the name on the label is the guest's card's, until they write another (or none)
+  const [card, setCard] = useState('')
+  const [written, setName] = useState<string | null>(null)
+  const name = written ?? card
+  // just signed in to record: greeted, and the handset waits for them
+  const [greeted, setGreeted] = useState(false)
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [consentTerms, setConsentTerms] = useState(false)
   const [consentPublish, setConsentPublish] = useState(false)
@@ -74,6 +80,7 @@ export function RecordFlow() {
   const topRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    setCard(guestName())
     void fetchToken('voice').then((tk) => (tokenRef.current = tk))
     const on = () => setOnline(navigator.onLine)
     on()
@@ -101,6 +108,19 @@ export function RecordFlow() {
   }
   const forward = () => go(stage === 'about' ? 'mood' : stage === 'mood' ? 'label' : 'check')
   const back = () => go(stage === 'check' ? 'label' : stage === 'label' ? 'mood' : 'about')
+
+  /** A guest without a card signs in first; the microphone never opens by itself after that. */
+  const signedIn = async () => {
+    const before = isGuest()
+    if (!(await needGuest('voice'))) return false
+    setCard(guestName())
+    if (before || !guestName()) return true
+    setGreeted(true)
+    return false
+  }
+  const lift = async () => {
+    if (await signedIn()) void rec()
+  }
 
   // the handset lifted: the line opens, the machine says its one line, a beep, and the tape runs
   const rec = async () => {
@@ -142,7 +162,7 @@ export function RecordFlow() {
     go('record')
   }
 
-  const submit = async () => {
+  const submit = async (again = false) => {
     setFormError(null)
     const take = t.take
     if (!take) return
@@ -177,6 +197,11 @@ export function RecordFlow() {
         return
       }
       const err = (res.json as { error?: string } | null)?.error
+      if (err === 'signed_out') {
+        setStage('check')
+        if (!again && (await needGuest('voice', { again: true }))) return void submit(true)
+        return setFormError('برای فرستادن باید وارد شوی. نوارت همین‌جا مانده.')
+      }
       if (err === 'token') tokenRef.current = await fetchToken('voice')
       setFormError(
         err === 'rate_limited'
@@ -245,7 +270,7 @@ export function RecordFlow() {
           <header className={styles.head}>
             <Kicker className={styles.kicker}>تلفن قرمز آبی</Kicker>
             <h1 id="rec-title" className={styles.title}>
-              {recording ? 'در حال ضبط…' : deskState === 'calling' ? 'الو؟' : ejecting ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار و حرف بزن'}
+              {recording ? 'در حال ضبط…' : deskState === 'calling' ? 'الو؟' : ejecting ? 'نوارت بیرون می‌آید…' : greeted ? `${card}، حالا گوشی را بردار` : 'گوشی را بردار و حرف بزن'}
             </h1>
             {deskState === 'idle' && (
               <p className={styles.lede}>از یک خاطره، یک حس، یک قصه یا هر چه دلت می‌خواهد بگو. پیغام‌گیر آبی صدایت را روی یک نوار ضبط می‌کند؛ نوار تا {toFaDigits(3)} دقیقه جا دارد.</p>
@@ -256,7 +281,7 @@ export function RecordFlow() {
             level={t.level}
             progress={t.elapsed / MAX_MS}
             disabled={t.phase.k === 'processing'}
-            onLift={() => void rec()}
+            onLift={() => void lift()}
             onHang={stop}
           />
           <div className={styles.console}>
@@ -268,7 +293,7 @@ export function RecordFlow() {
             <Button
               size="big"
               variant={recording ? 'navy' : 'clay'}
-              onClick={recording ? stop : () => void rec()}
+              onClick={recording ? stop : () => void lift()}
               disabled={deskState === 'calling' || deskState === 'ejecting' || t.phase.k === 'processing'}
             >
               <Icon name="phone" filled size={22} className={recording ? styles.hangIcon : undefined} />
@@ -277,7 +302,16 @@ export function RecordFlow() {
             {/* the other way in, a second key right under the first: a voice already on the phone */}
             {deskState === 'idle' && t.phase.k !== 'processing' && (
               <Button as="label" variant="ghost" size="small" className={styles.fileKey}>
-                <input type="file" accept="audio/*" onChange={(e) => (void t.fromFile(e.target.files?.[0]).then(setFileError), (e.target.value = ''))} />
+                <input
+                  type="file"
+                  accept="audio/*"
+                  onClick={(e) => {
+                    if (isGuest()) return
+                    e.preventDefault()
+                    void signedIn()
+                  }}
+                  onChange={(e) => (void t.fromFile(e.target.files?.[0]).then(setFileError), (e.target.value = ''))}
+                />
                 <Icon name="music" size={20} />
                 یا یک فایل صوتی بفرست
               </Button>

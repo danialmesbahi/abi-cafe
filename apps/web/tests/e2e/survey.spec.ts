@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
-import { adminApi } from './helpers'
+import { adminApi, BASE, guestCard } from './helpers'
 
 let admin: APIRequestContext
 let surveyId: number
@@ -26,6 +26,9 @@ test.beforeAll(async () => {
   expect(res.status()).toBe(201)
   surveyId = (await res.json()).doc.id
 })
+
+// an answer belongs to a guest with a card (the sign-in itself: guest-gate.spec.ts)
+test.beforeEach(async ({ context }) => guestCard(context, 'سارا'))
 
 test.afterAll(async () => {
   const responses = await admin.get(`/api/survey-responses?where[survey][equals]=${surveyId}&limit=50&depth=0`)
@@ -64,6 +67,13 @@ test('guest answers a survey end to end, results reach the admin, and repeat is 
   // Revisit: already answered
   await page.goto(`/surveys/${slug}`)
   await expect(page.getByText('پاسخت را قبلاً گرفته‌ایم')).toBeVisible()
+
+  // …and on another visit too: the answer is the card's, whatever the phone remembers
+  await page.evaluate(() => localStorage.clear())
+  const { token } = await (await page.request.get('/api/public/token?for=survey')).json()
+  await page.waitForTimeout(3100)
+  const twice = await page.request.post(`/api/public/surveys/${slug}`, { headers: { Origin: BASE }, data: { answers: {}, formToken: token, website: '' } })
+  expect(twice.status()).toBe(409)
 
   // CSV export requires staff
   const anon = await page.request.get(`/api/surveys/${surveyId}/export.csv`)

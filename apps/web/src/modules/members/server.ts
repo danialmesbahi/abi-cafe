@@ -29,7 +29,7 @@ import { SmsError, showsCodeOnScreen, smsDriver } from './sms'
 const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
 export const MEMBER_COOKIE = 'abi_member'
 /** The privacy text a guest accepts by asking for a code (bump it when /privacy changes). */
-export const CONSENT_VERSION = '1405-09'
+export const CONSENT_VERSION = '1405-10'
 const SESSION_MS = MEMBER_SESSION_DAYS * 86_400_000
 const DAY = 86_400_000
 
@@ -297,6 +297,8 @@ export async function deleteMember(memberId: number): Promise<void> {
   // what the guest left stays, without a name on it
   await payload.update({ collection: 'voices', where: { member: { equals: memberId } }, data: { displayName: null, photoShown: false, member: null }, overrideAccess: true, depth: 0 })
   await payload.update({ collection: 'game-passes', where: { member: { equals: memberId } }, data: { guestName: null, avatar: null, member: null }, overrideAccess: true, depth: 0 })
+  await payload.update({ collection: 'survey-responses', where: { member: { equals: memberId } }, data: { member: null }, overrideAccess: true, depth: 0 })
+  await payload.update({ collection: 'table-calls', where: { member: { equals: memberId } }, data: { member: null }, overrideAccess: true, depth: 0 })
   await payload.delete({ collection: 'member-codes', where: { phoneKey: { equals: doc.phoneKey } }, overrideAccess: true })
   await payload.delete({ collection: 'members', id: memberId, overrideAccess: true })
   if (typeof doc.photo === 'number') await payload.delete({ collection: 'member-photos', id: doc.photo, overrideAccess: true }).catch(() => undefined)

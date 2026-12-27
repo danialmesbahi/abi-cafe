@@ -48,7 +48,7 @@ export function WaysTable({ ways, head }: { ways: Way[]; head: ReactNode }) {
 
 function Survey({ way }: { way: Extract<Way, { key: 'survey' }> }) {
   const promptId = 'way-survey-q'
-  const facts = [`${toFaDigits(way.count)} پرسش کوتاه`, 'بی‌نام', 'کمتر از یک دقیقه']
+  const facts = [`${toFaDigits(way.count)} پرسش کوتاه`, 'کمتر از یک دقیقه']
   return (
     <section className={styles.survey} aria-labelledby={promptId}>
       <h3 id={promptId} className={styles.prompt}>

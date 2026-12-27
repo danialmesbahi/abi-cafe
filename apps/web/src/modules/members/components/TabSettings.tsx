@@ -259,7 +259,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           <div className={s.hair} />
           {tearing ? (
             <Notice as="div" tone="error" role="group" aria-label="پاک کردن حساب">
-              <p>کارت، شماره، عکس و صدف‌هایت پاک می‌شود و برنمی‌گردد. صداهایت می‌مانند، بی‌نام.</p>
+              <p>کارت، شماره، عکس و صدف‌هایت پاک می‌شود و برنمی‌گردد. صداها و پاسخ‌هایت می‌مانند، بی‌نام.</p>
               <div className={s.keys}>
                 <Button variant="clay" disabled={busy} onClick={() => void leave('tear')}>
                   پاکش کن

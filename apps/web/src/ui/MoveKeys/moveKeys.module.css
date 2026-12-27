@@ -1,0 +1,11 @@
+@layer reset, ui;
+/* The one pair of move keys (MoveKeys.tsx). In @layer ui, so a context can place it with a class. */
+
+@layer ui {
+  .keys {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}

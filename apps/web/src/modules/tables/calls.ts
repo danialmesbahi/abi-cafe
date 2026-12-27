@@ -2,6 +2,7 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { CALL_REASON_KEYS, type CallReason, type CallState, type GuestCall, type StaffCalls } from './limits'
 import type { Staff } from '@/modules/counter/session'
+import { toLatinDigits } from '@/lib/persian'
 
 /**
  * «صدا زدن»: the live side. The database holds every call; this process holds a version number and
@@ -188,7 +189,7 @@ export function deviceAsked(staffId: number, heard: number[]) {
 }
 
 const numberIn = (name: string) => {
-  const n = name.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).match(/\d+/)
+  const n = toLatinDigits(name).match(/\d+/)
   const no = n ? Number(n[0]) : NaN
   return no >= 1 && no <= 40 ? no : null
 }

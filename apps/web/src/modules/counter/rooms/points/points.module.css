@@ -3,23 +3,12 @@
    navy; brass is the room's one metal. On phones the desk comes first. */
 
 .room {
-  display: grid;
+  --side-w: minmax(300px, 380px);
   gap: 14px;
 }
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    align-items: start;
     gap: 22px;
-  }
-  .side {
-    grid-column: 1;
-    grid-row: 1;
-    position: sticky;
-    top: 16px;
-    max-height: calc(100dvh - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
   .desk {
     grid-column: 2;
@@ -33,9 +22,6 @@
   display: grid;
   gap: 16px;
   padding: 18px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .read,
 .bill {
@@ -86,20 +72,12 @@
     inset 0 0 0 1px var(--abi-300),
     0 0 0 4px rgb(152 191 226 / 0.18);
 }
-.scanKey {
+.scanKey:global(.pill--tile) {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 76px;
-  border: 0;
+  min-height: 0;
+  padding: 0;
   border-radius: 14px;
-  background: color-mix(in oklab, #fff 8%, var(--night-up));
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  cursor: pointer;
-}
-.scanKey:active {
-  transform: scale(0.97);
 }
 .error {
   min-height: 1.4em;
@@ -189,13 +167,11 @@
   font-weight: 800;
 }
 .renew {
+  --card-r: 12px;
   display: grid;
   gap: 8px;
   margin-block-start: 10px;
   padding: 12px;
-  border-radius: 12px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   color: var(--cream);
   font-size: 0.875rem;
 }
@@ -241,31 +217,10 @@
   gap: 8px;
   margin-block-start: 4px;
 }
-.stampKey,
-.otherKey {
-  min-height: 52px;
-  border: 0;
-  border-radius: 14px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.stampKey {
+.stampKey:global(.pill--tile) {
   min-height: 60px;
-  background: var(--cream);
-  color: var(--abi-900);
+  border-radius: 14px;
   font-size: 1.15rem;
-}
-.stampKey:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.stampKey:active:not(:disabled) {
-  transform: scale(0.985);
-}
-.otherKey {
-  background: none;
-  color: var(--c-label);
 }
 
 /* the rubber stamp comes down on the card */
@@ -296,26 +251,14 @@
     animation: none;
   }
 }
+/* the lost-card key: a staff ghost key (ui/Button), centred under its form */
 .rulesKey {
   justify-self: center;
-  min-height: 44px;
-  padding-inline: 14px;
-  border: 0;
-  background: none;
-  color: var(--c-label);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 /* ─────────── the spike: one brass rod through every receipt */
 
 .side {
-  display: grid;
-  align-content: start;
   gap: 10px;
 }
 .sideHead {
@@ -368,6 +311,7 @@
   background: var(--brass);
 }
 .slip {
+  --card-r: 12px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -375,9 +319,6 @@
   gap: 10px;
   padding-block: 9px;
   padding-inline: calc(var(--rod) + 18px) 8px;
-  border-radius: 12px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 /* where the rod goes through */
 .slip::before {
@@ -423,31 +364,12 @@
   color: var(--c-label);
   font-size: 0.75rem;
 }
-.slipUndo {
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 6px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--c-label);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.slipUndo:hover {
-  background: var(--c-raise);
-  color: var(--cream);
-}
 
 .prints {
+  --card-r: 12px;
   display: grid;
   gap: 6px;
   padding: 12px;
-  border-radius: 12px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .prints h2 {
   margin: 0;
@@ -521,14 +443,12 @@
   font-weight: 800;
 }
 .mission {
+  --card-r: 12px;
   display: grid;
   gap: 10px;
   margin: 0;
   padding: 12px;
   border: 0;
-  border-radius: 12px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .missionOn {
   display: flex;
@@ -562,15 +482,6 @@
   padding-inline-start: 18px;
   color: var(--c-label);
 }
-.rankKeys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rankKeys button[aria-pressed='true'] {
-  background: var(--c-raise);
-  color: var(--gold);
-}
 
 /* ─────────── «هدیه و اصلاح دستی»: the manager's ledger book */
 
@@ -578,7 +489,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 12px;
+  gap: 10px;
 }
 .manualFind,
 .manualForm {
@@ -586,14 +497,12 @@
   gap: 14px;
 }
 .manualWho {
+  --card-r: 12px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .manualWho .face {
   width: 56px;
@@ -703,18 +612,6 @@
   font-size: 0.9375rem;
   font-weight: 800;
   overflow-wrap: anywhere;
-}
-.giftKey {
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--abi-900);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 /* the rules as the guest reads them, under the numbers they come from */

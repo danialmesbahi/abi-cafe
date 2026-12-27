@@ -3,10 +3,17 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
+import { Icon } from '@/ui/Icon'
 import { formatNumber, toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Field, Input, SearchField } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
+import { NavList, NavRow } from '@/ui/NavList'
+import { Card } from '@/ui/Card'
+import { LeagueSteps } from './LeagueSteps'
 import type { ClubView, MemberCard } from '../card'
 import { CardFront } from './CardFront'
-import { Glyph } from './glyphs'
 import { Leagues } from './Leagues'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
@@ -14,7 +21,6 @@ import { ProfileHome } from './ProfileHome'
 import { ProfileSheet } from './ProfileParts'
 import { SiteSettings } from './SiteSettings'
 import type { Openable } from './openable'
-import h from './home.module.css'
 import s from './profile.module.css'
 
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
@@ -60,7 +66,7 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
   const [sheet, setSheet] = useState<'leagues' | 'site' | null>(null)
   return (
     <div className={s.signin}>
-      <section className={s.signinBox} aria-labelledby="signin-title">
+      <Card as="section" tone="paper" className={s.signinBox} aria-labelledby="signin-title">
         <span className={s.signinArt}>
           <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="208px" />
         </span>
@@ -79,51 +85,37 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
           <p className={s.fine}>{lead}</p>
         </header>
         {children}
-      </section>
+      </Card>
       <aside className={s.signinAside} aria-label="کارت آبی و سایت">
         {at === 0 && (
-          <ul className={s.gives} aria-label="کارت آبی چه می‌دهد">
+          <Card as="ul" tone="paper" className={s.gives} aria-label="کارت آبی چه می‌دهد">
             <li>
-              <Glyph name="stamp" />
+              <Icon name="stamp" size={18} stroke={1.9} />
               <span>
                 <b>صدف از هر خرید</b>
                 <small>هر {formatNumber(club.rules.tomansPerPoint)} تومان یک صدف؛ کد را سر صندوق نشان بده.</small>
               </span>
             </li>
             <li>
-              <Glyph name="rank" />
+              <Icon name="star" size={18} stroke={1.9} />
               <span>
                 <b>پنج لیگ، از موج تا نهنگ</b>
                 <small>با صدف‌ها بالا برو؛ هر لیگ مزیت و هدیه خودش را دارد.</small>
               </span>
             </li>
             <li>
-              <Glyph name="face" />
+              <Icon name="person" size={18} stroke={1.9} />
               <span>
                 <b>بدون رمز</b>
                 <small>فقط شماره موبایل و یک اسم.</small>
               </span>
             </li>
-          </ul>
+          </Card>
         )}
-        <nav className={h.nav} aria-label="بدون کارت هم">
-          <button type="button" onClick={() => setSheet('leagues')}>
-            <span className={h.leaguesThumbs} aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <i key={i} data-at={i === 0 || undefined} />
-              ))}
-            </span>
-            <span>پنج لیگ آبی</span>
-            <small>خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
-            <span aria-hidden="true">‹</span>
-          </button>
-          <button type="button" onClick={() => setSheet('site')}>
-            <Glyph name="sun" />
-            <span>تنظیمات سایت</span>
-            <small>ظاهر روز و شب، روی همین گوشی</small>
-            <span aria-hidden="true">‹</span>
-          </button>
-        </nav>
+        <NavList label="بدون کارت هم">
+          <NavRow art={<LeagueSteps at={0} />} name="پنج لیگ آبی" note="خط هر لیگ، مزیت‌ها و قاعده‌ها" onClick={() => setSheet('leagues')} />
+          <NavRow art={<Icon name="sun" size={18} stroke={1.9} />} name="تنظیمات سایت" note="ظاهر روز و شب، روی همین گوشی" onClick={() => setSheet('site')} />
+        </NavList>
       </aside>
       <ProfileSheet open={sheet === 'leagues'} title="پنج لیگ آبی" onClose={() => setSheet(null)}>
         <Leagues rules={club.rules} perks={club.perks} missions={club.missions} />
@@ -153,7 +145,7 @@ async function post<T>(url: string, body: unknown): Promise<{ ok: boolean; statu
 function ErrorLine({ text }: { text: string | null }) {
   return (
     <div id="card-error" role="alert">
-      {text && <p className="notice notice--error">{text}</p>}
+      {text && <Notice tone="error">{text}</Notice>}
     </div>
   )
 }
@@ -252,10 +244,10 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
     return (
       <Step at={0} title="کارت آبی بگیر" lead="شماره موبایلت را بزن تا کد ورود را پیامک کنیم." club={club}>
         <form className={s.form} onSubmit={send} noValidate>
-          <div className="field">
+          <Field>
             <label htmlFor="card-phone">شماره موبایل</label>
-            <div className="searchfield">
-            <input
+            <SearchField>
+            <Input bare
               id="card-phone"
               className={s.ltr}
               type="tel"
@@ -269,12 +261,12 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
               aria-invalid={Boolean(error) || undefined}
               aria-describedby="card-consent card-error"
             />
-            </div>
-          </div>
+            </SearchField>
+          </Field>
           <ErrorLine text={error} />
-          <button className={`btn ${s.wide}`} type="submit" disabled={busy}>
+          <Button className={s.wide} type="submit" disabled={busy}>
             {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
-          </button>
+          </Button>
           <p id="card-consent" className={s.small}>
             فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy#card" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
           </p>
@@ -290,17 +282,17 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
       lead={
         <>
           کد {toFaDigits(OTP_LENGTH)} رقمی به <span className="num" dir="ltr">{toFaDigits(maskMobile(mobile ?? ''))}</span> پیامک شد.{' '}
-          <button className={`link-ink ${s.inlineKey}`} type="button" onClick={() => (setStep('phone'), setError(null))}>
+          <Press className={`link-ink ${s.inlineKey}`} onClick={() => (setStep('phone'), setError(null))}>
             شماره را عوض کن
-          </button>
+          </Press>
         </>
       }
       club={club}
     >
       {devCode && (
-        <p className="notice">
+        <Notice>
           کد آزمایشی (فقط روی نسخه توسعه، پیامکی نرفته): <b className="num">{toFaDigits(devCode)}</b>
-        </p>
+        </Notice>
       )}
       <form
         className={s.form}
@@ -310,10 +302,10 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
         }}
         noValidate
       >
-        <div className="field">
+        <Field>
           <label htmlFor="card-code">کد پیامک</label>
-          <div className="searchfield">
-          <input
+          <SearchField>
+          <Input bare
             id="card-code"
             ref={codeInput}
             className={s.ltr}
@@ -329,15 +321,15 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
             aria-invalid={Boolean(error) || undefined}
             aria-describedby="card-error"
           />
-          </div>
-        </div>
+          </SearchField>
+        </Field>
         <ErrorLine text={error} />
-        <button className={`btn ${s.wide}`} type="submit" disabled={busy || !normalizeOtp(code)}>
+        <Button className={s.wide} type="submit" disabled={busy || !normalizeOtp(code)}>
           {busy ? 'در حال بررسی…' : 'ورود'}
-        </button>
-        <button className={`btn btn--ghost btn--small ${s.center}`} type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
+        </Button>
+        <Button variant="ghost" size="small" className={s.center} disabled={wait > 0 || busy} onClick={() => void send()}>
           {wait > 0 ? `کد نرسید؟ ${toFaDigits(wait)} ثانیه دیگر دوباره بفرست` : 'کد نرسید؟ دوباره بفرست'}
-        </button>
+        </Button>
       </form>
     </Step>
   )

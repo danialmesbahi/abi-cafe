@@ -2,21 +2,23 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CloseKey } from '@/modules/menu/components/popFold'
-import { CharacterFace } from './CharacterFace'
-import { Glyph, type GlyphName } from './glyphs'
-import pop from '@/modules/menu/components/popups.module.css'
+import { CloseKey } from '@/ui/CloseKey'
+import { Icon, type IconName } from '@/ui/Icon'
+import { Dialog, useDialog, windowLook as pop } from '@/ui/Sheet'
+import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
+import { cardClass } from '@/ui/Card'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
 /** A white site card: an icon chip, a Lalezar title and one line on what the box is for. */
-export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: GlyphName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
+export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: IconName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={`${s.card}${className ? ` ${className}` : ''}`} aria-label={title}>
+    <section id={id} className={`${cardClass('paper', s.card)}${className ? ` ${className}` : ''}`} aria-label={title}>
       <header className={s.cardHead} data-lead={lead ? '' : undefined}>
         {icon && (
           <span className={s.cardIcon}>
-            <Glyph name={icon} size={20} />
+            <Icon name={icon} size={20} stroke={1.9} />
           </span>
         )}
         <span className={s.cardTitle}>
@@ -32,33 +34,11 @@ export function Section({ title, lead, icon, side, className, id, children }: { 
 
 /** The site's sheet: the menu's own window (from the bottom on a phone, centred on a desktop). */
 export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open: boolean; title: string; onClose: () => void; noSwipe?: boolean; children: React.ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (open && !d.open) {
-      d.showModal()
-      // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted
-      // focus look from the moment it opens and never rises on hover
-      d.focus()
-    }
-    if (!open && d.open) d.close()
-  }, [open])
+  // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted focus look
+  // from the moment it opens and never rises on hover
+  const dialog = useDialog(open, onClose, { focus: 'dialog' })
   return (
-    <dialog
-      ref={ref}
-      className={pop.pop}
-      tabIndex={-1}
-      aria-label={title}
-      data-no-swipe={noSwipe ? '' : undefined}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose()
-      }}
-    >
+    <Dialog {...dialog} className={pop.pop} tabIndex={-1} aria-label={title} data-no-swipe={noSwipe ? '' : undefined}>
       {open && (
         <div className={s.sheet}>
           <header className={s.sheetHead}>
@@ -68,16 +48,7 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
           {children}
         </div>
       )}
-    </dialog>
-  )
-}
-
-/** A guest's face: their own photo, or the character they chose (`motion` says how much it moves). */
-export function Face({ photo, character, motion = 'idle', size = 64 }: { photo: string | null; character: string; motion?: 'idle' | 'full'; size?: number }) {
-  return (
-    <span className={s.face} style={{ '--face': `${size}px` } as React.CSSProperties}>
-      {photo ? <img src={photo} alt="" width={size} height={size} data-photo="" /> : <CharacterFace slug={character} motion={motion} size={size} />}
-    </span>
+    </Dialog>
   )
 }
 
@@ -128,12 +99,12 @@ export function Track({ value, from, label }: { value: number; from?: number; la
 /** Something the café hasn't written yet: a quiet dashed slot. */
 export function Soon({ title, line }: { title: string; line: string }) {
   return (
-    <div className={s.soon}>
+    <div>
       <span className={s.rowText}>
         <b>{title}</b>
         <small>{line}</small>
       </span>
-      <span className="eyebrow-chip">به‌زودی</span>
+      <Kicker as="span" chip>به‌زودی</Kicker>
     </div>
   )
 }
@@ -157,15 +128,14 @@ export function useProfileToast() {
         <p key={toast.id} className={s.toast} data-bad={toast.bad || undefined}>
           <span>{toast.text}</span>
           {toast.undo && (
-            <button
-              type="button"
+            <Press
               onClick={() => {
                 toast.undo!()
                 setToast(null)
               }}
             >
               برگردون
-            </button>
+            </Press>
           )}
         </p>
       )}

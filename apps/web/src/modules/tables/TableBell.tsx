@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { closeIcon } from '@/modules/menu/components/popFold'
 import menu from '@/modules/menu/components/menu.module.css'
-import p from '@/modules/menu/components/popups.module.css'
 import { toFaDigits } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Icon, type IconName } from '@/ui/Icon'
+import { Dialog, useDialog, windowLook as p } from '@/ui/Sheet'
+import { DockArt } from '@/ui/DockArt'
+import { Press } from '@/ui/Press'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -17,81 +21,28 @@ const post = (path: string, body: unknown) =>
     body: JSON.stringify(body),
   })
 
-/**
- * The waiter's key: a counter bell in three-quarter view, drawn as the die beside it on the dock
- * (its paper top, its two sky sides, the navy rim and the saffron light, from the die's own
- * colours in menu.module.css), so the keys at the thumb read as one set.
- */
-const bellIcon = (
-  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" className={menu.die3d}>
-    <path d="M3.6 23.4a12.4 3.9 0 0 0 24.8 0v2.1a12.4 3.9 0 0 1-24.8 0z" className={menu.dieRight} />
-    <ellipse cx="16" cy="23.4" rx="12.4" ry="3.9" className={menu.dieLeft} />
-    <path d="M6.6 23.2C6.6 15.6 10.6 11 16 11s9.4 4.6 9.4 12.2c-2.6 1-5.7 1.5-9.4 1.5s-6.8-.5-9.4-1.5z" className={menu.dieTop} />
-    <path d="M16 11c5.4 0 9.4 4.6 9.4 12.2-1.5.6-3.2 1-5 1.2C20.4 17.4 18.8 12.6 16 11z" className={menu.dieRight} />
-    <path d="M10.1 18.6c.4-2.4 1.6-4.3 3.3-5.3" className={menu.dieEdge} />
-    <path d="M6.6 23.2C6.6 15.6 10.6 11 16 11s9.4 4.6 9.4 12.2M3.6 23.4a12.4 3.9 0 0 0 24.8 0v2.1a12.4 3.9 0 0 1-24.8 0zM3.6 23.4a12.4 3.9 0 0 1 24.8 0" className={menu.dieRim} />
-    <path d="M16 11V8.6" className={menu.dieRim} />
-    <ellipse cx="16" cy="7.6" rx="3.3" ry="1.5" className={menu.dieSun} />
-    <ellipse cx="16" cy="7.6" rx="3.3" ry="1.5" className={menu.dieRim} />
-  </svg>
-)
+/** The waiter's key: the dock's painted bell, in the die's set (ui/DockArt). */
+const bellIcon = <DockArt art="bell" className={menu.die3d} />
 
-const stroke = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.9,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const
 /** one drawing per reason, in the bell's line */
-const REASON_ICON: Record<CallReason, React.ReactNode> = {
-  order: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M7 3.5h8l3 3V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z" />
-      <path d="M10 9h5M10 12.5h5M10 16h3" />
-    </svg>
-  ),
-  bill: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" />
-      <path d="M9 8.5h6M9 12h6M9 15.5h3" />
-    </svg>
-  ),
-  water: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M6.5 4h11l-1.6 15.2a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3z" />
-      <path d="M7.4 10c1.6-.9 3.1-.9 4.6 0s3 .9 4.6 0" />
-    </svg>
-  ),
-  other: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V4.8a1.5 1.5 0 0 1 3 0V12M14 11.5V6.3a1.5 1.5 0 0 1 3 0V14c0 3.6-2.4 6.5-5.6 6.5-2.3 0-3.6-1-4.9-3l-2-3.2a1.4 1.4 0 0 1 2.3-1.6L8 14" />
-    </svg>
-  ),
-  urgent: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M12 3.5 21 19.5H3z" />
-      <path d="M12 9.5v4.5M12 16.8v.2" />
-    </svg>
-  ),
-}
+const REASON_ICON: Record<CallReason, IconName> = { order: 'note', bill: 'receipt', water: 'glass', other: 'hand', urgent: 'warning' }
 
 function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; onEnd: () => void; onRetry: () => void }) {
   const r = CALL_REASON[call.reason]
   const again = (
-    <button type="button" className="btn" disabled={left > 0} onClick={onRetry}>
+    <Button disabled={left > 0} onClick={onRetry}>
       دوباره زنگ بزن
       {left > 0 && <span className="num"> ({toFaDigits(left)})</span>}
-    </button>
+    </Button>
   )
   if (call.state === 'coming')
     return (
       <div className={styles.state} data-state="coming" role="status">
         <b>{call.who ? `${call.who} داره میاد` : 'الان میان پیشتون'}</b>
         <small>{r.label}</small>
-        <button type="button" className="btn" onClick={onEnd}>
+        <Button onClick={onEnd}>
           اومد
-        </button>
+        </Button>
       </div>
     )
   if (call.state === 'ringing')
@@ -101,9 +52,9 @@ function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; o
         <small>{r.label}</small>
         <div className={styles.keys}>
           {again}
-          <button type="button" className="btn btn--ghost" onClick={onEnd}>
+          <Button variant="ghost" onClick={onEnd}>
             منصرف شدم
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -158,7 +109,8 @@ export function TableBell() {
     return () => clearInterval(t)
   }, [resting])
   const leftOf = (r: CallReason) => Math.max(0, Math.ceil(((rest[r] ?? 0) - now) / 1000))
-  const ref = useRef<HTMLDialogElement>(null)
+  const [sheetOpen, setOpen] = useState(false)
+  const sheet = useDialog(sheetOpen, () => setOpen(false))
   const was = useRef<Map<number, GuestCall['state']> | null>(null)
   const [hint, setHint] = useState(false)
   const keyRef = useRef<HTMLButtonElement>(null)
@@ -172,9 +124,7 @@ export function TableBell() {
     return () => window.removeEventListener(SITTING_EVENT, read)
   }, [])
 
-  const show = useCallback(() => {
-    ref.current?.showModal()
-  }, [])
+  const show = useCallback(() => setOpen(true), [])
 
   // the long ask: answered at once when anything moves, renewed while the page is in front
   useEffect(() => {
@@ -206,7 +156,7 @@ export function TableBell() {
             const news = was.current !== null && next.calls.some((c) => was.current!.get(c.id) !== c.state && c.state !== 'ringing')
             was.current = new Map(next.calls.map((c) => [c.id, c.state]))
             if (news) {
-              if (!ref.current?.open) show()
+              show()
               navigator.vibrate?.(180)
             }
             setView(next)
@@ -324,9 +274,7 @@ export function TableBell() {
         <span className={styles.hintWords}>
           {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
         </span>
-        <button type="button" className={styles.hintClose} onClick={() => setHint(false)} aria-label="بستن یادداشت">
-          {closeIcon}
-        </button>
+        <CloseKey variant="bare" small className={styles.hintClose} onClick={() => setHint(false)} label="بستن یادداشت" />
         <span className={styles.hintTrack} aria-hidden="true">
           <span className={styles.hintTime} onAnimationEnd={() => setHint(false)} />
         </span>
@@ -337,21 +285,20 @@ export function TableBell() {
   const slot = place.wide ? (
     <span className={styles.slot} data-table-key>
       {note}
-      <button type="button" ref={keyRef} className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
+      <Press ref={keyRef} className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
         <span className={styles.bell}>{bellIcon}</span>
         <span className={styles.words}>
           <b>{line}</b>
           {small && <small>{small}</small>}
         </span>
-      </button>
+      </Press>
     </span>
   ) : (
     <span className={`${styles.slot} ${styles.inDock}`} data-table-key>
       {note}
-      <button
-        type="button"
+      <Button
         ref={keyRef}
-        className={`btn btn--ghost btn--round ${menu.dockKey} ${styles.round}`}
+        variant="ghost" round className={`${menu.dockKey} ${styles.round}`}
         data-mood={mood}
         onClick={open}
         aria-haspopup="dialog"
@@ -359,28 +306,18 @@ export function TableBell() {
       >
         {bellIcon}
         {mood && <span className={styles.dot} aria-hidden="true" />}
-      </button>
+      </Button>
     </span>
   )
 
   return (
     <>
       {place.el ? createPortal(slot, place.el) : null}
-      <dialog
-        ref={ref}
-        className={`${p.pop} ${p.tray} ${styles.sheet}`}
-        tabIndex={-1}
-        aria-label="صدا زدن از میز"
-        onClick={(e) => {
-          if (e.target === ref.current) ref.current?.close()
-        }}
-      >
+      <Dialog {...sheet} className={`${p.pop} ${p.tray}`} tabIndex={-1} aria-label="صدا زدن از میز">
         <div className={`${p.paper} ${styles.paper}`}>
           <div className={styles.head}>
             <h2 className={p.title}>چی لازم دارید؟</h2>
-            <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={() => ref.current?.close()} aria-label="بستن">
-              {closeIcon}
-            </button>
+            <CloseKey className={p.close} onClick={() => setOpen(false)} />
           </div>
           {view && <p className={p.fine}>از {view.table}؛ زنگ همان لحظه پشت پیشخوان می‌خورد.</p>}
           {calls.length > 0 && (
@@ -399,25 +336,25 @@ export function TableBell() {
             {CALL_REASONS.filter((r) => !called.has(r.key)).map((r) => {
               const left = leftOf(r.key)
               return (
-                <button
+                <Button
                   key={r.key}
-                  type="button"
-                  className={`btn ${r.key === 'urgent' ? 'btn--red' : 'btn--ghost'} ${styles.reason}`}
+                  variant={r.key === 'urgent' ? 'clay' : 'ghost'}
+                  className={styles.reason}
                   data-urgent={r.key === 'urgent' || undefined}
                   disabled={left > 0}
                   onClick={() => void call(r.key)}
                 >
-                  {REASON_ICON[r.key]}
+                  <Icon name={REASON_ICON[r.key]} size={26} stroke={1.9} />
                   <span>
                     {r.label}
                     {left > 0 && <span className="num"> ({toFaDigits(left)})</span>}
                   </span>
-                </button>
+                </Button>
               )
             })}
           </div>
         </div>
-      </dialog>
+      </Dialog>
     </>
   )
 }

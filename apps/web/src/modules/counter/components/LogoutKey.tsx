@@ -2,8 +2,11 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
+import { Dialog, useDialog } from '@/ui/Sheet'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { logoutAction } from '../actions'
-import { useDialog } from '../rooms/kit'
 import styles from './counter.module.css'
 
 /**
@@ -18,7 +21,7 @@ export function LogoutKey() {
   return (
     <form action={logoutAction} className={styles.meItem}>
       {/* the last row of «حساب من»: a red mark, its words; the row itself is the key */}
-      <button
+      <Press
         type="submit"
         className={styles.meExit}
         aria-haspopup="dialog"
@@ -30,30 +33,30 @@ export function LogoutKey() {
         }}
       >
         <span className={styles.meRowMark} aria-hidden="true">
-          <ExitIcon />
+          <Icon name="logout" size={18} />
         </span>
         <span className={styles.meRowText}>
           <strong>خروج از این دستگاه</strong>
           <small id="exit-hint">فقط همین گوشی یا کامپیوتر</small>
         </span>
-      </button>
-      <dialog className={styles.exitAsk} {...dialog} aria-labelledby="exit-title" aria-describedby="exit-text">
+      </Press>
+      <Dialog className={styles.exitAsk} {...dialog} aria-labelledby="exit-title" aria-describedby="exit-text">
         {open && (
           <div className={styles.exitAskIn}>
             <span className={styles.exitAskMark} aria-hidden="true">
-              <ExitIcon size={22} />
+              <Icon name="logout" size={22} />
             </span>
             <h2 id="exit-title">از این دستگاه خارج می‌شوی؟</h2>
             <p id="exit-text">فقط همین گوشی یا کامپیوتر از حسابت بیرون می‌آید. برای برگشتن، نام کاربری و رمزت را لازم داری.</p>
             <div className={styles.exitAskKeys}>
-              <button type="button" className={styles.cBtn} onClick={() => setOpen(false)} autoFocus>
+              <Button surface="staff" tile onClick={() => setOpen(false)} autoFocus>
                 بمون
-              </button>
+              </Button>
               <Leave />
             </div>
           </div>
         )}
-      </dialog>
+      </Dialog>
     </form>
   )
 }
@@ -62,18 +65,10 @@ export function LogoutKey() {
 function Leave() {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" className={styles.cBtn} data-tone="red" data-solid="" disabled={pending} aria-busy={pending || undefined}>
-      {pending ? <span className={styles.siSpin} aria-hidden="true" /> : <ExitIcon />}
+    <Button surface="staff" tile variant="red" type="submit" disabled={pending} aria-busy={pending || undefined}>
+      {pending ? <span className={styles.siSpin} aria-hidden="true" /> : <Icon name="logout" size={18} />}
       خروج
-    </button>
+    </Button>
   )
 }
 
-function ExitIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
-      <path d="M9 8 5 12l4 4M5 12h10" />
-    </svg>
-  )
-}

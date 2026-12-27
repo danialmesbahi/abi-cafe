@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MOODS, type AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
@@ -8,6 +7,13 @@ import { toFaDigits } from '@/lib/persian'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { fetchToken } from '@/modules/voices/components/audio'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Textarea } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -167,12 +173,12 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   if (stage === 'intro')
     return (
       <div className={styles.intro} data-stage="intro">
-        <p className="kicker">{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</p>
+        <Kicker>{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</Kicker>
         <h1 className={`display ${styles.title}`}>{survey.title}</h1>
         {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
-        <button type="button" className={`btn ${styles.begin}`} onClick={begin}>
+        <Button className={styles.begin} onClick={begin}>
           {answeredCount > 0 ? 'ادامه' : 'شروع'} <span className="arrow arrow--fwd" aria-hidden="true" />
-        </button>
+        </Button>
         <p className={styles.fine}>بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.</p>
       </div>
     )
@@ -184,7 +190,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         <ol className={styles.steps} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
           {qs.map((x, k) => (
             <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : 'todo'}>
-              <button type="button" onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined} />
+              <Press onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} aria-current={k === i ? 'step' : undefined} />
             </li>
           ))}
         </ol>
@@ -201,26 +207,26 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
           {(q.help || !q.required) && <p className={styles.help}>{[q.help, !q.required && !q.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
           <Question q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} />
           {error && (
-            <p className="notice notice--error" role="alert">
+            <Notice tone="error" role="alert">
               {error}
-            </p>
+            </Notice>
           )}
         </div>
       )}
 
       <div className={styles.nav}>
         {last ? (
-          <button type="button" className="btn" onClick={() => void send()} disabled={stage === 'sending'}>
+          <Button onClick={() => void send()} disabled={stage === 'sending'}>
             {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
-          </button>
+          </Button>
         ) : (
-          <button type="button" className="btn" onClick={() => go(1)}>
+          <Button onClick={() => go(1)}>
             {q && !isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'} <span className="arrow arrow--fwd" aria-hidden="true" />
-          </button>
+          </Button>
         )}
-        <button type="button" className="btn btn--ghost" onClick={() => go(-1)} disabled={i === 0}>
+        <Button variant="ghost" onClick={() => go(-1)} disabled={i === 0}>
           قبلی
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -245,42 +251,42 @@ export function Question({
       const options = q.type === 'mood' && !q.options.length ? MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })) : q.options
       const long = options.some((o) => o.label.length > 12)
       return (
-        <div role="radiogroup" {...labelled} className={styles.choices} data-long={long || undefined}>
+        <ChipRow grid radio moves {...labelled} className={styles.choices} data-long={long || undefined}>
           {options.map((o) => (
-            <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className="toggle" onClick={() => onChange(o.value, true)}>
+            <Chip key={o.value} kind="radio" on={value === o.value} onClick={() => onChange(o.value, true)}>
               {o.label}
-            </button>
+            </Chip>
           ))}
-        </div>
+        </ChipRow>
       )
     }
     case 'multiple': {
       const arr = Array.isArray(value) ? value : []
       const long = q.options.some((o) => o.label.length > 12)
       return (
-        <div role="group" {...labelled} className={styles.choices} data-long={long || undefined}>
+        <ChipRow grid {...labelled} className={styles.choices} data-long={long || undefined}>
           {q.options.map((o) => {
             const on = arr.includes(o.value)
             return (
-              <button key={o.value} type="button" role="checkbox" aria-checked={on} className="toggle" onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}>
+              <Chip key={o.value} kind="check" on={on} onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}>
                 {o.label}
-              </button>
+              </Chip>
             )
           })}
-        </div>
+        </ChipRow>
       )
     }
     case 'rating': {
       const max = q.max ?? 5
       return (
         <div>
-          <div role="radiogroup" {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
+          <ChipRow grid radio moves {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
             {Array.from({ length: max }, (_, k) => k + 1).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} className="toggle" onClick={() => onChange(n, true)}>
+              <Chip key={n} kind="radio" on={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} onClick={() => onChange(n, true)}>
                 {toFaDigits(n)}
-              </button>
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
           <p className={styles.ends} aria-hidden="true">
             <span>خوب نبود</span>
             <span>عالی بود</span>
@@ -293,13 +299,13 @@ export function Question({
       const max = q.max ?? 10
       return (
         <div>
-          <div role="radiogroup" {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
+          <ChipRow grid radio moves {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
             {Array.from({ length: max - min + 1 }, (_, k) => min + k).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={value === n} className="toggle" onClick={() => onChange(n, true)}>
+              <Chip key={n} kind="radio" on={value === n} onClick={() => onChange(n, true)}>
                 {toFaDigits(n)}
-              </button>
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
           {(q.minLabel || q.maxLabel) && (
             <p className={styles.ends}>
               <span>{q.minLabel}</span>
@@ -314,7 +320,7 @@ export function Question({
       const limit = q.maxLength ?? 600
       return (
         <div className={styles.text}>
-          <textarea aria-labelledby={`q-${q.id}`} className={`input ${styles.textarea}`} maxLength={limit} rows={5} value={s} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
+          <Textarea aria-labelledby={`q-${q.id}`} className={styles.textarea} maxLength={limit} rows={5} value={s} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
           <span className={styles.counter}>
             {toFaDigits(s.length)} / {toFaDigits(limit)}
           </span>
@@ -323,7 +329,7 @@ export function Question({
     }
     case 'voice':
       return typeof value === 'string' && value ? (
-        <p className="notice">صدایت ثبت شد و کنار پاسخ‌ها می‌رود.</p>
+        <Notice>صدایت ثبت شد و کنار پاسخ‌ها می‌رود.</Notice>
       ) : (
         <VoiceRecorder embedded surveySlug={surveySlug} onSubmitted={(id) => onChange(id)} />
       )
@@ -334,19 +340,17 @@ function Final({ title, body }: { title: string; body: string }) {
   return (
     <div className={styles.final} data-stage="final" role="status">
       <span className={styles.tick} aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
+        <Icon name="check" stroke={2.4} />
       </span>
       <h1 className={`display ${styles.title}`}>{title}</h1>
       <p className={styles.lede}>{body}</p>
       <div className={styles.finalLinks}>
-        <Link href="/menu" className="btn">
+        <Button href="/menu">
           منو
-        </Link>
-        <Link href="/voices" className="btn btn--ghost">
+        </Button>
+        <Button href="/voices" variant="ghost">
           صداهای آبی
-        </Link>
+        </Button>
       </div>
     </div>
   )

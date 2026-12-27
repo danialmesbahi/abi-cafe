@@ -1,0 +1,19 @@
+@layer reset, ui;
+/* The one card face (Card.tsx). «night» is the counter's listed box (--c-item, «من»'s night box),
+   «paper» the site's raised paper card. A room recolours or reshapes it through --card-face,
+   --card-edge (--card-edge-w) and --card-r, never by drawing the face again. The class is doubled so the face
+   also wins over Press's bare reset when a pressed object wears it (cardClass), whichever sheet
+   loads first; a room's own (unlayered) sheet still wins over both. */
+
+@layer ui {
+  .night.night {
+    border-radius: var(--card-r, 18px);
+    background: var(--card-face, var(--c-item));
+    box-shadow: inset 0 0 0 var(--card-edge-w, 1px) var(--card-edge, var(--c-item-edge));
+  }
+  .paper.paper {
+    border: 1.5px solid var(--card-edge, var(--rule));
+    border-radius: var(--card-r, var(--r-3));
+    background: var(--card-face, var(--bg-raised));
+  }
+}

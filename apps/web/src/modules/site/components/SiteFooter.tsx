@@ -3,16 +3,11 @@ import Link from 'next/link'
 import { InstallApp } from '@/ui/InstallApp'
 import { membersEnabled } from '@/modules/members/sms'
 import type { SiteSetting } from '@/payload-types'
+import { Icon } from '@/ui/Icon'
 import { NAV } from './nav'
 import { FooterRoom, OpenNow, Pendant } from './FooterLive'
 import { hoursRows } from './footerHours'
 import styles from './footer.module.css'
-
-const Arrow = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M19 12H5M11 6l-6 6 6 6" />
-  </svg>
-)
 
 /**
  * «زیر نهنگ»: the page ends under the café's own ceiling (design/references/11.jpg). The
@@ -56,11 +51,7 @@ export function SiteFooter({ site, hidden = [] }: { site: SiteSetting; hidden?: 
             {site.instagram && (
               <a href={`https://instagram.com/${site.instagram}`} className={styles.insta} rel="noopener" target="_blank">
                 <span className={styles.instaName}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-                    <circle cx="12" cy="12" r="4" />
-                    <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
-                  </svg>
+                  <Icon name="instagram" size={20} stroke={1.7} />
                   اینستاگرام آبی
                 </span>
                 <span className="latin" dir="ltr">
@@ -91,7 +82,7 @@ export function SiteFooter({ site, hidden = [] }: { site: SiteSetting; hidden?: 
             {site.mapUrl && (
               <a href={site.mapUrl} className={styles.map} rel="noopener" target="_blank">
                 مسیر روی نقشه
-                <Arrow />
+                <Icon name="arrowLeft" size={14} />
               </a>
             )}
             {site.phone && (

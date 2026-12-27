@@ -6,9 +6,10 @@ import { tehranDate } from '@/lib/tehran'
 import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
-import kit from '../rooms.module.css'
+import { Check, Field, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import styles from './menudesk.module.css'
-import L from './ledger.module.css'
 
 export interface SeasonDraft {
   seasonal: boolean
@@ -52,30 +53,21 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
 
   return (
     <div className={styles.pane}>
-      <button type="button" role="checkbox" aria-checked={d.seasonal} className={L.check} onClick={() => onChange({ seasonal: !d.seasonal })}>
-        <span className={L.checkBox} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m5 12 5 5 9-10" />
-          </svg>
-        </span>
-        <span className={L.checkText}>
-          آیتم فصلی
-          <small>فقط در یک بازه سرو می‌شود و بعد از آن دیگر هرگز؛ روی صفحه‌ی اول با شمارش معکوس می‌آید.</small>
-        </span>
-      </button>
+      <Check surface="staff" checked={d.seasonal} onChange={(e) => onChange({ seasonal: e.target.checked })} hint="فقط در یک بازه سرو می‌شود و بعد از آن دیگر هرگز؛ روی صفحه‌ی اول با شمارش معکوس می‌آید.">
+        آیتم فصلی
+      </Check>
 
       {d.seasonal && (
         <>
-          <div className={kit.field}>
-            <span className={kit.label}>از چه ماهی؟</span>
+          <Field surface="staff">
+            <FieldLabel surface="staff">از چه ماهی؟</FieldLabel>
             <div className={styles.months} role="group" aria-label="ماه شروع">
               {months.map((m) => {
                 const on = inRange(m)
                 const first = start ? key(m) === key(start) : false
                 return (
-                  <button
+                  <Press
                     key={key(m)}
-                    type="button"
                     className={styles.month}
                     aria-pressed={on}
                     data-first={first || undefined}
@@ -84,30 +76,22 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
                   >
                     <span className={styles.monthBand}>{JALALI_MONTHS[m.jm - 1]}</span>
                     <span className={styles.monthYear}>{fa(m.jy)}</span>
-                  </button>
+                  </Press>
                 )
               })}
             </div>
-          </div>
+          </Field>
 
-          <div className={kit.field}>
-            <span className={kit.label}>چقدر؟</span>
-            <div className={styles.lengths} role="radiogroup" aria-label="مدت">
+          <Field surface="staff">
+            <FieldLabel surface="staff">چقدر؟</FieldLabel>
+            <ChipRow radio wrap label="مدت">
               {LENGTHS.map((l) => (
-                <button
-                  key={l.n}
-                  type="button"
-                  role="radio"
-                  aria-checked={span === l.n}
-                  className={styles.lengthBtn}
-                  disabled={!start}
-                  onClick={() => start && pick({ jy: start.jy, jm: start.jm }, l.n)}
-                >
+                <Chip key={l.n} surface="staff" kind="radio" on={span === l.n} disabled={!start} onClick={() => start && pick({ jy: start.jy, jm: start.jm }, l.n)}>
                   {l.label}
-                </button>
+                </Chip>
               ))}
-            </div>
-          </div>
+            </ChipRow>
+          </Field>
 
           {d.seasonStart && d.seasonEnd ? (
             <p className={styles.seasonSum} data-phase={phase}>
@@ -123,7 +107,7 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
               </span>
             </p>
           ) : (
-            <p className={kit.hint}>یک ماه را بزن.</p>
+            <FieldHint surface="staff" as="p">یک ماه را بزن.</FieldHint>
           )}
 
           {/* the card's design follows the dates: the month's decorations, or the season's */}
@@ -137,16 +121,16 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
             </div>
           )}
 
-          <label className={kit.field}>
-            <span className={kit.label}>برچسب روی کارت</span>
-            <input className={kit.input} value={d.seasonLabel} maxLength={40} onChange={(e) => onChange({ seasonLabel: e.target.value })} placeholder={auto || 'مثلاً فقط تیرماه'} />
-            <span className={kit.hint}>خالی بماند تا خودش بنویسد{auto ? `: «${auto}»` : ''}.</span>
-          </label>
-          <label className={kit.field}>
-            <span className={kit.label}>قصه‌اش: چرا فقط همین فصل؟</span>
-            <textarea className={kit.textarea} value={d.seasonNote} maxLength={160} rows={2} onChange={(e) => onChange({ seasonNote: e.target.value })} placeholder="مثلاً میوه‌اش فقط همین ماه تازه می‌رسد." />
-            <span className={kit.hint}>{fa(d.seasonNote.length)}/۱۶۰</span>
-          </label>
+          <Field surface="staff" as="label">
+            <FieldLabel surface="staff">برچسب روی کارت</FieldLabel>
+            <Input surface="staff" value={d.seasonLabel} maxLength={40} onChange={(e) => onChange({ seasonLabel: e.target.value })} placeholder={auto || 'مثلاً فقط تیرماه'} />
+            <FieldHint surface="staff">خالی بماند تا خودش بنویسد{auto ? `: «${auto}»` : ''}.</FieldHint>
+          </Field>
+          <Field surface="staff" as="label">
+            <FieldLabel surface="staff">قصه‌اش: چرا فقط همین فصل؟</FieldLabel>
+            <Textarea surface="staff" value={d.seasonNote} maxLength={160} rows={2} onChange={(e) => onChange({ seasonNote: e.target.value })} placeholder="مثلاً میوه‌اش فقط همین ماه تازه می‌رسد." />
+            <FieldHint surface="staff">{fa(d.seasonNote.length)}/۱۶۰</FieldHint>
+          </Field>
         </>
       )}
     </div>

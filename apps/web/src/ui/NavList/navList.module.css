@@ -1,0 +1,52 @@
+@layer reset, ui;
+
+@layer ui {
+  .list {
+    display: grid;
+    border: 1.5px solid var(--nav-rule, var(--rule));
+    border-radius: var(--r-3);
+    background: var(--nav-paper, var(--bg-raised));
+    overflow: hidden;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'art name go' 'art note go';
+    align-items: center;
+    column-gap: 0.75rem;
+    min-height: 3.6rem;
+    padding: 0.55rem var(--s2);
+    color: var(--nav-ink, var(--fg));
+    text-align: start;
+  }
+  .row + .row {
+    border-block-start: 1px solid var(--nav-rule, var(--rule));
+  }
+  .row:active {
+    background: var(--tint-1);
+  }
+  .row:focus-visible {
+    outline: 3px solid var(--abi-400);
+    outline-offset: -3px;
+  }
+  .art {
+    display: grid;
+    grid-area: art;
+    justify-items: center;
+    width: 2.2rem;
+  }
+  .name {
+    grid-area: name;
+    font-weight: 800;
+  }
+  .note {
+    grid-area: note;
+    color: var(--nav-note, var(--fg-muted));
+    font-size: var(--step--1);
+  }
+  .go {
+    grid-area: go;
+    color: var(--nav-note, var(--fg-muted));
+    font-size: 1.3rem;
+  }
+}

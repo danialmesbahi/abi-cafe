@@ -3,6 +3,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatDayMonth, formatDuration, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Input } from '@/ui/Field'
+import { Press } from '@/ui/Press'
 import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '../constants'
 import type { PublicVoice } from '../queries'
 import { Cassette } from './Cassette'
@@ -110,14 +114,12 @@ export function NowPlaying({
     <div className={styles.now}>
       <div className={styles.info} key={voice.id}>
         {voice.photo && (
-          <button type="button" className={styles.duo} onClick={onPhoto} aria-label={`دیدن عکس ${nameOf(voice)} در اندازه بزرگ`}>
+          <Press className={styles.duo} onClick={onPhoto} aria-label={`دیدن عکس ${nameOf(voice)} در اندازه بزرگ`}>
             <img src={voice.photo.url} alt="" width={voice.photo.width} height={voice.photo.height} draggable={false} decoding="async" />
             <span className={styles.zoom} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14">
-                <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <Icon name="expand" size={14} stroke={2.2} />
             </span>
-          </button>
+          </Press>
         )}
         <div className={styles.words}>
           <p className={styles.kind}>
@@ -128,27 +130,18 @@ export function NowPlaying({
             {titleOf(voice)}
           </h2>
           <p className={styles.meta}>
-            <button type="button" className={styles.person} onClick={() => onPerson(voice.displayName)} disabled={!voice.displayName}>
+            <Press className={styles.person} onClick={() => onPerson(voice.displayName)} disabled={!voice.displayName}>
               از {nameOf(voice)}
-            </button>
+            </Press>
             <span className={styles.feel} style={{ '--shell': MOOD_TAPE[voice.mood] } as React.CSSProperties}>
               {MOOD_LABELS[voice.mood]}
             </span>
             {voice.featured && <span className={styles.chosen}>برگزیده آبی</span>}
           </p>
         </div>
-        <button type="button" className={`btn btn--round btn--ghost ${styles.share}`} onClick={onShare} aria-label="فرستادن این نوار برای کسی">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path
-              d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        <Button variant="ghost" round className={styles.share} onClick={onShare} aria-label="فرستادن این نوار برای کسی">
+          <Icon name="share" size={18} />
+        </Button>
       </div>
       {voice.caption && (
         <p className={styles.note}>
@@ -177,14 +170,11 @@ export function NowPlaying({
       </div>
 
       <div className={styles.keys} dir="ltr">
-        <button type="button" className="btn btn--round btn--ghost" style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(-1)} aria-label="نوار قبلی" disabled={count < 2}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M11 6v12l-8-6zM20 6v12l-8-6z" fill="currentColor" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="btn btn--clay btn--round"
+        <Button variant="ghost" round style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(-1)} aria-label="نوار قبلی" disabled={count < 2}>
+          <Icon name="rewind" size={20} />
+        </Button>
+        <Button
+          variant="clay" round
           style={{ '--btn-size': '68px' } as React.CSSProperties}
           onClick={onToggle}
           aria-label={playing ? 'مکث' : 'پخش'}
@@ -193,20 +183,14 @@ export function NowPlaying({
           {loading ? (
             <span className={styles.spinner} aria-hidden="true" />
           ) : playing ? (
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-            </svg>
+            <Icon name="pause" size={28} />
           ) : (
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-              <path d="M8 5v14l11-7z" fill="currentColor" />
-            </svg>
+            <Icon name="play" size={28} />
           )}
-        </button>
-        <button type="button" className="btn btn--round btn--ghost" style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(1)} aria-label="نوار بعدی" disabled={count < 2}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M13 6v12l8-6zM4 6v12l8-6z" fill="currentColor" />
-          </svg>
-        </button>
+        </Button>
+        <Button variant="ghost" round style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(1)} aria-label="نوار بعدی" disabled={count < 2}>
+          <Icon name="forward" size={20} />
+        </Button>
       </div>
       {shared === 'copied' && (
         <p className={styles.copied} role="status">
@@ -216,7 +200,7 @@ export function NowPlaying({
       {shared === 'manual' && (
         <label className={styles.manual}>
           <span>این نشانی را نگه دار و برای هر کس بخواهی بفرست:</span>
-          <input className="input" readOnly value={`${location.origin}/voices#v-${voice.id}`} onFocus={(e) => e.currentTarget.select()} autoFocus />
+          <Input readOnly value={`${location.origin}/voices#v-${voice.id}`} onFocus={(e) => e.currentTarget.select()} autoFocus />
         </label>
       )}
       {error && (

@@ -1,0 +1,22 @@
+/* The key at the thumb (ThumbKey.tsx): a Button tile, held at the bottom corner of a phone.
+   Not layered: it must win over the tile's own display and size. */
+
+.thumb:global(.pill--tile) {
+  position: fixed;
+  z-index: 29;
+  inset-inline-start: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  box-shadow:
+    0 16px 32px -8px rgb(0 0 0 / 0.9),
+    0 4px 10px -2px rgb(0 0 0 / 0.5);
+}
+@media (min-width: 1024px) {
+  .thumb:global(.pill--tile) {
+    display: none;
+  }
+}

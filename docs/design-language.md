@@ -114,11 +114,11 @@ Four materials, each with one job and one share of a screen:
   cream signboard with its navy ink outline (the header, the menu's bar).
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
-- **Sheets on a phone** (`ui/SheetSwipe.tsx`, the site and the counter): every sheet that rises
+- **Sheets on a phone** (`ui/Sheet/SheetSwipe.tsx`, the site and the counter): every sheet that rises
   from the bottom goes back down when pulled, as in a phone's own apps: it follows the finger from
   wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
   page behind an open sheet holds still, and the header stays as it was under it.
-- **Arrival and the skeleton** (`ui/SiteMotion.tsx`, `ui/Skeleton.tsx`, global.css → «arrival»):
+- **Arrival and the skeleton** (`ui/SiteMotion`, `ui/Skeleton`, global.css → «arrival»):
   one neutral look for everything on its way, the site and the staff rooms alike (Dani,
   2026-10-28: a true skeleton, no colour of its own, so it sits on every card's own colour). It
   takes the colour of the words around it (`--skel-paper`/`--skel-line` are `currentColor` at
@@ -547,7 +547,7 @@ Four materials, each with one job and one share of a screen:
   with a long press.
 - **An app, not a document** (site and staff space): a long press or a drag picks nothing up.
   No text selection, no «save image / open link» menu on a touch screen, no dragging pictures
-  or links out, no grey tap flash (`global.css`, `ui/AppFeel.tsx`); a mouse's right click and
+  or links out, no grey tap flash (`global.css`, `ui/AppFeel`); a mouse's right click and
   everything inside form fields (typing, selecting, pasting) still work, and a journal article's
   words (`[data-selectable]`) can be selected and copied (its pictures can't). The raw panel
   `/admin` follows the same rule in CSS: only its fields, rich-text editor and code select. Hover lifts happen

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import { og } from '@/lib/seo'
 import { SurveyRunner } from '@/modules/surveys/components/SurveyRunner'
 import { getSurveyBySlug } from '@/modules/surveys/queries'
+import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
 
 export const revalidate = 60
 
@@ -40,17 +41,14 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
   return (
     <div className="wrap" style={{ maxWidth: '46rem', paddingBlock: 'var(--s3) var(--s5)' }}>
       {survey.state === 'closed' ? (
-        <div className="empty">
-          <p className="empty__title">این نظرسنجی بسته شده.</p>
+        <Empty title="این نظرسنجی بسته شده.">
           <p>ممنون که سر زدی. هر وقت خواستی می‌توانی برای آبی یک پیام صوتی بگذاری.</p>
-          <Link href="/voices/record" className="btn">
+          <Button href="/voices/record">
             پیام صوتی
-          </Link>
-        </div>
+          </Button>
+        </Empty>
       ) : survey.questions.length === 0 ? (
-        <div className="empty">
-          <p className="empty__title">این نظرسنجی هنوز پرسشی ندارد.</p>
-        </div>
+        <Empty title="این نظرسنجی هنوز پرسشی ندارد." />
       ) : (
         <SurveyRunner survey={survey} />
       )}

@@ -1,4 +1,4 @@
-/* The survey's first question on the home page: the site's toggles in an even grid (three across
+/* The survey's first question on the home page: the site's chips in an even grid (three across
    on a phone, one row on wide screens), then the key to the rest of the survey once a guest has
    answered. The key's place is kept so nothing below jumps when it appears. */
 .ask {
@@ -13,7 +13,7 @@
 .keys[data-type='rating'] {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-.keys :global(.toggle) {
+.keys :global(.chip) {
   min-height: var(--tap);
   font-size: 0.92rem;
 }

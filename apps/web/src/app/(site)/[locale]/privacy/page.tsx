@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { og } from '@/lib/seo'
+import { Kicker } from '@/ui/Kicker'
 
 export const metadata: Metadata = {
   title: 'حریم خصوصی و شرایط صداها',
@@ -17,7 +18,7 @@ export default function PrivacyPage() {
   const h2 = { fontFamily: 'var(--font-display)', fontSize: 'var(--step-3)', marginBlockStart: 'var(--s4)' } as const
   return (
     <article className="wrap" style={{ maxWidth: '40rem', paddingBlock: 'var(--s3) var(--s6)', display: 'grid', gap: 'var(--s2)', fontFamily: 'var(--font-serif)', lineHeight: 2.1 }}>
-      <p className="kicker">به زبان ساده</p>
+      <Kicker>به زبان ساده</Kicker>
       <h1 className="display" style={{ fontSize: 'var(--step-5)' }}>
         حریم خصوصی
       </h1>

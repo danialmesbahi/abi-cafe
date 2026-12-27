@@ -4,6 +4,9 @@ import Image from 'next/image'
 import { memo, useId, useRef } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
+import { Icon } from '@/ui/Icon'
+import { Tally } from '@/ui/Tally'
+import { Press } from '@/ui/Press'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { hasCaffeine } from '../mood'
@@ -67,7 +70,7 @@ export const ItemCard = memo(function ItemCard({
   return (
     <li className={styles.cardLi}>
       <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : houseCardClass}`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
-        <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
+        <Press className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art data-tide-on="ink">
             {item.image ? (
               <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 1000px) 240px, (min-width: 640px) 30vw, 45vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} onLoad={(e) => centerInk(e.currentTarget)} />
@@ -95,15 +98,7 @@ export const ItemCard = memo(function ItemCard({
               <span className={styles.cardTaste}>
                 {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
                 {strength > 0 && (
-                  <span className={styles.beans}>
-                    <span className="sr-only">قوت {toFaDigits(strength)} از ۵</span>
-                    {Array.from({ length: 5 }, (_, k) => (
-                      <svg key={k} viewBox="0 0 10 13" width="8" height="11" aria-hidden="true" data-on={k < strength || undefined}>
-                        <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" />
-                        <path d="M4.2 1.4c1.8 2-.9 5.6 1.2 10" />
-                      </svg>
-                    ))}
-                  </span>
+                  <Tally glyph="bean" n={strength} of={5} size={16} stroke={1.3} label={`قوت ${toFaDigits(strength)} از ۵`} className={styles.beans} />
                 )}
                 {chooses.length > 0 && <span className={styles.cardChoices}>{chooses.join('، ')}</span>}
               </span>
@@ -123,21 +118,18 @@ export const ItemCard = memo(function ItemCard({
               <span />
             )}
           </span>
-        </button>
+        </Press>
         {!soldOut && !closed && (
-          <button
+          <Press
             ref={keyRef}
-            type="button"
             className={styles.add}
             data-key
             aria-label={choose ? `انتخاب‌های ${item.title}` : `افزودن ${item.title} به سینی`}
             popoverTarget={choose ? popId : undefined}
             onClick={choose ? undefined : () => onAdd(item, art())}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-            </svg>
-          </button>
+            <Icon name="plus" size={18} stroke={2.6} />
+          </Press>
         )}
         {choose && <ChoicePop id={popId} item={item} anchor={keyRef} showPrices={showPrices} onPick={(pick) => onAdd(item, art(), pick)} />}
         {item.isSpecial && <span className={`rubber ${styles.cardRubber}`}>ویژه</span>}

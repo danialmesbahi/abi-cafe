@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode, type RefObject } from 'react'
 import { validDay } from '@/modules/shifts/time'
+import { Button } from '@/ui/Button'
 import kit from '../rooms.module.css'
 
 type DateNavigation = {
@@ -58,9 +58,9 @@ export function CalendarTaskLink({ day: initialDay, today }: { day: string; toda
   const day = validDay(selectedDay) ? selectedDay : initialDay
   const past = day < today
   const label = past ? 'گزارش کارهای این روز' : 'فرستادن کار برای شیفت‌ها'
-  return <Link className={kit.btn} aria-label={label} inert={!!pendingDay}
+  return <Button surface="staff" aria-label={label} inert={!!pendingDay}
     href={past ? `/counter/tasks?day=${day}` : `/counter/tasks?shiftDay=${day}`}>
     <span className={kit.headActionLong}>{label}</span>
     <span className={kit.headActionShort}>{past ? 'کارهای این روز' : 'فرستادن کار'}</span>
-  </Link>
+  </Button>
 }

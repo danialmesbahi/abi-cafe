@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { SeriesChange, SeriesCommand, SeriesPreview, SeriesScope, SeriesUndo, Shift, Span } from '@/modules/shifts/contract'
-import c from '../../components/counter.module.css'
+import { Checkbox } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
 import { applySeriesChangeAction, previewSeriesChangeAction } from './actions'
 import { ClockField } from './ClockField'
 import { ShiftSheet } from './ShiftSheet'
@@ -127,16 +129,15 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
     footer={<div className={f.stepActions}>
       {error && <p role="alert" className={f.error}>{error}</p>}
       <div className={f.footer}>
-        <button className={c.cBtn} type="submit" form={form} data-solid
-          data-tone={!checking && operation === 'stop' ? 'red' : 'cream'} disabled={!canSubmit}>
+        <Button surface="staff" tile variant={!checking && operation === 'stop' ? 'red' : 'cream'} type="submit" form={form} disabled={!canSubmit}>
           {busy ? checking ? 'در حال بررسی…' : 'در حال ثبت…' : submitText}
-        </button>
-        {preview && <button className={c.cBtn} type="button" disabled={busy} onClick={() => {
+        </Button>
+        {preview && <Button surface="staff" tile disabled={busy} onClick={() => {
           setPreview(null)
           setNeedsReview(false)
           setError('')
-        }}>بازگشت به تنظیم‌ها</button>}
-        <button className={c.cBtn} type="button" disabled={busy} onClick={close}>انصراف</button>
+        }}>بازگشت به تنظیم‌ها</Button>}
+        <Button surface="staff" tile disabled={busy} onClick={close}>انصراف</Button>
       </div>
     </div>}>
     <form id={form} className={f.stack} aria-busy={busy} onSubmit={e => { e.preventDefault(); void submit() }}>
@@ -145,14 +146,14 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
         <span>نوبت‌های آینده از {dateLabel(anchorDay)} به بعد</span>
       </section>
       {!preview ? <fieldset disabled={busy} className={f.step}>
-        <div className={f.segmented} role="group" aria-label="همکاران مشمول تغییر">
-          <button type="button" aria-pressed={scope === 'person'} onClick={() => changeScope('person')}>فقط این همکار</button>
-          <button type="button" aria-pressed={scope === 'team'} onClick={() => changeScope('team')}>همه همکاران این برنامه</button>
-        </div>
-        <div className={f.segmented} role="group" aria-label="نوع تغییر برنامه">
-          <button type="button" aria-pressed={operation === 'move'} onClick={() => setOperation('move')}>جابه‌جایی ساعت</button>
-          <button type="button" aria-pressed={operation === 'stop'} onClick={() => setOperation('stop')}>لغو نوبت‌های آینده</button>
-        </div>
+        <Segmented label="همکاران مشمول تغییر">
+          <Segment on={scope === 'person'} onClick={() => changeScope('person')}>فقط این همکار</Segment>
+          <Segment on={scope === 'team'} onClick={() => changeScope('team')}>همه همکاران این برنامه</Segment>
+        </Segmented>
+        <Segmented label="نوع تغییر برنامه">
+          <Segment on={operation === 'move'} onClick={() => setOperation('move')}>جابه‌جایی ساعت</Segment>
+          <Segment on={operation === 'stop'} onClick={() => setOperation('stop')}>لغو نوبت‌های آینده</Segment>
+        </Segmented>
         {operation === 'move' ? <div className={s.time}>
           <ClockField label="ساعت شروع جدید" value={start} onChange={setStart}
             placeholder={toFaDigits(source.segments[0].start.slice(11))} />
@@ -173,9 +174,7 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
           </p>}
         </div>
         {preview.rows.length > 1 && <label className={s.choice}>
-          <input type="checkbox" checked={chosen.length === preview.rows.length} disabled={busy} ref={element => {
-            if (element) element.indeterminate = chosen.length > 0 && chosen.length < preview.rows.length
-          }} onChange={event => select(preview.rows.map(row => row.ref.id), event.target.checked)} />
+          <Checkbox checked={chosen.length === preview.rows.length} disabled={busy} indeterminate={chosen.length > 0 && chosen.length < preview.rows.length} onChange={event => select(preview.rows.map(row => row.ref.id), event.target.checked)} />
           همه نوبت‌ها
         </label>}
         {preview.rows.length > 0 && <ul className={s.rows} role="list">
@@ -186,7 +185,7 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
             const warningId = form + '-issue-' + ref.id
             return <li className={s.row} key={ref.id} data-series-day={day} data-series-id={ref.id} data-issue={!!conflict}>
               <label className={s.choice}>
-                <input type="checkbox" disabled={busy} checked={checked} aria-describedby={conflict ? warningId : undefined}
+                <Checkbox disabled={busy} checked={checked} aria-describedby={conflict ? warningId : undefined}
                   onChange={event => select([ref.id], event.target.checked)} />
                 <strong>{dateLabel(day)} • <bdi>{memberName(ref.personId)}</bdi></strong>
               </label>

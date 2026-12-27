@@ -3,6 +3,9 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { ChipLink } from '@/ui/Chip'
 import styles from './article.module.css'
 
 /** Records a "read" when the reader reaches the end of the article (not merely opens it). */
@@ -23,12 +26,6 @@ export function ReadSentinel({ slug }: { slug: string }) {
   }, [slug])
   return <div ref={ref} aria-hidden="true" />
 }
-
-const BackIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={styles.backIcon}>
-    <path d="M9 5l7 7-7 7" />
-  </svg>
-)
 
 async function shareOrCopy(url: string, title: string): Promise<'shared' | 'copied' | 'none'> {
   const nav: Navigator = navigator
@@ -89,11 +86,11 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
   return (
     <div className={styles.bar} data-shown={shown || undefined} aria-hidden={!shown || undefined} inert={!shown || undefined}>
       <Link href="/journal" className={styles.barBack} aria-label="بازگشت به مجله">
-        <BackIcon />
+        <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
       </Link>
       <p className={styles.barTitle}>{title}</p>
-      <button
-        type="button"
+      <Button
+        size="small"
         className={styles.barShare}
         onClick={async () => {
           const r = await shareOrCopy(url, title)
@@ -104,7 +101,7 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
         }}
       >
         {copied ? 'رونوشت شد' : 'هم‌رسانی'}
-      </button>
+      </Button>
       <span ref={lineRef} className={styles.barLine} aria-hidden="true" />
     </div>
   )
@@ -113,14 +110,12 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
 export function BackToJournal({ category }: { category?: { title: string; slug: string } | null }) {
   return (
     <nav className={styles.topRow} aria-label="مسیر">
-      <Link href="/journal" className={styles.backPill}>
-        <BackIcon />
+      <Button variant="ghost" size="small" href="/journal">
+        <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
         مجله
-      </Link>
+      </Button>
       {category && (
-        <Link href={`/journal/category/${category.slug}`} className={styles.catChip}>
-          {category.title}
-        </Link>
+        <ChipLink href={`/journal/category/${category.slug}`}>{category.title}</ChipLink>
       )}
     </nav>
   )
@@ -140,16 +135,13 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
       </h2>
       <div className={styles.share}>
         {native && (
-          <button type="button" className={styles.shareBtn} data-key onClick={() => void navigator.share({ title, url }).catch(() => {})}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" />
-            </svg>
+          <Button variant="ghostLight" onClick={() => void navigator.share({ title, url }).catch(() => {})}>
+            <Icon name="share" size={20} />
             هم‌رسانی
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className={styles.shareBtn} data-key
+        <Button
+          variant="ghostLight"
           onClick={() =>
             void navigator.clipboard?.writeText(url).then(() => {
               setCopied(true)
@@ -157,23 +149,17 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
             })
           }
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-          </svg>
+          <Icon name="link" size={20} />
           <span aria-live="polite">{copied ? 'رونوشت شد' : 'رونوشت پیوند'}</span>
-        </button>
-        <a className={styles.shareBtn} data-key href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 4 3 11l6 2 2 6 3-4 5 4z" />
-          </svg>
+        </Button>
+        <Button variant="ghostLight" href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} external target="_blank" rel="noopener noreferrer">
+          <Icon name="send" size={20} />
           تلگرام
-        </a>
-        <a className={styles.shareBtn} data-key href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" />
-          </svg>
+        </Button>
+        <Button variant="ghostLight" href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} external target="_blank" rel="noopener noreferrer">
+          <Icon name="chat" size={20} />
           واتس‌اپ
-        </a>
+        </Button>
       </div>
     </section>
   )

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { Span } from '@/modules/shifts/contract'
+import { Press } from '@/ui/Press'
 import { adjustSpanMinutes, clamp, dateLabel, hourText, offset, replacePart, type Draft } from './timelineLogic'
 import { calendarGroups, type CalendarEntry } from './calendarLayout'
 import s from './planner.module.css'
@@ -121,7 +122,7 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
     onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientX),true) } }} data-agenda-day={date} data-calendar-member={member}>
     {coverageRange && <span aria-hidden="true" className={s.coverageRange}
       style={{insetInlineStart:coverageRange.start/14.4+'%',inlineSize:(coverageRange.end-coverageRange.start)/14.4+'%'}} />}
-    {pick && <button ref={surface} type="button" className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
+    {pick && <Press ref={surface} className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return
         pendingRange.current = null
@@ -189,11 +190,11 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
         const conflict = group.entries.some(item => item.conflict)
         const label = conflict ? 'تداخل شیفت و عدم حضور' : toFaDigits(group.entries.length) + ' بازه هم‌پوشان'
         return <Fragment key={'group-'+entry.key}>
-          <button type="button" className={s.groupEvent} data-conflict={conflict || undefined}
+          <Press className={s.groupEvent} data-conflict={conflict || undefined}
             style={{insetInlineStart:group.start/14.4+'%',inlineSize:(group.end-group.start)/14.4+'%'}}
             aria-label={entry.name + '، ' + label + '، دیدن جزئیات'} {...disclosure}>
             <b>{label}</b>
-          </button>
+          </Press>
           {actions}
         </Fragment>
       }
@@ -203,7 +204,7 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
       const when = hourText(entry.start) + ' تا ' + hourText(entry.end)
       const length = entry.end - entry.start
       return <Fragment key={entry.key}>
-        <button type="button" className={s.event} data-away={away || undefined}
+        <Press className={s.event} data-away={away || undefined}
           data-calendar-entry={entry.draft.kind}
           style={{ insetInlineStart: entry.start/14.4+'%', inlineSize:length/14.4+'%' }}
           aria-label={[entry.name,when,kind,entry.conflict && 'تداخل'].filter(Boolean).join('، ')}
@@ -222,7 +223,7 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
           <span className={s.timeFull}>{when}</span>
           <span className={s.timeShort} aria-hidden="true">{hourText(entry.start)}</span>
           {away && <small>عدم حضور</small>}
-        </button>
+        </Press>
         {actions}
       </Fragment>
     })}

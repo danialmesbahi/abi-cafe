@@ -1,12 +1,17 @@
 'use client'
 
-import Link from 'next/link'
 import type { MemberCard } from '../card'
 import { RANKS, type PathStep } from '../ranks'
-import { Glyph } from './glyphs'
 import { Track } from './ProfileParts'
 import { fa, onDay, relDay } from './memberDates'
 import h from './home.module.css'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
+import { NavList, NavRow } from '@/ui/NavList'
+import { Card } from '@/ui/Card'
+import { LeagueSteps } from './LeagueSteps'
 
 /** What the manager left as the placeholder reward says nothing to a guest: it isn't shown. */
 const PLACEHOLDER_REWARD = 'جایزه'
@@ -16,11 +21,9 @@ const REASON: Record<string, string> = {
   gift: 'هدیه آبی',
 }
 
-const Check = ({ ok }: { ok: boolean }) => (
+const Tick = ({ ok }: { ok: boolean }) => (
   <span className={h.tick} data-ok={ok || undefined} aria-hidden="true">
-    <svg viewBox="0 0 16 16" width="14" height="14">
-      {ok ? <path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}
-    </svg>
+    <Icon name={ok ? 'check' : 'close'} size={14} stroke={ok ? 3.6 : 3.3} />
   </span>
 )
 
@@ -39,7 +42,7 @@ export function Down({ card }: { card: MemberCard }) {
       <h2 id="down-title" className={h.head} tabIndex={-1}>
         صدف و لیگت چطور پایین می‌آیند
       </h2>
-      <div className={h.down}>
+      <Card tone="paper" className={h.down}>
         <div className={h.downPart}>
           <h3 className={h.downHead}>صدف‌ها</h3>
           <p>
@@ -65,7 +68,7 @@ export function Down({ card }: { card: MemberCard }) {
               </p>
               <ul className={h.checks}>
                 <li data-ok={c.atClose >= c.line || undefined}>
-                  <Check ok={c.atClose >= c.line} />
+                  <Tick ok={c.atClose >= c.line} />
                   <span className={h.taskText}>
                     <b>صدف‌های {w} روزت به خط {rank} برسد</b>
                     <small>
@@ -74,7 +77,7 @@ export function Down({ card }: { card: MemberCard }) {
                   </span>
                 </li>
                 <li data-ok={c.seen || undefined}>
-                  <Check ok={c.seen} />
+                  <Tick ok={c.seen} />
                   <span className={h.taskText}>
                     <b>در {fa(card.rules.absenceDays)} روز پیش از آن یک مهر بخوری</b>
                     <small>{c.last ? `آخرین مهرت ${relDay(c.last, card.today)}` : 'هنوز مهری نخورده‌ای'}</small>
@@ -89,7 +92,7 @@ export function Down({ card }: { card: MemberCard }) {
             </>
           )}
         </div>
-      </div>
+      </Card>
     </section>
   )
 }
@@ -125,14 +128,12 @@ function Missions({ card, onSettings }: { card: MemberCard; onSettings: () => vo
     <section className={h.block} aria-label={`کارهای لیگ ${to}`}>
       <h2 className={h.head}>کارهای لیگ {to}</h2>
       <p className={h.sub}>برای {to} صدف کافی نیست؛ این کارها را هم باید انجام بدهی.</p>
-      <ul className={h.list}>
+      <Card as="ul" tone="paper" className={h.list}>
         {tasks.map((t) => (
           <li key={t.kind} className={h.task} data-done={t.done || undefined}>
             <span className={h.tick} aria-hidden="true">
               {t.done && (
-                <svg viewBox="0 0 16 16" width="14" height="14">
-                  <path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <Icon name="check" size={14} stroke={3.6} />
               )}
             </span>
             <span className={h.taskText}>
@@ -150,23 +151,23 @@ function Missions({ card, onSettings }: { card: MemberCard; onSettings: () => vo
               {!t.done && t.target > 1 && <Track value={t.value / t.target} />}
             </span>
             {!t.done && t.kind === 'voice' && (
-              <Link href="/voices/record" className="btn btn--ghost btn--small">
+              <Button href="/voices/record" variant="ghost" size="small">
                 بگذار
-              </Link>
+              </Button>
             )}
             {!t.done && t.kind === 'games' && (
-              <Link href="/games" className="btn btn--ghost btn--small">
+              <Button href="/games" variant="ghost" size="small">
                 برو
-              </Link>
+              </Button>
             )}
             {!t.done && t.kind === 'profile' && (
-              <button type="button" className="btn btn--ghost btn--small" onClick={onSettings}>
+              <Button variant="ghost" size="small" onClick={onSettings}>
                 انتخاب
-              </button>
+              </Button>
             )}
           </li>
         ))}
-      </ul>
+      </Card>
     </section>
   )
 }
@@ -177,13 +178,13 @@ function Perks({ card, rank }: { card: MemberCard; rank: string }) {
   return (
     <section className={h.block} aria-label={`مزیت‌های لیگ ${rank}`}>
       <h2 className={h.head}>مزیت‌های لیگ {rank}</h2>
-      <ul className={h.list}>
+      <Card as="ul" tone="paper" className={h.list}>
         {card.perks.now.map((p) => (
           <li key={p} className={h.perk}>
             {p}
           </li>
         ))}
-      </ul>
+      </Card>
     </section>
   )
 }
@@ -193,11 +194,11 @@ function HowTo({ card }: { card: MemberCard }) {
   return (
     <section className={h.block} aria-label="کارت آبی چطور کار می‌کند">
       <h2 className={h.head}>کارت آبی چطور کار می‌کند</h2>
-      <ol className={h.how}>
+      <Card as="ol" tone="paper" className={h.how}>
         <li>هر بار خرید، کدت را به صندوق نشان بده.</li>
         <li>هر {fa(card.rules.tomansPerPoint)} تومان خرید، یک صدف روی کارتت می‌نشیند.</li>
         <li>با صدف‌ها از موج تا نهنگ بالا برو؛ هر لیگ مزیت و هدیه خودش را دارد.</li>
-      </ol>
+      </Card>
     </section>
   )
 }
@@ -208,7 +209,7 @@ function LastStamp({ card }: { card: MemberCard }) {
   return (
     <section className={h.block} aria-label="آخرین مهر">
       <h2 className={h.head}>آخرین مهر</h2>
-      <div className={h.stamp}>
+      <Card tone="paper" className={h.stamp}>
         <span className={h.taskText}>
           <b>{REASON[l.reason] ?? ''}</b>
           {l.note && <small>«{l.note}»</small>}
@@ -224,7 +225,7 @@ function LastStamp({ card }: { card: MemberCard }) {
           </span>{' '}
           صدف
         </b>
-      </div>
+      </Card>
     </section>
   )
 }
@@ -241,12 +242,12 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
   return (
     <div className={h.body}>
       {onDropRead && (
-        <div className={`notice ${h.drop}`}>
+        <Notice as="div" className={h.drop}>
           <p>این مدت کمتر دیدیمت و کارتت {rank} شد. هر وقت برگردی، از همین‌جا ادامه می‌دهیم.</p>
-          <button type="button" className="btn btn--ghost" onClick={onDropRead}>
+          <Button variant="ghost" onClick={onDropRead}>
             باشه
-          </button>
-        </div>
+          </Button>
+        </Notice>
       )}
       <Gifts card={card} />
       {falls && <Down card={card} />}
@@ -255,40 +256,16 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
       <Perks card={card} rank={rank} />
       <LastStamp card={card} />
       {!falls && !fresh && <Down card={card} />}
-      <nav aria-label="بیشتر از کارت" className={h.nav}>
-        <button type="button" onClick={onLeagues}>
-          <span className={h.leaguesThumbs} aria-hidden="true">
-            {RANKS.map((r, i) => (
-              <i key={r.slug} data-at={i === card.standing.tier || undefined} data-past={i < card.standing.tier || undefined} />
-            ))}
-          </span>
-          <span>پنج لیگ آبی</span>
-          <small>{card.perks.any ? 'خط هر لیگ، مزیت‌ها و قاعده‌ها' : 'خط هر لیگ و قاعده‌ها؛ مزیت‌ها به‌زودی'}</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" onClick={onBook}>
-          <Glyph name="list" />
-          <span>دفتر کارت</span>
-          <small>مهرها، صداها و بازی‌ها</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" onClick={onSettings}>
-          <Glyph name="face" />
-          <span>تنظیمات کارت</span>
-          <small>اسم و چهره، کد کارت، حساب</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <button type="button" onClick={onSite}>
-          <Glyph name="sun" />
-          <span>تنظیمات سایت</span>
-          <small>ظاهر روز و شب، روی همین گوشی</small>
-          <span aria-hidden="true">‹</span>
-        </button>
-      </nav>
-      <button type="button" className={h.signOut} disabled={leaving} onClick={onSignOut}>
-        <Glyph name="out" />
+      <NavList label="بیشتر از کارت">
+        <NavRow art={<LeagueSteps at={card.standing.tier} past={card.standing.tier} />} name="پنج لیگ آبی" note={card.perks.any ? 'خط هر لیگ، مزیت‌ها و قاعده‌ها' : 'خط هر لیگ و قاعده‌ها؛ مزیت‌ها به‌زودی'} onClick={onLeagues} />
+        <NavRow art={<Icon name="bullets" size={18} stroke={1.9} />} name="دفتر کارت" note="مهرها، صداها و بازی‌ها" onClick={onBook} />
+        <NavRow art={<Icon name="person" size={18} stroke={1.9} />} name="تنظیمات کارت" note="اسم و چهره، کد کارت، حساب" onClick={onSettings} />
+        <NavRow art={<Icon name="sun" size={18} stroke={1.9} />} name="تنظیمات سایت" note="ظاهر روز و شب، روی همین گوشی" onClick={onSite} />
+      </NavList>
+      <Press className={h.signOut} disabled={leaving} onClick={onSignOut}>
+        <Icon name="logout" size={18} stroke={1.9} />
         {leaving ? 'در حال خروج…' : 'خروج از حساب'}
-      </button>
+      </Press>
     </div>
   )
 }

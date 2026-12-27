@@ -3,11 +3,19 @@
 import { CARD_CODE_LENGTH, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { faMoney, faNum, toFaDigits, toLatinDigits } from '@/lib/persian'
 import { clubRules } from '@/modules/members/club'
 import { CardFront } from '@/modules/members/components/CardFront'
 import { PERKS_PER_RANK, PERK_LEN, RANKS, anyMission, cleanRules, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank, type PerksByRank } from '@/modules/members/ranks'
-import { Sheet, faMoney, faNum, useToast } from '../kit'
+import { Button } from '@/ui/Button'
+import { Checkbox, Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
+import { Sheet } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import kit from '../rooms.module.css'
 import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
@@ -136,8 +144,8 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
   const given = live.reduce((n, s) => n + s.points, 0)
 
   return (
-    <div className={styles.room}>
-      <section className={styles.desk} aria-label="مهر کارت">
+    <SideDesk className={styles.room}>
+      <section className={`${kit.night} ${cardClass('night', styles.desk)}`} aria-label="مهر کارت">
         {!card ? (
           <form
             className={styles.read}
@@ -151,7 +159,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               کد کارت مهمان
             </label>
             <div className={styles.slotRow}>
-              <input
+              <Input bare
                 id="points-code"
                 ref={codeRef}
                 className={styles.slot}
@@ -171,11 +179,9 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 aria-describedby="points-error"
               />
               {canScan && (
-                <button type="button" className={styles.scanKey} onClick={() => setScanning(true)} aria-label="اسکن با دوربین">
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4M7 12h10" />
-                  </svg>
-                </button>
+                <Button surface="staff" tile className={styles.scanKey} onClick={() => setScanning(true)} aria-label="اسکن با دوربین">
+                  <Icon name="scan" size={26} />
+                </Button>
               )}
             </div>
             <p id="points-error" className={styles.error} role="alert">
@@ -228,9 +234,9 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                           <small>{g.tier === 0 ? 'هدیه خوش‌آمد' : `هدیه رسیدن به ${g.rank}`}</small>
                           <b>{g.gift}</b>
                         </span>
-                        <button type="button" className={styles.giftKey} disabled={busy} onClick={() => void giveGift(g.tier)}>
+                        <Button surface="staff" tile size="small" disabled={busy} onClick={() => void giveGift(g.tier)}>
                           دادمش
-                        </button>
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -257,7 +263,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
             <label className={styles.readLabel} htmlFor="points-amount">
               مبلغ سفارش (تومان)
             </label>
-            <input
+            <Input bare
               id="points-amount"
               ref={amountRef}
               className={styles.amount}
@@ -280,45 +286,45 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               {error}
             </p>
             <div className={styles.keys}>
-              <button className={styles.stampKey} type="submit" disabled={busy || !earned || full}>
+              <Button surface="staff" tile variant="cream" className={styles.stampKey} type="submit" disabled={busy || !earned || full}>
                 {busy ? 'در حال مهر زدن…' : 'مهرش کن'}
-              </button>
-              <button className={styles.otherKey} type="button" onClick={reset} disabled={busy}>
+              </Button>
+              <Button surface="staff" tile variant="quiet" onClick={reset} disabled={busy}>
                 کارت دیگر
-              </button>
+              </Button>
             </div>
             {renewing ? (
-              <div className={styles.renew} role="group" aria-label="کد تازه">
+              <Card className={styles.renew} role="group" aria-label="کد تازه">
                 <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی دارد باید دوباره چاپ شود.</p>
                 <div className={styles.keys}>
-                  <button className={styles.otherKey} type="button" disabled={busy} onClick={() => void renew()}>
+                  <Button surface="staff" tile variant="quiet" disabled={busy} onClick={() => void renew()}>
                     بله، کد تازه بساز
-                  </button>
-                  <button className={styles.otherKey} type="button" onClick={() => setRenewing(false)}>
+                  </Button>
+                  <Button surface="staff" tile variant="quiet" onClick={() => setRenewing(false)}>
                     نه
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             ) : (
-              <button type="button" className={styles.rulesKey} onClick={() => setRenewing(true)}>
+              <Button surface="staff" variant="ghost" className={styles.rulesKey} onClick={() => setRenewing(true)}>
                 کارت گم شده؟ کد تازه بساز
-              </button>
+              </Button>
             )}
           </form>
         )}
         {board.canRule && (
           <div className={styles.ruleKeys}>
-            <button type="button" className={styles.rulesKey} onClick={() => setGifting(true)}>
+            <Button surface="staff" variant="ghost" onClick={() => setGifting(true)}>
               هدیه و اصلاح دستی
-            </button>
-            <button type="button" className={styles.rulesKey} onClick={() => setRuling(true)}>
+            </Button>
+            <Button surface="staff" variant="ghost" onClick={() => setRuling(true)}>
               قواعد کارت آبی
-            </button>
+            </Button>
           </div>
         )}
       </section>
 
-      <aside className={styles.side} aria-labelledby="spike-h">
+      <DeskSide as="aside" keep className={styles.side} aria-labelledby="spike-h">
         <header className={styles.sideHead}>
           <h2 id="spike-h">سیخ فیش امروز</h2>
           <p>
@@ -328,7 +334,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
         {stamps.length ? (
           <ol className={styles.spike}>
             {stamps.map((s) => (
-              <li key={s.id} className={styles.slip} data-undone={s.undone || undefined}>
+              <Card as="li" key={s.id} className={styles.slip} data-undone={s.undone || undefined}>
                 <div className={styles.slipWho}>
                   <b>{s.name}</b>
                   <span>
@@ -341,18 +347,18 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                   <span>{faMoney(s.amount)} تومان</span>
                 </div>
                 {!s.undone && (
-                  <button type="button" className={styles.slipUndo} onClick={() => void undo(s.id)} aria-label={`برگرداندن مهر ${s.name}`}>
+                  <Button surface="staff" tile variant="quiet" size="small" onClick={() => void undo(s.id)} aria-label={`برگرداندن مهر ${s.name}`}>
                     برگردون
-                  </button>
+                  </Button>
                 )}
-              </li>
+              </Card>
             ))}
           </ol>
         ) : (
-          <p className={kit.empty}>امروز هنوز کارتی مهر نخورده.</p>
+          <Empty surface="staff">امروز هنوز کارتی مهر نخورده.</Empty>
         )}
         {board.prints.length > 0 && (
-          <section className={styles.prints} aria-labelledby="prints-h">
+          <Card as="section" className={styles.prints} aria-labelledby="prints-h">
             <h2 id="prints-h">درخواست کارت چاپی</h2>
             <ul>
               {board.prints.map((p) => (
@@ -367,9 +373,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     )}
                   </span>
                   {p.pass && <i className={styles.printQr} aria-hidden="true" dangerouslySetInnerHTML={{ __html: p.pass.qr }} />}
-                  <button
-                    type="button"
-                    className={styles.slipUndo}
+                  <Button surface="staff" tile variant="quiet" size="small"
                     onClick={async () => {
                       const r = await printDoneAction(p.id)
                       if (!r.ok) return toast.fail(r.error)
@@ -379,13 +383,13 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     aria-label={`چاپ کارت ${p.name} انجام شد`}
                   >
                     چاپ شد
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         )}
-      </aside>
+      </DeskSide>
 
       {scanning && (
         <Scanner
@@ -400,7 +404,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
       {board.canRule && <RulesSheet open={ruling} rules={board.rules} missions={board.missions} perks={board.perks} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
       {board.canRule && <ManualSheet open={gifting} onClose={() => setGifting(false)} initial={card} onCard={(c) => setCard((now) => (now && now.grant === c.grant ? c : now))} lines={board.manual} onDone={() => start(() => router.refresh())} say={toast.say} fail={toast.fail} />}
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -449,22 +453,15 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
   return (
     <Sheet open={open} onClose={onClose} title="قواعد کارت آبی" tone="night">
       <form className={`${kit.night} ${styles.rules}`} onSubmit={save} noValidate>
-        <p className={kit.hint}>این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</p>
+        <FieldHint as="p" surface="staff">این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</FieldHint>
         {RULE_ROWS.map((r) => (
-          <div className={kit.field} key={r.k}>
-            <label className={kit.label} htmlFor={`rule-${r.k}`}>
-              {r.label}
-            </label>
-            <input id={`rule-${r.k}`} className={kit.input} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} aria-describedby={`rule-${r.k}-hint`} />
-            <span id={`rule-${r.k}-hint`} className={kit.hint}>
-              {r.hint}
-              {LINE_KEYS.has(r.k) && worth(form[r.k], form.tomansPerPoint)}
-            </span>
-          </div>
+          <Field key={r.k} surface="staff" id={`rule-${r.k}`} label={r.label} hint={<>{r.hint}{LINE_KEYS.has(r.k) && worth(form[r.k], form.tomansPerPoint)}</>}>
+            {(wire) => <Input surface="staff" {...wire} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} />}
+          </Field>
         ))}
         <section className={styles.rulesPreview} aria-label="مهمان این را می‌خواند">
           <h3 className={styles.rulesHead}>مهمان این را می‌خواند</h3>
-          <p className={kit.hint}>همین جمله‌ها با همین عددها در برگه «پنج لیگ آبی» کارت مهمان و صفحه ورود کارت می‌آیند.</p>
+          <FieldHint as="p" surface="staff">همین جمله‌ها با همین عددها در برگه «پنج لیگ آبی» کارت مهمان و صفحه ورود کارت می‌آیند.</FieldHint>
           <dl>
             {clubRules(cleanRules(Object.fromEntries(RULE_ROWS.map((r) => [r.k, Number(toLatinDigits(form[r.k] ?? '').replace(/[^\d]/g, ''))]))), anyMission(tasks)).map((r) => (
               <div key={r.key}>
@@ -475,75 +472,66 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
           </dl>
         </section>
         <h3 className={styles.rulesHead}>کارهای لازم برای هر لیگ</h3>
-        <p className={kit.hint}>مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن لیگ تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
-        <div className={styles.rankKeys} role="group" aria-label="لیگ">
+        <FieldHint as="p" surface="staff">مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن لیگ تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</FieldHint>
+        <Segmented label="لیگ">
           {[1, 2, 3, 4].map((t) => (
-            <button key={t} type="button" className={styles.otherKey} aria-pressed={forRank === t} onClick={() => setForRank(t)}>
+            <Segment key={t} on={forRank === t} onClick={() => setForRank(t)}>
               {RANKS[t]!.name}
-            </button>
+            </Segment>
           ))}
-        </div>
+        </Segmented>
         {tasks[forRank]!.map((m) => (
-          <fieldset key={m.kind} className={styles.mission}>
+          <fieldset key={m.kind} className={cardClass('night', styles.mission)}>
             <legend className="sr-only">{m.label}</legend>
             <label className={styles.missionOn}>
-              <input type="checkbox" checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
+              <Checkbox checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
               <span>{m.kind === 'invite' ? 'نشان داده شود (هنوز شمرده نمی‌شود و جلوی کسی را نمی‌گیرد)' : 'برای این لیگ لازم است'}</span>
             </label>
-            <div className={kit.field}>
-              <label className={kit.label} htmlFor={`m-${m.kind}`}>
-                نوشته
-              </label>
-              <input id={`m-${m.kind}`} className={kit.input} maxLength={60} value={m.label} onChange={(e) => setTask(m.kind, { label: e.target.value })} />
-            </div>
+            <Field surface="staff" id={`m-${m.kind}`} label="نوشته">
+                {(wire) => <Input surface="staff" {...wire} maxLength={60} value={m.label} onChange={(e) => setTask(m.kind, { label: e.target.value })} />}
+              </Field>
             <div className={styles.missionRow}>
-              <div className={kit.field}>
-                <label className={kit.label} htmlFor={`t-${m.kind}`}>
-                  چند بار
-                </label>
-                <input id={`t-${m.kind}`} className={kit.input} inputMode="numeric" dir="ltr" value={toFaDigits(m.target)} onChange={(e) => setTask(m.kind, { target: parseToman(e.target.value) ?? 0 })} />
-              </div>
-              <div className={kit.field}>
-                <label className={kit.label} htmlFor={`g-${m.kind}`}>
-                  جایزه
-                </label>
-                <input id={`g-${m.kind}`} className={kit.input} maxLength={40} value={m.reward} onChange={(e) => setTask(m.kind, { reward: e.target.value })} />
-              </div>
+              <Field surface="staff" id={`t-${m.kind}`} label="چند بار">
+                {(wire) => <Input surface="staff" {...wire} inputMode="numeric" dir="ltr" value={toFaDigits(m.target)} onChange={(e) => setTask(m.kind, { target: parseToman(e.target.value) ?? 0 })} />}
+              </Field>
+              <Field surface="staff" id={`g-${m.kind}`} label="جایزه">
+                {(wire) => <Input surface="staff" {...wire} maxLength={40} value={m.reward} onChange={(e) => setTask(m.kind, { reward: e.target.value })} />}
+              </Field>
             </div>
           </fieldset>
         ))}
         <h3 className={styles.rulesHead}>مزیت‌ها و هدیه هر لیگ</h3>
-        <p className={kit.hint}>هدیه رسیدن یک بار سر صندوق داده می‌شود، اولین باری که کارت به آن لیگ برسد؛ هدیه موج یعنی خوش‌آمد هر کارت تازه. مزیت‌ها تا وقتی کارت در آن لیگ است می‌مانند. صندوق هر دو را کنار اسم مهمان می‌بیند و مهمان در کارتش. خالی بماند، چیزی نشان داده نمی‌شود.</p>
-        <div className={styles.rankKeys} role="group" aria-label="لیگ مزیت‌ها">
+        <FieldHint as="p" surface="staff">هدیه رسیدن یک بار سر صندوق داده می‌شود، اولین باری که کارت به آن لیگ برسد؛ هدیه موج یعنی خوش‌آمد هر کارت تازه. مزیت‌ها تا وقتی کارت در آن لیگ است می‌مانند. صندوق هر دو را کنار اسم مهمان می‌بیند و مهمان در کارتش. خالی بماند، چیزی نشان داده نمی‌شود.</FieldHint>
+        <Segmented label="لیگ مزیت‌ها">
           {RANKS.map((r, t) => (
-            <button key={r.slug} type="button" className={styles.otherKey} aria-pressed={perkRank === t} onClick={() => setPerkRank(t)}>
+            <Segment key={r.slug} on={perkRank === t} onClick={() => setPerkRank(t)}>
               {r.name}
-            </button>
+            </Segment>
           ))}
-        </div>
-        <fieldset className={styles.mission}>
+        </Segmented>
+        <fieldset className={cardClass('night', styles.mission)}>
           <legend className="sr-only">مزیت‌های {RANKS[perkRank]!.name}</legend>
-          <div className={kit.field}>
-            <label className={kit.label} htmlFor="perk-gift">
+          <Field surface="staff">
+            <FieldLabel as="label" surface="staff" htmlFor="perk-gift">
               {perkRank === 0 ? 'هدیه خوش‌آمد' : `هدیه رسیدن به ${RANKS[perkRank]!.name}`}
-            </label>
-            <input id="perk-gift" className={kit.input} maxLength={PERK_LEN} value={gives[perkRank]!.gift} onChange={(e) => setGive({ gift: e.target.value })} />
-          </div>
+            </FieldLabel>
+            <Input surface="staff" id="perk-gift"  maxLength={PERK_LEN} value={gives[perkRank]!.gift} onChange={(e) => setGive({ gift: e.target.value })} />
+          </Field>
           {gives[perkRank]!.perks.map((p, i) => (
-            <div className={kit.field} key={i}>
-              <label className={kit.label} htmlFor={`perk-${i}`}>
+            <Field surface="staff" key={i}>
+              <FieldLabel as="label" surface="staff" htmlFor={`perk-${i}`}>
                 مزیت {toFaDigits(i + 1)}
-              </label>
-              <input id={`perk-${i}`} className={kit.input} maxLength={PERK_LEN} value={p} onChange={(e) => setGive({ perks: gives[perkRank]!.perks.map((x, j) => (j === i ? e.target.value : x)) })} />
-            </div>
+              </FieldLabel>
+              <Input surface="staff" id={`perk-${i}`}  maxLength={PERK_LEN} value={p} onChange={(e) => setGive({ perks: gives[perkRank]!.perks.map((x, j) => (j === i ? e.target.value : x)) })} />
+            </Field>
           ))}
         </fieldset>
         <p className={styles.error} role="alert">
           {error}
         </p>
-        <button className={kit.btnCream} type="submit" disabled={busy}>
+        <Button surface="staff" variant="cream" type="submit" disabled={busy}>
           {busy ? 'در حال ذخیره…' : 'ذخیره'}
-        </button>
+        </Button>
       </form>
     </Sheet>
   )

@@ -6,12 +6,14 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import type { AttendanceQueue as QueueState } from '@/modules/shifts/attendance/recordState'
-import c from '../../components/counter.module.css'
-import { Dropdown } from '../menu/Dropdown'
+import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
+import { Button } from '@/ui/Button'
+import { Dropdown } from '@/ui/Dropdown'
+import { Card } from '@/ui/Card'
 import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
-import { ShiftChevron } from './ShiftChevron'
 import { attendanceMonthHref, attendanceReceiptHref, type AttendanceLinkOptions, type AttendanceWindow, type QueueScope } from './attendanceRoute'
 import { dayLabel, type Clock, type Queue } from './attendanceView'
 import s from './attendanceMonth.module.css'
@@ -76,13 +78,13 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
       href={tab => href({ tab, page })} />
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
-    <section className={s.breakdown} aria-labelledby="work-queue" aria-busy={refreshing}>
+    <Card as="section" className={s.breakdown} aria-labelledby="work-queue" aria-busy={refreshing}>
       <div className={s.panelHead}>
         <h2 id="work-queue" ref={heading} tabIndex={-1}>{queueName}</h2>
       </div>
       {notice && <div className={s.queueNotice}>
         <p className={s.notice} role="status">{notice.message}</p>
-        {notice.href && <Link className={c.cBtn} href={notice.href}>دیدن رسید در کارکرد روز</Link>}
+        {notice.href && <Button surface="staff" tile href={notice.href}>دیدن رسید در کارکرد روز</Button>}
       </div>}
       <nav className={s.sections} aria-label="وضعیت نوبت حضور">
         <Link href={href({ state: 'review' })} scroll={false} aria-current={state === 'review' ? 'page' : undefined}>نیازمند بررسی</Link>
@@ -93,7 +95,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
           onChange={value => router.push(href({ scope: value === 'report' ? 'report' : 'all' }), { scroll: false })} />
       </div>
       <div aria-live="polite">
-        {queue.total > 0 ? <p className={s.queueCount}>{toFaDigits(queue.total)} نوبت</p> : <p className={s.empty}>{empty}</p>}
+        {queue.total > 0 ? <p className={s.queueCount}>{toFaDigits(queue.total)} نوبت</p> : <Empty surface="staff" line className={s.empty}>{empty}</Empty>}
       </div>
       <div className={s.queueList}>
         {queue.entries.map(row => <AttendanceEntry key={row.id} row={row} asOf={queue.asOf}
@@ -102,13 +104,13 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
           review={canReview ? review : undefined} />)}
       </div>
       {(page > 1 || queue.nextPage) && <nav className={s.actions} aria-label="صفحه‌های نوبت‌ها">
-        {page > 1 && <Link className={c.cBtn} href={href({ page: page - 1 })}>صفحه قبل</Link>}
+        {page > 1 && <Button surface="staff" tile href={href({ page: page - 1 })}>صفحه قبل</Button>}
         <span className={s.muted}>صفحه {toFaDigits(page)} از {toFaDigits(queue.lastPage)}</span>
-        {queue.nextPage && <Link className={c.cBtn} href={href({ page: queue.nextPage })}>
-          صفحه بعد <ShiftChevron direction="next" />
-        </Link>}
+        {queue.nextPage && <Button surface="staff" tile href={href({ page: queue.nextPage })}>
+          صفحه بعد <Icon name="chevronLeft" size={18} stroke={2.2} />
+        </Button>}
       </nav>}
-    </section>
+    </Card>
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)} saved={(message, receipt) => {
       setNotice({ message, href: receipt ? receiptHref(receipt) : undefined })

@@ -23,30 +23,7 @@
   font-weight: 750;
 }
 .badge[data-warning='true'] { color: var(--lit-saffron); }
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .3rem;
-  padding: .25rem;
-  border: 1px solid var(--c-line);
-  border-radius: 12px;
-  background: var(--c-item);
-}
-.tabs button {
-  min-block-size: 44px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--c-label);
-  font: 750 .9rem var(--font-text);
-  cursor: pointer;
-}
-.tabs button[aria-pressed='true'] {
-  border-color: var(--c-line);
-  background: var(--c-panel);
-  color: var(--cream);
-}
-.tabs button:disabled { opacity: .7; cursor: default; }
+
 .card, .planHead, .empty, .proposal {
   min-inline-size: 0;
   padding: .75rem .85rem;
@@ -158,21 +135,7 @@ label.proposal { cursor: pointer; }
 .roleSelect { display: grid; gap: .25rem; min-inline-size: 0; }
 .needFields > p { grid-column: 1 / -1; }
 .needWarning { color: var(--lit-saffron); font-size: .85rem; }
-.weekdays > div { display: flex; flex-wrap: wrap; gap: .3rem; }
-.weekdays legend { font-size: .88rem; margin-block-end: .45rem; }
-.weekdays label {
-  display: flex;
-  min-block-size: 44px;
-  align-items: center;
-  gap: .28rem;
-  padding-inline: .45rem;
-  border: 1px solid var(--c-line);
-  border-radius: 9px;
-  font-size: .83rem;
-  cursor: pointer;
-}
-.weekdays label:has(input:checked) { background: var(--c-panel); }
-.weekdays input { margin: 0; accent-color: var(--lit-sky); }
+
 .primary { min-block-size: 44px; }
 @media (max-width: 520px) {
   .primary { inline-size: 100%; }
@@ -203,14 +166,7 @@ label.proposal { cursor: pointer; }
 
 .requestFilters { display: grid; gap: .35rem; }
 .requestLoading { margin: 0; line-height: 1.7; }
-.requestTabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.requestScope { display: flex; flex-wrap: wrap; gap: .35rem; }
-.requestScope button { color: var(--c-label); font-size: .83rem; }
-.requestScope button[aria-pressed='true'] {
-  border-color: var(--lit-sky);
-  background: var(--c-panel);
-  color: var(--cream);
-}
+.requestTabs { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .requestNotice {
   padding: .5rem .65rem;
   border-inline-start: 2px solid var(--lit-sky);
@@ -233,5 +189,4 @@ label.proposal { cursor: pointer; }
 .requestDecision time { white-space: nowrap; }
 @media (max-width: 460px) {
   .requestTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .requestScope button { flex: 1 1 auto; justify-content: center; }
 }

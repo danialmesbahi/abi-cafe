@@ -1,5 +1,5 @@
 /* «کارت من»: the site's own light page, in its tokens. Every control is the site's (.btn,
-   .searchfield, .check, .notice, .eyebrow-chip, .signboard for what stays put, the menu's sheet).
+   .searchfield, .check, .notice, Kicker chip, .signboard for what stays put, the menu's sheet).
    Only the card itself is dark: it is an object lying on the page. */
 
 /* ---------------------------------------------------------------- the page (layout: home.module.css) */
@@ -15,19 +15,7 @@
 }
 
 .face {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--face);
-  height: var(--face);
-  border-radius: 50%;
   background: var(--sand);
-}
-.face img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .tabBody {
@@ -41,9 +29,6 @@
   align-content: start;
   gap: var(--s2);
   padding: var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
 }
 @container panel (min-width: 40rem) {
   .card {
@@ -169,11 +154,11 @@
   overflow-wrap: anywhere;
   font-size: var(--step--1);
 }
+/* in a card: the line keeps to the card's start, in its small size */
 .empty {
-  margin: 0;
-  color: var(--fg-muted);
+  padding: 0;
+  text-align: start;
   font-size: var(--step--1);
-  line-height: 1.8;
 }
 .emptyBox {
   display: grid;
@@ -274,15 +259,7 @@
     align-items: start;
   }
 }
-.nameRow {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  min-height: var(--tap);
-}
-.nameRow b {
-  font-size: var(--step-0);
-}
+
 .hair {
   height: 1px;
   background: var(--rule);
@@ -302,17 +279,12 @@
   --btn-base: var(--red-ink);
   border-color: var(--red-ink);
 }
-.nameRow .btn {
-  flex: none;
-}
+
 .nameForm {
   display: grid;
   gap: var(--s1);
 }
-.nameForm .field small {
-  display: block;
-  margin-block-start: 0.35rem;
-}
+
 /* the guest's own number, in full, on one line and read left to right */
 .phoneRow {
   display: grid;
@@ -334,15 +306,13 @@
   gap: var(--s0);
 }
 .drink {
+  --card-r: var(--r-2);
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 0.15rem;
   min-height: var(--tap);
   padding: 0.4rem 0.2rem;
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-2);
-  background: var(--bg-raised);
   color: inherit;
   font: inherit;
   font-size: 0.76rem;
@@ -544,9 +514,6 @@
   display: grid;
   gap: var(--s2);
   padding: var(--s3) var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
 }
 @media (min-width: 640px) {
   .signin {
@@ -625,9 +592,6 @@
   gap: 0;
   margin: 0;
   padding: 0.2rem var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
   list-style: none;
 }
 .gives li {
@@ -723,14 +687,12 @@
   gap: var(--s0);
 }
 .modeKey {
+  --card-r: var(--r-2);
   display: grid;
   justify-items: center;
   gap: 0.3rem;
   min-height: 4.5rem;
   padding: 0.6rem 0.4rem;
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-2);
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   font-weight: 700;

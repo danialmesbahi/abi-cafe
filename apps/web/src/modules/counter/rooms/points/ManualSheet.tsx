@@ -2,9 +2,13 @@
 
 import { MANUAL_POINTS_MAX, POINTS_NOTE_MAX, parseToman } from '@abi/contracts/members'
 import { useEffect, useRef, useState } from 'react'
-import { toFaDigits } from '@/lib/persian'
 import { RANKS, memberNoLabel } from '@/modules/members/ranks'
-import { Sheet, faNum } from '../kit'
+import { faNum, toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
+import { Sheet } from '@/ui/Sheet'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Card } from '@/ui/Card'
 import kit from '../rooms.module.css'
 import { findManualCardAction, manualPointsAction, undoManualAction, type FoundCard } from './actions'
 import type { ManualLine } from './data'
@@ -119,18 +123,18 @@ export function ManualSheet({
   return (
     <Sheet open={open} onClose={onClose} title="هدیه و اصلاح دستی" tone="night">
       <div className={`${kit.night} ${styles.rules}`}>
-        <p className={kit.hint}>هر خط در دفتر صدف می‌ماند و مهمان آن را با نوشته‌اش در تاریخچه کارتش می‌بیند. اشتباه شد؟ «برگردون» یک خط برگشت می‌زند، حتی برای روزهای قبل.</p>
+        <FieldHint as="p" surface="staff">هر خط در دفتر صدف می‌ماند و مهمان آن را با نوشته‌اش در تاریخچه کارتش می‌بیند. اشتباه شد؟ «برگردون» یک خط برگشت می‌زند، حتی برای روزهای قبل.</FieldHint>
 
         {!card ? (
           <form className={styles.manualFind} onSubmit={find} noValidate>
-            <div className={kit.field}>
-              <label className={kit.label} htmlFor="manual-find">
+            <Field surface="staff">
+              <FieldLabel as="label" surface="staff" htmlFor="manual-find">
                 کد کارت یا شماره عضویت
-              </label>
-              <input
+              </FieldLabel>
+              <Input surface="staff"
                 id="manual-find"
                 ref={findRef}
-                className={kit.input}
+                
                 inputMode="numeric"
                 autoComplete="off"
                 dir="ltr"
@@ -142,17 +146,17 @@ export function ManualSheet({
                 }}
                 aria-describedby="manual-error manual-find-hint"
               />
-              <span id="manual-find-hint" className={kit.hint}>
+              <FieldHint surface="staff" id="manual-find-hint">
                 مهمان لازم نیست سر صندوق باشد؛ شماره عضویت هم کافی است.
-              </span>
-            </div>
-            <button className={kit.btnCream} type="submit" disabled={busy || !query.trim()}>
+              </FieldHint>
+            </Field>
+            <Button surface="staff" variant="cream" type="submit" disabled={busy || !query.trim()}>
               {busy ? 'در حال پیدا کردن…' : 'پیدا کن'}
-            </button>
+            </Button>
           </form>
         ) : (
           <form className={styles.manualForm} onSubmit={give} noValidate>
-            <div className={styles.manualWho}>
+            <Card className={styles.manualWho}>
               <span className={styles.face}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={card.face} alt={`چهره ${card.name}`} width={56} height={56} />
@@ -164,38 +168,38 @@ export function ManualSheet({
                   {card.no != null && <> • عضو {toFaDigits(memberNoLabel(card.no))}</>} • {faNum(card.held)} صدف در بازه
                 </span>
               </div>
-              <button type="button" className={styles.slipUndo} onClick={() => setCard(null)} disabled={busy}>
+              <Button surface="staff" tile variant="quiet" size="small" onClick={() => setCard(null)} disabled={busy}>
                 کارت دیگر
-              </button>
-            </div>
+              </Button>
+            </Card>
 
-            <div className={kit.chips} role="group" aria-label="نوع خط">
-              <button type="button" className={kit.chip} aria-pressed={kind === 'gift'} onClick={() => setKind('gift')}>
+            <ChipRow label="نوع خط">
+              <Chip surface="staff" on={kind === 'gift'} onClick={() => setKind('gift')}>
                 هدیه
-              </button>
-              <button type="button" className={kit.chip} aria-pressed={kind === 'correction'} onClick={() => setKind('correction')}>
+              </Chip>
+              <Chip surface="staff" on={kind === 'correction'} onClick={() => setKind('correction')}>
                 اصلاح
-              </button>
-            </div>
+              </Chip>
+            </ChipRow>
             {kind === 'correction' && (
-              <div className={kit.chips} role="group" aria-label="جهت اصلاح">
-                <button type="button" className={kit.chip} aria-pressed={!less} onClick={() => setLess(false)}>
+              <ChipRow label="جهت اصلاح">
+                <Chip surface="staff" on={!less} onClick={() => setLess(false)}>
                   اضافه کن
-                </button>
-                <button type="button" className={kit.chip} aria-pressed={less} onClick={() => setLess(true)}>
+                </Chip>
+                <Chip surface="staff" on={less} onClick={() => setLess(true)}>
                   کم کن
-                </button>
-              </div>
+                </Chip>
+              </ChipRow>
             )}
 
-            <div className={kit.field}>
-              <label className={kit.label} htmlFor="manual-points">
+            <Field surface="staff">
+              <FieldLabel as="label" surface="staff" htmlFor="manual-points">
                 چند صدف
-              </label>
-              <input
+              </FieldLabel>
+              <Input surface="staff"
                 id="manual-points"
                 ref={amountRef}
-                className={`${kit.input} ${styles.manualPoints}`}
+                className={styles.manualPoints}
                 inputMode="numeric"
                 autoComplete="off"
                 dir="ltr"
@@ -207,7 +211,7 @@ export function ManualSheet({
                 }}
                 aria-describedby="manual-after"
               />
-              <span id="manual-after" className={kit.hint} aria-live="polite">
+              <FieldHint surface="staff" id="manual-after" aria-live="polite">
                 {tooMuch
                   ? `هر خط دستی حداکثر ${faNum(MANUAL_POINTS_MAX)} صدف است.`
                   : belowZero
@@ -215,16 +219,16 @@ export function ManualSheet({
                     : n
                       ? `بعد از این: ${faNum(after)} صدف در بازه`
                       : `از ۱ تا ${faNum(MANUAL_POINTS_MAX)}`}
-              </span>
-            </div>
+              </FieldHint>
+            </Field>
 
-            <div className={kit.field}>
-              <label className={kit.label} htmlFor="manual-note">
+            <Field surface="staff">
+              <FieldLabel as="label" surface="staff" htmlFor="manual-note">
                 نوشته برای مهمان
-              </label>
-              <input
+              </FieldLabel>
+              <Input surface="staff"
                 id="manual-note"
-                className={kit.input}
+                
                 maxLength={POINTS_NOTE_MAX}
                 placeholder={kind === 'gift' ? 'مثلاً: تولدت مبارک' : 'مثلاً: مهر دیروز جا مانده بود'}
                 value={note}
@@ -234,17 +238,17 @@ export function ManualSheet({
                 }}
                 aria-describedby="manual-note-hint"
               />
-              <span id="manual-note-hint" className={kit.hint}>
+              <FieldHint surface="staff" id="manual-note-hint">
                 در تاریخچه کارت مهمان دیده می‌شود • {faNum(note.length)} از {faNum(POINTS_NOTE_MAX)}
-              </span>
-            </div>
+              </FieldHint>
+            </Field>
 
             <p id="manual-error" className={styles.error} role="alert">
               {error}
             </p>
-            <button className={kit.btnCream} type="submit" disabled={busy || !ready}>
+            <Button surface="staff" variant="cream" type="submit" disabled={busy || !ready}>
               {busy ? 'در حال ثبت…' : kind === 'gift' ? 'هدیه را ثبت کن' : 'اصلاح را ثبت کن'}
-            </button>
+            </Button>
           </form>
         )}
         {!card && (
@@ -275,16 +279,16 @@ export function ManualSheet({
                     {gone ? 'برگشت' : `${l.points > 0 ? '+' : '−'}${faNum(Math.abs(l.points))}`}
                   </b>
                   {!gone && (
-                    <button type="button" className={styles.slipUndo} onClick={() => void undo(l.id)} aria-label={`برگرداندن خط دستی ${l.name}`}>
+                    <Button surface="staff" tile variant="quiet" size="small" onClick={() => void undo(l.id)} aria-label={`برگرداندن خط دستی ${l.name}`}>
                       برگردون
-                    </button>
+                    </Button>
                   )}
                 </li>
               )
             })}
           </ol>
         ) : (
-          <p className={kit.hint}>هنوز هدیه یا اصلاح دستی ثبت نشده.</p>
+          <FieldHint as="p" surface="staff">هنوز هدیه یا اصلاح دستی ثبت نشده.</FieldHint>
         )}
       </div>
     </Sheet>

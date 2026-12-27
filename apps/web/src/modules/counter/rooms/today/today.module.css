@@ -8,13 +8,9 @@
   --panel: var(--c-panel);
   --panel-edge: var(--c-edge);
   --out: var(--red-lit);
-  display: grid;
   gap: 14px;
 }
 /* phones and tablets: the side's parts join the page in this order */
-.side {
-  display: contents;
-}
 .tally {
   order: 1;
 }
@@ -35,22 +31,9 @@
 }
 @media (min-width: 1024px) {
   .room {
-    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-    align-items: start;
     gap: 22px;
   }
   /* the field first, then the day; held in place, scrolling on its own only if it is taller than the screen */
-  .side {
-    position: sticky;
-    top: 16px;
-    display: grid;
-    gap: 12px;
-    max-height: calc(100dvh - 32px);
-    margin: -3px;
-    padding: 3px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
   .finder {
     order: 0;
   }
@@ -73,9 +56,7 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 8px;
-  border-radius: 14px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  --card-r: 14px;
   white-space: nowrap;
 }
 .tally b {
@@ -113,9 +94,12 @@
   display: grid;
   gap: 10px;
   padding: 14px 14px 14px;
-  border-radius: 20px;
-  background: linear-gradient(color-mix(in oklab, var(--out) 9%, transparent), color-mix(in oklab, var(--out) 9%, transparent)), var(--c-item);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--out) 28%, transparent);
+  --card-r: 20px;
+}
+/* something ran out: the card takes the light of «تموم شد»; an empty tray is the plain night card */
+.tray:not([data-empty]) {
+  --card-face: linear-gradient(color-mix(in oklab, var(--out) 9%, transparent), color-mix(in oklab, var(--out) 9%, transparent)), var(--c-item);
+  --card-edge: color-mix(in oklab, var(--out) 28%, transparent);
 }
 /* the light at its edge, like the room you are in on the side panel, in the colour of «تموم شد» */
 .tray::before {
@@ -128,10 +112,6 @@
   border-radius: 3px;
   background: var(--out);
   box-shadow: 0 0 10px 1px color-mix(in oklab, var(--out) 60%, transparent);
-}
-.tray[data-empty] {
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .tray[data-empty]::before {
   background: var(--abi-300);
@@ -203,11 +183,10 @@
   color: var(--out);
 }
 .trayHint,
+/* in the tray's head: the quiet line keeps to its start */
 .trayNone {
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.8;
-  color: var(--c-text-3);
+  padding: 0;
+  text-align: start;
 }
 
 /* ─────────── the finder */
@@ -216,104 +195,6 @@
   display: grid;
   gap: 10px;
   min-width: 0;
-}
-/* the field rides in a strip of the top bar's own glass, edge to edge, so nothing scrolls by
-   above or behind it. Under the bar while the bar is there; when the bar steps aside on the way
-   down, the strip takes its place at the top (and covers the notch), on the same 320ms slide. */
-.finder {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + 60px);
-  z-index: 5;
-  margin-inline: -16px;
-  padding: 8px 16px 10px;
-  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 0 var(--c-hair);
-  transition:
-    top 320ms var(--ease-slide),
-    padding-top 320ms var(--ease-slide);
-}
-:global(html):has(header[data-away]) .finder {
-  top: 0;
-  padding-top: calc(env(safe-area-inset-top) + 8px);
-}
-@media (min-width: 640px) {
-  .finder {
-    margin-inline: -24px;
-    padding-inline: 24px;
-  }
-}
-/* a wide screen has no top bar: the field simply heads the side column, which itself stays put */
-@media (min-width: 1024px) {
-  .finder,
-  :global(html):has(header[data-away]) .finder {
-    position: static;
-    margin: 0;
-    padding: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    transition: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .finder {
-    transition: none;
-  }
-}
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 14px 4px;
-  border-radius: 16px;
-  background: color-mix(in oklab, #fff 6%, var(--night-up));
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-300);
-  transition: background-color var(--t-fast);
-}
-.search:focus-within {
-  background: color-mix(in oklab, #fff 11%, var(--night-up));
-}
-.search svg {
-  flex: none;
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  min-height: 52px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-size: 1rem; /* 16px: the phone never zooms in */
-  font-weight: 700;
-  outline: none;
-}
-.search input::placeholder {
-  color: rgb(255 255 255 / 0.45);
-}
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-.clear {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--abi-300);
-  cursor: pointer;
-}
-.clear:hover {
-  background: var(--c-raise);
-  color: var(--cream);
 }
 
 /* ─────────── the menu, folded by category */
@@ -345,85 +226,11 @@
   margin-top: -4px;
 }
 
-/* the two sides of the list: the menu's items, or the shelves of choices. A small dark track with a
-   cream thumb that slides under the chosen side; each side carries its count, red when something ran out */
+/* the two sides of the list: the menu's items, or the shelves of choices (a Segmented track; a
+   side's count turns red when something ran out) */
 .sides {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   inline-size: 100%;
   max-inline-size: 380px;
-  padding: 2px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--night) 70%, transparent);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-}
-.sides::before {
-  content: '';
-  position: absolute;
-  inset-block: 2px;
-  inset-inline-start: 2px;
-  inline-size: calc(50% - 2px);
-  border-radius: 999px;
-  background: var(--cream);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
-  transition: inset-inline-start var(--t-base) var(--ease-stamp);
-}
-.sides[data-view='shelves']::before {
-  inset-inline-start: 50%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sides::before {
-    transition: none;
-  }
-}
-.sideKey {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px; /* with the track, the key is 44px tall */
-  padding-inline: 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-300);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--t-fast);
-}
-.sideKey:hover {
-  color: var(--cream);
-}
-.sideKey[aria-selected='true'] {
-  color: var(--night);
-}
-.sideCount {
-  min-inline-size: 22px;
-  padding-inline: 6px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 20px;
-  text-align: center;
-}
-.sideKey[aria-selected='true'] .sideCount {
-  background: var(--night);
-  color: var(--cream);
-}
-.sideCount[data-out] {
-  background: var(--out);
-  color: var(--night);
-}
-.sideKey[aria-selected='true'] .sideCount[data-out] {
-  background: var(--night);
-  color: var(--out);
 }
 @media (min-width: 1024px) {
   .groups {
@@ -448,10 +255,6 @@
 }
 .group {
   --cat: var(--abi-300);
-  border-radius: 18px;
-  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the finder held over it */
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 /* the menu's category inks, lifted for the night («vermilion» is the walnut ink's old name) */
 .group[data-ink='clay'] {
@@ -552,7 +355,6 @@ button.groupHead {
   padding: 6px 8px;
   border: 0;
   border-radius: 14px;
-  background: transparent;
   color: var(--cream);
   font: inherit;
   text-align: start;
@@ -566,10 +368,6 @@ button.groupHead {
 }
 .row:active {
   background: var(--c-raise-2);
-}
-.menu > .rows .row {
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .rowText {
   flex: 1;
@@ -812,13 +610,6 @@ img.mark {
   --cat: var(--lit-walnut);
 }
 
-.nothing {
-  padding: 22px 10px;
-  text-align: center;
-  font-weight: 700;
-  color: var(--c-text-3);
-}
-
 /* ─────────── for the guests: the announcement and the specials */
 
 /* the announcement is the one paper note on the night wall (the counter's receipt paper, navy ink),
@@ -880,12 +671,10 @@ img.mark {
   color: color-mix(in oklab, var(--abi-900) 75%, transparent);
 }
 .specials {
+  --card-r: 20px;
   display: grid;
   gap: 10px;
   padding: 14px;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .specialList {
   display: grid;
@@ -1021,9 +810,6 @@ img.slot,
 .pickPanel {
   --cat: var(--abi-300);
   padding: 4px 6px 6px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .pickGroup {
   display: flex;
@@ -1165,14 +951,4 @@ img.slot,
 .sheetKeys > * {
   flex: 1 1 0;
 }
-.wipe {
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1.5px solid color-mix(in oklab, var(--red-lit) 70%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--red-lit);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
+

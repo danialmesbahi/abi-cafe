@@ -1,0 +1,14 @@
+/* Notice (ui/Notice/Notice.tsx): a short message in a tinted box; `error` in red. Only Notice
+   writes these classes. */
+
+.notice {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-2);
+  background: var(--tint-1);
+  border: 1px solid var(--abi-200);
+}
+.notice--error {
+  border-color: #f0c2bb;
+  background: #fdf1ee;
+  color: #7c2114;
+}

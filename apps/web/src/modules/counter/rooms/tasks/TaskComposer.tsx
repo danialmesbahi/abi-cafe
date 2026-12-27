@@ -1,23 +1,27 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import { faNum, toFaDigits } from '@/lib/persian'
 import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modules/team/deadline'
 import { NOTE_TEXT_MAX, TASK_POINTS_MAX } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
-import { Avatar } from '../../components/Rail'
+import { Button } from '@/ui/Button'
+import { Sheet } from '@/ui/Sheet'
+import { ClockInput, Input } from '@/ui/Field'
+import { Toggle } from '@/ui/Toggle'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { MonthCalendar } from '@/ui/MonthCalendar'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Stepper } from '@/ui/Stepper'
+import { ChoiceCard, ChoiceCards } from '@/ui/ChoiceCards'
 import { PersonButton } from '../../people/PersonSheet'
-import { faNum, Sheet } from '../kit'
-import { parseClock } from '../shifts/clockInput'
-import kit from '../rooms.module.css'
+import { parseClock } from '@/lib/clock'
+import { Face } from '@/ui/Face'
 import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
 import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
-import { moveRadio } from './radio'
-import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
-import { TaskDatePicker } from './TaskDatePicker'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import {
   clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, noteModeOf,
@@ -306,29 +310,24 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
         <div className={styles.composeFooter}>
           {error ? <p className={styles.fieldError} role="alert">{error}</p> : validation && <p className={styles.quietHint}>{validation}</p>}
           {deadlineLabel && <p className={styles.deadlinePreview}>{deadlineLabel}</p>}
-          <button type="submit" form={formId} className={`${kit.btnCream} ${styles.send}`} disabled={!ready || busy}>{sendButtonLabel()}</button>
-          {dirty && !isEdit && <button type="button" className={styles.clearLink} onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</button>}
+          <Button type="submit" form={formId} surface="staff" variant="cream" className={styles.send} disabled={!ready || busy}>{sendButtonLabel()}</Button>
+          {dirty && !isEdit && <Button surface="staff" tile variant="quiet" size="small" onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</Button>}
         </div>
       }
     >
       <form id={formId} className={styles.composer} onSubmit={send}
         aria-label={isEdit ? 'ویرایش کار یا یادداشت' : isPeer ? 'نوشتن یادداشت برای همکار' : 'نوشتن کار یا یادداشت'}>
         {isPeer && <p className={styles.quietHint}>یادداشت در بخش «برای تو» در صفحه همکارها می‌نشیند تا بخوانند. کار و امتیاز را مدیر می‌گذارد.</p>}
-        {!isEdit && !isPeer && <div className={styles.kinds} role="radiogroup" onKeyDown={moveRadio} aria-label="نوع">
+        {!isEdit && !isPeer && <ChoiceCards label="نوع">
           {(['task', 'note'] as const).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
-              {k === 'task' ? <TaskIcon /> : <NoteIcon />}
-              <span>
-                <b>{k === 'task' ? 'کار' : 'یادداشت'}</b>
-                <small>{k === 'task' ? 'تیک می‌خورد و امتیاز دارد' : 'خوانده می‌شود، بدون امتیاز'}</small>
-              </span>
-            </button>
+            <ChoiceCard key={k} on={kind === k} icon={k === 'task' ? 'task' : 'note'} tone={k === 'task' ? 'var(--task)' : 'var(--note)'}
+              title={k === 'task' ? 'کار' : 'یادداشت'} hint={k === 'task' ? 'تیک می‌خورد و امتیاز دارد' : 'خوانده می‌شود، بدون امتیاز'} onClick={() => setKind(k)} />
           ))}
-        </div>}
+        </ChoiceCards>}
 
         <label className={styles.field}>
           <span className={styles.label}>{kind === 'task' ? 'کار' : 'یادداشت'}</span>
-          <input
+          <Input bare
             data-task-title
             value={text}
             maxLength={NOTE_TEXT_MAX}
@@ -344,57 +343,47 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
         </label>
 
         {/* «فوری»: the one switch that lifts it above everything on their page */}
-        <label className={styles.urgentSwitch} data-on={urgent || undefined}>
-          <input type="checkbox" role="switch" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
-          <span className={styles.urgentTrack} aria-hidden="true"><i /></span>
-          <span>
-            <b>فوری</b>
-            <small>بالای فهرست همه می‌نشیند و با رنگ هشدار دیده می‌شود.</small>
-          </span>
-        </label>
+        <Toggle className={styles.urgentSwitch} on={urgent} onChange={setUrgent} label="فوری" hint="بالای فهرست همه می‌نشیند و با رنگ هشدار دیده می‌شود." />
 
         {moreOpen ? (
           <TaskDescriptionField value={detail} onChange={setDetail} autoFocus={!isEdit} />
         ) : (
-          <button type="button" className={styles.more} onClick={() => setMoreOpen(true)}>
+          <Button surface="staff" tile variant="quiet" className={styles.more} onClick={() => setMoreOpen(true)}>
             + توضیح بیشتر
-          </button>
+          </Button>
         )}
 
         {kind === 'task' && (
           <div className={styles.deadlineField}>
             {!usesDeadline ? (
-              <button type="button" className={styles.shiftBtn} onClick={() => setDeadline({ enabled: true, day: daily ? '' : today, clock: '' })}>
+              <Button surface="staff" tile onClick={() => setDeadline({ enabled: true, day: daily ? '' : today, clock: '' })}>
                 افزودن مهلت
-              </button>
+              </Button>
             ) : (
               <>
                 <div className={styles.deadlineHead}>
                   <span className={styles.label}>مهلت انجام</span>
-                  <button type="button" className={styles.clearLink} onClick={() => { setDeadline(noDeadline); setDateOpen(false) }}>برداشتن مهلت</button>
+                  <Button surface="staff" tile variant="quiet" size="small" onClick={() => { setDeadline(noDeadline); setDateOpen(false) }}>برداشتن مهلت</Button>
                 </div>
                 <div className={styles.deadlineInputs}>
                   {!daily && (
                     <div className={styles.field}>
                       <span className={styles.label}>روز مهلت</span>
-                      <button ref={deadlineDayButton} type="button" aria-label="روز مهلت" aria-describedby="task-deadline-day" aria-expanded={dateOpen}
-                        className={styles.shiftBtn} onClick={() => setDateOpen(!dateOpen)}>
+                      <Button surface="staff" tile ref={deadlineDayButton} aria-label="روز مهلت" aria-describedby="task-deadline-day" aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
                         <span id="task-deadline-day">{deadline.day === today ? 'امروز' : deadlineDayLabel.format(new Date(deadline.day + 'T12:00Z'))}</span>
                         <span aria-hidden="true">⌄</span>
-                      </button>
+                      </Button>
                     </div>
                   )}
                   <label className={styles.field}>
                     <span className={styles.label}>{daily ? 'هر روز تا ساعت' : 'ساعت مهلت'}</span>
-                    <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12}
-                      placeholder={daily ? '۱۵:۳۰' : 'پایان روز'}
+                    <ClockInput bare placeholder={daily ? '۱۵:۳۰' : 'پایان روز'}
                       aria-invalid={invalidClock || undefined} aria-describedby={deadlineError ? 'task-deadline-error' : 'task-deadline-hint'}
-                      value={deadline.clock} onChange={(event) => setDeadline({ ...deadline, clock: toFaDigits(event.target.value) })}
-                      onBlur={() => { if (dueClock) setDeadline({ ...deadline, clock: toFaDigits(dueClock) }) }} />
+                      value={deadline.clock} onText={(clock) => setDeadline({ ...deadline, clock })} />
                   </label>
                 </div>
                 {!daily && dateOpen && (
-                  <TaskDatePicker day={deadline.day} today={today} earliest={today} onPick={(next) => {
+                  <MonthCalendar day={deadline.day} today={today} earliest={today} onPick={(next) => {
                     setDeadline({ ...deadline, day: next })
                     setDateOpen(false)
                     deadlineDayButton.current?.focus()
@@ -413,38 +402,12 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
           <div className={styles.taskSettings}>
             <div className={styles.settingBlock}>
               <p className={styles.label}>شیوه انجام</p>
-              <div className={styles.modes} role="radiogroup" onKeyDown={moveRadio} aria-label="شیوه انجام" aria-describedby={orderLocked ? 'task-order-locked' : undefined}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === 'individual'} tabIndex={mode === 'individual' ? 0 : -1}
-                  disabled={orderLocked && mode !== 'individual'}
-                  className={styles.modeBtn}
-                  data-mode="individual"
-                  onClick={() => setMode('individual')}
-                >
-                  <TaskIcon />
-                  <span>
-                    <b>فردی</b>
-                    <small>هر نفر جداگانه انجام می‌دهد</small>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === 'race'} tabIndex={mode === 'race' ? 0 : -1}
-                  disabled={orderLocked && mode !== 'race'}
-                  className={styles.modeBtn}
-                  data-mode="race"
-                  onClick={() => setMode('race')}
-                >
-                  <VolunteerTaskIcon />
-                  <span>
-                    <b>{VOLUNTEER_TASK_LABEL}</b>
-                    <small>یک نفر از گروه انجام می‌دهد</small>
-                  </span>
-                </button>
-              </div>
+              <ChoiceCards label="شیوه انجام" aria-describedby={orderLocked ? 'task-order-locked' : undefined}>
+                <ChoiceCard on={mode === 'individual'} icon="task" tone="var(--note)" title="فردی" hint="هر نفر جداگانه انجام می‌دهد"
+                  disabled={orderLocked && mode !== 'individual'} onClick={() => setMode('individual')} />
+                <ChoiceCard on={mode === 'race'} icon="people" tone="var(--abi-300)" title={VOLUNTEER_TASK_LABEL} hint="یک نفر از گروه انجام می‌دهد"
+                  disabled={orderLocked && mode !== 'race'} onClick={() => setMode('race')} />
+              </ChoiceCards>
               {mode === 'race' && <p className={styles.quietHint}>با اولین ثبت تاییدشده، کار برای گروه بسته می‌شود.</p>}
               {orderLocked && <p id="task-order-locked" className={styles.quietHint}>
                 {editing?.daily
@@ -466,30 +429,25 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                 </div>
 
                 <div className={styles.pointsRow}>
-                  <div className={styles.presets} role="group" aria-label="امتیازهای آماده">
+                  <ChipRow label="امتیازهای آماده" wrap className={styles.presets}>
                     {POINT_PRESETS.map((preset) => (
-                      <button
+                      <Chip surface="staff"
                         key={preset}
-                        type="button"
-                        className={styles.presetBtn}
-                        aria-pressed={parsedPoints === preset}
+                       
+                        on={parsedPoints === preset}
                         onClick={() => setPointsRaw(toFaDigits(String(preset)))}
                       >
                         {faNum(preset)}
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
-                  <div className={styles.stepper} data-invalid={pointsInvalid || undefined}>
-                    <button
-                      type="button"
-                      className={styles.stepBtn}
-                      aria-label="کاهش امتیاز"
-                      disabled={(parsedPoints ?? 0) <= 0}
-                      onClick={() => stepPoints(-1)}
-                    >
-                      −
-                    </button>
-                    <input
+                  </ChipRow>
+                  <Stepper
+                    invalid={pointsInvalid}
+                    less={{ label: 'کاهش امتیاز', disabled: (parsedPoints ?? 0) <= 0 }}
+                    more={{ label: 'افزایش امتیاز', disabled: (parsedPoints ?? TASK_POINTS_MAX) >= TASK_POINTS_MAX }}
+                    onStep={stepPoints}
+                  >
+                    <Input bare
                       id="task-points-input"
                       type="text"
                       inputMode="numeric"
@@ -503,16 +461,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                       aria-invalid={pointsInvalid || undefined}
                       aria-describedby={pointsInvalid ? 'points-error' : undefined}
                     />
-                    <button
-                      type="button"
-                      className={styles.stepBtn}
-                      aria-label="افزایش امتیاز"
-                      disabled={(parsedPoints ?? TASK_POINTS_MAX) >= TASK_POINTS_MAX}
-                      onClick={() => stepPoints(1)}
-                    >
-                      +
-                    </button>
-                  </div>
+                  </Stepper>
                 </div>
                 {isEdit && <p className={styles.quietHint}>امتیاز تازه برای انجام‌های بعدی حساب می‌شود؛ امتیازهای ثبت‌شده همان می‌ماند.</p>}
                 {pointsInvalid && (
@@ -520,15 +469,15 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                     امتیاز باید عدد صحیح بین ۰ تا {faNum(TASK_POINTS_MAX)} باشد.
                   </p>
                 )}
-                <div className={styles.repeat} role="radiogroup" onKeyDown={moveRadio} aria-label="تکرار">
-                  <button type="button" role="radio" aria-checked={!daily} tabIndex={!daily ? 0 : -1} disabled={orderLocked && daily} onClick={() => setDaily(false)}>
+                <Segmented radio label="تکرار" className={styles.repeat}>
+                  <Segment on={!daily} disabled={orderLocked && daily} onClick={() => setDaily(false)}>
                     یک بار
-                  </button>
-                  <button type="button" role="radio" aria-checked={daily} tabIndex={daily ? 0 : -1} disabled={orderLocked && !daily} onClick={() => setDaily(true)}>
+                  </Segment>
+                  <Segment on={daily} disabled={orderLocked && !daily} onClick={() => setDaily(true)}>
                     هر روز
                     <small>نوبت تازه در نیمه‌شب تهران</small>
-                  </button>
-                </div>
+                  </Segment>
+                </Segmented>
               </div>
             </details>
           </div>
@@ -539,9 +488,9 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
           <div className={styles.forWhoHead}>
             <p className={styles.label}>برای چه کسانی</p>
             {(everyone || audience.hasGroupFilter || manualIds.length > 0) && (
-              <button type="button" className={styles.clearLink} onClick={clearAudience}>
+              <Button surface="staff" tile variant="quiet" size="small" onClick={clearAudience}>
                 پاک کردن انتخاب
-              </button>
+              </Button>
             )}
           </div>
 
@@ -550,35 +499,22 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
             {others.length > 8 && (
               <label className={styles.field}>
                 <span className="sr-only">جستجوی گیرنده</span>
-                <input type="search" placeholder="نام یا نقش همکار" value={personSearch} onChange={(event) => setPersonSearch(event.target.value)} />
+                <Input bare type="search" placeholder="نام یا نقش همکار" value={personSearch} onChange={(event) => setPersonSearch(event.target.value)} />
               </label>
             )}
             <div className={styles.people} role="group" aria-label="برای چه کسی">
-              <button
-                type="button"
-                className={styles.person}
-                aria-pressed={allSelected}
-                onClick={toggleEveryone}
-                disabled={others.length === 0}
-              >
+              <Chip surface="staff" className={styles.person} on={allSelected} onClick={toggleEveryone} disabled={others.length === 0}>
                 <span className={styles.all} aria-hidden="true">
                   همه
                 </span>
                 همه
-              </button>
+              </Chip>
               {visiblePeople.map((p) => {
                 return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={styles.person}
-                    aria-pressed={selectedIdSet.has(p.id)}
-                    onClick={() => togglePerson(p.id)}
-                    title={p.title.trim() || undefined}
-                  >
-                    <Avatar me={p} size={28} />
+                  <Chip key={p.id} surface="staff" className={styles.person} on={selectedIdSet.has(p.id)} onClick={() => togglePerson(p.id)} title={p.title.trim() || undefined}>
+                    <Face name={p.name} photo={p.photo} ink={p.ink} size={28} />
                     <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
-                  </button>
+                  </Chip>
                 )
               })}
             </div>
@@ -592,74 +528,70 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
               {availableRoles.length > 0 && (
                 <div className={styles.targetGroup}>
                   <span className={styles.subLabel}>بر اساس نقش</span>
-                  <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس نقش">
+                  <ChipRow label="فیلتر گیرنده بر اساس نقش" wrap>
                     {availableRoles.map((role) => (
-                      <button
+                      <Chip surface="staff"
                         key={role}
-                        type="button"
-                        className={styles.targetPill}
-                        aria-pressed={targetRoles.includes(role)}
+                       
+                        on={targetRoles.includes(role)}
                         onClick={() => toggleTargetRole(role)}
                       >
                         <span>{role}</span>
                         <span className={styles.pillCount}>{faNum(roleCounts.get(role) ?? 0)}</span>
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                 </div>
               )}
 
               <div className={styles.targetGroup}>
                 <div className={styles.forWhoHead}>
                   <span className={styles.subLabel}>از برنامه شیفت‌ها</span>
-                  <button type="button" className={styles.shiftBtn} onClick={() => setScheduleDateOpen(!scheduleDateOpen)}
+                  <Button surface="staff" tile onClick={() => setScheduleDateOpen(!scheduleDateOpen)}
                     aria-label="روز برنامه شیفت‌ها" aria-expanded={scheduleDateOpen} aria-controls="task-shift-date" disabled={schedulePending || busy}>
                     {roster.day === today ? 'امروز' : tehranDayLine(new Date(roster.day + 'T12:00Z'))} <span aria-hidden="true">⌄</span>
-                  </button>
+                  </Button>
                 </div>
                 <div id="task-shift-date" hidden={!scheduleDateOpen}>
-                  {scheduleDateOpen && <TaskDatePicker day={roster.day} today={today} earliest={today} onPick={pickScheduleDay} />}
+                  {scheduleDateOpen && <MonthCalendar day={roster.day} today={today} earliest={today} onPick={pickScheduleDay} />}
                 </div>
                 {schedulePending && <p className={styles.quietHint} role="status">در حال خواندن برنامه…</p>}
-                <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس شیفت">
+                <ChipRow label="فیلتر گیرنده بر اساس شیفت" wrap>
                   {[...shiftKeys, ...missingShifts, ...rangeKeys].map((shift) => {
                     const scheduled = scheduledPeople(roster, [shift])
                     const count = shiftEligible.filter(({ id }) => scheduled.has(id)).length
                     return (
-                      <button
+                      <Chip surface="staff"
                         key={shift}
-                        type="button"
-                        className={styles.targetPill}
-                        aria-pressed={targetShifts.includes(shift)}
+                       
+                        on={targetShifts.includes(shift)}
                         disabled={schedulePending || busy}
                         onClick={() => toggleTargetShift(shift)}
                       >
                         <span>{shiftLabel(shift)}</span>
                         <span className={styles.pillCount}>{faNum(count)}</span>
-                      </button>
+                      </Chip>
                     )
                   })}
-                </div>
+                </ChipRow>
                 {shiftKeys.length > 0 && <>
                   <div className={styles.rangeRow} role="group" aria-label="بازه ساعت دلخواه">
                     <label className={styles.field}>
                       <span className={styles.label}>سر کار از ساعت</span>
-                      <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۰۷:۰۰"
+                      <ClockInput bare placeholder="۰۷:۰۰"
                         aria-invalid={Boolean(rangeFrom.trim() && !fromClock) || undefined}
-                        value={rangeFrom} onChange={(event) => setRangeFrom(toFaDigits(event.target.value))}
-                        onBlur={() => { if (fromClock) setRangeFrom(toFaDigits(fromClock)) }}
+                        value={rangeFrom} onText={setRangeFrom}
                         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
                     </label>
                     <label className={styles.field}>
                       <span className={styles.label}>تا ساعت</span>
-                      <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۱۴:۰۰"
+                      <ClockInput bare placeholder="۱۴:۰۰"
                         aria-invalid={Boolean(rangeTo.trim() && !toClock) || undefined}
-                        value={rangeTo} onChange={(event) => setRangeTo(toFaDigits(event.target.value))}
-                        onBlur={() => { if (toClock) setRangeTo(toFaDigits(toClock)) }}
+                        value={rangeTo} onText={setRangeTo}
                         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
                     </label>
-                    <button type="button" className={styles.shiftBtn} onClick={addRange}
-                      disabled={!fromClock || !toClock || Boolean(rangeError) || schedulePending || busy}>افزودن بازه</button>
+                    <Button surface="staff" tile onClick={addRange}
+                      disabled={!fromClock || !toClock || Boolean(rangeError) || schedulePending || busy}>افزودن بازه</Button>
                   </div>
                   {rangeError
                     ? <p className={styles.fieldError} role="alert">{rangeError}</p>
@@ -696,7 +628,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                 {audience.recipients.map((p) => (
                   <li key={p.id} className={styles.previewChip}>
                     <PersonButton person={p} className={styles.previewWho}>
-                      <Avatar me={p} size={22} />
+                      <Face name={p.name} photo={p.photo} ink={p.ink} size={22} />
                       <span>{p.name}</span>
                     </PersonButton>
                     {qualifiers.has(p.id) ? <small><bdi>{qualifiers.get(p.id)}</bdi></small> : p.title.trim() && <small>{p.title.trim()}</small>}

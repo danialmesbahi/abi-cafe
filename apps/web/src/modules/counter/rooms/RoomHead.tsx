@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Pending } from '@/ui/Pending'
+import { Icon } from '@/ui/Icon'
 import { KeyChip, type MarkName } from '../components/KeyArt'
 import { onHover } from '../components/now'
 import styles from './rooms.module.css'
@@ -26,9 +27,7 @@ export function RoomHead({
   return (
     <header className={styles.head} data-compact-actions={compactActions || undefined}>
       <Link href="/counter" className={styles.back} aria-label="خانه" {...onHover}>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M9 6l6 6-6 6" />
-        </svg>
+        <Icon name="chevronRight" size={20} stroke={2.2} />
         <Pending />
       </Link>
       <KeyChip name={keyName} className={styles.headKey} />

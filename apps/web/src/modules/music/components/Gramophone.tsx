@@ -14,8 +14,15 @@ import {
   usePlayer,
   type Playable,
 } from '@/modules/voices/components/player'
+import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Dialog, useDialog } from '@/ui/Sheet'
+import { Slider } from '@/ui/Field'
+import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import type { RecordVM } from '../queries'
-import { Bars, ChevronEnd, ChevronStart, CloseIcon, GridIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons'
+import { Bars } from './Bars'
 import styles from './gramophone.module.css'
 
 /*
@@ -351,7 +358,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
       <div className={styles.side}>
         <section className={styles.deck} data-state={state} aria-label="روی گرامافون">
           <div className={styles.plate} aria-live="polite">
-            <p className={styles.kicker}>
+            <Kicker className={styles.kicker}>
               <span className={styles.dot} aria-hidden="true" />
               {kicker}
               {current && n > 1 && (
@@ -359,7 +366,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
                   {' • '}صفحه {toFaDigits(index + 1)} از {toFaDigits(n)}
                 </span>
               )}
-            </p>
+            </Kicker>
             <h3 className={styles.title}>{current ? current.title : 'صفحه‌ای روی گرامافون نیست'}</h3>
             <p className={styles.artist}>
               {current ? current.artist || 'موسیقی آبی' : 'یکی از جعبه بردار، یا پخش را بزن.'}
@@ -369,9 +376,9 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
 
           {/* playback controls read left to right in every language */}
           <div className={styles.player} dir="ltr">
-            <input
+            <Slider
               className={styles.progress}
-              type="range"
+             
               min={0}
               max={1000}
               value={isCurrent ? Math.round(p.progress * 1000) : 0}
@@ -389,13 +396,13 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
             </span>
             <div className={styles.transport}>
               <Key label="صفحه قبلی" onClick={prev} disabled={n < 2}>
-                <PrevIcon size={22} />
+                <Icon name="prev" size={22} />
               </Key>
               <Key label={playing ? 'توقف' : 'پخش'} onClick={play} big>
-                {loading || cue ? <span className={styles.loader} aria-hidden="true" /> : playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
+                {loading || cue ? <span className={styles.loader} aria-hidden="true" /> : playing ? <Icon name="pause" size={28} /> : <Icon name="play" size={28} />}
               </Key>
               <Key label="صفحه بعدی" onClick={next} disabled={n < 2}>
-                <NextIcon size={22} />
+                <Icon name="next" size={22} />
               </Key>
             </div>
           </div>
@@ -412,7 +419,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   )
 }
 
-/** A round key of the site's own (.btn--round): navy-blue, or cream for play / pause. */
+/** The deck's round key (Button): blue, or cream for play / pause. */
 function Key({
   label,
   big,
@@ -427,16 +434,17 @@ function Key({
   children: React.ReactNode
 }) {
   return (
-    <button
-      type="button"
-      className={`btn btn--round ${big ? 'btn--cream' : 'btn--blue'} ${styles.key}`}
+    <Button
+      round
+      variant={big ? 'cream' : 'blue'}
+      className={styles.key}
       data-big={big || undefined}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
@@ -463,7 +471,6 @@ const Crate = memo(function Crate({
   onChoose: (rec: RecordVM, el: HTMLElement) => void
 }) {
   const [open, setOpen] = useState(false)
-  const sheet = useRef<HTMLDialogElement>(null)
   const count = records.length
   // The row is a deck of sleeves moved by CSS transitions (on the compositor: smooth on any
   // phone), never by scroll events: `first` is the first sleeve in the row and the rest stand in
@@ -592,14 +599,8 @@ const Crate = memo(function Crate({
   // The panel itself takes focus when it opens (Tab then reaches the close key), and a tap that
   // closes it leaves no focus ring behind on «همه»; Escape still hands focus back to it.
   const byPointer = useRef(false)
+  const sheet = useDialog(open, () => setOpen(false), { focus: 'dialog' })
   useEffect(() => {
-    const d = sheet.current
-    if (!d) return
-    if (open && !d.open) {
-      d.showModal()
-      d.focus({ preventScroll: true })
-    }
-    if (!open && d.open) d.close()
     if (!open && byPointer.current) {
       byPointer.current = false
       ;(document.activeElement as HTMLElement | null)?.blur()
@@ -649,19 +650,19 @@ const Crate = memo(function Crate({
         <div className={styles.tools}>
           {overflow && (
             <>
-              <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
-                <ChevronStart size={20} />
-              </button>
-              <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
-                <ChevronEnd size={20} />
-              </button>
+              <Button variant="blue" round className={styles.arrow} aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
+                <Icon name="chevronRight" size={20} stroke={2.4} />
+              </Button>
+              <Button variant="blue" round className={styles.arrow} aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
+                <Icon name="chevronLeft" size={20} stroke={2.4} />
+              </Button>
             </>
           )}
           {overflow && (
-            <button type="button" className={`btn btn--blue ${styles.toggle}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-              <GridIcon />
+            <Button variant="blue" className={styles.toggle} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              <Icon name="grid" size={20} />
               <span>همه</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -674,7 +675,7 @@ const Crate = memo(function Crate({
             const side = i < at ? 'before' : i >= at + n ? 'after' : undefined
             return (
               <li key={rec.id} data-side={side} style={{ '--label': TONE[rec.tone].label, '--i': i } as React.CSSProperties}>
-                <button
+                <Press
                   onFocus={() => (i < at ? go(i) : i >= at + n ? go(i - n + 1) : undefined)}
                   type="button"
                   data-record={rec.id}
@@ -695,7 +696,7 @@ const Crate = memo(function Crate({
                   </span>
                   <span className={styles.sleeveTitle}>{rec.title}</span>
                   <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
-                </button>
+                </Press>
               </li>
             )
           })}
@@ -718,31 +719,27 @@ const Crate = memo(function Crate({
         </div>
       )}
 
-      <dialog
-        ref={sheet}
+      <Dialog
+        {...sheet}
         className={styles.sheet}
         aria-labelledby="crate-all-title"
         tabIndex={-1}
         onPointerDown={() => (byPointer.current = true)}
         onKeyDown={() => (byPointer.current = false)}
-        onClose={() => setOpen(false)}
-        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
       >
         <div className={styles.sheetInner}>
           <header className={styles.sheetHead}>
             <h3 id="crate-all-title" className={styles.sheetTitle}>
               همه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
             </h3>
-            <button type="button" className={`btn btn--blue btn--round ${styles.sheetClose}`} aria-label="بستن جعبه" onClick={() => setOpen(false)}>
-              <CloseIcon size={20} />
-            </button>
+            <CloseKey className={styles.sheetClose} onClick={() => setOpen(false)} label="بستن جعبه" />
           </header>
           <ul className={styles.shelves} aria-label="قفسه صفحه‌ها">
             {records.map((rec, i) => {
               const on = rec.id === placed
               return (
                 <li key={rec.id} style={{ '--label': TONE[rec.tone].label } as React.CSSProperties}>
-                  <button type="button" className={styles.sleeve} data-on={on || undefined} aria-pressed={on && playing} onClick={() => pickFromSheet(rec)}>
+                  <Press className={styles.sleeve} data-on={on || undefined} aria-pressed={on && playing} onClick={() => pickFromSheet(rec)}>
                     <span className={styles.sleeveArt}>
                       <span className={styles.peek} aria-hidden="true" />
                       <span className={styles.cover}>
@@ -754,13 +751,13 @@ const Crate = memo(function Crate({
                       </span>
                     <span className={styles.sleeveTitle}>{rec.title}</span>
                     <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
-                  </button>
+                  </Press>
                 </li>
               )
             })}
           </ul>
         </div>
-      </dialog>
+      </Dialog>
     </div>
   )
 })

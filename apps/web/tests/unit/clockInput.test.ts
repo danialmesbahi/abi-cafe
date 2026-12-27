@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseClock } from '../../src/modules/counter/rooms/shifts/clockInput'
+import { parseClock } from '../../src/lib/clock'
 
 describe('shift clock entry', () => {
   it.each([

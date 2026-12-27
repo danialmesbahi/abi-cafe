@@ -1,0 +1,12 @@
+/* «نصب روی گوشی»: the site's key in the footer, the staff space's on its first page */
+.install {
+  justify-self: start;
+  margin-block-start: 0.75rem;
+}
+.installNote {
+  margin-block-start: 0.75rem;
+  max-width: 28rem;
+  font-size: 0.86rem;
+  line-height: 1.8;
+  opacity: 0.85;
+}

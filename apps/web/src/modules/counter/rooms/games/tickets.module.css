@@ -79,14 +79,6 @@
   font-weight: 900;
   color: var(--abi-100);
 }
-.empty {
-  padding: 26px 18px;
-  border: 1.5px dashed var(--c-line-strong);
-  border-radius: 22px;
-  text-align: center;
-  color: var(--abi-200);
-  font-weight: 700;
-}
 .tables {
   display: grid;
   gap: 14px;
@@ -241,19 +233,6 @@
 .showCount {
   font-weight: 900;
   color: var(--abi-100);
-}
-.showClose {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font: inherit;
-  font-size: 1.6rem;
-  cursor: pointer;
 }
 .bigTicket {
   --cut: 64px;

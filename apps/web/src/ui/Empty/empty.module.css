@@ -1,0 +1,76 @@
+@layer reset, ui;
+/* The one "nothing here yet" (Empty.tsx): a quiet line, or a box with a title, a drawing and a key.
+   In @layer ui, so a context can place it or tint it (a paper room sets its own ink) with a class. */
+
+@layer ui {
+  .empty {
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .empty p {
+    margin: 0;
+  }
+  .text {
+    max-inline-size: 46ch;
+  }
+
+  /* the guests' pages: muted ink on the page */
+  .site {
+    color: var(--fg-muted);
+    line-height: 1.8;
+  }
+  .site.line {
+    padding-block: var(--s3);
+  }
+  .site.box {
+    display: grid;
+    justify-items: center;
+    gap: var(--s2);
+    padding: var(--s6) var(--s3);
+  }
+  .site .title {
+    font-size: var(--step-2);
+    font-weight: 900;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+
+  /* the counter's night wall: a quiet line, or a dashed frame chalked on the wall */
+  .staff {
+    color: var(--c-text-3);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.8;
+  }
+  .staff.line {
+    padding: 18px 12px;
+  }
+  .staff.box {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 32px 20px;
+    border: 1.5px dashed var(--c-line-strong);
+    border-radius: 22px;
+    color: var(--abi-200);
+    font-size: 0.92rem;
+    line-height: 1.9;
+  }
+  .staff .title {
+    color: var(--cream);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .art {
+    display: grid;
+    place-items: center;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s2, 10px);
+  }
+}

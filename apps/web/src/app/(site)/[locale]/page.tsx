@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { formatPrice } from '@/lib/persian'
 import { og } from '@/lib/seo'
 import { PostCard } from '@/modules/content/components/PostCard'
@@ -29,6 +28,9 @@ import { PhoneCorner } from '@/modules/voices/components/PhoneCorner'
 import { countPublicVoices, getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
+import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
+import { Kicker } from '@/ui/Kicker'
 import styles from './home.module.css'
 
 export const revalidate = 600
@@ -106,7 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="wrap" data-reveal>
           <header className={styles.head}>
             <div className={styles.headText}>
-              <p className="kicker">پیشنهاد امروز</p>
+              <Kicker>پیشنهاد امروز</Kicker>
               <h2 id="today-title" className={`display ${styles.h2}`}>
                 {home.counterTitle || 'امروز این‌ها را بچش'}
               </h2>
@@ -131,7 +133,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
         <div className={`wrap ${styles.musicWrap}`} data-reveal>
           <header className={styles.musicHead}>
-            <p className={styles.musicKicker}>گرامافون آبی</p>
+            <Kicker className={styles.musicKicker}>گرامافون آبی</Kicker>
             <h2 id="music-title" className={`display ${styles.musicTitle}`}>
               یک صفحه بگذار
             </h2>
@@ -139,7 +141,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               موسیقی‌ای که مال خود آبی است. صفحه را از جعبه بردار، روی گرامافون بگذار و گوش کن؛ حتی وقتی در سایت می‌گردی، می‌چرخد.
             </p>
           </header>
-          {records.length > 0 ? <Gramophone records={records} /> : <p className={styles.musicEmpty}>صفحه‌های آبی به‌زودی می‌رسند.</p>}
+          {records.length > 0 ? <Gramophone records={records} /> : <Empty line className={styles.musicEmpty}>صفحه‌های آبی به‌زودی می‌رسند.</Empty>}
         </div>
       </section>
       )}
@@ -149,19 +151,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className={`wrap ${styles.wallGrid}`} data-reveal-kids>
           <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
-            <p className={styles.wallKicker}>روی دیوار</p>
+            <Kicker className={styles.wallKicker}>روی دیوار</Kicker>
             <h2 id="wall-title" className={styles.wallTitle}>
               دیوار را روشن کن
             </h2>
             {home.wallText && <p className={styles.wallBody}>{home.wallText}</p>}
             {home.wallArtist && <p className={styles.wallArtist}>{home.wallArtist}</p>}
             {isOn('journal') && (
-            <Link
+            <Button
               href={home.wallLink && typeof home.wallLink === 'object' && home.wallLink.slug ? `/journal/${home.wallLink.slug}` : '/journal/category/artists'}
-              className="btn btn--cream"
+              variant="cream"
             >
               هنرمندان آبی <span className="arrow arrow--fwd" aria-hidden="true" />
-            </Link>
+            </Button>
             )}
           </div>
         </div>
@@ -173,7 +175,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <header className={styles.head}>
             <div className={styles.headText}>
-              <p className="kicker">صداهای آبی</p>
+              <Kicker>صداهای آبی</Kicker>
               <h2 id="phone-title" className={`display ${styles.h2}`}>
                 یک نفر پشت خط است
               </h2>
@@ -200,14 +202,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="wrap">
             <header className={styles.head} data-reveal>
               <div>
-                <p className="kicker">مجله</p>
+                <Kicker>مجله</Kicker>
                 <h2 id="journal-title" className={styles.h2}>
                   تازه‌ها از آبی
                 </h2>
               </div>
-              <Link href="/journal" className="btn btn--ghost">
+              <Button href="/journal" variant="ghost">
                 همه نوشته‌ها
-              </Link>
+              </Button>
             </header>
             <div className={styles.journalGrid} data-reveal-kids>
               {journal.map((p, i) => (

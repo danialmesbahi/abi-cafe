@@ -5,13 +5,19 @@ import { ITEM_ART } from './itemArt'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Icon, type IconName } from '@/ui/Icon'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey, Meal } from '../constants'
 import { hasMeat, hourFa, type MealNow } from '../mood'
 import type { MenuItemVM } from '../queries'
 import { ItemRow } from './ItemRow'
-import { MealGlyph } from './MealGlyph'
-import { pushPopupStep } from './popupStep'
+import { MEAL_ICON } from '../marks'
+import { pushPopupStep } from '@/ui/Sheet'
+import { Tally } from '@/ui/Tally'
+import { Chip } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
 import rowStyles from './itemRow.module.css'
 import styles from './flavorMap.module.css'
 
@@ -283,11 +289,7 @@ export function FlavorMap(props: Props) {
               ))}
             </span>
           )}
-          <button type="button" className={`btn btn--ghost btn--round ${styles.close}`} onClick={close} aria-label="بستن و برگشت به منو">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 5l10 10M15 5L5 15" />
-            </svg>
-          </button>
+          <CloseKey className={styles.close} onClick={close} label="بستن و برگشت به منو" />
         </header>
 
         <div className={styles.scene} data-served={served || undefined}>
@@ -300,9 +302,9 @@ export function FlavorMap(props: Props) {
                 (it, k) =>
                   it.image && (
                     <li key={it.slug} style={{ ['--k' as string]: k }}>
-                      <button type="button" className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
+                      <Press className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
                         <Image className={styles.onCounterArt} src={it.image.src} alt="" {...ITEM_ART} />
-                      </button>
+                      </Press>
                     </li>
                   ),
               )}
@@ -324,16 +326,16 @@ export function FlavorMap(props: Props) {
                 const a = answers[k] === null ? null : q.answers[answers[k]!]
                 return (
                   a && (
-                    <button key={k} type="button" className={`toggle ${styles.chip}`} onClick={() => go({ step: k })} aria-label={`عوض کردن «${a.label}»`}>
+                    <Chip key={k} className={styles.chip} onClick={() => go({ step: k })} aria-label={`عوض کردن «${a.label}»`}>
                       {a.label}
-                      <Pen />
-                    </button>
+                      <Icon name="pen" size={13} stroke={2.4} />
+                    </Chip>
                   )
                 )
               })}
-              <button type="button" className={styles.link} onClick={() => go({ ...FRESH })}>
+              <Button variant="text" className={styles.link} onClick={() => go({ ...FRESH })}>
                 از اول
-              </button>
+              </Button>
             </div>
             {three.length > 0 && (
               <div className={rowStyles.sheet}>
@@ -346,9 +348,8 @@ export function FlavorMap(props: Props) {
               </div>
             )}
             {rounds > 1 && (
-              <button
-                type="button"
-                className={`btn ${styles.more}`}
+              <Button
+                className={styles.more}
                 onClick={() => {
                   // the next three, and back up to see them set on his counter
                   setAt(at + 1)
@@ -359,7 +360,7 @@ export function FlavorMap(props: Props) {
                 <small>
                   {toFaDigits(round + 1)} از {toFaDigits(rounds)}
                 </small>
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -369,19 +370,19 @@ export function FlavorMap(props: Props) {
           <div className={styles.foot}>
             <div className={styles.answers} role="group" aria-label={say}>
               {ask.answers.map((a, k) => (
-                <button key={a.label} type="button" className={`btn btn--ghost ${styles.answer}`} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
+                <Button key={a.label} variant="ghost" className={styles.answer} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
                   <Marks a={a} />
                   <span className={styles.answerText}>
                     <b>{a.label}</b>
                     <small>{a.sub}</small>
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
             {step > 0 && (
-              <button type="button" className={styles.link} onClick={() => go({ step: step - 1 })}>
+              <Button variant="text" className={styles.link} onClick={() => go({ step: step - 1 })}>
                 سؤال قبل
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -393,6 +394,9 @@ export function FlavorMap(props: Props) {
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const ONE_MARK = { sun: 'sun', snow: 'snow', half: 'half', meat: 'drumstick', leaf: 'leaf' } as const satisfies Record<string, IconName>
+const COUNT_MARK = { bean: 'bean', bowl: 'bowl', cube: 'sugar' } as const satisfies Record<string, IconName>
+
 /** On an answer key: a sun or a snowflake (hot / cold), beans (how strong), sugar cubes (how sweet;
  *  no sugar is a cube struck through), the meal's own sign (what), a drumstick or a leaf (meat or
  *  not), bowls (how hungry). */
@@ -401,75 +405,21 @@ function Marks({ a }: { a: Answer }) {
   if (mark === 'always' || mark === 'breakfast' || mark === 'lunch' || mark === 'dinner')
     return (
       <span className={styles.marks} data-mark={mark} aria-hidden="true">
-        <MealGlyph meal={mark} size={28} />
+        <Icon name={MEAL_ICON[mark]} size={28} stroke={1.32} />
       </span>
     )
   if (mark === 'sun' || mark === 'snow' || mark === 'half' || mark === 'meat' || mark === 'leaf')
     return (
       <span className={styles.marks} data-mark={mark} aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          {mark === 'sun' ? (
-            <>
-              <circle cx="10" cy="10" r="3.6" fill="currentColor" />
-              <path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6" />
-            </>
-          ) : mark === 'snow' ? (
-            <path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M8 3.5l2 2 2-2M8 16.5l2-2 2 2" />
-          ) : mark === 'meat' ? (
-            <>
-              <ellipse cx="12.3" cy="7.7" rx="5" ry="4" transform="rotate(-45 12.3 7.7)" fill="currentColor" />
-              <path d="M9 11l-4 4" />
-              <circle cx="4.2" cy="14.3" r="1.4" />
-              <circle cx="5.7" cy="15.8" r="1.4" />
-            </>
-          ) : mark === 'leaf' ? (
-            <>
-              <path d="M4 16C4 8 9 3.5 17 3.5 17 11.5 12 16 4 16z" fill="currentColor" />
-              <path d="M3 17l8-8" stroke="var(--mark-cut, var(--cream-soft))" />
-            </>
-          ) : (
-            <>
-              <circle cx="10" cy="10" r="7" />
-              <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
-            </>
-          )}
-        </svg>
+        <Icon name={ONE_MARK[mark]} size={20} stroke={2.16} filled={mark !== 'snow' && mark !== 'half'} />
       </span>
     )
-  return (
-    <span className={styles.marks} aria-hidden="true">
-      {mark === 'cube' && n === 0 ? (
-        <svg viewBox="0 0 14 14" width="15" height="15">
-          <rect x="2" y="2" width="10" height="10" rx="2" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M1.5 12.5l11-11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      ) : (
-        Array.from({ length: n }, (_, j) =>
-          mark === 'bean' ? (
-            <svg key={j} viewBox="0 0 10 13" width="10" height="13">
-              <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" fill="currentColor" />
-              <path d="M5 1.6c-1.6 2.4-1.6 7.4 0 9.8" stroke="var(--mark-cut, var(--cream-soft))" strokeWidth="1.2" fill="none" />
-            </svg>
-          ) : mark === 'bowl' ? (
-            <svg key={j} viewBox="0 0 12 10" width="12" height="10">
-              <path d="M1 4h10a5 5 0 0 1-10 0z" fill="currentColor" />
-              <path d="M4.5 2.4c-.6-.7.6-1.1 0-1.8M7.5 2.4c-.6-.7.6-1.1 0-1.8" stroke="currentColor" strokeWidth="1" strokeLinecap="round" fill="none" />
-            </svg>
-          ) : (
-            <svg key={j} viewBox="0 0 10 10" width="11" height="11">
-              <rect x="0.8" y="0.8" width="8.4" height="8.4" rx="1.8" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          ),
-        )
-      )}
-    </span>
-  )
+  if (mark === 'cube' && n === 0)
+    return (
+      <span className={styles.marks} aria-hidden="true">
+        <Icon name="noSugar" size={15} stroke={2.2} />
+      </span>
+    )
+  return <Tally glyph={COUNT_MARK[mark as 'bean' | 'bowl' | 'cube']} n={n} size={mark === 'bean' ? 18 : 13} stroke={mark === 'bean' ? 1.6 : 2.2} className={styles.marks} />
 }
 
-function Pen() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M13.5 3.5l3 3L7 16H4v-3z" />
-    </svg>
-  )
-}

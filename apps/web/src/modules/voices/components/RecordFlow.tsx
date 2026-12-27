@@ -6,6 +6,12 @@ import { useEffect, useRef, useState } from 'react'
 import { VOICE_PHOTO_LIMITS, type VoiceMood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Check, Field, Input } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
+import { Kicker } from '@/ui/Kicker'
+import { Press } from '@/ui/Press'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
 import { fetchToken, uploadWithProgress } from './audio'
@@ -216,10 +222,10 @@ export function RecordFlow() {
             return (
               <li key={label} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
                 {reachable ? (
-                  <button type="button" className={styles.stepKey} onClick={() => go(stages[0]!)}>
+                  <Press className={styles.stepKey} onClick={() => go(stages[0]!)}>
                     <span className={styles.stepNo}>{toFaDigits(i + 1)}</span>
                     <span className={styles.stepName}>{label}</span>
-                  </button>
+                  </Press>
                 ) : (
                   <>
                     <span className={styles.stepNo}>{toFaDigits(i + 1)}</span>
@@ -231,13 +237,13 @@ export function RecordFlow() {
           })}
         </ol>
       )}
-      {!online && <p className="notice notice--error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</p>}
+      {!online && <Notice tone="error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</Notice>}
 
       {/* ─────────── 1. record */}
       {stage === 'record' && (
         <section className={styles.stage} aria-labelledby="rec-title">
           <header className={styles.head}>
-            <p className={styles.kicker}>تلفن قرمز آبی</p>
+            <Kicker className={styles.kicker}>تلفن قرمز آبی</Kicker>
             <h1 id="rec-title" className={styles.title}>
               {recording ? 'در حال ضبط…' : deskState === 'calling' ? 'الو؟' : ejecting ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار و حرف بزن'}
             </h1>
@@ -259,28 +265,22 @@ export function RecordFlow() {
                 <span />
               </div>
             )}
-            <button
-              type="button"
-              className={recording ? 'btn btn--big' : 'btn btn--clay btn--big'}
+            <Button
+              size="big"
+              variant={recording ? 'navy' : 'clay'}
               onClick={recording ? stop : () => void rec()}
               disabled={deskState === 'calling' || deskState === 'ejecting' || t.phase.k === 'processing'}
             >
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className={recording ? styles.hangIcon : undefined}>
-                <path d="M5.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3.5 5.5a2 2 0 0 1 2-2z" fill="currentColor" />
-              </svg>
+              <Icon name="phone" filled size={22} className={recording ? styles.hangIcon : undefined} />
               {recording ? 'گوشی را بگذار' : deskState === 'calling' ? 'بعد از بوق حرف بزن…' : ejecting || t.phase.k === 'processing' ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار'}
-            </button>
+            </Button>
             {/* the other way in, a second key right under the first: a voice already on the phone */}
             {deskState === 'idle' && t.phase.k !== 'processing' && (
-              <label className={`btn btn--ghost btn--small ${styles.fileKey}`}>
+              <Button as="label" variant="ghost" size="small" className={styles.fileKey}>
                 <input type="file" accept="audio/*" onChange={(e) => (void t.fromFile(e.target.files?.[0]).then(setFileError), (e.target.value = ''))} />
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                  <path d="M9 18.5V6l10-2.5v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="6.5" cy="18.5" r="2.5" fill="currentColor" />
-                  <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
-                </svg>
+                <Icon name="music" size={20} />
                 یا یک فایل صوتی بفرست
-              </label>
+              </Button>
             )}
             <div className={styles.status} aria-live="polite">
               {recording && (
@@ -292,18 +292,18 @@ export function RecordFlow() {
               )}
               {t.phase.k === 'requesting' && <p>مرورگر اجازه استفاده از میکروفون را می‌پرسد…</p>}
               {t.phase.k === 'denied' && (
-                <p className="notice notice--error">
+                <Notice tone="error">
                   <strong>اجازه میکروفون داده نشد.</strong> از تنظیمات مرورگر (نماد قفل کنار نشانی) میکروفون را برای این سایت روشن کن و دوباره بزن، یا یک فایل صوتی بفرست.
-                </p>
+                </Notice>
               )}
-              {t.phase.k === 'nodevice' && <p className="notice notice--error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</p>}
+              {t.phase.k === 'nodevice' && <Notice tone="error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</Notice>}
               {t.phase.k === 'unsupported' && (
-                <p className="notice notice--error">
+                <Notice tone="error">
                   {t.phase.why === 'insecure' ? 'ضبط صدا فقط روی اتصال امن (https) ممکن است.' : 'این مرورگر ضبط صدا را پشتیبانی نمی‌کند.'} می‌توانی یک فایل صوتی بفرست.
-                </p>
+                </Notice>
               )}
-              {t.phase.k === 'error' && <p className="notice notice--error">{t.phase.message}</p>}
-              {fileError && <p className="notice notice--error">{fileError}</p>}
+              {t.phase.k === 'error' && <Notice tone="error">{t.phase.message}</Notice>}
+              {fileError && <Notice tone="error">{fileError}</Notice>}
             </div>
           </div>
           <div className={styles.spark}>
@@ -311,9 +311,9 @@ export function RecordFlow() {
             <p className={styles.sparkText} aria-live="polite">
               «{sparks[spark % sparks.length]}»
             </p>
-            <button type="button" className={styles.link} onClick={() => setSpark((n) => n + 1)}>
+            <Button variant="text" onClick={() => setSpark((n) => n + 1)}>
               یک جرقه دیگر
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -325,9 +325,8 @@ export function RecordFlow() {
             <div className={styles.preview}>
               {tape}
               <div className={styles.listen}>
-                <button
-                  type="button"
-                  className="btn btn--round btn--ghost"
+                <Button
+                  variant="ghost" round
                   onClick={() => {
                     const a = audioEl.current
                     if (!a) return
@@ -337,20 +336,16 @@ export function RecordFlow() {
                   aria-label={listen.playing ? 'مکث' : 'شنیدن نوارت'}
                 >
                   {listen.playing ? (
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                    </svg>
+                    <Icon name="pause" size={20} />
                   ) : (
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" fill="currentColor" />
-                    </svg>
+                    <Icon name="play" size={20} />
                   )}
-                </button>
+                </Button>
                 <span className={styles.listenText}>{listen.playing ? 'در حال شنیدن…' : 'نوارت را بشنو'}</span>
                 <span className="num">{formatDuration(t.take.durationMs)}</span>
-                <button type="button" className={styles.link} onClick={again}>
+                <Button variant="text" onClick={again}>
                   دوباره ضبط کن
-                </button>
+                </Button>
                 <audio
                   ref={audioEl}
                   src={t.take.url}
@@ -376,17 +371,17 @@ export function RecordFlow() {
               {stage === 'about' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>نوارت پر شد</p>
+                    <Kicker className={styles.kicker}>نوارت پر شد</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       نوارت درباره‌ی چیست؟
                     </h1>
                   </header>
                   <div className={styles.tiles} role="group" aria-labelledby="label-title">
                     {THEME_ORDER.map((th) => (
-                      <button key={th} type="button" className={styles.tile} aria-pressed={theme === th} onClick={() => setTheme(th)}>
+                      <Press key={th} className={styles.tile} aria-pressed={theme === th} onClick={() => setTheme(th)}>
                         <span className={styles.tileName}>{THEME_LABELS[th]}</span>
                         <span className={styles.tileHint}>{THEME_WORDS[th].about}</span>
-                      </button>
+                      </Press>
                     ))}
                   </div>
                 </>
@@ -395,7 +390,7 @@ export function RecordFlow() {
               {stage === 'mood' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>رنگ نوار، رنگ حالت</p>
+                    <Kicker className={styles.kicker}>رنگ نوار، رنگ حالت</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       حالت چه رنگی است؟
                     </h1>
@@ -403,9 +398,8 @@ export function RecordFlow() {
                   </header>
                   <div className={styles.moods} role="group" aria-labelledby="label-title">
                     {MOOD_ORDER.map((m) => (
-                      <button
+                      <Press
                         key={m}
-                        type="button"
                         className={styles.mood}
                         style={{ '--shell': MOOD_TAPE[m] } as React.CSSProperties}
                         aria-pressed={mood === m}
@@ -416,7 +410,7 @@ export function RecordFlow() {
                           <i />
                         </span>
                         {MOOD_LABELS[m]}
-                      </button>
+                      </Press>
                     ))}
                   </div>
                 </>
@@ -425,28 +419,28 @@ export function RecordFlow() {
               {stage === 'label' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>برچسب نوار</p>
+                    <Kicker className={styles.kicker}>برچسب نوار</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       برچسبش را بنویس
                     </h1>
                     <p className={styles.lede}>همه اختیاری است؛ اگر عنوان را خالی بگذاری، اسم موضوع رویش می‌نشیند.</p>
                   </header>
                   <div className={styles.fields}>
-                    <div className="field">
+                    <Field>
                       <label htmlFor="v-title">عنوان روی برچسب</label>
-                      <input
+                      <Input
                         id="v-title"
-                        className="input"
+                       
                         maxLength={80}
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder={theme ? THEME_WORDS[theme].titleHint : 'مثلاً اولین قهوه، کنار پنجره'}
                       />
-                    </div>
-                    <div className="field">
+                    </Field>
+                    <Field>
                       <label htmlFor="v-name">اسمت روی برچسب</label>
-                      <input id="v-name" className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
-                    </div>
+                      <Input id="v-name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
+                    </Field>
                     <div className={styles.group}>
                       <p className={styles.legend}>یک عکس روی نوارت</p>
                       {photo ? (
@@ -455,28 +449,25 @@ export function RecordFlow() {
                             <img src={photo.url} alt="عکسی که روی نوارت می‌نشیند" />
                           </span>
                           <div className={styles.photoKeys}>
-                            <label className={`btn btn--cream ${styles.photoBtn}`}>
+                            <Button as="label" variant="cream" className={styles.photoBtn}>
                               <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={(e) => (void pickPhoto(e.target.files?.[0]), (e.target.value = ''))} />
                               عکس دیگر
-                            </label>
-                            <button type="button" className={styles.link} onClick={() => setPhoto(null)}>
+                            </Button>
+                            <Button variant="text" onClick={() => setPhoto(null)}>
                               بدون عکس
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ) : (
                         <label className={styles.photoTile}>
                           <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={(e) => (void pickPhoto(e.target.files?.[0]), (e.target.value = ''))} />
-                          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
-                            <path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                            <circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                          </svg>
+                          <Icon name="camera" size={30} stroke={1.8} />
                           <span className={styles.photoTileText}>یک عکس روی نوارت بگذار</span>
                           <span className={styles.hint}>از خودت، از آن روز، از میز کنار پنجره؛ هر عکسی که با این صدا جور است.</span>
                         </label>
                       )}
                       <p className={styles.hint}>عکس با جوهر سرمه‌ای روی کاغذ کرم چاپ می‌شود. پیش از فرستادن در گوشی خودت کوچک و اطلاعات پنهانش (مثل مکان) پاک می‌شود.</p>
-                      {fileError && <p className="notice notice--error">{fileError}</p>}
+                      {fileError && <Notice tone="error">{fileError}</Notice>}
                     </div>
                   </div>
                 </>
@@ -485,7 +476,7 @@ export function RecordFlow() {
               {stage === 'check' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>آخرین قدم</p>
+                    <Kicker className={styles.kicker}>آخرین قدم</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       نوارت آماده است
                     </h1>
@@ -495,67 +486,61 @@ export function RecordFlow() {
                     <div>
                       <dt>موضوع</dt>
                       <dd>
-                        <button type="button" className={styles.change} onClick={() => go('about')}>
+                        <Press className={styles.change} onClick={() => go('about')}>
                           {theme ? THEME_LABELS[theme] : 'انتخاب نشده'}
-                        </button>
+                        </Press>
                       </dd>
                     </div>
                     <div>
                       <dt>حس</dt>
                       <dd>
-                        <button type="button" className={styles.change} onClick={() => go('mood')}>
+                        <Press className={styles.change} onClick={() => go('mood')}>
                           {mood && <span className={styles.dot} style={{ '--shell': MOOD_TAPE[mood] } as React.CSSProperties} aria-hidden="true" />}
                           {mood ? MOOD_LABELS[mood] : 'انتخاب نشده'}
-                        </button>
+                        </Press>
                       </dd>
                     </div>
                     <div>
                       <dt>برچسب</dt>
                       <dd>
-                        <button type="button" className={styles.change} onClick={() => go('label')}>
+                        <Press className={styles.change} onClick={() => go('label')}>
                           {title.trim() || (theme ? THEME_LABELS[theme] : 'بی‌عنوان')}، از {name.trim() || 'بی‌نام'}
                           {photo ? '، با عکس' : ''}
-                        </button>
+                        </Press>
                       </dd>
                     </div>
                   </dl>
                   <div className={styles.consent}>
-                    <label className="check">
-                      <input type="checkbox" checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)} />
-                      <span>
+                    <Check checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)}>
                         می‌دانم این نوار برای کافه آبی فرستاده می‌شود و{' '}
                         <Link href="/privacy#voices" className="link-ink" target="_blank">
                           شرایط صداها
                         </Link>{' '}
                         را می‌پذیرم.
-                      </span>
-                    </label>
-                    <label className="check">
-                      <input type="checkbox" checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)} />
-                      <span>
+                      </Check>
+                    <Check checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)}>
                         دوست دارم بعد از شنیدن و تأیید کافه، نوارم در «صداهای آبی» پخش شود. <small>(بدون این، نوار فقط برای خود کافه می‌ماند.)</small>
-                      </span>
-                    </label>
+                      </Check>
                     <p className={styles.hint}>هیچ نواری خودکار منتشر نمی‌شود؛ همه را اول آدم‌های آبی گوش می‌دهند.</p>
                   </div>
                 </>
               )}
 
-              {formError && <p className="notice notice--error">{formError}</p>}
+              {formError && <Notice tone="error">{formError}</Notice>}
               <div className={styles.nav}>
                 {stage === 'check' ? (
-                  <button type="button" className="btn btn--clay btn--big" onClick={() => void submit()}>
+                  <Button variant="clay" size="big" onClick={() => void submit()}>
                     نوار را دربیاور و بفرست
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" className="btn btn--big" onClick={forward} disabled={(stage === 'about' && !theme) || (stage === 'mood' && !mood)}>
+                  <Button size="big" onClick={forward} disabled={(stage === 'about' && !theme) || (stage === 'mood' && !mood)}>
                     {stage === 'label' ? 'ادامه' : 'بعدی'}
-                  </button>
+                  </Button>
                 )}
                 {stage !== 'about' && (
-                  <button type="button" className={styles.link} onClick={back}>
+                  <Button variant="text" onClick={back}>
                     برگشت
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -577,9 +562,9 @@ export function RecordFlow() {
               <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label="در حال فرستادن">
                 <span style={{ inlineSize: `${Math.round(progress * 100)}%` }} />
               </div>
-              <button type="button" className={styles.link} onClick={() => abortRef.current?.abort()}>
+              <Button variant="text" onClick={() => abortRef.current?.abort()}>
                 لغو
-              </button>
+              </Button>
             </div>
           ) : (
             <div className={styles.head}>
@@ -591,12 +576,12 @@ export function RecordFlow() {
                 {sentPublic ? ' اگر مناسب باشد، به‌زودی در «صداهای آبی» کنار بقیه پخش می‌شود.' : ' این نوار فقط برای خود کافه می‌ماند و منتشر نمی‌شود.'}
               </p>
               <div className={styles.doneKeys}>
-                <Link href="/voices" className="btn">
+                <Button href="/voices">
                   برگشت به صداهای آبی
-                </Link>
-                <Link href="/menu" className="btn btn--ghost">
+                </Button>
+                <Button href="/menu" variant="ghost">
                   منوی امروز
-                </Link>
+                </Button>
               </div>
             </div>
           )}

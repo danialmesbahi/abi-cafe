@@ -2,6 +2,8 @@ import Image from 'next/image'
 import { jalaliDayMonth } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
+import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import type { InstagramFeed, InstagramPost } from '../instagramFeed'
 import type { InstagramProfile } from '../instagram'
 import styles from './instagramShelf.module.css'
@@ -18,29 +20,6 @@ const NEW_DAYS = 3
 
 /** 10200 → «۱۰٫۲ هزار», the way Instagram shortens it */
 const count = (n: number) => toFaDigits(n >= 1000 ? `${(n / 1000).toFixed(1).replace(/.0$/, '').replace('.', '٫')} هزار` : n)
-
-const Glyph = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <rect x="3" y="3" width="18" height="18" rx="5.5" />
-    <circle cx="12" cy="12" r="4.2" />
-    <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
-  </svg>
-)
-const Out = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M16.5 7.5l-9 9M7.5 8.5v8h8" />
-  </svg>
-)
-const Play = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M8 5.5v13l10.5-6.5z" />
-  </svg>
-)
-const Album = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 3h11a3 3 0 0 1 3 3v11h-2V6a1 1 0 0 0-1-1H7zM3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-  </svg>
-)
 
 function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today: string }) {
   const day = tehranDate(new Date(post.takenAt))
@@ -62,7 +41,7 @@ function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today:
         fill
         sizes={big ? '(min-width: 700px) 38rem, 100vw' : '(min-width: 700px) 19rem, 33vw'}
       />
-      {post.kind !== 'image' && <span className={styles.kind}>{post.kind === 'video' ? <Play /> : <Album />}</span>}
+      {post.kind !== 'image' && <span className={styles.kind}>{post.kind === 'video' ? <Icon name="play" /> : <Icon name="album" />}</span>}
       {fresh && <span className={styles.fresh}>تازه</span>}
       <span className={styles.over}>
         {big && post.caption && <span className={styles.caption}>{post.caption}</span>}
@@ -71,7 +50,7 @@ function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today:
             {KIND[post.kind]}، {when}
           </span>
           <span className={styles.see}>
-            دیدن <Out />
+            دیدن <Icon name="arrowOut" stroke={2.2} />
           </span>
         </span>
       </span>
@@ -106,7 +85,7 @@ export function InstagramShelf({
     <div className={styles.shelf}>
       <header className={styles.head}>
         <p className={styles.eyebrow}>
-          <Glyph />
+          <Icon name="instagram" />
           اینستاگرام {name}
         </p>
         <h2 id={titleId} className={`display ${styles.title}`}>
@@ -143,10 +122,10 @@ export function InstagramShelf({
               )}
             </span>
           )}
-          <a className={`btn btn--cream ${styles.follow}`} href={url} target="_blank" rel="noopener noreferrer">
-            <Glyph />
+          <Button external variant="cream" className={styles.follow} href={url} target="_blank" rel="noopener noreferrer">
+            <Icon name="instagram" />
             دنبال کنید
-          </a>
+          </Button>
         </div>
       </div>
     </div>

@@ -4,6 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
 import { timeLeft, type SeasonVM } from '../season'
 import { SeasonLayer } from './SeasonLayer'
 import s from './season.module.css'
@@ -245,7 +247,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
               inert={deck && pos > 0 ? true : undefined}
               onClick={deck && pos > 0 ? () => deal(i) : undefined}
             >
-              <Card pick={p} now={now} showPrices={showPrices} />
+              <SeasonCard pick={p} now={now} showPrices={showPrices} />
             </li>
           )
         })}
@@ -263,7 +265,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
               <li key={p.slug}>
                 {/* each row wears its card's own colours; the one in hand is lit, and a thin
                     line under it fills until the next card comes */}
-                <button type="button" className={`${s.row} ${t.theme}`} data-theme={p.season.theme} aria-current={i === top || undefined} onClick={() => deal(i)}>
+                <Press className={`${s.row} ${t.theme}`} data-theme={p.season.theme} aria-current={i === top || undefined} onClick={() => deal(i)}>
                   <span className={s.swatch} aria-hidden="true" data-tide-on="ink">
                     <Image src={p.art} alt="" width={96} height={96} sizes="3rem" />
                   </span>
@@ -275,7 +277,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
                     {daysLeft(p)}
                   </span>
                   {i === top && <span key={top} className={s.rowTime} aria-hidden="true" />}
-                </button>
+                </Press>
               </li>
             ))}
           </ol>
@@ -286,7 +288,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
       {many && (
         <div className={s.dots} role="group" aria-label="کارت‌های فصلی">
           {live.map((p, i) => (
-            <button key={i === at ? `${p.slug}-${at}` : p.slug} type="button" className={s.dotKey} aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`} aria-current={i === at || undefined} onClick={() => go(i)} />
+            <Press key={i === at ? `${p.slug}-${at}` : p.slug} className={s.dotKey} aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`} aria-current={i === at || undefined} onClick={() => go(i)} />
           ))}
         </div>
       )}
@@ -352,7 +354,7 @@ function useDepth(ref: React.RefObject<HTMLElement | null>) {
   }, [ref])
 }
 
-function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
+function SeasonCard({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
   const left = now === null ? null : timeLeft(pick.season.closesAt, now)
   const open = Date.parse(pick.season.opensAt)
   const close = Date.parse(pick.season.closesAt)
@@ -423,10 +425,10 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
 
           <div className={s.foot}>
             {/* the name's link covers the whole card; this is its visible handle */}
-            <span className={`btn ${s.go}`} aria-hidden="true">
+            <Button as="span" className={s.go} aria-hidden="true">
               تا هست، بچشش
               <span className="arrow arrow--fwd" />
-            </span>
+            </Button>
             {showPrices && pick.price && (
               <span className={`num ${s.price}`}>
                 {pick.price} <small>تومان</small>
@@ -458,7 +460,7 @@ export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }:
   const ref = useRef<HTMLButtonElement>(null)
   useDepth(ref)
   return (
-    <button ref={ref} type="button" className={`${s.card} ${s.tile} ${t.theme} lift-card lift-card--shine`} data-theme={theme} onClick={onOpen}>
+    <Press ref={ref} className={`${s.card} ${s.tile} ${t.theme} lift-card lift-card--shine`} data-theme={theme} onClick={onOpen}>
       <SeasonLayer theme={theme} piece="back" className={s.back} />
       <SeasonLayer theme={theme} piece="corner" className={s.foot1} />
       <SeasonLayer theme={theme} piece="corner" className={s.foot2} />
@@ -482,7 +484,7 @@ export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }:
         <SeasonLayer theme={theme} piece="perch" className={s.perch} />
         <SeasonLayer theme={theme} piece="strip" className={s.strip} />
       </span>
-    </button>
+    </Press>
   )
 }
 

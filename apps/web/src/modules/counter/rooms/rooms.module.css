@@ -104,7 +104,7 @@
   .head[data-compact-actions] .headText {
     flex-basis: 7rem;
   }
-  .head[data-compact-actions] .headActions .btn {
+  .head[data-compact-actions] .headActions :global(.pill--navy) {
     min-block-size: 44px;
     min-inline-size: 44px;
     padding-inline: .5rem;
@@ -119,581 +119,55 @@
   }
 }
 
-/* ─────────── buttons */
-
-.btn,
-.btnGhost,
-.btnDanger,
-.btnCream {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.95rem;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    background-color var(--t-fast);
-}
-.btn:active,
-.btnGhost:active,
-.btnDanger:active,
-.btnCream:active {
-  transform: scale(0.96);
-}
-.btn {
-  border: 0;
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.btnCream {
-  border: 0;
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: 0 10px 22px -14px rgb(0 0 0 / 0.8);
-}
-.btnGhost {
-  border: 1.5px solid currentColor;
-  background: transparent;
-  color: var(--abi-900);
-}
-.btnDanger {
-  border: 1.5px solid var(--red-ink);
-  background: transparent;
-  color: var(--red-ink);
-}
-.btn:disabled,
-.btnCream:disabled,
-.btnGhost:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-/* ─────────── fields (on paper) */
-
-.field {
-  display: grid;
-  gap: 6px;
-}
-.label {
-  font-size: 0.86rem;
-  font-weight: 900;
-  color: var(--abi-700);
-}
-.hint {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgb(27 37 99 / 0.76);
-  line-height: 1.7;
-}
-.input,
-.textarea,
-.select {
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 16px;
-  border: 1.5px solid rgb(27 37 99 / 0.18);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  transition:
-    border-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.textarea {
-  min-height: 110px;
-  line-height: 1.9;
-  resize: vertical;
-}
-.input:focus,
-.textarea:focus,
-.select:focus {
-  outline: none;
-  border-color: var(--abi-600);
-  box-shadow: 0 0 0 4px rgb(111 165 212 / 0.28);
-}
-.input[dir='ltr'] {
-  text-align: left;
-}
-.counter {
-  justify-self: end;
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: rgb(27 37 99 / 0.76);
-}
-
-/* a switch that looks like a little brass lever */
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 14px;
-  border: 1.5px solid rgb(27 37 99 / 0.14);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 800;
-  text-align: start;
-  cursor: pointer;
-}
-.switch > span:first-child {
-  flex: 1;
-  display: grid;
-  gap: 2px;
-}
-.switch small {
-  font-weight: 600;
-  font-size: 0.78rem;
-  color: rgb(27 37 99 / 0.76);
-}
-.lever {
-  position: relative;
-  flex: none;
-  width: 52px;
-  height: 30px;
-  border-radius: 999px;
-  background: rgb(27 37 99 / 0.15);
-  transition: background-color var(--t-base);
-}
-.lever::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
-  transition: inset-inline-start var(--t-base) var(--ease-stamp);
-}
-.switch[aria-checked='true'] .lever {
-  background: var(--abi-700);
-}
-.switch[aria-checked='true'] .lever::after {
-  inset-inline-start: 25px;
-  background: var(--gold);
-}
-
-/* chips (filters, choices) */
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 6px;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar {
-  display: none;
-}
-.chip {
-  flex: none;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1.5px solid var(--c-line-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.chip[aria-pressed='true'] {
-  border-color: var(--cream);
-  background: var(--cream);
-  color: var(--abi-900);
-}
-
-/* ─────────── sheets */
-
-/* the head stays put (title, close); only the body under it scrolls. The padding of the body is
-   shared with what sticks inside it (a search on top, the keys at the bottom). */
-.sheet {
-  --sheet-bg: var(--receipt);
-  --pad-x: 20px;
-  --pad-b: 22px;
-  position: fixed;
-  inset: auto 0 0 0;
-  width: 100%;
-  max-width: 560px;
-  max-height: 92dvh;
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: 28px 28px 0 0;
-  background: var(--sheet-bg);
-  color: var(--abi-900);
-  overflow: hidden;
-  box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.6);
-}
-.sheet[open] {
-  display: flex;
-  flex-direction: column;
-}
-.sheet::backdrop {
-  background: color-mix(in oklab, var(--night-deep) 62%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[open] {
-    animation: up 420ms var(--ease-slide);
-  }
-  .sheet[open]::backdrop {
-    animation: veil 300ms ease-out;
-  }
-}
-@keyframes up {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes veil {
-  from {
-    opacity: 0;
-  }
-}
-@media (min-width: 760px) {
-  .sheet {
-    inset: 0;
-    margin: auto;
-    border-radius: 28px;
-    max-height: 88dvh;
-  }
-  .sheet[data-wide] {
-    max-width: 920px;
-  }
-}
-.sheetHead {
-  flex: none;
-}
-.sheetBar {
-  padding: 4px var(--pad-x) 12px;
-}
-.sheetTop {
-  display: flex;
-  align-items: start;
-  gap: 12px;
-  padding: 22px var(--pad-x) 8px;
-}
-.sheetTitle {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.8rem;
-  line-height: 1.25;
-}
-.sheetTitle[tabindex='-1']:focus {
-  outline: none;
-}
-.close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(27 37 99 / 0.08);
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast);
-}
-.close:active {
-  transform: scale(0.94);
-}
-.sheetBody {
-  /* Keep the content height in auto-sized dialogs, including mobile WebKit. */
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.sheetIn {
-  display: grid;
-  gap: 16px;
-  padding: 8px var(--pad-x) calc(env(safe-area-inset-bottom) + var(--pad-b));
-}
-.sheetBody[data-footer] .sheetIn { padding-block-end: 12px; }
-.sheetFooter {
-  flex: none;
-  padding: 10px var(--pad-x) calc(env(safe-area-inset-bottom) + 10px);
-  background: var(--sheet-bg);
-  border-block-start: 1px solid var(--c-hair);
-}
-.sheetActions {
-  position: sticky;
-  bottom: calc(0px - var(--pad-b) - env(safe-area-inset-bottom));
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 calc(0px - var(--pad-x)) calc(0px - var(--pad-b) - env(safe-area-inset-bottom));
-  padding: 14px var(--pad-x) calc(env(safe-area-inset-bottom) + 16px);
-  background: var(--sheet-bg);
-  border-top: 1.5px dashed rgb(27 37 99 / 0.2);
-}
-.sheetActions > .btn {
-  flex: 1;
-}
-
-/* night: the side panel itself, risen from below (as the sections sheet): its night with the sky
-   light at the top edge, a handle, one slim title in the panel's type, the close a night tile,
-   a hairline under the head. On wide screens, the same panel as a card in the middle. */
-.sheet[data-tone='night'] {
-  --sheet-bg: var(--night);
-  --pad-x: 16px;
-  --pad-b: 18px;
-  max-height: 86dvh;
-  border-radius: 22px 22px 0 0;
-  background:
-    radial-gradient(140% 18% at 50% 0%, rgb(152 191 226 / 0.09), transparent 70%),
-    var(--night);
-  color: var(--cream);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    inset 0 0 0 1px rgb(255 255 255 / 0.05),
-    0 -20px 60px -20px rgb(0 0 0 / 0.7);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[data-tone='night'][open] {
-    animation: rise 420ms cubic-bezier(0.2, 1, 0.3, 1);
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(40%);
-    opacity: 0;
-  }
-}
-@media (min-width: 760px) {
-  .sheet[data-tone='night'] {
-    border-radius: 22px;
-    max-height: min(84dvh, 820px);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      0 30px 80px -24px rgb(0 0 0 / 0.8);
-  }
-}
-@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .sheet[data-tone='night'][open] {
-    animation: appear 260ms cubic-bezier(0.2, 1, 0.3, 1);
-  }
-}
-@keyframes appear {
-  from {
-    transform: translateY(14px) scale(0.98);
-    opacity: 0;
-  }
-}
-/* the head: the title on the same line as the body's edge, the close tile at the other edge; a
-   hairline under the whole head (with its search, if it has one) */
-.sheet[data-tone='night'] .sheetHead {
-  border-bottom: 1px solid var(--c-hair);
-}
-.sheet[data-tone='night'] .sheetTop {
-  position: relative;
-  align-items: center;
-  min-height: 72px;
-  padding: 16px var(--pad-x) 12px;
-}
-.sheet[data-tone='night'] .sheetBar {
-  padding-top: 0;
-}
-/* the handle: phones only, where the sheet is a drawer */
-.sheet[data-tone='night'] .sheetTop::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  inset-inline: 0;
-  width: 36px;
-  height: 4px;
-  margin-inline: auto;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-}
-@media (min-width: 760px) {
-  .sheet[data-tone='night'] .sheetTop::before {
-    display: none;
-  }
-}
-.sheet[data-tone='night'] .sheetTitle {
-  font-family: inherit;
-  font-size: 1.05rem;
-  font-weight: 900;
-  line-height: 1.5;
-  color: var(--cream);
-}
-.sheet[data-tone='night'] .close {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-200);
-}
-.sheet[data-tone='night'] .close:hover {
-  background: var(--c-raise-2);
-  color: var(--cream);
-}
-.sheet[data-tone='night'] .sheetIn {
-  gap: 14px;
-  padding-top: 14px;
-}
-.sheet[data-tone='night'] .sheetActions {
-  border-top: 1px solid var(--c-hair);
-}
-
-/* ─────────── toast */
-
-.toast {
-  position: fixed;
-  z-index: 80;
-  inset-inline: 16px;
-  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 24px);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 480px;
-  margin-inline: auto;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font-weight: 700;
-  box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.8);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .toast {
-    animation: up 360ms var(--ease-stamp);
-  }
-}
-@media (min-width: 1024px) {
-  .toast {
-    bottom: 24px;
-    inset-inline-start: calc(var(--rail-w, 252px) + 24px);
-  }
-}
-.toast[data-tone='error'] {
-  background: var(--red-wash);
-  color: var(--red-ink);
-}
-.toast span {
-  flex: 1;
-}
-.undo {
-  min-block-size: 44px;
-  min-inline-size: 44px;
-  border: 0;
-  background: none;
-  color: var(--abi-700);
-  font: inherit;
-  font-weight: 900;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.dismissToast {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--abi-700);
-  cursor: pointer;
-}
-.dismissToast:hover { background: var(--sand); }
-.dismissToast:focus-visible, .undo:focus-visible { outline: 2px solid var(--abi-700); }
 
 /* ─────────── empty states */
-
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 36px 20px;
-  border: 1.5px dashed var(--c-line-strong);
-  border-radius: 22px;
-  color: var(--abi-200);
-  text-align: center;
-  font-weight: 700;
-  line-height: 1.9;
-}
 
 /* ─────────── night forms: the same fields and keys set on the night wall, for a form that lives in
    a room instead of on a paper receipt (the menu room's item page, its shelf, a category). A scope:
    put `night` on the form's box. */
-.night .label {
+.night :global(.staff-label) {
   color: var(--abi-200);
 }
-.night .hint,
-.night .counter {
+.night :global(.staff-hint),
+.night :global(.staff-count) {
   color: var(--c-label);
 }
-.night .input,
-.night .textarea,
-.night .select {
+.night :global(.staff-input),
+.night :global(.staff-textarea),
+.night :global(.staff-select) {
   border-color: var(--c-line-strong);
   background-color: var(--c-raise);
   color: var(--cream);
   color-scheme: dark;
 }
-.night .input::placeholder,
-.night .textarea::placeholder {
+.night :global(.staff-input)::placeholder,
+.night :global(.staff-textarea)::placeholder {
   color: rgb(255 255 255 / 0.38);
 }
-.night .input:focus,
-.night .textarea:focus,
-.night .select:focus {
+.night :global(.staff-input):focus,
+.night :global(.staff-textarea):focus,
+.night :global(.staff-select):focus {
   border-color: var(--abi-300);
   background-color: var(--c-raise-2);
   box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
 }
-.night .select option {
+.night :global(.staff-error) {
+  color: var(--red-lit);
+}
+.night :global(.staff-field[data-bad]) :global(.staff-input),
+.night :global(.staff-field[data-bad]) :global(.staff-textarea) {
+  border-color: var(--red-lit);
+}
+.night :global(.staff-select) option {
   background: var(--abi-900);
   color: var(--cream);
 }
-.night .btn {
-  background: var(--cream);
-  color: var(--abi-900);
+/* night: its keys (Button surface="staff", ui/Button/button.css) turn to the night */
+.night {
+  --pill-face: var(--cream);
+  --pill-face-ink: var(--abi-900);
+  --pill-ink: var(--abi-100);
+  --pill-line: rgb(152 191 226 / 0.45);
+  --pill-danger: var(--red-lit);
 }
-.night .btnGhost {
-  border-color: rgb(152 191 226 / 0.45);
-  color: var(--abi-100);
-}
-.night .btnDanger {
-  border-color: var(--red-lit);
-  color: var(--red-lit);
-}
-.night .switch {
-  border-color: var(--c-line-strong);
-  background: var(--c-raise);
-  color: var(--cream);
-}
-.night .switch small {
-  color: var(--abi-300);
-}
+

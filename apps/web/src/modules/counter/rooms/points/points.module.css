@@ -661,6 +661,9 @@
   background: var(--cream);
   color: var(--abi-900);
   border-inline-start: 4px solid var(--saffron);
+  /* paper on the night desk: its key is the paper's navy one again */
+  --pill-face: var(--abi-900);
+  --pill-face-ink: var(--cream);
 }
 .giftTag span {
   display: grid;

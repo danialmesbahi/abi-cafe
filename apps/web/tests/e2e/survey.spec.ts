@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { adminApi, BASE, guestCard } from './helpers'
+import { adminApi, BASE, guestCard, ownVisitor } from './helpers'
+
+test.use(ownVisitor)
 
 let admin: APIRequestContext
 let surveyId: number

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { adminApi, BASE, guestCard, isOn, KEEPER, signInOnSheet } from './helpers'
+import { adminApi, BASE, guestCard, isOn, KEEPER, ownVisitor, signInOnSheet } from './helpers'
 
 /**
  * «مجله»: the gallery wall and its guestbook. Reading is open to everyone; a like, a note, a kept
@@ -8,6 +8,7 @@ import { adminApi, BASE, guestCard, isOn, KEEPER, signInOnSheet } from './helper
  * before the counter has read it.
  */
 const STORY = '/journal/espresso-ratios'
+test.use(ownVisitor)
 test.beforeEach(async () => {
   test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
 })

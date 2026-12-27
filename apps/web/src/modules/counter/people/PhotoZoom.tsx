@@ -3,7 +3,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { useDialog } from '../rooms/kit'
+import { CloseKey } from '@/ui/CloseKey'
+import { Dialog, useDialog } from '@/ui/Sheet'
+import { Stepper } from '@/ui/Stepper'
+import { Button } from '@/ui/Button'
 import styles from './people.module.css'
 
 const MIN = 1
@@ -223,7 +226,7 @@ export function PhotoZoom({
   const percent = `${toFaDigits(Math.round(scale * 100))}٪`
 
   return (
-    <dialog
+    <Dialog
       ref={dialog.ref}
       onCancel={dialog.onCancel}
       className={styles.zoom}
@@ -263,33 +266,21 @@ export function PhotoZoom({
 
           <div className={styles.zoomTop}>
             <p className={styles.zoomName}>{name}</p>
-            <button type="button" className={styles.zoomKey} onClick={onClose} aria-label="بستن عکس" autoFocus>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
+            <CloseKey variant="tile" onClick={onClose} label="بستن عکس" autoFocus />
           </div>
 
           <div className={styles.zoomBar} role="group" aria-label="بزرگ‌نمایی عکس">
-            <button type="button" className={styles.zoomKey} onClick={() => zoomTo(view.current.s / STEP)} disabled={scale <= MIN + 0.01} aria-label="کوچک‌تر">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 12h12" />
-              </svg>
-            </button>
-            <button type="button" className={styles.zoomLevel} onClick={() => settle({ s: 1, x: 0, y: 0 })} disabled={scale <= MIN + 0.01} aria-label={`اندازه ${percent}، برگشت به کل عکس`}>
-              {percent}
-            </button>
-            <button type="button" className={styles.zoomKey} onClick={() => zoomTo(view.current.s * STEP)} disabled={scale >= MAX - 0.01} aria-label="بزرگ‌تر">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 12h12M12 6v12" />
-              </svg>
-            </button>
+            <Stepper less={{ label: 'کوچک‌تر', disabled: scale <= MIN + 0.01 }} more={{ label: 'بزرگ‌تر', disabled: scale >= MAX - 0.01 }} onStep={(d) => zoomTo(d < 0 ? view.current.s / STEP : view.current.s * STEP)}>
+              <Button surface="staff" tile className={styles.zoomLevel} onClick={() => settle({ s: 1, x: 0, y: 0 })} disabled={scale <= MIN + 0.01} aria-label={`اندازه ${percent}، برگشت به کل عکس`}>
+                {percent}
+              </Button>
+            </Stepper>
           </div>
           <p className={styles.zoomHint} aria-hidden="true">
             {scale > 1.05 ? 'با یک انگشت جابه‌جا کن؛ دو بار بزن تا برگردد.' : 'با دو انگشت باز کن یا دو بار بزن تا نزدیک شود.'}
           </p>
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }

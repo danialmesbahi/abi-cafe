@@ -4,6 +4,12 @@
 import { useEffect, useState } from 'react'
 import { AVATARS, NAME_MAX, avatarSrc, normalizePassCode, type AvatarSlug } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
+import { guestName, needGuest } from '@/modules/members/gate'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Input } from '@/ui/Field'
+import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
 import { HallView } from './HallView'
 import styles from './games.module.css'
 
@@ -40,6 +46,7 @@ const ERRORS: Record<string, string> = {
   expired: 'وقت این بلیت تمام شده. از صندوق بلیت تازه بگیر.',
   revoked: 'این بلیت باطل شده. از صندوق بپرس.',
   rate_limited: 'چند بار پشت هم اشتباه شد. چند دقیقه بعد دوباره امتحان کن.',
+  signed_out: 'برای باز شدن بلیت باید وارد شوی. کدت همین‌جا مانده.',
   network: 'به سایت نرسیدیم. اینترنت گوشی یا Wi‑Fi کافه را نگاه کن و دوباره بزن.',
 }
 
@@ -64,7 +71,12 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
     if (!c) return setError('کد بلیت هشت رقم است.')
     setBusy(true)
     setError(null)
-    const r = await claim(c)
+    let r: Awaited<ReturnType<typeof claim>> = { error: 'signed_out' }
+    // the ticket opens for a guest with a card; the server may know better than this phone does
+    if (await needGuest('game')) {
+      r = await claim(c)
+      if (r.error === 'signed_out' && (await needGuest('game', { again: true }))) r = await claim(c)
+    }
     setBusy(false)
     if (r.pass) {
       if (location.pathname !== '/games') history.replaceState(null, '', '/games')
@@ -90,7 +102,7 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
         <h1 className={styles.h1}>بازی‌های آبی</h1>
         <p className={styles.lede}>دوز، و به‌زودی منچ و تخته‌نرد، با بقیه‌ی کسانی که الان در کافه‌اند.</p>
       </header>
-      <section className={styles.door} aria-labelledby="door-title">
+      <Card as="section" tone="paper" className={styles.door} aria-labelledby="door-title">
         <div className={styles.doorTicket} aria-hidden="true">
           <span className={styles.doorStub} />
           <span className={styles.doorLines}>
@@ -116,11 +128,8 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
         >
           <label className={styles.field} data-bad={error ? '' : undefined}>
             <span className="sr-only">کد بلیت</span>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" />
-              <path d="M14.5 8v1.6M14.5 11.2v1.6M14.5 14.4V16" />
-            </svg>
-            <input
+            <Icon name="ticket" size={22} />
+            <Input bare
               value={code}
               onChange={(e) => (setCode(e.target.value), setError(null))}
               inputMode="numeric"
@@ -133,16 +142,16 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
               aria-describedby={error ? 'door-error' : undefined}
             />
           </label>
-          <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
+          <Button type="submit" disabled={busy} aria-busy={busy}>
             {busy ? 'یک لحظه…' : 'ورود'}
-          </button>
+          </Button>
         </form>
         {error && (
           <p id="door-error" className={styles.bad} role="alert">
             {error}
           </p>
         )}
-      </section>
+      </Card>
     </div>
   )
 }
@@ -153,6 +162,8 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
   const [avatar, setAvatar] = useState<AvatarSlug>((AVATARS.find((a) => a.slug === pass.avatar)?.slug ?? AVATARS[Math.floor(Math.random() * AVATARS.length)]!.slug) as AvatarSlug)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // the first time, the name on their card is already written
+  useEffect(() => setName((n) => n || guestName()), [])
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -184,7 +195,7 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
         </label>
         <div className={styles.field} data-bad={error ? '' : undefined}>
           <img src={avatarSrc(avatar)} alt="" width={36} height={36} className={styles.fieldAvatar} />
-          <input
+          <Input bare
             id="guest-name"
             value={name}
             onChange={(e) => (setName(e.target.value), setError(null))}
@@ -205,21 +216,21 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
           <legend className={styles.nameLabel}>کدام نوشیدنی‌ای؟</legend>
           <div className={styles.drinkGrid}>
             {AVATARS.map((a) => (
-              <button key={a.slug} type="button" className={styles.drink} aria-pressed={avatar === a.slug} onClick={() => setAvatar(a.slug)}>
+              <Press key={a.slug} className={cardClass('paper', styles.drink)} aria-pressed={avatar === a.slug} onClick={() => setAvatar(a.slug)}>
                 <img src={avatarSrc(a.slug)} alt="" width={64} height={64} />
                 <span>{a.label}</span>
-              </button>
+              </Press>
             ))}
           </div>
         </fieldset>
         <div className={styles.namingKeys}>
-          <button type="submit" className="btn btn--big" disabled={busy} aria-busy={busy}>
+          <Button type="submit" size="big" disabled={busy} aria-busy={busy}>
             {pass.name ? 'همین باشد' : 'بریم تو'}
-          </button>
+          </Button>
           {onCancel && (
-            <button type="button" className="btn btn--ghost" onClick={onCancel}>
+            <Button variant="ghost" onClick={onCancel}>
               بی‌خیال
-            </button>
+            </Button>
           )}
         </div>
       </form>

@@ -6,7 +6,8 @@ import { expect, test } from '@playwright/test'
  */
 test('the wall: a finger moves the light only, a held mouse leans in', async ({ page }) => {
   await page.goto('/')
-  const wall = page.locator('[class*="spotlight-module"][class*="wall"]').first()
+  // by its own data attribute: a production build minifies CSS module class names
+  const wall = page.locator('[data-spotlight-wall]').first()
   await wall.scrollIntoViewIfNeeded()
   const hold = (pointerType: 'touch' | 'mouse') =>
     wall.evaluate(async (el, type) => {

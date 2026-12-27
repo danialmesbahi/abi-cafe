@@ -38,14 +38,14 @@ export interface Section {
 }
 
 export const SECTIONS = [
-  { id: 'journal', label: 'مجله', hint: 'نوشته‌ها و بخش‌های مجله', guest: { paths: ['/journal'] }, counter: ['journal'] },
+  { id: 'journal', label: 'مجله', hint: 'نوشته‌ها، دفتر یادبود و نوشته‌های مهمان‌ها', guest: { paths: ['/journal'], api: 'journal', writes: true }, counter: ['journal'] },
   { id: 'menu', label: 'منو', hint: 'منوی QR، سینی و نقشه‌ی طعم', guest: { paths: ['/menu', '/m'] }, counter: ['menu'] },
   { id: 'voices', label: 'صداها', hint: 'شنیدن و گذاشتن صدا', guest: { paths: ['/voices'], api: 'voices', writes: true }, counter: ['voices'] },
   { id: 'surveys', label: 'نظرسنجی‌ها', hint: 'نظر بده و پاسخ‌ها', guest: { paths: ['/surveys', '/s'], api: 'surveys', writes: true }, counter: ['surveys'] },
   { id: 'games', label: 'بازی‌ها', hint: 'بازی‌های آبی و بلیت‌هایشان', guest: { paths: ['/games'], api: 'games', writes: true }, counter: ['games'] },
   { id: 'music', label: 'گرامافون', hint: 'آهنگ‌های صفحه اول و پخش‌کننده', guest: { paths: [] }, counter: ['music'] },
   { id: 'instagram', label: 'اینستاگرام', hint: 'تازه‌های اینستاگرام در صفحه اول', guest: { paths: [] } },
-  { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها', guest: { paths: ['/me'], api: 'members', writes: true }, counter: ['points'] },
+  { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها و ورودِ پیش از هر کار؛ تا روشن نباشد از کسی ورود خواسته نمی‌شود', guest: { paths: ['/me'], api: 'members', writes: true }, counter: ['points', 'guests'] },
   { id: 'calls', label: 'صدا زدن از میز', hint: 'دکمه صدا زدن مهمان پشت میز و هشدار پیشخوان', guest: { paths: [], api: 'table', writes: true } },
   { id: 'about', label: 'درباره آبی', hint: 'صفحه‌ی درباره', guest: { paths: ['/about'] } },
   { id: 'today', label: 'امروز', hint: 'اتاق «امروز» پیشخوان', counter: ['today'] },
@@ -66,8 +66,8 @@ export interface Modes {
   counter: Partial<Record<SectionId, CounterMode>>
 }
 
-/** Where the site starts before the panel was ever touched: the journal is not ready yet. */
-export const DEFAULT_MODES: Modes = { guest: { journal: 'off' }, counter: { journal: 'off' } }
+/** Where the site starts before the panel was ever touched: every section on. */
+export const DEFAULT_MODES: Modes = { guest: {}, counter: {} }
 
 export const counterModesFor = (s: Section) => COUNTER_MODES.filter(m => m !== 'readonly' || s.counterReadOnly)
 export const guestModesFor = (s: Section): readonly GuestMode[] => GUEST_MODES.filter((m) => m !== 'readonly' || s.guest?.writes)

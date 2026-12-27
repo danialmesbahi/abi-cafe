@@ -13,7 +13,8 @@ apps/web/src/
                 (rooms/<room>/: data.ts reads, actions.ts server actions, the room's UI)
     media/      image uploads (sharp sizes, blur placeholders)
     menu/       categories, items, queries → view models, menu UI
-    content/    journal posts, sections, tags, authors, rich-text blocks, article UI
+    content/    journal posts, sections, tags, authors, rich-text blocks, article UI, the guestbook
+                (`journal-notes`), likes and kept stories (`journal-marks`), guests' own stories
     surveys/    surveys (block-built questions), responses, aggregation, runner UI, admin results
     voices/     voice uploads + moderation, player, recorder, listening room, admin panel
     music/      the gramophone: tracks, sleeves, the player that keeps spinning across pages
@@ -21,7 +22,8 @@ apps/web/src/
     games/      «بازی‌های آبی»: game passes (the counter's tickets), the guest page, hall and tables UI
     site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
     engine/     «موتورخانه»: section switches (on, read-only, under repair, off), the gates, the owner's locked panel
-    members/    «کارت آبی», the guest card: members, ranks, points ledger, sign-in by SMS code (`sms.ts`)
+    members/    «کارت آبی», the guest card: members, ranks, points ledger, sign-in by SMS code (`sms.ts`);
+                the café's side of it: `crm.ts` (states, search, pure), `book.ts` (reads for «دفتر مهمان‌ها»), `csv.ts`, `member-notes`
     tables/     café tables and their QR codes, sittings, guest calls and the staff bell
     shifts/     shift planner, recurring series, absences, coverage, attendance (`attendance/`)
     team/       the task board (deadlines, marks and points) and staff notes
@@ -32,7 +34,7 @@ apps/web/src/
     (payload)/…         admin + REST API (generated boilerplate)
     api/public/…        the only public write endpoints (validated, rate limited)
   lib/          cross-cutting: persian text, security, SEO/JSON-LD, media, revalidation
-  ui/           design-system primitives (Emblem, Logo, Postmark, Waveform, MediaImage)
+  ui/           the component library, one folder per component (docs/components.md)
 packages/contracts  schemas shared by browser, server and tests
 packages/tokens     colour/type/space/motion tokens
 apps/games          the game server (Colyseus): the hall and the tables, real time over WebSocket
@@ -46,6 +48,17 @@ Rules the code follows:
   responses and events). They go through `app/api/public/*`, which validate with the shared
   contracts, check origin, verify a signed time-stamped form token, rate-limit, and only then
   call Payload's Local API.
+- **Reading is open, acting asks for the card** (Danial, 2026-12-22). A voice, a survey, a table
+  call, a game ticket (and later comments, likes, writing) belong to a signed-in guest:
+  - the browser asks with `await needGuest('voice')` (`modules/members/gate.ts`) before the action:
+    true at once for a guest with a card, otherwise the one sign-in sheet (`SignInSheet.tsx`,
+    mounted by `SignInGate` in the site layout) opens over the page and the action carries on after it;
+  - the route decides with `requireGuest()` (`modules/members/guard.ts`): `{ id, name }`, or a 401
+    `signed_out`, after which the page calls `needGuest(…, { again: true })` once and sends again;
+  - the row keeps the card in `member` (hidden from the panel, read by its own key or «همکاران»);
+    `deleteMember` empties it. A new kind of action does all three and adds its reason to `WHY`;
+  - an urgent table call never asks. While cards are off (`MEMBERS_ENABLED`, or «کارت آبی» not fully
+    on in «موتورخانه») nobody can sign in, so nobody is asked and `id` is null.
 - Private fields (IP hashes, moderator notes, moderation trail) have field-level `read`
   access, so they never appear in public API output even when the document is public.
 - Staff work happens in the rooms of `/counter`, never in the raw Payload panel. Every room
@@ -77,7 +90,7 @@ can be extracted behind the same contracts.
 - Menu, homepage, articles, voices: **static HTML with on-demand revalidation**. CMS hooks call
   `revalidatePath` on change; a QR scan is served from cache (~5 ms TTFB locally).
 - Pages already open follow the counter live: after a change rebuilds its pages, `lib/live.ts`
-  moves an in-memory version number; `ui/LiveRefresh.tsx` (site layout) asks
+  moves an in-memory version number; `ui/LiveRefresh` (site layout) asks
   `/api/public/live` every 10 s while the page is in front (and on focus, online, back/forward)
   and calls `router.refresh()` when it moved, which also clears the router's 5-minute copies of
   other pages. The first ask of a Tehran day rebuilds home and menu, so "today only" states
@@ -124,6 +137,20 @@ can be extracted behind the same contracts.
   geo, map link), the menu (sections with meal hours, items with picture, vegan tag, prices and
   variants), articles and breadcrumbs. `/llms.txt` is the same facts as plain text for AI engines.
 - `sitemap.xml` gives real `lastmod` dates (newest change of the menu, journal, voices, globals).
+- **The journal for search and answer engines** (`modules/content/ld.ts`): each story is a `BlogPosting`
+  with its writer (`Person` with page, bio and links; a guest by name), dates, section, tags, sources
+  (`citation`), counts and the guestbook's notes as `Comment`s; lists are `Blog` / `CollectionPage` with
+  an `ItemList`. The visible page says the same things: byline, «به‌روز شد», «در یک نگاه» (short full
+  sentences to quote), headings with their own addresses, sources. Writers and tags have pages; a tag
+  with fewer than `TAG_WORTH` stories, the search, and «قفسه من» are `noindex`. `/journal/feed.xml` is the
+  RSS feed; `/llms-full.txt` gives each story with writer, dates, key points and sources. The desk's
+  checklist (`checkup.ts`, unit-tested) tells the writer what is still missing.
+- **Guests in the journal** (`app/api/public/journal/*`: `me`, `mark`, `note`, `story`, `shelf`): reading is
+  open and static; everything else needs the guest card (`journalGuest`, `needGuest` on the page). Notes
+  and stories wait for the journal room; nothing is public before a person approved it. The page never
+  carries a guest's data: who liked or wrote what is asked for after it opens. `/journal/mine` is
+  personal, so `src/proxy.ts` keeps it out of the CDN. Deleting the card removes likes, kept stories and
+  what was never published, and unsigns the rest (`forget.ts`).
 - Every menu item has its own page, `/menu/<slug>` (`app/(site)/[locale]/menu/[slug]`, `ItemPage.tsx`,
   `modules/menu/itemPage.ts`): its title, price, what is in it, when and where it is served, and its
   shelf-mates, with its own `MenuItem` JSON-LD. The sitemap, the menu's JSON-LD and `/llms-full.txt` point
@@ -170,7 +197,7 @@ Guests who ordered play together in real time: دوز now; منچ, تخته‌ن
 
 ## Calling from a table («صدا زدن»)
 
-Scanning a table's QR (`/m/<code>`) opens an hour's sitting: a signed cookie sent only to `/api/public/table/*`, so the pages the CDN keeps never carry it. A guest calls for one of five fixed reasons, the last of which («کار خیلی فوری») rings as a looping siren, (`modules/tables/limits.ts`); the people who answer each reason are set in «میزها و QR» (`call-duties`). The calls are rows in `table-calls`, and they end by age, never by a cron.
+Scanning a table's QR (`/m/<code>`) opens an hour's sitting: a signed cookie sent only to `/api/public/table/*`, so the pages the CDN keeps never carry it. A guest calls for one of five fixed reasons, the last of which («کار خیلی فوری») rings as a looping siren, (`modules/tables/limits.ts`); the people who answer each reason are set in «میزها و QR» (`call-duties`). The calls are rows in `table-calls`, and they end by age, never by a cron. Every reason but the urgent one asks for the guest's card, and the counter's alert shows their name.
 
 Live delivery is `modules/tables/calls.ts`: one version number and its waiters on `globalThis` (one web process, as `lib/live.ts`). Phones hold a plain long ask of at most 20 s, answered the moment anything moves, so it crosses Arvan and the proxies untouched and heals itself by asking again. Only staff on duty hold one; others look in every 20 s (a held request would keep e2e's `networkidle` waiting forever). A staff device reports the calls on its screen (`heard`), which is what tells the guest the bell really reached someone: otherwise the guest is told it did not get through after 10 s.
 
@@ -196,7 +223,7 @@ writes answer 503), under repair (proxy answers 503 + Retry-After with the door 
 cards, menu story links). Counter modes: on, under repair (door stays, room and its writes
 closed), off (nobody holds the key: `keysOf()` drops it, so doors, rooms, actions and Payload
 access all close; the key board hides it and keeps it on people's rings for later).
-The journal starts off (`DEFAULT_MODES`).
+Every section starts on (`DEFAULT_MODES` is empty); what the owner has saved in the panel wins.
 
 - Stored in the `engine-room` global and `engine-log` collection, both closed to every
   Payload route (`access: false`); only `engine/server.ts` and `engine/load.ts` (through
@@ -251,14 +278,14 @@ Abi installs as **two separate apps**, each with its own manifest, icon, service
 | New release | reloads itself when nobody is typing, recording or in a dialog (or once in the background) | a strip «نسخه‌ی تازه آمد • تازه کن» (a room may hold unsaved work) |
 
 - Both workers are built in `lib/pwa.ts` and carry the build id (`.next/BUILD_ID`), so every
-  release is a new worker; they `skipWaiting` and claim their pages; `ui/ServiceWorker.tsx`
+  release is a new worker; they `skipWaiting` and claim their pages; `ui/ServiceWorker`
   registers them (production and secure contexts only: `localhost` or HTTPS, not a LAN IP over
   http) and checks for a release whenever the app comes back to the front.
-- `ui/InstallApp.tsx` offers the browser's install sheet (Android, desktop Chrome/Edge) or the
+- `ui/InstallApp` offers the browser's install sheet (Android, desktop Chrome/Edge) or the
   iPhone's «Add to Home Screen» steps: in the site's footer and on the staff space's first page.
   The homepage ends with a whole section for it, «آبی روی گوشی» (`modules/site/components/HomeInstall.tsx`,
   just above the footer and outside the order «صفحه اول» sets; the footer's key hides there). Both share
-  one listener for the browser's offer (`ui/useInstall.ts`). The installed site app is named «آبی اسپیس کافه»
+  one listener for the browser's offer (`ui/InstallApp/useInstall.ts`). The installed site app is named «آبی اسپیس کافه»
   under its icon (manifest `short_name`, `appleWebApp.title`); its icon «شب بندر» is drawn from the vector
   logo by `scripts/app-icon.cjs` into `public/brand/app/abi-*.png`.
 - **The staff space on its own subdomain later** (e.g. `pishkhan.<domain>`): serve the same app

@@ -3,6 +3,13 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GAMES, avatarSrc, type GameName, type HallGuest } from '@abi/contracts/games'
+import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Dialog, useDialog } from '@/ui/Sheet'
+import { Empty } from '@/ui/Empty'
+import { Press } from '@/ui/Press'
+import { Card, cardClass } from '@/ui/Card'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -61,7 +68,7 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
 
   return (
     <div className={styles.page}>
-      <header className={styles.me}>
+      <Card as="header" tone="paper" className={styles.me}>
         <img src={avatarSrc(pass.avatar)} alt="" width={72} height={72} className={styles.meAvatar} />
         <div className={styles.meWords}>
           <p className={styles.meHi}>سلام {pass.name}</p>
@@ -69,20 +76,17 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
             <LineDot line={hall.line} /> {until(pass.expiresAt)}
           </p>
         </div>
-        <button type="button" className={`btn btn--ghost btn--round ${styles.meEdit}`} onClick={onRename} aria-label="عوض کردن اسم و نوشیدنی">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 20h4L19 9l-4-4L4 16z" />
-            <path d="M13.5 6.5l4 4" />
-          </svg>
-        </button>
-      </header>
+        <Button variant="ghost" round className={styles.meEdit} onClick={onRename} aria-label="عوض کردن اسم و نوشیدنی">
+          <Icon name="pen" size={20} stroke={2.2} />
+        </Button>
+      </Card>
 
       {hall.line === 'replaced' && (
         <div className={styles.notice} role="status">
           <p>این بلیت روی صفحه‌ی دیگری باز شد.</p>
-          <button type="button" className="btn" onClick={() => setDial((d) => d + 1)}>
+          <Button onClick={() => setDial((d) => d + 1)}>
             همین‌جا بازی کن
-          </button>
+          </Button>
         </div>
       )}
 
@@ -94,18 +98,18 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
           <p className={styles.sectionLine}>{others.length ? `${others.length.toLocaleString('fa-IR')} نفر غیر از تو • روی یکی بزن و دعوتش کن` : ''}</p>
         </div>
         {hall.line === 'connecting' && hall.guests.length === 0 ? (
-          <p className={styles.empty}>در حال وصل شدن به جمع…</p>
+          <Empty line className={styles.empty}>در حال وصل شدن به جمع…</Empty>
         ) : others.length === 0 ? (
-          <p className={styles.empty}>هنوز کسی جز تو اینجا نیست. دوستت هم از صندوق بلیت بگیرد، اینجا پیدایش می‌کنی.</p>
+          <Empty line className={styles.empty}>هنوز کسی جز تو اینجا نیست. دوستت هم از صندوق بلیت بگیرد، اینجا پیدایش می‌کنی.</Empty>
         ) : (
           <ul className={styles.guests}>
             {others.map((g) => (
               <li key={g.id}>
-                <button type="button" className={`lift-card ${styles.guest}`} data-status={g.status} disabled={g.status !== 'free' || hall.line !== 'online'} onClick={() => setPicking(g)}>
+                <Press className={`lift-card ${cardClass('paper', styles.guest)}`} data-status={g.status} disabled={g.status !== 'free' || hall.line !== 'online'} onClick={() => setPicking(g)}>
                   <img src={avatarSrc(g.avatar)} alt="" width={64} height={64} />
                   <span className={styles.guestName}>{g.name}</span>
                   <span className={styles.guestStatus}>{g.status === 'free' ? 'آزاد' : 'در بازی'}</span>
-                </button>
+                </Press>
               </li>
             ))}
           </ul>
@@ -154,12 +158,12 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
                 <b>{from?.name ?? 'کسی'}</b> دعوتت کرد به <b>{game?.label}</b>
               </p>
               <div className={styles.inviteKeys}>
-                <button type="button" className="btn" onClick={() => hall.answer(inv.id, true)}>
+                <Button onClick={() => hall.answer(inv.id, true)}>
                   بزن بریم
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={() => hall.answer(inv.id, false)}>
+                </Button>
+                <Button variant="ghost" onClick={() => hall.answer(inv.id, false)}>
                   الان نه
-                </button>
+                </Button>
               </div>
               <Countdown at={inv.at} ms={inv.ms} />
             </div>
@@ -215,21 +219,9 @@ function PickGame({
   onCancel: () => void
   onClose: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (guest && !d.open) d.showModal()
-    if (!guest && d.open) d.close()
-  }, [guest])
+  const dialog = useDialog(Boolean(guest), onClose)
   return (
-    <dialog
-      ref={ref}
-      className={styles.sheet}
-      onCancel={(e) => (e.preventDefault(), onClose())}
-      onClick={(e) => e.target === ref.current && onClose()}
-      aria-labelledby="pick-title"
-    >
+    <Dialog {...dialog} className={styles.sheet} aria-labelledby="pick-title">
       {guest && (
         <div className={styles.sheetIn}>
           <div className={styles.sheetTop}>
@@ -237,33 +229,31 @@ function PickGame({
             <h2 id="pick-title" className={styles.sheetTitle}>
               {waiting ? `منتظر جواب ${guest.name}…` : `با ${guest.name} چه بازی کنیم؟`}
             </h2>
-            <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={onClose} aria-label="بستن">
-              ×
-            </button>
+            <CloseKey className={styles.sheetClose} onClick={onClose} />
           </div>
           {waiting ? (
             <div className={styles.waiting}>
               <p>دعوتت رسید. تا جواب بدهد همین‌جا بمان.</p>
               <Countdown at={waiting.at} ms={waiting.ms} />
-              <button type="button" className="btn btn--ghost" onClick={onCancel}>
+              <Button variant="ghost" onClick={onCancel}>
                 پس بگیر
-              </button>
+              </Button>
             </div>
           ) : (
             <ul className={styles.pick}>
               {GAMES.map((g) => (
                 <li key={g.game}>
-                  <button type="button" className={`lift-card ${styles.pickGame}`} disabled={!g.ready} onClick={() => onPick(g.game)}>
+                  <Press className={`lift-card ${cardClass('paper', styles.pickGame)}`} disabled={!g.ready} onClick={() => onPick(g.game)}>
                     <GameGlyph game={g.game} />
                     <b>{g.label}</b>
                     <small>{g.ready ? `${g.players.toLocaleString('fa-IR')} نفره` : 'به‌زودی'}</small>
-                  </button>
+                  </Press>
                 </li>
               ))}
             </ul>
           )}
         </div>
       )}
-    </dialog>
+    </Dialog>
   )
 }

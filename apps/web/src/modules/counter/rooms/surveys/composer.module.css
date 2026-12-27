@@ -1,6 +1,6 @@
 /* ═══════════════════ writing a survey: one night room over the page. The outline of the survey
    (its opening, its questions, its ending) beside the part in hand, and beside that the guest's own
-   postcard on the site's paper. The bar with «ذخیره» never scrolls away. */
+   screen, a patch of the survey's sea. The bar with «ذخیره» never scrolls away. */
 
 .composer {
   --pad: 16px;
@@ -51,9 +51,6 @@
   }
 }
 /* the off lever reads on the night (the on lever keeps the kit's own colour) */
-.composer .lever:not([aria-checked='true'] *) {
-  background: var(--c-line-strong);
-}
 
 /* ─────────── the bar */
 
@@ -66,22 +63,6 @@
   padding-top: max(12px, env(safe-area-inset-top));
   border-bottom: 1px solid var(--c-hair);
   background: color-mix(in oklab, var(--abi-900) 40%, var(--night));
-}
-.close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  cursor: pointer;
-}
-.close:hover {
-  background: var(--c-raise-2);
 }
 .barText {
   flex: 1;
@@ -262,23 +243,10 @@
   font-size: 0.74rem;
   font-weight: 600;
 }
-.glyph {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 30px;
-  block-size: 30px;
-  border-radius: 9px;
-  background: color-mix(in oklab, var(--abi-400) 22%, transparent);
-  color: var(--abi-300);
-  font-size: 0.9rem;
-  line-height: 1;
-}
 .empty {
   margin: 4px 10px;
-  color: var(--c-text-3);
-  font-size: 0.84rem;
-  font-weight: 700;
+  padding: 0;
+  text-align: start;
 }
 .empty[data-bad] {
   color: var(--red-lit);
@@ -315,21 +283,7 @@
   container-type: inline-size;
 }
 .back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
   margin-bottom: 12px;
-  padding-inline: 10px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  cursor: pointer;
 }
 @media (min-width: 900px) {
   .back {
@@ -376,32 +330,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-.tools {
-  display: flex;
-  gap: 6px;
-}
-.tools button {
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  cursor: pointer;
-}
-.tools button:hover:not(:disabled) {
-  background: var(--c-raise-2);
-}
-.tools button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.tools button[data-tone='red'] {
-  color: var(--red-lit);
 }
 .warn {
   padding: 12px 14px;
@@ -517,20 +445,7 @@
 }
 .addOpt {
   justify-self: start;
-  min-height: 44px;
-  padding-inline: 16px;
   margin-inline-start: 26px;
-  border: 1.5px dashed var(--c-line-strong);
-  border-radius: 12px;
-  background: none;
-  color: var(--abi-200);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.addOpt:hover {
-  background: var(--c-raise);
 }
 
 .types {
@@ -557,7 +472,7 @@
 .type:hover {
   background: var(--c-raise-2);
 }
-.type .glyph {
+.typeGlyph {
   inline-size: 40px;
   block-size: 40px;
   border-radius: 12px;
@@ -609,7 +524,7 @@
   line-height: 1.7;
 }
 
-/* ─────────── the guest's postcard, on the site's paper */
+/* ─────────── what the guest sees: a patch of the survey's sea */
 
 .preview {
   display: grid;
@@ -621,12 +536,25 @@
   font-size: 0.76rem;
   font-weight: 800;
 }
-.paper {
+.sea {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  overflow: hidden;
   zoom: 0.82;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--paper);
-  color: var(--fg);
+  padding: 26px 22px 28px;
+  border-radius: 24px;
+}
+.sea > * {
+  max-inline-size: 100%;
+}
+.sea > div {
+  inline-size: 100%;
+}
+.sea h4 {
+  font-size: 2.1rem;
 }
 .voiceNote {
   color: var(--fg-muted);

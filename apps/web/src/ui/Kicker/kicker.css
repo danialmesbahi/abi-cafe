@@ -1,0 +1,22 @@
+@layer reset, ui;
+/* The kicker (Kicker.tsx): a global class in @layer ui, so a section's own class always wins when
+   it recolours it (--kicker-ink) or lays it out. */
+@layer ui {
+  .kicker {
+    display: inline-block;
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--kicker-ink, var(--fg-tile));
+  }
+  /* the same words on a little tinted pill */
+  .kicker--chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.2em 0.8em;
+    border-radius: var(--r-pill);
+    background: var(--tint-2);
+    color: var(--kicker-ink, var(--fg-cobalt));
+    text-decoration: none;
+  }
+}

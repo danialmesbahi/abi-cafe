@@ -1,17 +1,15 @@
 import { Skel } from '@/ui/Skeleton'
+import h from '@/modules/members/components/home.module.css'
 import s from '@/modules/members/components/profile.module.css'
 
-/** The profile's outline while it is read: the same side panel and tabs the page starts with. */
+/** The card page's outline while it is read: the same one page it opens as (the card, then what comes under it). */
 export default function Loading() {
   return (
-    <div className={`wrap ${s.page}`}>
-      <aside className={s.side}>
-        <div className={s.passSpot} data-here="">
-          <Skel kind="block" className={s.passWait} />
-        </div>
-      </aside>
-      <div className={s.main}>
-        <Skel kind="block" className={s.tabsWait} />
+    <div className={`wrap ${h.page}`}>
+      <div className={h.side}>
+        <Skel kind="block" className={s.passWait} />
+      </div>
+      <div className={h.main}>
         <Skel kind="block" className={s.waiting} />
       </div>
     </div>

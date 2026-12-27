@@ -1,0 +1,47 @@
+/* the week's days as ticked chips (WeekdayPicker.tsx): one look in every shifts form */
+.set {
+  display: grid;
+  gap: 0.45rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.set legend {
+  margin-block-end: 0.45rem;
+  padding: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.day {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  padding-inline: 0.55rem 0.7rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast);
+}
+.day:has(input:checked) {
+  border-color: var(--lit-sky);
+  background: var(--c-panel);
+}
+.day:has(input:focus-visible) {
+  outline: 2px solid var(--lit-sky);
+  outline-offset: 2px;
+}
+.day input {
+  margin: 0;
+  accent-color: var(--lit-sky);
+}

@@ -100,7 +100,7 @@ export function SpotlightWall({ src, alt, blur }: { src: string; alt: string; bl
   }, [])
 
   return (
-    <div ref={ref} className={styles.wall}>
+    <div ref={ref} className={styles.wall} data-spotlight-wall="">
       <Image src={src} alt={alt} fill sizes="(min-width: 960px) 60vw, 100vw" className={styles.img} placeholder={blur ? 'blur' : 'empty'} blurDataURL={blur ?? undefined} draggable={false} />
       <div className={styles.dark} aria-hidden="true" />
       {/* leaning in: the same picture (same file), magnified inside a round glass under the lamp */}

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
 import { cardCodeKey, issueCardCode, newCardCode, openCardCode, sealCardCode } from '@/modules/members/cardCode'
-import { DEFAULT_MISSIONS, DEFAULT_RULES, NAHANG, addDays, blockingMissions, cleanMissions, pathOf, rankEvents, riskOf, unlockedNow, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
+import { DEFAULT_MISSIONS, DEFAULT_RULES, NAHANG, addDays, blockingMissions, cleanMissions, pathOf, rankEvents, riskOf, unlockedNow, cleanRules, dealSeats, downOf, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
 import { cardQrPayload, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { relDay } from '@/modules/members/components/memberDates'
 
-const r = DEFAULT_RULES
+// fixed lines, so these cases read the same whatever the proposed defaults become
+const r = { ...DEFAULT_RULES, maddAt: 100, toofanAt: 300, omghAt: 800 }
 const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
 const stamp = (day: string, points: number): Line => ({ day, points })
 
@@ -24,7 +25,7 @@ describe('points of an order', () => {
 
 describe('the rules', () => {
   it('falls back to the proposals for anything missing or broken', () => {
-    expect(cleanRules({ tomansPerPoint: 5000, maddAt: -3, omghAt: null })).toEqual({ ...r, tomansPerPoint: 5000 })
+    expect(cleanRules({ tomansPerPoint: 5000, maddAt: -3, omghAt: null })).toEqual({ ...DEFAULT_RULES, tomansPerPoint: 5000 })
   })
   it('refuses lines out of order and a window under the absence', () => {
     expect(rulesProblem(r)).toBeNull()
@@ -177,6 +178,29 @@ describe('what the page says about the road ahead', () => {
     expect(keepOf([{ day: '2026-11-01', points: 150 }], r, { tier: 1, seat: null }, today)).toEqual({ kind: 'safe', over: 50 })
     expect(keepOf([{ day: '2026-11-01', points: 50 }], r, { tier: 1, seat: null }, today).kind).toBe('seen')
     expect(keepOf([{ day: '2026-09-01', points: 50 }], r, { tier: 1, seat: null }, today)).toEqual({ kind: 'come', by: '2026-11-21' })
+  })
+})
+
+describe('how the card goes down, in its own facts', () => {
+  const today = '2026-11-08'
+  it('says when the oldest صدف leave the window', () => {
+    const lines = [stamp('2026-11-01', 150), stamp('2026-09-01', 30), stamp('2026-09-01', 20), stamp('2026-07-01', 900)]
+    expect(downOf(lines, r, { tier: 1, seat: null }, today).fade).toEqual({ on: '2026-11-30', points: 50 })
+    expect(downOf([], r, { tier: 0, seat: null }, today).fade).toBeNull()
+  })
+  it('has no check on موج and on a seat of نهنگ', () => {
+    expect(downOf([stamp('2026-11-01', 50)], r, { tier: 0, seat: null }, today).check).toBeNull()
+    expect(downOf([stamp('2026-11-01', 900)], r, { tier: 4, seat: 2 }, today).check).toBeNull()
+  })
+  it('names both checks of the 1st, and falls only when both fail', () => {
+    expect(downOf([stamp('2026-09-01', 50)], r, { tier: 1, seat: null }, today).check).toEqual({ on: '2026-11-22', atClose: 50, line: 100, last: '2026-09-01', seen: false, comeFrom: today, comeBy: '2026-11-21', falls: true })
+    const seen = downOf([stamp('2026-11-01', 50)], r, { tier: 1, seat: null }, today).check!
+    expect([seen.seen, seen.atClose >= seen.line, seen.falls]).toEqual([true, false, false])
+    const over = downOf([stamp('2026-09-01', 150)], r, { tier: 1, seat: null }, today).check!
+    expect([over.seen, over.atClose >= over.line, over.falls]).toEqual([false, true, false])
+  })
+  it('asks for a stamp no earlier than counts for the 1st', () => {
+    expect(downOf([stamp('2026-09-01', 50)], r, { tier: 1, seat: null }, '2026-11-22').check).toMatchObject({ on: '2026-12-22', comeFrom: '2026-11-23', comeBy: '2026-12-21', falls: true })
   })
 })
 

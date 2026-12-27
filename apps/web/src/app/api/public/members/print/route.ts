@@ -5,7 +5,7 @@ import { membersEnabled } from '@/modules/members/sms'
 
 export const dynamic = 'force-dynamic'
 
-/** POST /api/public/members/print: the guest asks for a printed card (staff see it in «امتیاز»). */
+/** POST /api/public/members/print: the guest asks for a printed card (staff see it in «مهر فاکتور»). */
 export async function POST(req: Request) {
   const closed = await apiGate('members', req.method)
   if (closed) return closed

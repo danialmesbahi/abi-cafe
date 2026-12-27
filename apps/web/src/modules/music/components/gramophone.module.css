@@ -271,16 +271,14 @@
   min-width: 0;
 }
 .kicker {
+  --kicker-ink: var(--abi-300);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 0.5rem;
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--abi-300);
 }
 .deck[data-state='playing'] .kicker {
-  color: var(--cream);
+  --kicker-ink: var(--cream);
 }
 /* «on air»: one red dot, like the gallery labels */
 .dot {

@@ -1,4 +1,5 @@
 import { toFaDigits } from '@/lib/persian'
+import { Tally } from '@/ui/Tally'
 import { INGREDIENTS, type Ingredient } from '../constants'
 import styles from './menu.module.css'
 
@@ -65,18 +66,6 @@ export function CupDiagram({ layers }: { layers: { ingredient: Ingredient; share
   )
 }
 
-const Bean = ({ on }: { on: boolean }) => (
-  <svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true" className={on ? styles.on : styles.off}>
-    <ellipse cx="8" cy="10" rx="6.5" ry="8.5" fill="currentColor" />
-    <path d="M8 2.5c-3 3-3 12 0 15" stroke="var(--paper)" strokeWidth="1.4" fill="none" />
-  </svg>
-)
-const Cube = ({ on }: { on: boolean }) => (
-  <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" className={on ? styles.on : styles.off}>
-    <rect x="2" y="2" width="14" height="14" rx="3" fill="currentColor" />
-  </svg>
-)
-
 /** Strength as coffee beans, sweetness as sugar cubes (0–10 → 0–5 icons). */
 export function TasteMeter({ strength, sweetness }: { strength: number | null; sweetness: number | null }) {
   if (strength === null && sweetness === null) return null
@@ -87,34 +76,19 @@ export function TasteMeter({ strength, sweetness }: { strength: number | null; s
       {strength !== null && (
         <div aria-label={`قدرت: ${toFaDigits(beans)} از ${toFaDigits(5)}`}>
           <dt>قدرت</dt>
-          <dd className={styles.beans}>
-            {Array.from({ length: 5 }, (_, i) => (
-              <Bean key={i} on={i < beans} />
-            ))}
+          <dd>
+            <Tally glyph="bean" n={beans} of={5} size={22} stroke={1.9} className={styles.beans} />
           </dd>
         </div>
       )}
       {sweetness !== null && (
         <div aria-label={`شیرینی: ${toFaDigits(cubes)} از ${toFaDigits(5)}`}>
           <dt>شیرینی</dt>
-          <dd className={styles.cubes}>
-            {Array.from({ length: 5 }, (_, i) => (
-              <Cube key={i} on={i < cubes} />
-            ))}
+          <dd>
+            <Tally glyph="sugar" n={cubes} of={5} size={18} stroke={2.2} className={styles.cubes} />
           </dd>
         </div>
       )}
     </dl>
-  )
-}
-
-/** Three wisps of steam over a hot drink. */
-export function Steam() {
-  return (
-    <svg className={styles.steam} viewBox="0 0 80 60" aria-hidden="true">
-      {[18, 40, 62].map((x, i) => (
-        <path key={x} d={`M${x} 58 C ${x - 10} 44, ${x + 10} 34, ${x} 20 S ${x - 6} 6, ${x} 0`} style={{ '--i': i } as React.CSSProperties} />
-      ))}
-    </svg>
   )
 }

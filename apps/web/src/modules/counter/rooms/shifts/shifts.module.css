@@ -51,14 +51,12 @@
 
 .editor .editorLayout { gap:.85rem; align-items:start; }
 .timeSection,.members {
+  --card-r: 14px;
   display:grid;
   align-content:start;
   gap:.65rem;
   padding:.85rem;
   min-inline-size:0;
-  border:1px solid var(--c-item-edge);
-  border-radius:14px;
-  background:var(--c-item);
 }
 .timeHead { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem .55rem; }
 .editor .timeHead h3,.editor .members h3 { margin:0; }

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { NOTE_DETAIL_MAX } from '@/modules/team/limits'
+import { Textarea } from '@/ui/Field'
 import styles from './tasks.module.css'
 
 export function TaskDescriptionField({ value, onChange, autoFocus }: {
@@ -14,7 +15,7 @@ export function TaskDescriptionField({ value, onChange, autoFocus }: {
         <label htmlFor={id} className={styles.label}>توضیح</label>
         <small id={`${id}-hint`}>اختیاری</small>
       </div>
-      <textarea
+      <Textarea bare
         id={id}
         aria-describedby={`${id}-hint`}
         value={value}

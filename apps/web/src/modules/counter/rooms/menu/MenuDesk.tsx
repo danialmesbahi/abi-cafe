@@ -11,16 +11,35 @@ import type { MenuItemVM } from '@/modules/menu/queries'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
 import { MOODS, fits, hasCaffeine } from '@/modules/menu/mood'
 import { tehranDate } from '@/lib/tehran'
-import { toFaDigits } from '@/lib/persian'
-import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
+import { faMoney, faNum, toFaDigits } from '@/lib/persian'
+import { CupDiagram, TasteMeter } from '@/modules/menu/components/CupArt'
+import { Steam } from '@/ui/Steam'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
 import { SkinPicker } from './SkinPicker'
 import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
 import type { Ink, Meal } from '@/modules/menu/constants'
+import { Icon, type IconName } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Check, Field, FieldCount, FieldHint, FieldLabel, Input, NumberInput, SearchField, Slider, Textarea } from '@/ui/Field'
+import { Sheet, SheetActions } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { MoveKeys } from '@/ui/MoveKeys'
+import { Stepper } from '@/ui/Stepper'
+import { ThumbKey } from '@/ui/ThumbKey'
+import { ColorDot, Swatch, Swatches } from '@/ui/Swatches'
+import { Press } from '@/ui/Press'
 import { ShelvesView } from './Shelves'
-import { Dropdown, TimePick, type Option } from './Dropdown'
-import { Sheet, faMoney, faNum, useToast } from '../kit'
+import { Dropdown, TimePick, type Option } from '@/ui/Dropdown'
+import { Finder } from '@/ui/Finder'
+import { EditColumn, EditPanel, EditSection, PanelName } from '@/ui/EditPanel'
+import { Card } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
@@ -462,35 +481,31 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const nav = (
     <div className={R.nav}>
       {SECTIONS_NAV.map((s) => (
-        <button
+        <Press
           key={s.v}
-          type="button"
 
           className={R.navKey}
           aria-current={(s.v === view && !open) || undefined}
           onClick={() => show(s.v)}
         >
-          <SectionIcon v={s.v} />
+          <Icon name={SECTION_GLYPH[s.v]} size={18} className={R.navIcon} />
           <span className={R.navName}>{s.label}</span>
           {s.count && <i>{s.count}</i>}
-        </button>
+        </Press>
       ))}
     </div>
   )
 
   return (
-    <div className={R.room} data-open={open ? '' : undefined}>
+    <SideDesk className={R.room} data-open={open ? '' : undefined}>
       {/* the room's own side menu, like the guest menu's: short enough never to scroll */}
-      <aside className={R.side} aria-label="منوی اتاق">
-        <div className={R.find} ref={findRef}>
+      <DeskSide as="aside" className={R.side} aria-label="منوی اتاق">
+        <Finder className={R.find} ref={findRef}>
           <div className={R.findRow}>
-            <label className={R.search}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16 16 4.5 4.5" />
-              </svg>
+            <SearchField as="label" surface="staff" className={R.search} onClear={q ? () => (setQ(''), searchRef.current?.focus()) : undefined} slash>
+              <Icon name="search" size={20} />
               <span className="sr-only">جستجو در همه منو</span>
-              <input
+              <Input bare
                 ref={searchRef}
                 type="search"
                 value={q}
@@ -506,35 +521,22 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 enterKeyHint="go"
                 autoComplete="off"
               />
-              {q ? (
-                <button type="button" className={R.clear} onClick={() => (setQ(''), searchRef.current?.focus())} aria-label="پاک کردن جستجو">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M7 7l10 10M17 7 7 17" />
-                  </svg>
-                </button>
-              ) : (
-                <kbd className={R.slash} aria-hidden="true">
-                  /
-                </kbd>
-              )}
-            </label>
+            </SearchField>
             {/* phones: the sections are one key away */}
-            <button type="button" className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
+            <Press className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
               {viewLabel}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
+              <Icon name="chevronDown" size={16} stroke={2.4} />
+            </Press>
           </div>
-          <div className={R.meals} role="radiogroup" aria-label="وعده‌ها">
+          <Segmented radio label="وعده‌ها" className={R.meals}>
             {MEAL_TABS.map((m) => (
-              <button key={m.k} type="button" role="radio" aria-checked={meal === m.k} onClick={() => pickMeal(m.k)}>
+              <Segment on={meal === m.k} key={m.k} onClick={() => pickMeal(m.k)}>
                 {m.label}
                 <small>{mealHours(m.k, cats)}</small>
-              </button>
+              </Segment>
             ))}
-          </div>
-        </div>
+          </Segmented>
+        </Finder>
 
         <nav className={R.box} aria-label="بخش‌های منو">
           {nav}
@@ -542,18 +544,16 @@ export function MenuDesk({ desk }: { desk: Desk }) {
 
         <div className={R.sideKeys}>
           {cats.length > 0 && (
-            <button type="button" className={R.newKey} onClick={newItem}>
+            <Button surface="staff" tile variant="cream" className={R.newKey} onClick={newItem}>
               + آیتم تازه
-            </button>
+            </Button>
           )}
-          <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
+          <Button surface="staff" variant="text" size="small" href="/menu" external target="_blank" rel="noreferrer" className={R.guestLink}>
             دیدن منوی مهمان
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
-            </svg>
-          </a>
+            <Icon name="external" size={14} stroke={2.2} />
+          </Button>
         </div>
-      </aside>
+      </DeskSide>
 
       <section className={R.stage} aria-label={viewLabel}>
         {view === 'items' && (
@@ -571,9 +571,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 <Pick label="ویژگی" value={f.tag} onChange={(tag) => setF((x) => ({ ...x, tag }))} options={DIET_TAGS.map((t) => ({ k: t.value, label: t.label }))} />
                 <Pick label="کمبود" value={f.gap} onChange={(gap) => setF((x) => ({ ...x, gap }))} options={GAPS.map((g) => ({ k: g.k, label: g.label, count: gapCount[g.k] ?? 0 }))} />
                 {narrowed && (
-                  <button type="button" className={R.reset} onClick={() => (setQ(''), setF(NO_FILTERS))}>
+                  <Button surface="staff" tile variant="quiet" size="small" onClick={() => (setQ(''), setF(NO_FILTERS))}>
                     پاک کردن
-                  </button>
+                  </Button>
                 )}
                 <span className={R.legend} aria-hidden="true">
                   <Has icon="pic" ok /> عکس <Has icon="words" ok /> توضیح <Has icon="map" ok /> نقشه طعم
@@ -583,17 +583,17 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               {!narrowed && mealCats.length > 1 && (
                 <nav className={R.catBar} data-cat-bar="" aria-label={`دسته‌های ${mealLabel}`}>
                   {mealCats.map((c) => (
-                    <button key={c.id} type="button" className={R.catChip} data-cat-chip={c.id} aria-current={spy === c.id || undefined} data-hidden={!c.visible || undefined} onClick={() => jump(c.id)} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
+                    <Press key={c.id} className={R.catChip} data-cat-chip={c.id} aria-current={spy === c.id || undefined} data-hidden={!c.visible || undefined} onClick={() => jump(c.id)} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
                       <span className={R.ink} aria-hidden="true" />
                       {c.title}
-                    </button>
+                    </Press>
                   ))}
                 </nav>
               )}
               </div>
             <div className={R.catList}>
             {groups.map(({ c, items: list }) => (
-              <section key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
+              <Card as="section" key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
                 <header className={R.catHead}>
                   <span className={R.catMark} aria-hidden="true">
                     <Emblem name={c.emblem as EmblemKey} size={18} />
@@ -606,25 +606,18 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   </span>
                   <span className={R.catKeys}>
                     {!narrowed && list.length > 1 && (
-                      <button type="button" aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          {arranging === c.id ? <path d="m5 12 5 5 9-10" /> : <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />}
-                        </svg>
+                      <Chip surface="staff" on={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
+                        <Icon name={arranging === c.id ? 'check' : 'arrange'} size={16} stroke={2.2} />
                         <span className={R.keyWord}>{arranging === c.id ? 'تمام شد' : 'چیدن ترتیب'}</span>
-                      </button>
+                      </Chip>
                     )}
-                    <button type="button" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
+                    <Button surface="staff" tile size="small" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
+                      <Icon name="plus" size={16} stroke={2.4} />
                       آیتم
-                    </button>
-                    <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
-                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
-                        <path d="m13.5 6.5 4 4" />
-                      </svg>
-                    </button>
+                    </Button>
+                    <Button surface="staff" tile size="small" round onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
+                      <Icon name="pen" size={17} />
+                    </Button>
                   </span>
                 </header>
                 {list.length ? (
@@ -647,28 +640,28 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                     ))}
                   </ul>
                 ) : (
-                  <button type="button" className={R.emptyCat} onClick={() => go(blank(c.id))}>
+                  <Press className={R.emptyCat} onClick={() => go(blank(c.id))}>
                     این دسته هنوز آیتمی ندارد. <b>+ آیتم تازه در «{c.title}»</b>
-                  </button>
+                  </Press>
                 )}
-              </section>
+              </Card>
             ))}
             </div>
             {!cats.length && (
-              <div className={R.empty}>
+              <Empty surface="staff">
                 <p>منو هنوز دسته‌ای ندارد. اول یک دسته بساز، مثل «قهوه داغ».</p>
-                <button type="button" className={kit.btnCream} onClick={() => setCatEditing('new')}>
+                <Button surface="staff" variant="cream" onClick={() => setCatEditing('new')}>
                   + دسته تازه
-                </button>
-              </div>
+                </Button>
+              </Empty>
             )}
             {cats.length > 0 && !mealCats.length && !narrowed && (
-              <div className={R.empty}>
+              <Empty surface="staff">
                 <p>{mealLabel} هنوز دسته‌ای ندارد. اگر این وعده را سرو می‌کنید، یک دسته برایش بساز تا روی منو بیاید.</p>
-                <button type="button" className={kit.btnCream} onClick={() => (setNewMeal(meal), setCatEditing('new'))}>
+                <Button surface="staff" variant="cream" onClick={() => (setNewMeal(meal), setCatEditing('new'))}>
                   + دسته تازه برای {mealLabel}
-                </button>
-              </div>
+                </Button>
+              </Empty>
             )}
           </>
         )}
@@ -707,12 +700,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       </section>
 
       {cats.length > 0 && (
-        <button type="button" className={R.fab} onClick={newItem} aria-label="آیتم تازه">
-          <span aria-hidden="true">+</span> آیتم
-        </button>
+        <ThumbKey label="آیتم تازه" onClick={newItem}>
+          <Icon name="plus" size={18} stroke={2.6} /> آیتم
+        </ThumbKey>
       )}
 
-      <aside className={`${L.editCol} ${R.editCol}`} aria-label="آیتم باز" ref={aside}>
+      <EditColumn as="aside" className={R.editCol} aria-label="آیتم باز" ref={aside}>
         {open ? (
           <ItemPanel
             key={open.id || 'new'}
@@ -758,13 +751,13 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             onError={toast.fail}
           />
         ) : null}
-      </aside>
+      </EditColumn>
 
       <Sheet open={sectionsOpen} onClose={() => setSectionsOpen(false)} title="بخش‌های منو" tone="night">
         {nav}
-        <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
+        <Button surface="staff" variant="text" size="small" href="/menu" external target="_blank" rel="noreferrer" className={R.guestLink}>
           دیدن منوی مهمان
-        </a>
+        </Button>
       </Sheet>
       <CategoryEditor
         category={catEditing}
@@ -788,7 +781,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         onError={toast.fail}
       />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -798,67 +791,25 @@ function Pick({ label, value, options, onChange }: { label: string; value: strin
 }
 
 type HasIcon = 'pic' | 'words' | 'map'
+const HAS_GLYPH: Record<HasIcon, IconName> = { pic: 'picture', words: 'text', map: 'chart' }
 /** one part of the guest's card: lit when it is there, faint and crossed when it is not */
 function Has({ icon, ok }: { icon: HasIcon; ok: boolean }) {
   return (
-    <svg className={R.hasIcon} data-ok={ok || undefined} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {icon === 'pic' && (
-        <>
-          <rect x="4" y="5" width="16" height="14" rx="2.5" />
-          <circle cx="9.5" cy="10" r="1.6" />
-          <path d="m5 17 4.5-4 3 2.5L16 12l3 3" />
-        </>
-      )}
-      {icon === 'words' && <path d="M5 7h14M5 12h14M5 17h9" />}
-      {icon === 'map' && (
-        <>
-          <path d="M5 4v15h15" />
-          <circle cx="11" cy="12" r="1.8" />
-          <circle cx="16" cy="8" r="1.8" />
-        </>
-      )}
-      {!ok && <path className={R.hasCross} d="M4 20 20 4" />}
-    </svg>
+    <span className={R.hasIcon} data-ok={ok || undefined} aria-hidden="true">
+      <Icon name={HAS_GLYPH[icon]} size={18} />
+    </span>
   )
 }
 
 /** the small drawing beside each section's name */
-function SectionIcon({ v }: { v: View }) {
-  const d: Record<View, React.ReactNode> = {
-    items: <path d="M5 6h14M5 12h14M5 18h9" />,
-    meals: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 7v5l3 2" />
-      </>
-    ),
-    shelves: <path d="M4 7h16M4 12h16M4 17h16M8 7v10" />,
-    flavor: (
-      <>
-        <path d="M4 20V4M4 20h16" />
-        <circle cx="10" cy="13" r="1.6" />
-        <circle cx="15" cy="8" r="1.6" />
-      </>
-    ),
-    seasons: (
-      <>
-        <rect x="4" y="5" width="16" height="15" rx="2" />
-        <path d="M4 10h16M9 3v4M15 3v4" />
-      </>
-    ),
-    badges: <path d="m12 4 2.4 5 5.6.7-4.1 3.8 1 5.5L12 16.4 7.1 19l1-5.5L4 9.7 9.6 9z" />,
-    sign: (
-      <>
-        <rect x="4" y="5" width="16" height="11" rx="2" />
-        <path d="M9 20h6M12 16v4" />
-      </>
-    ),
-  }
-  return (
-    <svg className={R.navIcon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {d[v]}
-    </svg>
-  )
+const SECTION_GLYPH: Record<View, IconName> = {
+  items: 'text',
+  meals: 'clock',
+  shelves: 'shelves',
+  flavor: 'chart',
+  seasons: 'calendar',
+  badges: 'star',
+  sign: 'signboard',
 }
 
 /* ------------------------------------------------------------------ one row of the list */
@@ -910,7 +861,7 @@ function Row({
   const shown = i.status !== 'hidden'
   return (
     <li className={R.row} data-here={here || undefined} data-off={!shown || undefined}>
-      <button type="button" className={R.rowMain} onClick={onOpen} aria-current={here || undefined}>
+      <Press className={R.rowMain} onClick={onOpen} aria-current={here || undefined}>
         <span className={R.thumb} data-pic={i.image ? '' : undefined}>
           {i.image ? <img src={i.image.thumb} alt="" loading="lazy" /> : <Emblem name={emblem} size={24} />}
         </span>
@@ -935,7 +886,7 @@ function Row({
           ))}
           <span className="sr-only">{lacks.length ? `، ندارد: ${lacks.join('، ')}` : '، کامل'}</span>
         </span>
-      </button>
+      </Press>
       {canPrices ? (
         <Link href={`/counter/prices?item=${i.id}`} className={R.price} data-none={price ? undefined : ''} aria-label={`قیمت «${i.title}»: ${price ?? 'بی‌قیمت'}؛ عوض کردن در «قیمت‌ها»`}>
           {price ?? 'بی‌قیمت'}
@@ -946,22 +897,9 @@ function Row({
         </span>
       )}
       {arranging ? (
-        <span className={R.move}>
-          <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`«${i.title}» یک خانه بالاتر`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 14 6-6 6 6" />
-            </svg>
-          </button>
-          <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`«${i.title}» یک خانه پایین‌تر`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 10 6 6 6-6" />
-            </svg>
-          </button>
-        </span>
+        <MoveKeys name={i.title} first={first} last={last} onMove={onMove} className={R.move} />
       ) : (
-        <button type="button" role="switch" aria-checked={shown} className={R.lever} onClick={onShown} aria-label={`«${i.title}» روی منوی مهمان‌ها`}>
-          <span aria-hidden="true" />
-        </button>
+        <Toggle bare on={shown} onChange={() => onShown()} label={`«${i.title}» روی منوی مهمان‌ها`} />
       )}
     </li>
   )
@@ -1172,44 +1110,34 @@ function ItemPanel({
   )
 
   return (
-    <div className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
+    <EditPanel as="div" className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
       <header className={L.panelTop}>
-        <button type="button" className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+        <Press className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
+          <Icon name="arrowRight" size={20} stroke={2.2} />
           <span className={L.closeWord}>فهرست</span>
-        </button>
+        </Press>
         <span className={L.panelThumb} style={{ '--ink': INK_HEX[category?.ink ?? 'clay'] } as React.CSSProperties}>
           {d.image ? <img src={d.image.thumb} alt="" /> : <Emblem name={(category?.emblem ?? 'cup') as EmblemKey} size={26} />}
         </span>
-        <span className={L.panelName}>
-          <small>{[category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}`, category?.title].filter(Boolean).join(' • ')}</small>
-          <b id={titleId}>{isNew ? d.title || 'آیتم تازه' : d.title || item.title}</b>
-        </span>
+        <PanelName
+          noteFirst
+          nameId={titleId}
+          note={[category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}`, category?.title].filter(Boolean).join(' • ')}
+          name={isNew ? d.title || 'آیتم تازه' : d.title || item.title}
+        />
         {/* on the guests' menu or not: the same switch as on the list's rows */}
         {!isNew && (
-          <button type="button" role="switch" aria-checked={status !== 'hidden'} className={L.statusSwitch} onClick={onShown}>
-            <span className={L.statusText}>
-              <b>{status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'}</b>
-              <small>{status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'}</small>
-            </span>
-            <span className={L.knob} aria-hidden="true" />
-          </button>
+          <Toggle className={L.statusSwitch} on={status !== 'hidden'} onChange={() => onShown()} label={status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'} hint={status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'} />
         )}
         {(onPrev || onNext) && (
           <span className={L.walk}>
             {place && <small>{place}</small>}
-            <button type="button" onClick={onPrev} disabled={!onPrev} aria-label="آیتم قبلی">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m9 6 6 6-6 6" />
-              </svg>
-            </button>
-            <button type="button" onClick={onNext} disabled={!onNext} aria-label="آیتم بعدی">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m15 6-6 6 6 6" />
-              </svg>
-            </button>
+            <Press onClick={onPrev} disabled={!onPrev} aria-label="آیتم قبلی">
+              <Icon name="chevronRight" size={18} stroke={2.2} />
+            </Press>
+            <Press onClick={onNext} disabled={!onNext} aria-label="آیتم بعدی">
+              <Icon name="chevronLeft" size={18} stroke={2.2} />
+            </Press>
           </span>
         )}
       </header>
@@ -1222,53 +1150,51 @@ function ItemPanel({
       <div className={L.panelMid}>
         <nav className={L.jump} aria-label="بخش‌های آیتم">
           {SECTIONS.map((s, n) => (
-            <button key={s.id} type="button" aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
+            <Press key={s.id} aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
               <span className={L.jumpNum} aria-hidden="true">
                 {faNum(n + 1)}
               </span>
               <span className={L.jumpName}>{s.label}</span>
               {missing[s.id] && <span className="sr-only">، هنوز کامل نیست</span>}
-            </button>
+            </Press>
           ))}
           {!isNew && (
-            <button type="button" className={L.jumpDelete} onClick={() => setSure(true)}>
+            <Button surface="staff" tile variant="danger" className={L.jumpDelete} onClick={() => setSure(true)}>
               حذف این آیتم
-            </button>
+            </Button>
           )}
         </nav>
         <div className={L.body} ref={body} data-peek={peek || undefined}>
           {at === 'words' && (
-          <section data-sec="words" className={L.sec} aria-label="نام و توضیح">
-            <h3 className={L.secName}>نام و توضیح</h3>
+          <EditSection data-sec="words" title="نام و توضیح">
             <div className={L.pair}>
-            <label className={kit.field}>
-              <span className={kit.label}>نام</span>
-              <input className={kit.input} value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="مثلاً لته زعفرانی" autoFocus={isNew} />
-            </label>
-            <label className={kit.field}>
-              <span className={kit.label}>نام لاتین (اختیاری)</span>
-              <input className={kit.input} dir="ltr" value={d.latinName} maxLength={80} onChange={(e) => set('latinName', e.target.value)} placeholder="Saffron Latte" />
-            </label>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">نام</FieldLabel>
+              <Input surface="staff" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="مثلاً لته زعفرانی" autoFocus={isNew} />
+            </Field>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">نام لاتین (اختیاری)</FieldLabel>
+              <Input surface="staff" dir="ltr" value={d.latinName} maxLength={80} onChange={(e) => set('latinName', e.target.value)} placeholder="Saffron Latte" />
+            </Field>
             </div>
-            <label className={kit.field}>
-              <span className={kit.label}>توضیح</span>
-              <textarea className={kit.textarea} value={d.description} maxLength={400} onChange={(e) => set('description', e.target.value)} placeholder="چند کلمه که مهمان را وسوسه کند." />
-              <span className={kit.counter}>{faNum(d.description.length)} / ۴۰۰</span>
-            </label>
-            <label className={kit.field}>
-              <span className={kit.label}>دسته</span>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">توضیح</FieldLabel>
+              <Textarea surface="staff" value={d.description} maxLength={400} onChange={(e) => set('description', e.target.value)} placeholder="چند کلمه که مهمان را وسوسه کند." />
+              <FieldCount surface="staff">{faNum(d.description.length)} / ۴۰۰</FieldCount>
+            </Field>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">دسته</FieldLabel>
               <Dropdown label="دسته" value={String(d.category)} options={categories.map((c) => ({ k: String(c.id), label: c.title }))} onChange={(v) => set('category', Number(v))} />
-            </label>
-            <div className={kit.field}>
-              <span className={kit.label}>ترکیبات</span>
+            </Field>
+            <Field surface="staff">
+              <FieldLabel surface="staff">ترکیبات</FieldLabel>
               <Words values={d.ingredients} onChange={(v) => set('ingredients', v)} placeholder="مثلاً شیر، زعفران، اسپرسو" />
-            </div>
-          </section>
+            </Field>
+          </EditSection>
           )}
 
           {at === 'price' && (
-          <section data-sec="price" className={L.sec} aria-label="قیمت و انتخاب‌ها">
-            <h3 className={L.secName}>قیمت و انتخاب‌ها</h3>
+          <EditSection data-sec="price" title="قیمت و انتخاب‌ها">
             {lockedPrices ? (
               <div className={L.priceBox}>
                 <span>
@@ -1277,126 +1203,122 @@ function ItemPanel({
                 {canPrices ? <Link href={`/counter/prices?item=${d.id}`}>عوض کردن در «قیمت‌ها»</Link> : <small>با کلید «قیمت‌ها» عوض می‌شود</small>}
               </div>
             ) : (
-              <label className={kit.field}>
-                <span className={kit.label}>قیمت (تومان)</span>
-                <MoneyInput value={d.price} onChange={(v) => set('price', v)} />
-                <span className={kit.hint}>بعد از ساختن، قیمت در اتاق «قیمت‌ها» عوض می‌شود.</span>
-              </label>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">قیمت (تومان)</FieldLabel>
+                <NumberInput surface="staff" money max={100_000_000} className={styles.money} aria-label="قیمت به تومان" placeholder="بی‌قیمت" value={d.price} onValue={(v) => set('price', v)} />
+                <FieldHint surface="staff">بعد از ساختن، قیمت در اتاق «قیمت‌ها» عوض می‌شود.</FieldHint>
+              </Field>
             )}
-            <label className={kit.field}>
-              <span className={kit.label}>یادداشت قیمت (اختیاری)</span>
-              <input className={kit.input} value={d.priceNote} maxLength={60} onChange={(e) => set('priceNote', e.target.value)} placeholder="مثلاً هر برش" />
-            </label>
-            <div className={kit.field}>
-              <span className={kit.label}>نسخه‌ها (مثل کلاسیک / سودا؛ هر کدام با قیمت خودش)</span>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">یادداشت قیمت (اختیاری)</FieldLabel>
+              <Input surface="staff" value={d.priceNote} maxLength={60} onChange={(e) => set('priceNote', e.target.value)} placeholder="مثلاً هر برش" />
+            </Field>
+            <Field surface="staff">
+              <FieldLabel surface="staff">نسخه‌ها (مثل کلاسیک / سودا؛ هر کدام با قیمت خودش)</FieldLabel>
               <ul className={styles.variantList}>
                 {d.variants.map((v, n) => (
                   <li key={v.id}>
-                    <input className={kit.input} value={v.label} maxLength={40} aria-label="نام نسخه" onChange={(e) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, label: e.target.value } : x)))} placeholder="نام نسخه" />
+                    <Input surface="staff" value={v.label} maxLength={40} aria-label="نام نسخه" onChange={(e) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, label: e.target.value } : x)))} placeholder="نام نسخه" />
                     {lockedPrices ? (
                       <span className={L.variantPrice}>{v.price === null ? 'مثل پایه' : faMoney(v.price)}</span>
                     ) : (
-                      <MoneyInput value={v.price} placeholder="مثل پایه" onChange={(p) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, price: p } : x)))} />
+                      <NumberInput surface="staff" money max={100_000_000} className={styles.money} aria-label="قیمت به تومان" placeholder="مثل پایه" value={v.price} onValue={(p) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, price: p } : x)))} />
                     )}
-                    <button type="button" className={styles.x} onClick={() => set('variants', d.variants.filter((_, k) => k !== n))} aria-label={`حذف نسخه ${v.label}`}>
-                      ×
-                    </button>
+                    <CloseKey variant="bare" small label={`حذف نسخه ${v.label}`} className={styles.x} onClick={() => set('variants', d.variants.filter((_, k) => k !== n))} />
                   </li>
                 ))}
               </ul>
               {d.variants.length < 8 && (
-                <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={() => set('variants', [...d.variants, { id: `new-${Date.now()}`, label: '', price: null }])}>
+                <Button surface="staff" variant="ghost" className={L.small} onClick={() => set('variants', [...d.variants, { id: `new-${Date.now()}`, label: '', price: null }])}>
                   + نسخه
-                </button>
+                </Button>
               )}
-              {lockedPrices && d.variants.some((v) => v.id.startsWith('new')) && <span className={kit.hint}>قیمت نسخه تازه را بعد از ذخیره در «قیمت‌ها» بزن؛ تا آن موقع مثل پایه است.</span>}
-            </div>
-            <div className={kit.field}>
-              <span className={kit.label}>انتخاب‌ها از قفسه (مهمان کنار دکمه + انتخاب می‌کند)</span>
+              {lockedPrices && d.variants.some((v) => v.id.startsWith('new')) && <FieldHint surface="staff">قیمت نسخه تازه را بعد از ذخیره در «قیمت‌ها» بزن؛ تا آن موقع مثل پایه است.</FieldHint>}
+            </Field>
+            <Field surface="staff">
+              <FieldLabel surface="staff">انتخاب‌ها از قفسه (مهمان کنار دکمه + انتخاب می‌کند)</FieldLabel>
               <div className={styles.tagRow}>
                 {shelves.map((s) => {
                   const on = d.choices.includes(s.id)
                   return (
-                    <button key={s.id} type="button" className={styles.tagChip} aria-pressed={on} onClick={() => set('choices', on ? d.choices.filter((x) => x !== s.id) : [...d.choices, s.id])}>
+                    <Chip key={s.id} surface="staff" on={on} onClick={() => set('choices', on ? d.choices.filter((x) => x !== s.id) : [...d.choices, s.id])}>
                       {s.name}
-                    </button>
+                    </Chip>
                   )
                 })}
-                <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={onShelves}>
+                <Button surface="staff" variant="ghost" className={L.small} onClick={onShelves}>
                   {shelves.length ? 'مدیریت قفسه‌ها' : '+ ساختن قفسه'}
-                </button>
+                </Button>
               </div>
-            </div>
-          </section>
+            </Field>
+          </EditSection>
           )}
 
           {at === 'card' && (
-          <section data-sec="card" className={L.sec} aria-label="روی کارت">
-            <h3 className={L.secName}>روی کارت</h3>
-            <Toggle on={d.isRecommended} onChange={(v) => set('isRecommended', v)} label="پیشنهاد باریستا" hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید" />
-            <Toggle on={d.isNew} onChange={(v) => set('isNew', v)} label="تازه" hint="برچسب «تازه» روی کارت" />
+          <EditSection data-sec="card" title="روی کارت">
+            <Check surface="staff" checked={d.isRecommended} onChange={(e) => set('isRecommended', e.target.checked)} hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید">
+              پیشنهاد باریستا
+            </Check>
+            <Check surface="staff" checked={d.isNew} onChange={(e) => set('isNew', e.target.checked)} hint="برچسب «تازه» روی کارت">
+              تازه
+            </Check>
             {d.seasonal ? (
               <p className={L.note}>آیتم فصلی در روزهای فصلش طرح ماه خودش را می‌پوشد.</p>
             ) : (
-              <div className={kit.field}>
-                <span className={kit.label}>پوسته کارت</span>
+              <Field surface="staff">
+                <FieldLabel surface="staff">پوسته کارت</FieldLabel>
                 <SkinPicker label="پوسته کارت" value={d.cardSkin} follow={{ value: FOLLOW_CATEGORY, label: 'مثل دسته‌اش', skin: category ? categorySkin(category) : 'house' }} onChange={(v) => set('cardSkin', v)} />
-              </div>
+              </Field>
             )}
             {d.isSpecial && <p className={L.note}>امروز «ویژه» است؛ ویژه‌ها در اتاق «امروز» زده و برداشته می‌شوند.</p>}
             {(d.isSpecial || d.isRecommended) && (
-              <label className={kit.field}>
-                <span className={kit.label}>یک جمله کوتاه زیر نامش</span>
-                <input className={kit.input} value={d.specialNote} maxLength={90} onChange={(e) => set('specialNote', e.target.value)} placeholder="مثلاً با دانه تازه اتیوپی" />
-              </label>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">یک جمله کوتاه زیر نامش</FieldLabel>
+                <Input surface="staff" value={d.specialNote} maxLength={90} onChange={(e) => set('specialNote', e.target.value)} placeholder="مثلاً با دانه تازه اتیوپی" />
+              </Field>
             )}
-            <div className={kit.field}>
-              <span className={kit.label}>برچسب‌ها</span>
+            <Field surface="staff">
+              <FieldLabel surface="staff">برچسب‌ها</FieldLabel>
               <div className={styles.tagRow}>
                 {DIET_TAGS.map((t) => {
                   const on = d.tags.includes(t.value)
                   return (
-                    <button key={t.value} type="button" className={styles.tagChip} aria-pressed={on} onClick={() => set('tags', on ? d.tags.filter((x) => x !== t.value) : [...d.tags, t.value])}>
+                    <Chip key={t.value} surface="staff" on={on} onClick={() => set('tags', on ? d.tags.filter((x) => x !== t.value) : [...d.tags, t.value])}>
                       {t.label}
-                    </button>
+                    </Chip>
                   )
                 })}
               </div>
-            </div>
-          </section>
+            </Field>
+          </EditSection>
           )}
 
           {at === 'picture' && (
-          <section data-sec="picture" className={L.sec} aria-label="تصویر">
-            <h3 className={L.secName}>تصویر</h3>
+          <EditSection data-sec="picture" title="تصویر">
             <PicturePicker image={d.image} onChange={(img) => set('image', img)} alt={d.title} hint="بهترین نتیجه: نقاشی یا عکس تکی نوشیدنی روی پس‌زمینه شفاف (PNG یا WebP)." />
-          </section>
+          </EditSection>
           )}
 
           {at === 'taste' && (
-          <section data-sec="taste" className={L.sec} aria-label="طعم و فنجان">
-            <h3 className={L.secName}>طعم و فنجان</h3>
-            <Slider label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
-            <Slider label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
-            <p className={kit.hint}>این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</p>
+          <EditSection data-sec="taste" title="طعم و فنجان">
+            <ScaleField label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
+            <ScaleField label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
+            <FieldHint surface="staff" as="p">این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</FieldHint>
             <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
-          </section>
+          </EditSection>
           )}
 
           {at === 'season' && (
-          <section data-sec="season" className={L.sec} aria-label="فصلی">
-            <h3 className={L.secName}>فصلی</h3>
+          <EditSection data-sec="season" title="فصلی">
             <SeasonPicker d={d} onChange={(patch) => setD((x) => ({ ...x, ...patch }))} />
-          </section>
+          </EditSection>
           )}
 
           {nextSection && (
-            <button type="button" className={L.nextPart} onClick={() => goTo(nextSection.id)}>
+            <Button surface="staff" tile className={L.nextPart} onClick={() => goTo(nextSection.id)}>
               بخش بعدی: {nextSection.label}
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M19 12H5M11 6l-6 6 6 6" />
-              </svg>
-            </button>
+              <Icon name="arrowLeft" size={18} stroke={2.2} />
+            </Button>
           )}
 
         </div>
@@ -1411,71 +1333,53 @@ function ItemPanel({
             <span className={L.saveState} data-warn="">
               «{item.title}» برای همیشه از منو برداشته شود؟
             </span>
-            <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={() => setSure(false)}>
+            <Button surface="staff" variant="ghost" className={L.small} onClick={() => setSure(false)}>
               نه
-            </button>
-            <button type="button" className={kit.btnDanger} onClick={remove} disabled={busy}>
+            </Button>
+            <Button surface="staff" variant="danger" onClick={remove} disabled={busy}>
               بله، حذف شود
-            </button>
+            </Button>
           </>
         ) : leaving ? (
           <>
             <span className={L.saveState} data-warn="">
               تغییرهای این آیتم ذخیره نشده.
             </span>
-            <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={onStay}>
+            <Button surface="staff" variant="ghost" className={L.small} onClick={onStay}>
               بمان
-            </button>
-            <button type="button" className={`${kit.btnDanger} ${L.small}`} onClick={onDiscard}>
+            </Button>
+            <Button surface="staff" variant="danger" className={L.small} onClick={onDiscard}>
               رها کن
-            </button>
-            <button type="button" className={kit.btn} onClick={() => save()} disabled={busy || !d.title.trim()}>
+            </Button>
+            <Button surface="staff" onClick={() => save()} disabled={busy || !d.title.trim()}>
               ذخیره
-            </button>
+            </Button>
           </>
         ) : (
           <>
             <span className={L.saveState} aria-live="polite">
               {busy ? 'در حال ذخیره…' : dirty ? (isNew ? (d.title.trim() ? 'آماده افزودن' : 'اول نامش را بنویس') : `${faNum(changed)} تغییر`) : isNew ? 'اول نامش را بنویس' : 'همه چیز ذخیره است'}
             </span>
-            <button type="button" className={`${kit.btnGhost} ${L.peekKey}`} onClick={() => setPeek((p) => !p)} aria-pressed={peek}>
+            <Button surface="staff" variant="ghost" className={L.peekKey} onClick={() => setPeek((p) => !p)} aria-pressed={peek}>
               {peek ? 'برگشت به فرم' : 'نمای مهمان'}
-            </button>
+            </Button>
             {/* wide: walking a list («بی‌عکس»…), one press saves this one and opens the next */}
             {onNext && !isNew && (
-              <button type="button" className={`${kit.btnGhost} ${L.nextKey}`} onClick={() => (dirty ? save(true) : onNext())} disabled={busy}>
+              <Button surface="staff" variant="ghost" className={L.nextKey} onClick={() => (dirty ? save(true) : onNext())} disabled={busy}>
                 {dirty ? 'ذخیره و بعدی' : 'بعدی'}
-              </button>
+              </Button>
             )}
-            <button type="button" className={kit.btn} onClick={() => save()} disabled={busy || !dirty || !d.title.trim()}>
+            <Button surface="staff" onClick={() => save()} disabled={busy || !dirty || !d.title.trim()}>
               {isNew ? 'به منو اضافه کن' : 'ذخیره'}
-            </button>
+            </Button>
           </>
         )}
       </footer>
-    </div>
+    </EditPanel>
   )
 }
 
 /* ------------------------------------------------------------------ small inputs */
-
-function MoneyInput({ value, onChange, disabled, placeholder = 'بی‌قیمت' }: { value: number | null; onChange: (v: number | null) => void; disabled?: boolean; placeholder?: string }) {
-  return (
-    <input
-      className={`${kit.input} ${styles.money}`}
-      inputMode="numeric"
-      dir="ltr"
-      disabled={disabled}
-      value={value === null ? '' : faMoney(value)}
-      placeholder={placeholder}
-      aria-label="قیمت به تومان"
-      onChange={(e) => {
-        const digits = e.target.value.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\D/g, '')
-        onChange(digits ? Math.min(100_000_000, Number(digits)) : null)
-      }}
-    />
-  )
-}
 
 function Words({ values, onChange, placeholder }: { values: string[]; onChange: (v: string[]) => void; placeholder: string }) {
   const [text, setText] = useState('')
@@ -1492,12 +1396,10 @@ function Words({ values, onChange, placeholder }: { values: string[]; onChange: 
       {values.map((w) => (
         <span key={w} className={styles.word}>
           {w}
-          <button type="button" onClick={() => onChange(values.filter((x) => x !== w))} aria-label={`حذف ${w}`}>
-            ×
-          </button>
+          <CloseKey variant="bare" small label={`حذف ${w}`} onClick={() => onChange(values.filter((x) => x !== w))} />
         </span>
       ))}
-      <input
+      <Input bare
         className={styles.wordInput}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -1512,40 +1414,23 @@ function Words({ values, onChange, placeholder }: { values: string[]; onChange: 
   )
 }
 
-function Slider({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number | null; onChange: (v: number | null) => void }) {
+function ScaleField({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number | null; onChange: (v: number | null) => void }) {
   return (
-    <div className={kit.field}>
-      <span className={kit.label}>
+    <Field surface="staff">
+      <FieldLabel surface="staff">
         {label}: <b>{value === null ? 'نامشخص' : faNum(value)}</b>
         {value !== null && (
-          <button type="button" className={styles.unset} onClick={() => onChange(null)}>
+          <Button surface="staff" variant="text" className={styles.unset} onClick={() => onChange(null)}>
             پاک
-          </button>
+          </Button>
         )}
-      </span>
+      </FieldLabel>
       <div className={styles.slider}>
         <small>{low}</small>
-        <input type="range" min={0} max={10} step={1} value={value ?? 5} data-unset={value === null || undefined} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
+        <Slider min={0} max={10} step={1} value={value ?? 5} data-unset={value === null || undefined} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
         <small>{high}</small>
       </div>
-    </div>
-  )
-}
-
-/** a choice inside a form: a box that is ticked, kept with «ذخیره» (a switch only where a press acts at once) */
-function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
-  return (
-    <button type="button" role="checkbox" aria-checked={on} className={L.check} onClick={() => onChange(!on)}>
-      <span className={L.checkBox} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m5 12 5 5 9-10" />
-        </svg>
-      </span>
-      <span className={L.checkText}>
-        {label}
-        <small>{hint}</small>
-      </span>
-    </button>
+    </Field>
   )
 }
 
@@ -1554,8 +1439,8 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
   const total = layers.reduce((a, l) => a + l.share, 0) || 1
   const bump = (n: number, by: number) => onChange(layers.map((l, k) => (k === n ? { ...l, share: Math.max(5, Math.min(100, l.share + by)) } : l)))
   return (
-    <div className={kit.field}>
-      <span className={kit.label}>در فنجان (از پایین به بالا)</span>
+    <Field surface="staff">
+      <FieldLabel surface="staff">در فنجان (از پایین به بالا)</FieldLabel>
       <div className={styles.layers}>
         <ol className={styles.layerList}>
           {[...layers.entries()].reverse().map(([n, l]) => (
@@ -1563,31 +1448,24 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
               <span className={styles.layerDot} style={{ background: ING[l.ingredient]?.color }} aria-hidden="true" />
               <span className={styles.layerName}>{ING[l.ingredient]?.label}</span>
               <span className={styles.layerPct}>{faNum(Math.round((l.share / total) * 100))}٪</span>
-              <button type="button" onClick={() => bump(n, -5)} aria-label={`${ING[l.ingredient]?.label} کمتر`}>
-                −
-              </button>
-              <button type="button" onClick={() => bump(n, 5)} aria-label={`${ING[l.ingredient]?.label} بیشتر`}>
-                +
-              </button>
-              <button type="button" onClick={() => onChange(layers.filter((_, k) => k !== n))} aria-label={`برداشتن ${ING[l.ingredient]?.label}`}>
-                ×
-              </button>
+              <Stepper small less={{ label: `${ING[l.ingredient]?.label} کمتر` }} more={{ label: `${ING[l.ingredient]?.label} بیشتر` }} onStep={(d) => bump(n, d * 5)} />
+              <CloseKey variant="bare" small label={`برداشتن ${ING[l.ingredient]?.label}`} onClick={() => onChange(layers.filter((_, k) => k !== n))} />
             </li>
           ))}
           {!layers.length && <li className={styles.layerEmpty}>فنجان خالی است. از رنگ‌های زیر بریز.</li>}
         </ol>
       </div>
       {layers.length < 6 && (
-        <div className={styles.palette} role="group" aria-label="ریختن لایه">
+        <ChipRow wrap label="ریختن لایه">
           {INGREDIENTS.map((i) => (
-            <button key={i.value} type="button" className={styles.paint} onClick={() => onChange([...layers, { ingredient: i.value, share: 20 }])}>
-              <span style={{ background: i.color }} aria-hidden="true" />
+            <Chip key={i.value} surface="staff" onClick={() => onChange([...layers, { ingredient: i.value, share: 20 }])}>
+              <ColorDot color={i.color} />
               {i.label}
-            </button>
+            </Chip>
           ))}
-        </div>
+        </ChipRow>
       )}
-    </div>
+    </Field>
   )
 }
 
@@ -1630,82 +1508,80 @@ function CategoryEditor({
         </span>
         <strong>{d.title || 'نام دسته'}</strong>
       </div>
-      <label className={kit.field}>
-        <span className={kit.label}>نام</span>
-        <input className={kit.input} value={d.title} maxLength={60} onChange={(e) => set('title', e.target.value)} autoFocus={isNew} />
-      </label>
-      <label className={kit.field}>
-        <span className={kit.label}>یک خط معرفی (اختیاری)</span>
-        <input className={kit.input} value={d.intro} maxLength={160} onChange={(e) => set('intro', e.target.value)} />
-      </label>
-      <div className={kit.field}>
-        <span className={kit.label}>نقش تمبر</span>
-        <div className={styles.emblems} role="radiogroup" aria-label="نقش تمبر">
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">نام</FieldLabel>
+        <Input surface="staff" value={d.title} maxLength={60} onChange={(e) => set('title', e.target.value)} autoFocus={isNew} />
+      </Field>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">یک خط معرفی (اختیاری)</FieldLabel>
+        <Input surface="staff" value={d.intro} maxLength={160} onChange={(e) => set('intro', e.target.value)} />
+      </Field>
+      <Field surface="staff">
+        <FieldLabel surface="staff">نقش تمبر</FieldLabel>
+        <Swatches label="نقش تمبر" className={styles.emblems}>
           {EMBLEMS.map((e) => (
-            <button key={e.value} type="button" role="radio" aria-checked={d.emblem === e.value} className={styles.emblemBtn} onClick={() => set('emblem', e.value)} title={e.label}>
+            <Swatch key={e.value} on={d.emblem === e.value} label={e.label} onClick={() => set('emblem', e.value)}>
               <Emblem name={e.value} size={40} />
-              <span className="sr-only">{e.label}</span>
-            </button>
+            </Swatch>
           ))}
-        </div>
-      </div>
-      <div className={kit.field}>
-        <span className={kit.label}>رنگ جوهر</span>
-        <div className={styles.inks} role="radiogroup" aria-label="رنگ جوهر">
+        </Swatches>
+      </Field>
+      <Field surface="staff">
+        <FieldLabel surface="staff">رنگ جوهر</FieldLabel>
+        <Swatches label="رنگ جوهر" className={styles.inks}>
           {INKS.map((i) => (
-            <button key={i.value} type="button" role="radio" aria-checked={d.ink === i.value} className={styles.inkBtn} style={{ background: INK_HEX[i.value] }} onClick={() => set('ink', i.value)} title={i.label}>
-              <span className="sr-only">{i.label}</span>
-            </button>
+            <Swatch key={i.value} on={d.ink === i.value} label={i.label} color={INK_HEX[i.value]} size={42} onClick={() => set('ink', i.value)} />
           ))}
-        </div>
-      </div>
-      <div className={kit.field}>
-        <span className={kit.label}>پوسته کارت‌ها روی منو</span>
+        </Swatches>
+      </Field>
+      <Field surface="staff">
+        <FieldLabel surface="staff">پوسته کارت‌ها روی منو</FieldLabel>
         <SkinPicker label="پوسته کارت‌ها روی منو" value={d.cardSkin} follow={{ value: FOLLOW_INK, label: 'هم‌رنگ جوهر', skin: INK_SKIN[d.ink as Ink] ?? 'house' }} onChange={(v) => set('cardSkin', v)} />
-        <span className={kit.hint}>همه آیتم‌های این دسته این پوسته را می‌پوشند، مگر آیتمی که پوسته خودش را دارد؛ پنجره‌ای که با زدن کارت باز می‌شود هم همین رنگ را می‌گیرد. اندازه و شکل کارت عوض نمی‌شود؛ آیتم فصلی همیشه طرح ماهش را دارد.</span>
-      </div>
-      <Toggle on={d.visible} onChange={(v) => set('visible', v)} label="روی منوی مهمان‌ها" hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند" />
-      <label className={kit.field}>
-        <span className={kit.label}>کی سرو می‌شود؟</span>
+        <FieldHint surface="staff">همه آیتم‌های این دسته این پوسته را می‌پوشند، مگر آیتمی که پوسته خودش را دارد؛ پنجره‌ای که با زدن کارت باز می‌شود هم همین رنگ را می‌گیرد. اندازه و شکل کارت عوض نمی‌شود؛ آیتم فصلی همیشه طرح ماهش را دارد.</FieldHint>
+      </Field>
+      <Check surface="staff" checked={d.visible} onChange={(e) => set('visible', e.target.checked)} hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند">
+        روی منوی مهمان‌ها
+      </Check>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">کی سرو می‌شود؟</FieldLabel>
         <Dropdown label="کی سرو می‌شود؟" value={d.meal} options={MEALS.map((m) => ({ k: m.value, label: m.label }))} onChange={(v) => set('meal', v)} />
-        <span className={kit.hint}>
+        <FieldHint surface="staff">
           {d.meal === 'always' ? 'همیشه روی منو، از صبح تا شب.' : `فقط در ساعت‌های زیر، بالای منو و با کارت خودش. ساعت برای همه دسته‌های ${MEALS.find((m) => m.value === d.meal)?.label} یکی است.`}
-        </span>
-      </label>
+        </FieldHint>
+      </Field>
       {d.meal !== 'always' && (
         <>
-          <div className={kit.field}>
-            <span className={kit.label}>ساعت سرو</span>
+          <Field surface="staff">
+            <FieldLabel surface="staff">ساعت سرو</FieldLabel>
             <span className={R.hours} data-form="">
               <TimePick value={d.servedFrom} label="شروع" onChange={(v) => set('servedFrom', v)} />
               <span aria-hidden="true">تا</span>
               <TimePick value={d.servedTo} label="پایان" onChange={(v) => set('servedTo', v)} />
             </span>
-          </div>
+          </Field>
         </>
       )}
-      <div className={kit.field}>
-        <span className={kit.label}>کادرهای توضیح (مثل «سیروپ‌های انتخابی»)</span>
+      <Field surface="staff">
+        <FieldLabel surface="staff">کادرهای توضیح (مثل «سیروپ‌های انتخابی»)</FieldLabel>
         {d.notes.map((n, k) => (
           <div key={k} className={styles.noteBox}>
-            <input className={kit.input} value={n.title} maxLength={60} placeholder="عنوان" aria-label="عنوان کادر" onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)))} />
-            <textarea className={kit.textarea} value={n.body} maxLength={300} placeholder="متن" aria-label="متن کادر" rows={2} onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, body: e.target.value } : x)))} />
-            <button type="button" className={styles.unset} onClick={() => set('notes', d.notes.filter((_, j) => j !== k))}>
+            <Input surface="staff" value={n.title} maxLength={60} placeholder="عنوان" aria-label="عنوان کادر" onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)))} />
+            <Textarea surface="staff" value={n.body} maxLength={300} placeholder="متن" aria-label="متن کادر" rows={2} onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, body: e.target.value } : x)))} />
+            <Button surface="staff" variant="text" className={styles.unset} onClick={() => set('notes', d.notes.filter((_, j) => j !== k))}>
               برداشتن این کادر
-            </button>
+            </Button>
           </div>
         ))}
         {d.notes.length < 4 && (
-          <button type="button" className={kit.btnGhost} onClick={() => set('notes', [...d.notes, { title: '', body: '' }])}>
+          <Button surface="staff" variant="ghost" onClick={() => set('notes', [...d.notes, { title: '', body: '' }])}>
             + کادر
-          </button>
+          </Button>
         )}
-      </div>
-      <div className={kit.sheetActions}>
+      </Field>
+      <SheetActions>
         {!isNew && (
-          <button
-            type="button"
-            className={kit.btnDanger}
+          <Button
+            surface="staff" variant="danger"
             disabled={busy || count > 0}
             title={count ? 'اول آیتم‌های این دسته را جابه‌جا کن' : undefined}
             onClick={() =>
@@ -1717,11 +1593,10 @@ function CategoryEditor({
             }
           >
             {count ? `${faNum(count)} آیتم دارد` : 'حذف دسته'}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className={kit.btn}
+        <Button
+          surface="staff"
           disabled={busy || !d.title.trim()}
           onClick={() =>
             start(async () => {
@@ -1732,8 +1607,8 @@ function CategoryEditor({
           }
         >
           {isNew ? 'بساز' : 'ذخیره'}
-        </button>
-      </div>
+        </Button>
+      </SheetActions>
       </div>
     </Sheet>
   )

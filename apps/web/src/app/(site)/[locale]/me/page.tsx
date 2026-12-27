@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MyCard } from '@/modules/members/components/MyCard'
-import { loadRules, memberCard } from '@/modules/members/card'
+import { OPENABLE } from '@/modules/members/components/openable'
+import { loadClub, memberCard } from '@/modules/members/card'
 import { currentMember } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
 
@@ -15,13 +16,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-const TAB_IDS = ['card', 'points', 'activity', 'settings'] as const
-
 export default async function MePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   if (!membersEnabled()) notFound()
   const me = await currentMember()
   const { tab } = await searchParams
   const card = me?.view.name ? await memberCard(me.id) : null
-  const rate = card?.rules.tomansPerPoint ?? (await loadRules()).tomansPerPoint
-  return <MyCard initial={me?.view ?? null} card={card} startTab={TAB_IDS.find((t) => t === tab) ?? null} rate={rate} />
+  const club = card?.club ?? (await loadClub())
+  return <MyCard initial={me?.view ?? null} card={card} start={OPENABLE.find((t) => t === tab) ?? null} club={club} />
 }

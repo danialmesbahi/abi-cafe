@@ -1,12 +1,17 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { formatDuration } from '@/lib/persian'
+import { faNum, formatDuration } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
-import { faNum, useDialog } from '../kit'
-import kit from '../rooms.module.css'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Dialog, sheetFrame, useDialog } from '@/ui/Sheet'
+import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { Press } from '@/ui/Press'
+import { QuietPhone } from './QuietPhone'
 import type { VoiceAudio } from './audio'
 import { Back, type Details, type Tab } from './Back'
 import type { BoothVoice, VoiceStatus } from './data'
@@ -195,7 +200,7 @@ export function Deck({
   const count = !v ? '' : waiting ? `${faNum(list.length - at)} نوار مانده` : `${faNum(at + 1)} از ${faNum(list.length)}`
 
   return (
-    <dialog className={`${kit.sheet} ${deck.sheet}`} data-tone="night" {...dialog} aria-labelledby={titleId}>
+    <Dialog className={`${sheetFrame} ${deck.sheet}`} data-tone="night" {...dialog} aria-labelledby={titleId}>
       {open && (
         <>
           <div className={deck.head}>
@@ -204,21 +209,13 @@ export function Deck({
               {count && <span className={deck.count}>{count}</span>}
             </h2>
             <div className={deck.steps}>
-              <button type="button" className={deck.step} onClick={() => goTo(prev)} disabled={!prev} aria-label="صدای قبلی">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </button>
-              <button type="button" className={deck.step} onClick={() => goTo(next)} disabled={!next} aria-label="صدای بعدی">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m15 6-6 6 6 6" />
-                </svg>
-              </button>
-              <button type="button" className={deck.step} onClick={onClose} aria-label="بستن">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
+              <Button surface="staff" tile round onClick={() => goTo(prev)} disabled={!prev} aria-label="صدای قبلی">
+                <Icon name="chevronRight" size={20} stroke={2.2} />
+              </Button>
+              <Button surface="staff" tile round onClick={() => goTo(next)} disabled={!next} aria-label="صدای بعدی">
+                <Icon name="chevronLeft" size={20} stroke={2.2} />
+              </Button>
+              <CloseKey variant="tile" label="بستن" onClick={onClose} />
             </div>
           </div>
 
@@ -254,8 +251,7 @@ export function Deck({
                     <header className={styles.top}>
                       <div className={`${styles.topTape} ${deck.tape}`}>
                         <Cassette shell={ink} title={v.title || undefined} name={v.name || undefined} photo={v.photo ?? undefined} playing={playing} progress={progress} />
-                        <button
-                          type="button"
+                        <Press
                           className={deck.tapeHit}
                           onClick={() => !drag.current?.moved && audio.toggle(v)}
                           aria-pressed={playing}
@@ -288,18 +284,13 @@ export function Deck({
                     </header>
 
                     <div className={`${styles.player} ${deck.player}`} data-no-drag>
-                      <button type="button" className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
+                      <Press className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
                         {playing ? (
-                          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                            <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-                            <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-                          </svg>
+                          <Icon name="pause" size={22} />
                         ) : (
-                          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                            <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                          </svg>
+                          <Icon name="play" size={22} />
                         )}
-                      </button>
+                      </Press>
                       <div
                         className={styles.wave}
                         dir="ltr"
@@ -322,22 +313,17 @@ export function Deck({
                         <span className={styles.clockOf}> از </span>
                         <span className="num">{formatDuration(v.durationMs)}</span>
                       </span>
-                      <button type="button" className={styles.speed} onClick={audio.nextRate} aria-label={`سرعت پخش ${faNum(audio.rate)} برابر`}>
+                      <Press className={styles.speed} onClick={audio.nextRate} aria-label={`سرعت پخش ${faNum(audio.rate)} برابر`}>
                         <span className="num">{faNum(audio.rate)}</span>×
-                      </button>
+                      </Press>
                     </div>
 
                       <p className={`${styles.consent}`} data-ok={v.consent || undefined}>
                         <span className={styles.consentMark} aria-hidden="true">
                           {v.consent ? (
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="m5 12.5 4.5 4.5L19 7.5" />
-                            </svg>
+                            <Icon name="check" size={13} stroke={2.8} />
                           ) : (
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="5" y="11" width="14" height="9" rx="2" />
-                              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                            </svg>
+                            <Icon name="lock" size={13} stroke={2.4} />
                           )}
                         </span>
                         {v.consent ? 'فرستنده اجازه انتشار داده' : 'فقط برای کافه؛ روی دیوار نمی‌رود'}
@@ -362,9 +348,8 @@ export function Deck({
 
               <div className={deck.keys} role="group" aria-label="تصمیم">
                 {KEYS.map((k) => (
-                  <button
+                  <Press
                     key={k.status}
-                    type="button"
                     className={deck.key}
                     data-s={k.status}
                     aria-pressed={v.status === k.status}
@@ -376,82 +361,53 @@ export function Deck({
                       <KeyIcon s={k.status} />
                       {k.needsConsent && !v.consent && (
                         <span className={deck.keyLock}>
-                          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="5" y="11" width="14" height="9" rx="2" />
-                            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                          </svg>
+                          <Icon name="lock" size={11} stroke={3} />
                         </span>
                       )}
                     </span>
                     {k.label}
-                  </button>
+                  </Press>
                 ))}
-                <button type="button" className={deck.key} data-s="undo" disabled={!canUndo} onClick={onUndo}>
+                <Press className={deck.key} data-s="undo" disabled={!canUndo} onClick={onUndo}>
                   <span className={deck.keyFace} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M9 14 4 9l5-5" />
-                      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                    </svg>
+                    <Icon name="undo" size={20} stroke={2.2} />
                   </span>
                   برگردان
-                </button>
+                </Press>
               </div>
               <p className={deck.tips}>
                 <kbd>→</kbd> روی دیوار • <kbd>←</kbd> رد • <kbd>↑</kbd> برگزیده • <kbd>H</kbd> فقط ما • <kbd>Z</kbd> برگردان • <kbd>↓</kbd> بعدی • <kbd>فاصله</kbd> پخش
               </p>
             </>
           ) : (
-            <div className={deck.done}>
-              <svg viewBox="0 0 120 90" width="120" aria-hidden="true">
-                <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="var(--red-lit)" />
-                <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="var(--red-lit)" strokeWidth="9" strokeLinecap="round" />
-                <circle cx="60" cy="56" r="13" fill="var(--abi-950)" />
-                <circle cx="60" cy="56" r="4" fill="var(--red-lit)" />
-              </svg>
-              <p>{waiting ? 'صف تمام شد؛ همه صداها شنیده شدند.' : 'به ته این قفسه رسیدی.'}</p>
-              <div className={deck.doneKeys}>
-                {canUndo && (
-                  <button type="button" className={kit.btnGhost} onClick={onUndo}>
-                    برگرداندن آخری
-                  </button>
-                )}
-                <button type="button" className={kit.btnCream} onClick={onClose}>
-                  بستن
-                </button>
-              </div>
-            </div>
+            <Empty
+              surface="staff"
+              className={deck.done}
+              art={<QuietPhone />}
+              actions={
+                <>
+                  {canUndo && (
+                    <Button surface="staff" variant="ghost" onClick={onUndo}>
+                      برگرداندن آخری
+                    </Button>
+                  )}
+                  <Button surface="staff" variant="cream" onClick={onClose}>
+                    بستن
+                  </Button>
+                </>
+              }
+            >
+              {waiting ? 'صف تمام شد؛ همه صداها شنیده شدند.' : 'به ته این قفسه رسیدی.'}
+            </Empty>
           )}
           {toast && <div className={deck.toast}>{toast}</div>}
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }
 
 function KeyIcon({ s }: { s: VoiceStatus }) {
-  const p = { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  if (s === 'approved')
-    return (
-      <svg {...p}>
-        <path d="m5 12.5 4.5 4.5L19 7.5" />
-      </svg>
-    )
-  if (s === 'featured')
-    return (
-      <svg {...p}>
-        <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" />
-      </svg>
-    )
-  if (s === 'hidden')
-    return (
-      <svg {...p}>
-        <rect x="5" y="11" width="14" height="9" rx="2" />
-        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-      </svg>
-    )
-  return (
-    <svg {...p}>
-      <path d="M6 6l12 12M18 6 6 18" />
-    </svg>
-  )
+  const name = s === 'approved' ? 'check' : s === 'featured' ? 'star' : s === 'hidden' ? 'lock' : 'close'
+  return <Icon name={name} size={22} stroke={2.2} />
 }

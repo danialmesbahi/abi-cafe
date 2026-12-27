@@ -1,0 +1,56 @@
+/* Toast (ui/Toast/useToast.tsx): the receipt that answers every action at once, with «برگردون»
+   when the action can be undone. */
+
+.toast {
+  position: fixed;
+  z-index: 80;
+  inset-inline: 16px;
+  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-weight: 700;
+  box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: up 360ms var(--ease-stamp);
+  }
+}
+@media (min-width: 1024px) {
+  .toast {
+    bottom: 24px;
+    inset-inline-start: calc(var(--rail-w, 252px) + 24px);
+  }
+}
+.toast[data-tone='error'] {
+  background: var(--red-wash);
+  color: var(--red-ink);
+}
+.toast span {
+  flex: 1;
+}
+.undo {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border: 0;
+  background: none;
+  color: var(--abi-700);
+  font: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.dismissToast {
+  color: var(--abi-700);
+}
+.dismissToast:hover { background: var(--sand); }
+.dismissToast:focus-visible, .undo:focus-visible { outline: 2px solid var(--abi-700); }
+

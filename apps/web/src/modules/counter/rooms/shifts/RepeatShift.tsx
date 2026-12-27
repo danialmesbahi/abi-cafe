@@ -1,19 +1,21 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { toFaDigits } from '@/lib/persian'
 import type { Span } from '@/modules/shifts/contract'
 import { moveDay, periodDays } from '@/modules/shifts/time'
 import { REPEAT_HORIZON, type RepeatAssignment, type RepeatInput, type RepeatPreview } from '@/modules/shifts/recurrence'
 import type { CreatedShift } from '@/modules/shifts/write'
-import c from '../../components/counter.module.css'
-import { Dropdown } from '../menu/Dropdown'
+import { Icon } from '@/ui/Icon'
+import { Checkbox, NumberInput } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
+import { WeekdayPicker } from './WeekdayPicker'
+import { Dropdown } from '@/ui/Dropdown'
 import { previewSeriesAction, saveSeriesAction } from './actions'
-import { weekdays } from './attendanceView'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { dateLabel, spanLabel } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './scheduleForms.module.css'
 import r from './repeatShift.module.css'
 
@@ -47,9 +49,7 @@ function AllCheckbox({ name, total, count, onChange }: {
   name: string; total: number; count: number; onChange: (checked: boolean) => void
 }) {
   return <label className={r.selectAll}>
-    <input type="checkbox" checked={count === total} ref={element => {
-      if (element) element.indeterminate = count > 0 && count < total
-    }} onChange={event => onChange(event.target.checked)} />{name}
+    <Checkbox checked={count === total} indeterminate={count > 0 && count < total} onChange={event => onChange(event.target.checked)} />{name}
   </label>
 }
 
@@ -68,7 +68,7 @@ function TeamDay({ row, people, selected, compact, select }: {
       if (issues.some(candidate => candidate.personId === person.id)) return null
       const assignment = { day, personId: person.id }
       return <label className={r.member} key={person.id}>
-        <input type="checkbox" checked={selected.has(assignmentKey(assignment))}
+        <Checkbox checked={selected.has(assignmentKey(assignment))}
           onChange={event => select([assignment], event.target.checked)} /> <bdi>{person.name}</bdi>
       </label>
     })}</div>
@@ -84,7 +84,7 @@ function TeamDay({ row, people, selected, compact, select }: {
       if (!ownIssues.length) return null
       const nameId = dayHeading + '-' + person.id
       return <label className={r.member} data-blocked key={person.id}>
-        <input type="checkbox" disabled aria-labelledby={nameId} aria-describedby={nameId + '-issue'} />
+        <Checkbox disabled aria-labelledby={nameId} aria-describedby={nameId + '-issue'} />
         <span><bdi id={nameId}>{person.name}</bdi><small id={nameId + '-issue'}>{ownIssues.map(issue =>
           issue.kind === 'shift' ? 'شیفت دارد' : 'عدم حضور دارد').join('، ')}</small></span>
       </label>
@@ -180,14 +180,14 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
       footer={<div className={s.stepActions}>
         {error && <p role="alert" className={s.error}>{error}</p>}
         <div className={s.footer}>
-          <button className={c.cBtn} data-solid data-tone="cream" type="button"
+          <Button surface="staff" tile variant="cream"
             disabled={busy || (preview ? assignments.length === 0 : !!validation)} onClick={() => void checkOrSave()}>
             {busy ? preview ? 'در حال ثبت…' : 'در حال بررسی…' : preview ? previewAction : 'پیش‌نمایش تکرار'}
-          </button>
-          <button className={c.cBtn} type="button" disabled={busy} onClick={() => {
+          </Button>
+          <Button surface="staff" tile disabled={busy} onClick={() => {
             if (!preview) close()
             else { setPreview(null); setError('') }
-          }}>{preview ? 'تغییر الگو' : 'برگشت به فرم شیفت'}</button>
+          }}>{preview ? 'تغییر الگو' : 'برگشت به فرم شیفت'}</Button>
         </div>
       </div>}>
       <div className={s.stack}>
@@ -205,25 +205,18 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </div>
             {!preset && <div className={s.columns}>
               <label className={s.field}>فاصله تکرار
-                <input inputMode="numeric" value={toFaDigits(customInterval)}
-                  onChange={e => setCustomInterval(toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 2))} />
+                <NumberInput bare digits={2} value={customInterval ? Number(customInterval) : null}
+                  onValue={n => setCustomInterval(n === null ? '' : String(n))} />
               </label>
               <div className={s.field}>واحد
                 <Dropdown label="واحد تکرار" value={customUnit} options={unitOptions}
                   onChange={value => setCustomUnit(value === 'day' ? 'day' : 'week')} />
               </div>
             </div>}
-            {unit === 'week' && <fieldset className={s.choiceSet}>
-              <legend>روزهای تکرار در هفته</legend>
-              <div className={s.choices}>{weekdays.map((label, index) => <label key={label}>
-                <input type="checkbox" checked={days.includes(index)} onChange={e =>
-                  setDays(selected => e.target.checked ? [...selected, index] : selected.filter(day => day !== index))} />
-                <span>{label}</span>
-              </label>)}</div>
-            </fieldset>}
+            {unit === 'week' && <WeekdayPicker legend="روزهای تکرار در هفته" value={days} onChange={setDays} />}
             <div className={s.field}>آخرین روز شروع شیفت
-              <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
-                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <ShiftChevron direction="down" /></button>
+              <Button surface="staff" tile aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
+                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <Icon name="chevronDown" size={18} stroke={2.2} /></Button>
             </div>
             {validation && <p className={s.muted}>{validation}</p>}
           </> : <>
@@ -235,12 +228,12 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </div>
             {conflictingRows.length > 0 && <>
               {!single && <p className={s.muted}>همکاران آزاد هر روز را می‌توانی جداگانه انتخاب کنی.</p>}
-              <div className={s.segmented} role="group" aria-label="نمایش روزهای پیش‌نمایش">
-                <button type="button" aria-pressed={!showingConflicts} onClick={() => setOnlyConflicts(false)}>همه روزها</button>
-                <button type="button" aria-pressed={showingConflicts} onClick={() => setOnlyConflicts(true)}>
+              <Segmented label="نمایش روزهای پیش‌نمایش">
+                <Segment on={!showingConflicts} onClick={() => setOnlyConflicts(false)}>همه روزها</Segment>
+                <Segment on={showingConflicts} onClick={() => setOnlyConflicts(true)}>
                   تداخل‌ها ({toFaDigits(conflictingRows.length)})
-                </button>
-              </div>
+                </Segment>
+              </Segmented>
             </>}
             {!showingConflicts && available.length > 1 && <AllCheckbox name={single ? 'همه روزهای قابل ثبت' : 'همه شیفت‌های قابل ثبت'}
               total={available.length} count={assignments.length} onChange={checked => select(available, checked)} />}
@@ -253,7 +246,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
                   {issues.length ? <>
                     <strong>{dateLabel(day)}</strong>
                     <span>{issues.map(issue => people[0].name + (issue.kind === 'shift' ? ' شیفت دارد' : ' عدم حضور دارد')).join('، ')}</span>
-                  </> : <label><input type="checkbox" checked={selected.has(assignmentKey(assignment))}
+                  </> : <label><Checkbox checked={selected.has(assignmentKey(assignment))}
                     onChange={event => select([assignment], event.target.checked)} /> ثبت {dateLabel(day)}</label>}
                 </div>
               })}
@@ -263,7 +256,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
       </div>
     </ShiftSheet>
     <ShiftSheet compact open={picker} tone="night" title="انتخاب آخرین روز تکرار" onClose={() => setPicker(false)}>
-      {picker && <WeekDatePicker day={until} today={today} onPick={value => { setUntil(value); setPicker(false) }} />}
+      {picker && <MonthCalendar day={until} today={today} onPick={value => { setUntil(value); setPicker(false) }} />}
     </ShiftSheet>
   </>
 }

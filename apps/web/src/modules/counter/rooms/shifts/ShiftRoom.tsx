@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
@@ -10,9 +9,7 @@ import type { AbsenceSeriesChange } from '@/modules/shifts/absenceSeriesContract
 import { coverageRoleKey, type CoverageBand } from '@/modules/shifts/coverage'
 import { absenceImpact } from '@/modules/shifts/absenceImpact'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
-import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
-import { useToast } from '../kit'
 import { ShiftSheet } from './ShiftSheet'
 import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, deleteShiftAction, restoreShiftAction,
   readRequestReviewAction, saveAbsenceAction, saveShiftAction, undoSeriesChangeAction, previewAbsenceRepeatAction,
@@ -23,14 +20,18 @@ import { ClockField } from './ClockField'
 import { DayBook } from './DayBook'
 import { useShiftDateNavigation } from './ShiftDateNavigation'
 import { shiftWorkspaceHref, type RequestCalendarTarget } from './calendarContext'
-import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import { RepeatShift } from './RepeatShift'
 import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
+import { Field, Input } from '@/ui/Field'
+import { useToast } from '@/ui/Toast'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
+import { Card } from '@/ui/Card'
 import { AbsenceEditor } from './AbsenceEditor'
 import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
 import { RequestsDesk, type RequestReturnPoint, type RequestSelection } from './RequestsDesk'
@@ -527,26 +528,26 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   }
   const previous = moveDay(day, -1)
   const next = moveDay(day, 1)
-  const previousDay = <Link className={counter.cBtn} href={href(previous)} scroll={false}
+  const previousDay = <Button surface="staff" tile href={href(previous)} scroll={false}
     onNavigate={event => { event.preventDefault(); goToDay(previous) }}
-    aria-label="روز قبل" title="روز قبل"><ShiftChevron direction="previous" /></Link>
-  const nextDay = <Link className={counter.cBtn} href={href(next)} scroll={false}
+    aria-label="روز قبل" title="روز قبل"><Icon name="chevronRight" size={18} stroke={2.2} /></Button>
+  const nextDay = <Button surface="staff" tile href={href(next)} scroll={false}
     onNavigate={event => { event.preventDefault(); goToDay(next) }}
-    aria-label="روز بعد" title="روز بعد"><ShiftChevron direction="next" /></Link>
-  const todayLink = <Link className={counter.cBtn + ' ' + plan.todayLink} href={href(today)} scroll={false}
+    aria-label="روز بعد" title="روز بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>
+  const todayLink = <Button surface="staff" tile className={plan.todayLink} href={href(today)} scroll={false}
     onNavigate={event => { event.preventDefault(); goToDay(today) }}
-    aria-current={day === today ? 'date' : undefined}>امروز</Link>
+    aria-current={day === today ? 'date' : undefined}>امروز</Button>
   const toolbar = <nav className={plan.toolbar} aria-label="تاریخ برنامه">
       {todayLink}
       <div className={plan.dateSteps}>
         {previousDay}
-        <button ref={dateButton} className={counter.cBtn} aria-label="انتخاب تاریخ" aria-description={dayName}
+        <Button surface="staff" tile ref={dateButton} aria-label="انتخاب تاریخ" aria-description={dayName}
           aria-haspopup="dialog" aria-expanded={calendar} data-selected-date={day}
-          onClick={openDatePicker(() => setCalendar(true))}><span>{dayName}</span><ShiftChevron direction="down" /></button>
+          onClick={openDatePicker(() => setCalendar(true))}><span>{dayName}</span><Icon name="chevronDown" size={18} stroke={2.2} /></Button>
         {nextDay}
       </div>
     </nav>
-  const destinationLink = destination && <Link className={counter.cBtn}
+  const destinationLink = destination && <Button surface="staff" tile
     href={href(destination.day, destination.person ?? filter, destination.minute)}
     onNavigate={event => {
       if (destination.person === undefined) return
@@ -554,7 +555,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       viewRequestCalendar(destination.person, destination)
     }}>
     {destination.person === undefined ? 'دیدن روز مقصد' : 'دیدن شیفت منتقل‌شده'}
-  </Link>
+  </Button>
   return <div className={styles.room} data-shift-room aria-busy={!ready || busy} inert={!ready}>
     <section className={styles.book} aria-label="دفتر برنامه">
       {readOnly && <p role="status">برنامه فقط خواندنی است.</p>}
@@ -571,7 +572,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     </section>
     <div className={styles.notices}>{toast.view}</div>
     <ShiftSheet compact open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
-      {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
+      {calendar && <MonthCalendar day={day} today={today} onPick={d => {
         setCalendar(false)
         if (board.days.includes(d) && !pendingDay) {
           if (d !== day) focusDay(d)
@@ -605,11 +606,11 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         {creating && <p role="status">{needsPerson ? 'یک یا چند همکار را انتخاب کن.'
           : toFaDigits(members.length) + ' همکار انتخاب شده'}</p>}
         <div className={styles.shiftFooterButtons}>
-          <button className={counter.cBtn} form={shiftForm} type="submit" data-tone="cream" data-solid disabled={!canSaveShift}>{saveShiftLabel}</button>
-          {creating && <button className={counter.cBtn} type="button" aria-haspopup="dialog"
-            disabled={busy || needsPerson || !completeTime || !!timingIssue || !!tool} onClick={openRepeat}>تکرار شیفت</button>}
-          <button className={counter.cBtn} type="button" disabled={busy} onClick={closeEditor}>
-            {requestEditor ? 'بازگشت به درخواست‌ها' : 'لغو'}</button>
+          <Button surface="staff" tile variant="cream" form={shiftForm} type="submit" disabled={!canSaveShift}>{saveShiftLabel}</Button>
+          {creating && <Button surface="staff" tile aria-haspopup="dialog"
+            disabled={busy || needsPerson || !completeTime || !!timingIssue || !!tool} onClick={openRepeat}>تکرار شیفت</Button>}
+          <Button surface="staff" tile disabled={busy} onClick={closeEditor}>
+            {requestEditor ? 'بازگشت به درخواست‌ها' : 'لغو'}</Button>
         </div>
       </div>}>
       {draft?.kind === 'shift' && inspecting && currentPart && <div className={styles.note}>
@@ -622,26 +623,26 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         {draft.copy && <p>{board.people.find(p => p.id === draft.personId)?.name} • {currentPart && validMinute(currentPart.start) ? dateLabel(currentPart.start.slice(0,10)) : dayName} • وقت تهران</p>}
         {recurring && !tool && !outdated && <div className={styles.seriesEditor}>
           <p>{recurring.series?.override ? 'این نوبت جداگانه ویرایش شده است.' : 'تغییرهای این فرم فقط برای همین شیفت ثبت می‌شوند.'}</p>
-          {!changingAssignee && <button className={counter.cBtn} type="button" disabled={busy} aria-haspopup="dialog"
-            onClick={() => setSeriesSource(recurring)}>مدیریت تکرار</button>}
+          {!changingAssignee && <Button surface="staff" tile disabled={busy} aria-haspopup="dialog"
+            onClick={() => setSeriesSource(recurring)}>مدیریت تکرار</Button>}
         </div>}
         <fieldset className={styles.editorLayout} data-roster={creating || undefined} disabled={busy}>
           {draft.source && draft.personId !== undefined && !tool && <ShiftAssignee
             board={editorBoard} segments={draft.segments} shiftId={draft.source.id} assigned={draft.personId} original={draft.source.personId}
             change={id => { if (id !== draft.personId) review({ ...draft, personId: id }, selected) }} />}
           {tool !== 'reselect' && draft.segments.length > 1 && <div className={styles.tools} aria-label="انتخاب پاره">
-            {draft.segments.map((_, i) => <button className={counter.cBtn} key={i} type="button" aria-pressed={selected === i}
-              onClick={() => { setSelected(i); setTool(null) }}>پاره {toFaDigits(i + 1)}</button>)}</div>}
-          {tool !== 'reselect' && currentPart && <section className={styles.timeSection} aria-label="زمان شیفت">
+            {draft.segments.map((_, i) => <Button surface="staff" tile key={i} aria-pressed={selected === i}
+              onClick={() => { setSelected(i); setTool(null) }}>پاره {toFaDigits(i + 1)}</Button>)}</div>}
+          {tool !== 'reselect' && currentPart && <Card as="section" className={styles.timeSection} aria-label="زمان شیفت">
             <div className={styles.timeHead}>
               <h3>زمان شیفت</h3>
               {completeTime && !timingIssue && <span>{duration(spanDuration(currentPart))}</span>}
             </div>
-            <button className={counter.cBtn} type="button" aria-label="انتخاب روز آغاز"
+            <Button surface="staff" tile aria-label="انتخاب روز آغاز"
               data-selected-date={currentPart.start.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'start'}
               onClick={openDatePicker(() => setChangeDay('start'))}>
-              روز شیفت • {dateLabel(currentPart.start.slice(0,10))} <ShiftChevron direction="down" />
-            </button>
+              روز شیفت • {dateLabel(currentPart.start.slice(0,10))} <Icon name="chevronDown" size={18} stroke={2.2} />
+            </Button>
             <div className={styles.dates}>
               {(['start', 'end'] as const).map(key => {
                 const label = key === 'start' ? 'آغاز' : 'پایان'
@@ -652,17 +653,17 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
               })}
             </div>
             <p className={styles.fieldHint}>مثلاً ۸ برای ۰۸:۰۰ یا ۸۳۰ برای ۰۸:۳۰</p>
-            <button type="button" className={plan.textButton} aria-label="انتخاب روز پایان"
+            <Button surface="staff" tile variant="quiet" aria-label="انتخاب روز پایان"
               data-selected-date={currentPart.end.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'end'}
               onClick={openDatePicker(() => setChangeDay('end'))}>
               {currentPart.end.slice(0,10) === currentPart.start.slice(0,10)
                 ? 'پایان در روز دیگر؟' : 'روز پایان • ' + dateLabel(currentPart.end.slice(0,10))}
-            </button>
+            </Button>
             {timingIssue && <p className={styles.timingIssue} role="status">{timingIssue}</p>}
-            {draft.segments.length > 1 && <button className={counter.cBtn} type="button" onClick={() => {
+            {draft.segments.length > 1 && <Button surface="staff" tile onClick={() => {
               setSelected(0); setTool(null); edit(removeDraftPart(draft, selected))
-            }}>حذف این پاره</button>}
-          </section>}
+            }}>حذف این پاره</Button>}
+          </Card>}
           {creating && <ShiftMembers board={editorBoard} ids={members} segments={draft.segments}
             change={ids=>edit({...draft,memberIds:ids,personId:ids[0]})}/>}
           {invalidMembers && <p role="status" className={styles.hint}>
@@ -672,34 +673,34 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
             {changingAssignee ? 'شیفت چندبخشی' : 'شیفت چندبخشی و کپی'}
           </summary><div className={styles.tools}>
             {draft.segments.length < SHIFT_SEGMENTS_MAX && <>
-              <button className={counter.cBtn} type="button" onClick={() => {
+              <Button surface="staff" tile onClick={() => {
                 const end = draft.segments.at(-1)!.end
                 if (validMinute(end)) { setSelected(draft.segments.length); edit({ ...draft, segments: [...draft.segments, newPart('shift', end).segments[0]] }) }
-              }}>افزودن پاره</button>
-              <button className={counter.cBtn} type="button" disabled={!validMinute(currentPart.start) || !validMinute(currentPart.end) || spanDuration(currentPart) < 2}
+              }}>افزودن پاره</Button>
+              <Button surface="staff" tile disabled={!validMinute(currentPart.start) || !validMinute(currentPart.end) || spanDuration(currentPart) < 2}
                 onClick={() => {
                   const base = currentPart.start.slice(0, 10)
                   setTarget(stamp(base, Math.floor((offset(base, currentPart.start) + offset(base, currentPart.end)) / 2)))
                   setTool('split')
-                }}>تقسیم پاره</button>
+                }}>تقسیم پاره</Button>
             </>}
-            {draft.source && !changingAssignee && <button className={counter.cBtn} type="button" onClick={() => startCopy('copy')}>کپی شیفت به روز دیگر</button>}
-            {draft.source && !changingAssignee && draft.segments.length > 1 && <button className={counter.cBtn} type="button"
-              onClick={() => startCopy('copyPart')}>کپی همین پاره به روز دیگر</button>}
+            {draft.source && !changingAssignee && <Button surface="staff" tile onClick={() => startCopy('copy')}>کپی شیفت به روز دیگر</Button>}
+            {draft.source && !changingAssignee && draft.segments.length > 1 && <Button surface="staff" tile
+              onClick={() => startCopy('copyPart')}>کپی همین پاره به روز دیگر</Button>}
           </div></details>}
           {tool && tool !== 'reselect' && <div className={styles.segment}>
             {tool === 'split' ? <div className={styles.dates}>
-              <label className={kit.field}>روز تقسیم
-                <input type="date" dir="ltr" className={kit.input} value={target.slice(0,10)}
+              <Field surface="staff" as="label">روز تقسیم
+                <Input type="date" dir="ltr" surface="staff" value={target.slice(0,10)}
                   onChange={e => setTarget(e.target.value + 'T' + target.slice(11))} />
-              </label>
+              </Field>
               <ClockField label="زمان تقسیم" value={target.slice(11)}
                 onChange={time => setTarget(target.slice(0,10) + 'T' + time)} />
             </div> : <label>روز مقصد
-              <input className={kit.input} type="date" dir="ltr" value={target} onChange={e => setTarget(e.target.value)} />
+              <Input surface="staff" type="date" dir="ltr" value={target} onChange={e => setTarget(e.target.value)} />
               {validDay(target) && <small aria-hidden="true">{dateLabel(target)}</small>}
             </label>}
-            <div className={styles.tools}><button className={counter.cBtn} type="button" onClick={() => {
+            <div className={styles.tools}><Button surface="staff" tile onClick={() => {
               try {
                 if (tool === 'split') {
                   edit(splitSegment(draft, selected, target)); setSelected(selected + 1)
@@ -712,26 +713,26 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
                 }
                 setTool(null)
               } catch (err) { setError(err instanceof Error ? err.message : 'بازه را بررسی کن.') }
-            }}>{tool === 'split' ? 'تقسیم در این ساعت' : 'آماده کردن کپی'}</button>
-            <button className={counter.cBtn} type="button" onClick={() => setTool(null)}>انصراف</button></div>
+            }}>{tool === 'split' ? 'تقسیم در این ساعت' : 'آماده کردن کپی'}</Button>
+            <Button surface="staff" tile onClick={() => setTool(null)}>انصراف</Button></div>
           </div>}
           {(error || copyIssue) && <p role="alert">{error || copyIssue}</p>}
-          {outdated && latest && tool !== 'reselect' && <button className={counter.cBtn} type="button" onClick={replaceWithLatest}>
-            جایگزینی پیش‌نویس با نسخه تازه</button>}
+          {outdated && latest && tool !== 'reselect' && <Button surface="staff" tile onClick={replaceWithLatest}>
+            جایگزینی پیش‌نویس با نسخه تازه</Button>}
           {tool === 'reselect' && latest && 'segments' in latest && <div className={styles.tools}>
-            {latest.segments.map((part, i) => <button key={part.start} className={counter.cBtn} type="button" onClick={() => {
+            {latest.segments.map((part, i) => <Button surface="staff" tile key={part.start} onClick={() => {
               if (draft.copy) open(copyDraft(shiftDraft(latest), draft.copy.day, [part]))
               else { edit(shiftDraft(latest)); setSelected(i); setTool('copyPart') }
-            }}>انتخاب پاره {toFaDigits(i + 1)} • {spanLabel(part)}</button>)}
+            }}>انتخاب پاره {toFaDigits(i + 1)} • {spanLabel(part)}</Button>)}
           </div>}
           <AbsenceConflictDecision conflicts={conflictReview} scope={decisionScope} onScope={setDecisionScope}
             reason={decision} onReason={setDecision} />
           {draft.source && !changingAssignee && !outdated && !tool && <div className={styles.tools}>
-            <button className={counter.cBtn} type="button"
-              onClick={() => repeatForOthers(shiftDraft(draft.source as Shift))}>همین شیفت برای همکار دیگر</button>
-            <button className={counter.cBtn} type="button" aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>
+            <Button surface="staff" tile
+              onClick={() => repeatForOthers(shiftDraft(draft.source as Shift))}>همین شیفت برای همکار دیگر</Button>
+            <Button surface="staff" tile aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>
               {recurring ? 'حذف همین شیفت' : 'حذف کل شیفت'}
-            </button>
+            </Button>
           </div>}
         </fieldset>
       </form>}
@@ -739,11 +740,11 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     <ShiftSheet open={confirmDelete && draft?.kind === 'shift' && !!draft.source} compact title={recurring ? 'حذف همین شیفت' : 'حذف کل شیفت'}
       tone="night" onClose={() => setConfirmDelete(false)}
       footer={<div className={styles.shiftFooterButtons}>
-        <button className={counter.cBtn} type="button" onClick={() => setConfirmDelete(false)}>نگه داشتن شیفت</button>
-        <button className={counter.cBtn} data-tone="red" type="button" disabled={busy || !!outdated} onClick={() => {
+        <Button surface="staff" tile onClick={() => setConfirmDelete(false)}>نگه داشتن شیفت</Button>
+        <Button surface="staff" tile variant="danger" disabled={busy || !!outdated} onClick={() => {
           setConfirmDelete(false)
           if (draft?.kind === 'shift' && draft.source) void apply({ draft, remove: true })
-        }}>تأیید حذف شیفت</button>
+        }}>تأیید حذف شیفت</Button>
       </div>}>
       <p>{recurring ? 'همین نوبت از تقویم برداشته می‌شود.' : 'همه ساعت‌های این شیفت از تقویم برداشته می‌شوند.'}</p>
     </ShiftSheet>
@@ -754,7 +755,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       segments={draft.segments} today={today} close={() => setRepeat(false)} saved={seriesSaved} />}
     <ShiftSheet compact open={!!changeDay && !!draft} onClose={() => setChangeDay(null)} tone="night"
       title={changeDay === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}>
-      {changeDay && currentPart && draft && <WeekDatePicker key={changeDay} day={currentPart[changeDay].slice(0,10)} today={today}
+      {changeDay && currentPart && draft && <MonthCalendar key={changeDay} day={currentPart[changeDay].slice(0,10)} today={today}
         todayLabel="انتخاب امروز" onPick={picked => {
           const updated = { ...currentPart, [changeDay]: picked + currentPart[changeDay].slice(10) }
           if (changeDay === 'start') {

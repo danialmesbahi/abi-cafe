@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════ «شناسنامه آیتم»
-   The item's sheet (ItemSheet.tsx) on the windows' family (popups.module.css: the dialog, the cloth,
+   The item's sheet (ItemSheet.tsx) on the windows' family (ui/Sheet/window.module.css: the dialog, the cloth,
    the action at the thumb).
 
    Colour, by rule (docs/design-language.md → Colour), so the eye never has to sort near-alike grounds:
@@ -59,7 +59,7 @@
 }
 /* no rubber band at the top: an iPhone's bounce pulled the cloth down and showed bare paper above
    it, as if the card had opened partway (a pull down still closes it: ui/SheetSwipe). Over the
-   windows' own `contain` (popups.module.css) */
+   windows' own `contain` (ui/Sheet/window.module.css) */
 dialog.sheet {
   overscroll-behavior-y: none;
 }
@@ -124,10 +124,6 @@ dialog.sheet {
   --depth: 3px;
   margin-inline-start: auto;
   pointer-events: auto;
-}
-.close svg {
-  inline-size: 16px;
-  block-size: 16px;
 }
 
 /* a desktop's own strip for the close key (hidden on a phone, where the top bar carries it) */
@@ -317,36 +313,6 @@ dialog.sheet {
 }
 
 /* its taste and tags: one row of outlined chips, words only */
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.facts li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-block-size: 34px;
-  padding: 0.2rem 0.8rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  font-size: 0.86rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-.facts li span {
-  font-weight: 600;
-  color: var(--fg-muted);
-}
-.facts svg {
-  flex: none;
-  inline-size: 15px;
-  block-size: 15px;
-}
-
 /* ─── the season's card: its own sky and leaves (seasonThemes.module.css), its time */
 .season {
   position: relative;
@@ -502,90 +468,13 @@ dialog.sheet {
   color: var(--st-ink);
   font-weight: 800;
 }
+/* the order's options (ui OptionRows) in the sheet's skin */
 .rows {
-  display: grid;
-  gap: 0.55rem;
-}
-/* an option: an outlined key on the paper (the site's toggle), a ring, its name and what it adds */
-.row {
-  display: grid;
-  grid-template-columns: 22px auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.7rem;
-  min-block-size: 56px;
-  padding: 0.5rem 0.95rem;
-  border: 2px solid var(--rule-strong);
-  border-radius: 14px;
-  background: none;
-  color: var(--st-ink);
-  font: inherit;
-  text-align: start;
-  box-shadow: 0 3px 0 var(--rule-strong);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform var(--t-fast) var(--ease-light),
-    box-shadow var(--t-fast) var(--ease-light),
-    border-color var(--t-fast),
-    background var(--t-fast),
-    color var(--t-fast);
-}
-@media (hover: hover) {
-  .row:not(:disabled):hover {
-    border-color: var(--st-ink);
-    box-shadow: 0 3px 0 var(--st-ink);
-  }
-}
-.row:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: none;
-}
-.row:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.row[aria-checked='true'] {
-  border-color: var(--st-go);
-  background: var(--st-go);
-  color: var(--st-go-ink);
-  box-shadow: 0 3px 0 var(--st-go-base);
-}
-/* the ring: empty; chosen, a white ring with a white dot on the ink */
-.radio {
-  inline-size: 22px;
-  block-size: 22px;
-  border: 2px solid var(--rule-strong);
-  border-radius: 50%;
-  transition:
-    border-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.row[aria-checked='true'] .radio {
-  border-color: var(--st-go-ink);
-  box-shadow: inset 0 0 0 4px var(--st-go), inset 0 0 0 12px var(--st-go-ink);
-}
-.rowName {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.row[aria-checked='true'] .rowName {
-  font-weight: 800;
-}
-.row small {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--st-accent);
-  unicode-bidi: isolate;
-}
-.row[aria-checked='true'] small {
-  color: var(--st-go-ink);
-}
-.row:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
+  --option-ink: var(--st-ink);
+  --option-on: var(--st-go);
+  --option-on-ink: var(--st-go-ink);
+  --option-on-base: var(--st-go-base);
+  --option-note: var(--st-accent);
 }
 .blend {
   display: flex;
@@ -779,21 +668,6 @@ dialog.sheet {
   font-size: 0.86rem;
   font-weight: 800;
   color: var(--fg-muted);
-}
-.ings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ings li {
-  padding: 0.25rem 0.85rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  font-size: 0.88rem;
-  font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
   .layer {
@@ -1078,7 +952,7 @@ dialog.sheet {
   --btn-base: color-mix(in srgb, var(--st-go-ink) 55%, transparent);
 }
 
-/* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css). The bar is only the
+/* ═══ a desktop: the cloth on one side, the card beside it (ui/Sheet/window.module.css). The bar is only the
    close key, out of the window's grid, in the cloth's own corner: the card's words scroll on the
    other side and never pass under it. */
 @media (min-width: 900px) {

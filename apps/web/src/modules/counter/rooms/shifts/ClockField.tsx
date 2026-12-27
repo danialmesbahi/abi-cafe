@@ -1,10 +1,12 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { parseClock } from '@/lib/clock'
 import { toFaDigits } from '@/lib/persian'
-import { parseClock } from './clockInput'
+import { ClockInput } from '@/ui/Field'
 import s from './shifts.module.css'
 
+/** A shift's hour: its name over the typed time (ui ClockInput), and the line that says it is not one. `onChange` gets HH:MM, or '' while it is not a time yet. */
 export function ClockField({ label, value, onChange, placeholder = '۰۸:۳۰' }: {
   label: string
   value: string
@@ -17,20 +19,18 @@ export function ClockField({ label, value, onChange, placeholder = '۰۸:۳۰' }
   const [invalid, setInvalid] = useState(false)
   return <div className={s.clockControl}>
     <label htmlFor={id}>{label}</label>
-    <input id={id} type="text" dir="ltr" inputMode="numeric" maxLength={12}
-      required placeholder={placeholder} autoComplete="off" spellCheck={false}
+    <ClockInput bare id={id} required placeholder={placeholder}
       aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
       value={typing ?? toFaDigits(value)}
-      onChange={event => {
-        const text = event.target.value
-        setTyping(toFaDigits(text))
+      onText={text => {
+        setTyping(text)
         setInvalid(false)
         onChange(parseClock(text) ?? '')
       }}
       onInvalid={() => setInvalid(true)}
-      onBlur={() => {
-        if (typing === null) return
-        if (!typing.trim() || parseClock(typing)) setTyping(null)
+      onBlur={event => {
+        const text = event.currentTarget.value
+        if (!text.trim() || parseClock(text)) setTyping(null)
         else setInvalid(true)
       }} />
     {invalid && <small id={errorId}>ساعتی بین ۰۰:۰۰ و ۲۳:۵۹ وارد کن.</small>}

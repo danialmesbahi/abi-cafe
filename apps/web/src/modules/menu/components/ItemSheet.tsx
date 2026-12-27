@@ -5,18 +5,24 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
+import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
+import { Dialog, useDialog, windowLook as p } from '@/ui/Sheet'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
+import { DIET_ICON } from '../marks'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
 import { optionLook, strengthWord, sweetnessWord, type OptionLook } from '../optionLook'
 import { choiceRows, pickOf, signedPrice } from '../choices'
 import { skinVars } from '../skins'
-import { Steam } from './CupArt'
+import { Steam } from '@/ui/Steam'
+import { Press } from '@/ui/Press'
+import { OptionRow, OptionRows } from '@/ui/OptionRows'
+import { Fact, Facts } from '@/ui/Facts'
 import { SeasonLayer } from './SeasonLayer'
-import { closeIcon } from './popFold'
 import { useDragRail } from './dragRail'
 import { ITEM_ART } from './itemArt'
-import p from './popups.module.css'
 import s from './itemSheet.module.css'
 import themes from './seasonThemes.module.css'
 
@@ -24,7 +30,7 @@ const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) a
 const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.value, i])) as Record<Ingredient, (typeof INGREDIENTS)[number]>
 
 /**
- * An item's «شناسنامه» (itemSheet.module.css, on the menu's family of windows in popups.module.css).
+ * An item's «شناسنامه» (itemSheet.module.css, on the menu's family of windows in ui/Sheet/window.module.css).
  * One plain reading order, top to bottom: the drawing on the gingham cloth; what it is (category,
  * name, price, the words, its taste and tags in one row of chips, its season); what to choose (every
  * group listed in full, each option one row with a round mark and its price); what is in the cup;
@@ -59,7 +65,9 @@ export function ItemSheet({
   onOpenOther: (slug: string) => void
   onAdd: (item: MenuItemVM, variant: string | undefined, price: number | null, from: HTMLElement | null) => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
+  // the card itself takes the focus, so no key wears a focus ring the moment it opens
+  const sheet = useDialog(!!item, onClose, { focus: 'dialog' })
+  const ref = sheet.ref
   const artRef = useRef<HTMLDivElement>(null)
   // the address of the sharp drawing that has landed (the row's picture under it then goes)
   const [sharp, setSharp] = useState('')
@@ -68,17 +76,6 @@ export function ItemSheet({
   const [hint, setHint] = useState<string | null>(null)
   const [pulse, setPulse] = useState(-1)
   const swapping = useRef(false)
-
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (item && !d.open) {
-      d.showModal()
-      // the card itself takes the focus, so no key wears a focus ring the moment it opens
-      d.focus()
-    }
-    if (!item && d.open) d.close()
-  }, [item])
 
   // a fresh copy of the menu (useFreshMenu) hands over a new item object: the guest's choices stay,
   // unless it is another item or its options changed
@@ -128,7 +125,7 @@ export function ItemSheet({
   const railRef = useRef<HTMLUListElement>(null)
   const rail = useDragRail(railRef, item?.slug)
 
-  if (!item) return <dialog ref={ref} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
+  if (!item) return <Dialog {...sheet} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
 
   const rows = item.status === 'soldOut' ? [] : choiceRows(item)
   const groups = rows.map((r, n) => ({ ...r, n })).filter((r) => r.options.length > 1)
@@ -218,8 +215,8 @@ export function ItemSheet({
   }
 
   return (
-    <dialog
-      ref={ref}
+    <Dialog
+      {...sheet}
       className={`${p.pop} ${p.item} ${s.sheet} ${themes.theme}`}
       tabIndex={-1}
       aria-labelledby="sheet-title"
@@ -227,13 +224,6 @@ export function ItemSheet({
       data-theme={item.season?.theme ?? 'house'}
       data-skin={item.season ? undefined : item.skin}
       style={item.season ? undefined : skinVars(item.skin)}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose()
-      }}
     >
       {/* one close key in the top corner all the way down; the bar's paper and words come in behind it */}
       <div className={s.topbar} data-topbar data-paper={bar.paper || undefined} data-words={bar.words || undefined}>
@@ -241,9 +231,7 @@ export function ItemSheet({
           <b>{item.title}</b>
           {price && <span className="num">{price} تومان</span>}
         </span>
-        <button type="button" className={`btn btn--round ${s.close}`} onClick={onClose} aria-label="بستن">
-          {closeIcon}
-        </button>
+        <CloseKey className={s.close} onClick={onClose} />
       </div>
 
       <div className={`${p.cloth} ${s.cloth}`} data-cloth>
@@ -271,9 +259,7 @@ export function ItemSheet({
         {/* a desktop: the close key on a strip of its own at the card's top, which stays while the
             card scrolls, so the words always pass under the strip, never under the key */}
         <div className={s.deskHead}>
-          <button type="button" className={`btn btn--round ${s.close}`} onClick={onClose} aria-label="بستن">
-            {closeIcon}
-          </button>
+          <CloseKey className={s.close} onClick={onClose} />
         </div>
 
         {/* 1. what it is */}
@@ -283,7 +269,7 @@ export function ItemSheet({
               {category && <span>{category.title}</span>}
               {badge && (
                 <span className={s.badge}>
-                  <StarIcon />
+                  <Icon name="star" filled stroke={0} />
                   {badge}
                 </span>
               )}
@@ -318,30 +304,30 @@ export function ItemSheet({
         )}
 
         {(temp || item.strength !== null || item.sweetness !== null || otherTags.length > 0) && (
-          <ul className={s.facts} aria-label="ویژگی‌ها">
+          <Facts label="ویژگی‌ها">
             {temp && (
-              <li>
-                <TagIcon tag={temp} />
+              <Fact>
+                <Icon name={DIET_ICON[temp]} stroke={2.4} />
                 {TAG_LABEL[temp]}
-              </li>
+              </Fact>
             )}
             {item.strength !== null && (
-              <li>
+              <Fact>
                 <span>قدرت:</span> {strengthWord(item.strength)}
-              </li>
+              </Fact>
             )}
             {item.sweetness !== null && (
-              <li>
+              <Fact>
                 <span>شیرینی:</span> {sweetnessWord(item.sweetness)}
-              </li>
+              </Fact>
             )}
             {otherTags.map((t) => (
-              <li key={t} data-tag={t}>
-                <TagIcon tag={t} />
+              <Fact key={t} data-tag={t}>
+                <Icon name={DIET_ICON[t]} stroke={2.4} />
                 {TAG_LABEL[t]}
-              </li>
+              </Fact>
             ))}
-          </ul>
+          </Facts>
         )}
 
         {item.season && <SeasonCard season={item.season} />}
@@ -368,7 +354,7 @@ export function ItemSheet({
                 >
                   <div className={s.groupHead}>
                     <span className={s.groupNum} aria-hidden="true">
-                      {k >= 0 ? <CheckIcon /> : toFaDigits(i + 1)}
+                      {k >= 0 ? <Icon name="check" stroke={3.8} /> : toFaDigits(i + 1)}
                     </span>
                     <h4 id={`group-${r.n}`}>{r.name}</h4>
                     {k >= 0 ? (
@@ -380,16 +366,12 @@ export function ItemSheet({
                     )}
                   </div>
                   <p className={s.groupSub}>{k >= 0 ? r.options[k]!.label : 'یکی را انتخاب کن'}</p>
-                  <div className={s.rows} role="radiogroup" aria-labelledby={`group-${r.n}`}>
+                  <OptionRows moves aria-labelledby={`group-${r.n}`} className={s.rows}>
                     {r.options.map((o, j) => (
-                      <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.row} onClick={() => choose(r.n, j)}>
-                        <span className={s.radio} aria-hidden="true" />
-                        <OptionArt look={optionLook(r.name, o.label)} />
-                        <span className={s.rowName}>{o.label}</span>
-                        <small className="num">{optionNote(item, r.n, j, o, showPrices)}</small>
-                      </button>
+                      <OptionRow key={o.label} on={k === j} disabled={o.out} art={<OptionArt look={optionLook(r.name, o.label)} />} name={o.label}
+                        note={optionNote(item, r.n, j, o, showPrices)} onChoose={() => choose(r.n, j)} />
                     ))}
-                  </div>
+                  </OptionRows>
                 </div>
               )
             })}
@@ -413,11 +395,11 @@ export function ItemSheet({
             {item.ingredients.length > 0 && (
               <div className={s.ingBlock}>
                 <h4 id="ing-title">ترکیبات</h4>
-                <ul className={s.ings} aria-labelledby="ing-title">
+                <Facts labelledBy="ing-title">
                   {item.ingredients.map((g) => (
-                    <li key={g}>{g}</li>
+                    <Fact key={g}>{g}</Fact>
                   ))}
-                </ul>
+                </Facts>
               </div>
             )}
           </section>
@@ -431,18 +413,18 @@ export function ItemSheet({
               <span className={s.moreSub}>{more.sub}</span>
               {/* a mouse also gets two keys; a finger just swipes */}
               <span className={s.railKeys}>
-                <button type="button" className="btn btn--ghost btn--round" aria-label="قبلی‌ها" disabled={rail.atStart} onClick={() => rail.step(-1)}>
-                  <ArrowIcon back />
-                </button>
-                <button type="button" className="btn btn--ghost btn--round" aria-label="بعدی‌ها" disabled={rail.atEnd} onClick={() => rail.step(1)}>
-                  <ArrowIcon />
-                </button>
+                <Button variant="ghost" round aria-label="قبلی‌ها" disabled={rail.atStart} onClick={() => rail.step(-1)}>
+                  <Icon name="chevronRight" stroke={3} />
+                </Button>
+                <Button variant="ghost" round aria-label="بعدی‌ها" disabled={rail.atEnd} onClick={() => rail.step(1)}>
+                  <Icon name="chevronLeft" stroke={3} />
+                </Button>
               </span>
             </div>
             <ul className={s.specials} ref={railRef}>
               {more.items.map((r) => (
                 <li key={r.slug}>
-                  <button type="button" className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
+                  <Press className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
                     <span className={s.specialArt} data-tide-on="ink">
                       {/* the same file as the item's row (ITEM_ART), so it is usually on the phone already;
                           eager, as the sheet is open and the rail just below */}
@@ -453,7 +435,7 @@ export function ItemSheet({
                       <b>{r.title}</b>
                       {money(r.price) && <span className="num">{money(r.price)} تومان</span>}
                     </span>
-                  </button>
+                  </Press>
                 </li>
               ))}
             </ul>
@@ -474,15 +456,15 @@ export function ItemSheet({
                   </b>
                 )}
               </p>
-              <button type="button" className={`btn ${s.go}`} data-key data-waiting={ready ? undefined : ''} onClick={press}>
-                <TrayIcon />
+              <Button className={s.go} data-key data-waiting={ready ? undefined : ''} onClick={press}>
+                <Icon name="tray" size={24} stroke={1.65} />
                 به سینی اضافه کن
-              </button>
+              </Button>
             </div>
           )}
         </div>
       </article>
-    </dialog>
+    </Dialog>
   )
 }
 
@@ -689,38 +671,3 @@ function OptionArt({ look }: { look: OptionLook | null }) {
   )
 }
 
-const svg = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
-const TAG_ICON: Record<DietTag, ReactNode> = {
-  hot: <path d="M5 13.5h6M4 9.5h8l-.6 4H4.6zM6 2.5c-.8 1 .8 2 0 3.2M10 2.5c-.8 1 .8 2 0 3.2" />,
-  cold: <path d="M8 1.5v13M2.4 4.8l11.2 6.4M2.4 11.2l11.2-6.4M6 2.8 8 4.6l2-1.8M6 13.2l2-1.8 2 1.8" />,
-  'caffeine-free': <path d="M3 13c6 0 10-4 10-10C7 3 3 7 3 13zM3 13l5-5" />,
-  dairy: <path d="M5.5 1.5h5v2.2l1.5 2.3v8.5H4V6l1.5-2.3zM4 8.5h8" />,
-  nuts: <path d="M8 2.5c3 0 5 2.4 5 5.6S10.6 14 8 14 3 11.3 3 8.1 5 2.5 8 2.5zM8 2.5v11.5" />,
-  gluten: <path d="M8 14.5V5M8 8 5.5 6.2M8 8l2.5-1.8M8 11 5.5 9.2M8 11l2.5-1.8M8 5 6.6 3.2 8 1.5l1.4 1.7z" />,
-  vegan: <path d="M8 14.5V8M8 8c0-3 2-5 5.5-5 0 3.4-2.4 5-5.5 5zM8 10c0-2.4-1.6-4-4.5-4 0 2.7 1.9 4 4.5 4z" />,
-  local: <path d="M8 15V7M8 7C6 4 3 4 1.5 5M8 7c2-3 5-3 6.5-2M8 7C7 4 5 2 3 2M8 7c1-3 3-5 5-5" />,
-  egg: <path d="M8 1.5c2.8 0 5 4.3 5 7.6S10.8 14.5 8 14.5 3 12.4 3 9.1 5.2 1.5 8 1.5z" />,
-  vegetarian: <path d="M3 13.5c0-6 3.5-10 10-11-1 6.5-5 10-10 11zM3 13.5 9.5 7M6.5 10H9M5 8.5V6" />,
-}
-const TagIcon = ({ tag }: { tag: DietTag }) => <svg {...svg}>{TAG_ICON[tag]}</svg>
-const StarIcon = () => (
-  <svg viewBox="0 0 12 12" aria-hidden="true">
-    <path fill="currentColor" d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.7 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" />
-  </svg>
-)
-const CheckIcon = () => (
-  <svg viewBox="0 0 12 12" aria-hidden="true">
-    <path d="M2.6 6.3l2.2 2.2 4.6-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-const TrayIcon = () => (
-  <svg viewBox="0 0 32 24" width="24" height="18" aria-hidden="true">
-    <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    <path d="M9 14c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" strokeWidth="2.2" />
-  </svg>
-)
-const ArrowIcon = ({ back }: { back?: boolean }) => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d={back ? 'M6 3.5 10.5 8 6 12.5' : 'M10 3.5 5.5 8l4.5 4.5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)

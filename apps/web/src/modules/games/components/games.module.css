@@ -94,13 +94,11 @@
 /* ─────────── the door */
 
 .door {
+  --card-r: 28px;
   display: grid;
   justify-items: center;
   gap: 0.7rem;
   padding: var(--s3) var(--s2) var(--s4);
-  border: 1.5px solid var(--rule);
-  border-radius: 28px;
-  background: var(--bg-raised);
   text-align: center;
 }
 .doorTicket {
@@ -187,13 +185,11 @@
   margin-top: 0.6rem;
 }
 .drink {
+  --card-r: 20px;
   display: grid;
   justify-items: center;
   gap: 0.2rem;
   padding: 0.6rem 0.3rem 0.5rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 20px;
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   font-size: 0.82rem;
@@ -216,6 +212,13 @@
   background: var(--abi-50, #eef4fb);
   box-shadow: 0 3px 0 var(--abi-900);
 }
+:global(:root[data-mode='dark']) .drink[aria-pressed='true'] {
+  /* at night the chosen drink is the light key: cream face, navy words */
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-300);
+}
 .drink[aria-pressed='true'] img {
   transform: translateY(-4px) scale(1.08);
 }
@@ -232,14 +235,12 @@
 /* ─────────── the hall: you */
 
 .me {
+  --card-r: 26px;
   display: flex;
   align-items: center;
   gap: 0.9rem;
   margin-block-end: var(--s3);
   padding: 0.8rem 1rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 26px;
-  background: var(--bg-raised);
 }
 .meAvatar {
   flex: none;
@@ -339,13 +340,11 @@
   font-weight: 700;
   color: var(--fg-muted);
 }
+/* the hall's quiet line sits in a chalked frame */
 .empty {
   padding: var(--s3) var(--s2);
   border: 1.5px dashed var(--rule-strong);
   border-radius: 22px;
-  text-align: center;
-  line-height: 1.9;
-  color: var(--fg-muted);
 }
 .guests {
   display: grid;
@@ -354,14 +353,12 @@
   list-style: none;
 }
 .guest {
+  --card-r: 22px;
   display: grid;
   justify-items: center;
   gap: 0.15rem;
   width: 100%;
   padding: 0.4rem 0.5rem 0.75rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 22px;
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   cursor: pointer;
@@ -507,14 +504,12 @@
   list-style: none;
 }
 .pickGame {
+  --card-r: 20px;
   display: grid;
   justify-items: center;
   gap: 0.2rem;
   width: 100%;
   padding: 0.8rem 0.3rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 20px;
-  background: var(--bg-raised);
   color: var(--fg);
   font: inherit;
   cursor: pointer;

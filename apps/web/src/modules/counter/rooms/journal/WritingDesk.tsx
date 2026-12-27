@@ -3,12 +3,23 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/ui/Button'
+import { Field, FieldLabel, Input, Select, Textarea } from '@/ui/Field'
+import { faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Press } from '@/ui/Press'
+import { ToolGap, ToolKey, Toolbar } from '@/ui/Toolbar'
+import { Icon } from '@/ui/Icon'
+import { Face } from '@/ui/Face'
+import { Notice } from '@/ui/Notice'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
-import { faNum, useToast } from '../kit'
-import kit from '../rooms.module.css'
-import { deleteStoryAction, openStoryAction, saveStoryAction } from './actions'
-import { newKey, type Block, type Run } from './blocks'
+import { deleteStoryAction, openStoryAction, returnStoryAction, saveStoryAction } from './actions'
+import { extrasOf, StoryDetails, type Extras } from './StoryDetails'
+import { newKey, type Block, type Run } from '@/modules/content/deskBlocks'
 import type { Desk, Sheet } from './data'
 import styles from './desk.module.css'
 
@@ -108,16 +119,20 @@ const placeCaret = (el: HTMLElement, atEnd: boolean) => {
  * «میز تحریر»: stories are sheets of paper on the café's writing desk: drafts in one pile,
  * published ones in another. Open a sheet and you write on the page itself: a cover, the
  * title, the standfirst, then paragraphs, headings, quotes, pictures, Q&A and video, in the
- * same shape readers will see. Keep a draft, publish, or take a story down.
+ * same shape readers will see. Keep a draft, publish, or take a story down. `guests`: the other
+ * pile, the stories guests sent; each opens on the same page, to publish or to give back.
  */
-export function WritingDesk({ desk }: { desk: Desk }) {
+export function WritingDesk({ desk, guests }: { desk: Desk; guests?: boolean }) {
   const router = useRouter()
   const [sheets, setSheets] = useState(desk.sheets)
   const [open, setOpen] = useState<Sheet | 'new' | null>(null)
   const toast = useToast()
   useEffect(() => setSheets(desk.sheets), [desk])
 
-  const onDesk = sheets.filter((s) => s.status === 'draft' || s.hasDraft)
+  /** a guest's story lies on the guests' pile until it has been on the site once */
+  const fromGuest = (s: Sheet) => Boolean(s.guest && s.guest.state !== 'accepted' && s.status === 'draft')
+  const onDesk = sheets.filter((s) => (s.status === 'draft' || s.hasDraft) && !fromGuest(s))
+  const sent = sheets.filter(fromGuest).sort((a, b) => Number(b.guest!.state === 'waiting') - Number(a.guest!.state === 'waiting') || b.guest!.at.localeCompare(a.guest!.at))
   const published = sheets.filter((s) => s.status === 'published')
 
   if (open)
@@ -138,18 +153,47 @@ export function WritingDesk({ desk }: { desk: Desk }) {
 
   const card = (s: Sheet, n: number) => (
     <li key={s.id} style={{ '--tilt': `${[-1.2, 0.8, -0.5, 1.4][n % 4]}deg` } as React.CSSProperties}>
-      <button type="button" className={styles.sheetCard} onClick={() => setOpen(s)}>
+      <Press className={styles.sheetCard} onClick={() => setOpen(s)}>
         {s.cover && <img src={s.cover.thumb} alt="" className={styles.sheetCover} />}
         <span className={styles.sheetTitle}>{s.title}</span>
         {s.excerpt && <span className={styles.sheetExcerpt}>{s.excerpt}</span>}
+        {s.guest && (
+          <span className={styles.sheetGuest}>
+            <Face name={s.guest.name} photo={s.guest.face} size={28} />
+            {s.guest.name}
+          </span>
+        )}
+        {s.status === 'published' && (
+          <span className={styles.sheetStats}>
+            <span>{faNum(s.reads)} خواندن</span>
+            <span>{faNum(s.likes)} پسند</span>
+            <span>{faNum(s.notes)} یادداشت</span>
+          </span>
+        )}
         <span className={styles.sheetMeta}>
           {s.status === 'published' && s.publishedAt ? `منتشر شده در ${dayOf(s.publishedAt)}` : `آخرین دست‌خط ${dayOf(s.updatedAt)}`}
           {s.readingTime ? ` • ${faNum(s.readingTime)} دقیقه خواندن` : ''}
         </span>
-        {s.status === 'published' && <span className={styles.pubStamp}>{s.hasDraft ? 'تغییر منتظر' : 'منتشر شده'}</span>}
-      </button>
+        {s.status === 'published' && <span className={styles.pubStamp}>{s.hasDraft ? 'تغییر منتظر' : s.pinned ? 'قاب بزرگ' : 'منتشر شده'}</span>}
+        {fromGuest(s) && <span className={styles.pubStamp}>{s.guest!.state === 'returned' ? 'پیش نویسنده' : 'تازه رسیده'}</span>}
+      </Press>
     </li>
   )
+
+  if (guests)
+    return (
+      <>
+        <section className={styles.deskTop}>
+          <div className={styles.pileHead}>
+            <h2 className={styles.pileTitle}>از طرف مهمان‌ها</h2>
+            <small>بردار و بخوان؛ منتشرش کن یا با یک یادداشت به نویسنده‌اش برگردان.</small>
+          </div>
+          {sent.length ? <ul className={styles.pile}>{sent.map(card)}</ul> : <Empty surface="staff">نوشته تازه‌ای نرسیده. مهمان‌ها از «بنویس» در بالای مجله می‌نویسند.</Empty>}
+          <span className={styles.ring} aria-hidden="true" />
+        </section>
+        {toast.view}
+      </>
+    )
 
   return (
     <>
@@ -160,10 +204,10 @@ export function WritingDesk({ desk }: { desk: Desk }) {
         </div>
         <ul className={styles.pile}>
           <li>
-            <button type="button" className={`${styles.sheetCard} ${styles.newSheet}`} onClick={() => setOpen('new')}>
+            <Press className={`${styles.sheetCard} ${styles.newSheet}`} onClick={() => setOpen('new')}>
               <span aria-hidden="true">+</span>
               برگ تازه
-            </button>
+            </Press>
           </li>
           {onDesk.map(card)}
         </ul>
@@ -177,7 +221,7 @@ export function WritingDesk({ desk }: { desk: Desk }) {
         </h2>
         <small>{faNum(published.length)} نوشته روی سایت</small>
       </div>
-      {published.length ? <ul className={`${styles.pile} ${styles.archive}`}>{published.map(card)}</ul> : <p className={kit.empty}>هنوز نوشته‌ای منتشر نشده.</p>}
+      {published.length ? <ul className={`${styles.pile} ${styles.archive}`}>{published.map(card)}</ul> : <Empty surface="staff">هنوز نوشته‌ای منتشر نشده.</Empty>}
       {toast.view}
     </>
   )
@@ -193,12 +237,19 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
   const [cover, setCover] = useState<DeskImage | null>(sheet?.cover ?? null)
   const [category, setCategory] = useState<number | null>(sheet?.category ?? desk.categories[0]?.id ?? null)
   const [authors, setAuthors] = useState<number[]>(sheet?.authors ?? (desk.authors[0] ? [desk.authors[0].id] : []))
+  const [extras, setExtras] = useState<Extras>(extrasOf(sheet))
+  // the words as they were a moment ago, for the checklist (the page itself holds them while typing)
+  const [snap, setSnap] = useState<Block[]>([])
+  const [tick, setTick] = useState(0)
+  const [word, setWord] = useState(sheet?.guest?.note ?? '')
+  const guest = sheet?.guest ?? null
   const [layout, setLayout] = useState(sheet?.layout ?? 'essay')
   const [blocks, setBlocks] = useState<Block[] | null>(sheet ? null : [blank('p')])
   const [focus, setFocus] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [changed, setChanged] = useState(false)
   const [details, setDetails] = useState(false)
+  const aside = useRef<HTMLElement>(null)
   const [sure, setSure] = useState(false)
   const [busy, start] = useTransition()
   const nodes = useRef(new Map<string, HTMLElement>())
@@ -233,20 +284,27 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
     setBlocks(fn(sync()))
     setDirty(true)
   }
-  const touch = () => setDirty(true)
+  const touch = () => (setDirty(true), setTick((t) => t + 1))
+  const putExtras = (p: Partial<Extras>) => (setExtras((x) => ({ ...x, ...p })), setDirty(true))
+  useEffect(() => {
+    const t = setTimeout(() => setSnap(sync()), 600)
+    return () => clearTimeout(t)
+  }, [sync, tick])
 
   function save(mode: 'draft' | 'publish' | 'unpublish') {
     const list = sync()
     setBlocks(list)
     start(async () => {
-      const r = await saveStoryAction(id, { title, excerpt, cover: cover?.id ?? null, category, authors, layout, blocks: list }, mode)
+      const r = await saveStoryAction(id, { title, excerpt, cover: cover?.id ?? null, category, authors, layout, blocks: list, ...extras }, mode)
       if (!r.ok) return toast.fail(r.error)
       setId(r.id)
+      setExtras((x) => ({ ...x, slug: r.slug, tags: r.tags.map((t) => t.id) }))
+      desk.tags.push(...r.tags.filter((t) => !desk.tags.some((k) => k.id === t.id)))
       setDirty(false)
       setChanged(true)
       if (mode === 'publish') setStatus('published')
       if (mode === 'unpublish') setStatus('draft')
-      toast.say(mode === 'publish' ? 'منتشر شد؛ روی سایت است.' : mode === 'unpublish' ? 'از سایت برداشته شد و روی میز ماند.' : status === 'published' ? 'نگه داشته شد. خواننده‌ها تا «انتشار تغییرها» نسخه‌ی قبلی را می‌بینند.' : 'روی میز نگه داشته شد.')
+      toast.say(mode === 'publish' ? 'منتشر شد؛ روی سایت است.' : mode === 'unpublish' ? 'از سایت برداشته شد و روی میز ماند.' : status === 'published' ? 'نگه داشته شد. خواننده‌ها تا «انتشار» نسخه قبلی را می‌بینند.' : 'روی میز نگه داشته شد.')
     })
   }
 
@@ -278,51 +336,47 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
   return (
     <div className={styles.writing}>
       <header className={styles.bar}>
-        <button
-          type="button"
-          className={styles.back}
+        <Button surface="staff" tile
           onClick={() => {
             if (dirty && !confirm('تغییرهای نگه‌داشته‌نشده پاک می‌شوند. برگردیم؟')) return
             onClose(changed)
           }}
         >
           ← میز
-        </button>
+        </Button>
         <span className={styles.state} data-s={status}>
           {status === 'published' ? 'منتشر شده' : 'پیش‌نویس'}
           {dirty && ' • تغییر نگه‌داشته‌نشده'}
         </span>
         <span className={styles.barGrow} />
-        <button type="button" className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>
+        <Press className={styles.detailsBtn} aria-expanded={details} onClick={() => (setDetails(!details), !details && requestAnimationFrame(() => aside.current?.scrollIntoView({ block: 'start' })))}>
           جزئیات
-        </button>
-        <button type="button" className={kit.btnGhost} style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
+        </Press>
+        <Button surface="staff" variant="ghost" style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
           نگه دار
-        </button>
-        <button type="button" className={kit.btnCream} disabled={busy || !title.trim()} onClick={() => save('publish')}>
-          {status === 'published' ? 'انتشار تغییرها' : 'انتشار'}
-        </button>
+        </Button>
+        <Button surface="staff" variant="cream" disabled={busy || !title.trim()} onClick={() => save('publish')}>
+          انتشار
+        </Button>
       </header>
 
       {/* the formatting strip: acts on the line you are writing */}
-      <div className={styles.tools} role="toolbar" aria-label="ابزار نوشتن" onMouseDown={(e) => e.preventDefault()}>
+      <Toolbar label="ابزار نوشتن" keepFocus className={styles.tools}>
         {isText(focused) ? (
           <>
             {TEXT_KINDS.map((k) => (
-              <button key={k.v} type="button" className={styles.tool} aria-pressed={focused.kind === k.v} onClick={() => mutate((list) => list.map((b) => (b.key === focused.key && isText(b) ? { ...b, kind: k.v } : b)))}>
+              <ToolKey key={k.v} on={focused.kind === k.v} onClick={() => mutate((list) => list.map((b) => (b.key === focused.key && isText(b) ? { ...b, kind: k.v } : b)))}>
                 {k.label}
-              </button>
+              </ToolKey>
             ))}
-            <span className={styles.sep} />
-            <button type="button" className={styles.tool} onClick={() => (document.execCommand('bold'), touch())} aria-label="پررنگ">
+            <ToolGap />
+            <ToolKey label="پررنگ" onClick={() => (document.execCommand('bold'), touch())}>
               <b>ب</b>
-            </button>
-            <button type="button" className={styles.tool} onClick={() => (document.execCommand('italic'), touch())} aria-label="کج">
+            </ToolKey>
+            <ToolKey label="کج" onClick={() => (document.execCommand('italic'), touch())}>
               <i>ک</i>
-            </button>
-            <button
-              type="button"
-              className={styles.tool}
+            </ToolKey>
+            <ToolKey
               onClick={() => {
                 const url = prompt('نشانی پیوند (با https:// شروع شود):', 'https://')
                 if (url && /^(https?:\/\/|mailto:|\/)/.test(url)) document.execCommand('createLink', false, url)
@@ -331,33 +385,39 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
               }}
             >
               پیوند
-            </button>
+            </ToolKey>
           </>
         ) : (
           <span className={styles.toolHint}>{focused ? 'این بخش را با دکمه‌های خودش ویرایش کن.' : 'روی یک خط بزن تا ابزارها بیایند.'}</span>
         )}
         {focused && (
           <>
-            <span className={styles.sep} />
-            <button type="button" className={styles.tool} disabled={idx <= 0} onClick={() => mutate((l) => (([l[idx - 1], l[idx]] = [l[idx]!, l[idx - 1]!]), [...l]))} aria-label="بالاتر">
-              ↑
-            </button>
-            <button type="button" className={styles.tool} disabled={idx >= (blocks?.length ?? 0) - 1} onClick={() => mutate((l) => (([l[idx + 1], l[idx]] = [l[idx]!, l[idx + 1]!]), [...l]))} aria-label="پایین‌تر">
-              ↓
-            </button>
-            <button type="button" className={styles.tool} onClick={() => (mutate((l) => l.filter((b) => b.key !== focused.key)), setFocus(null))} aria-label="حذف این بخش">
-              ×
-            </button>
+            <ToolGap />
+            <ToolKey label="بالاتر" disabled={idx <= 0} onClick={() => mutate((l) => (([l[idx - 1], l[idx]] = [l[idx]!, l[idx - 1]!]), [...l]))}>
+              <Icon name="chevronUp" size={18} stroke={2.4} />
+            </ToolKey>
+            <ToolKey label="پایین‌تر" disabled={idx >= (blocks?.length ?? 0) - 1} onClick={() => mutate((l) => (([l[idx + 1], l[idx]] = [l[idx]!, l[idx + 1]!]), [...l]))}>
+              <Icon name="chevronDown" size={18} stroke={2.4} />
+            </ToolKey>
+            <CloseKey variant="bare" small label="حذف این بخش" onClick={() => (mutate((l) => l.filter((b) => b.key !== focused.key)), setFocus(null))} />
           </>
         )}
-      </div>
+      </Toolbar>
 
       <div className={styles.workArea}>
         <article className={styles.paper}>
+          {guest && (
+            <p className={styles.sender}>
+              <Face name={guest.name} photo={guest.face} size={40} />
+              <span>
+                نوشته <b>{guest.name}</b>، مهمان آبی. روی سایت هم با همین اسم می‌آید.
+              </span>
+            </p>
+          )}
           <div className={styles.coverRow}>
             <PicturePicker image={cover} onChange={(img) => (setCover(img), touch())} alt={title || 'تصویر اصلی'} shape="wide" hint="تصویر اصلی نوشته؛ بالای مقاله و در فهرست مجله." />
           </div>
-          <textarea
+          <Textarea bare
             className={styles.title}
             value={title}
             rows={1}
@@ -367,7 +427,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
             onChange={(e) => (setTitle(e.target.value), touch())}
             onInput={(e) => ((e.currentTarget.style.height = 'auto'), (e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`))}
           />
-          <textarea className={styles.standfirst} value={excerpt} rows={2} maxLength={280} placeholder="چکیده: یکی دو جمله که خواننده را به خواندن دعوت کند" aria-label="چکیده" onChange={(e) => (setExcerpt(e.target.value), touch())} />
+          <Textarea bare className={styles.standfirst} value={excerpt} rows={2} maxLength={280} placeholder="چکیده: یکی دو جمله که خواننده را به خواندن دعوت کند" aria-label="چکیده" onChange={(e) => (setExcerpt(e.target.value), touch())} />
 
           {blocks === null ? (
             <p className={styles.loading}>کاغذ را از کشو درمی‌آوریم…</p>
@@ -414,55 +474,83 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           )}
         </article>
 
-        <aside className={styles.details} data-open={details || undefined}>
-          <label className={kit.field}>
-            <span className={kit.label}>بخش مجله</span>
-            <select className={kit.select} value={category ?? ''} onChange={(e) => (setCategory(e.target.value ? Number(e.target.value) : null), touch())}>
+        <aside ref={aside} className={styles.details} data-open={details || undefined}>
+          <Field surface="staff" as="label">
+            <FieldLabel surface="staff">بخش مجله</FieldLabel>
+            <Select surface="staff" value={category ?? ''} onChange={(e) => (setCategory(e.target.value ? Number(e.target.value) : null), touch())}>
               <option value="">بدون بخش</option>
               {desk.categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>
               ))}
-            </select>
-          </label>
-          <div className={kit.field}>
-            <span className={kit.label}>نویسنده</span>
-            <div className={styles.chips}>
+            </Select>
+          </Field>
+          {!guest && <Field surface="staff">
+            <FieldLabel surface="staff">نویسنده</FieldLabel>
+            <ChipRow wrap>
               {desk.authors.map((a) => {
                 const on = authors.includes(a.id)
                 return (
-                  <button key={a.id} type="button" className={styles.chip} aria-pressed={on} onClick={() => (setAuthors(on ? authors.filter((x) => x !== a.id) : [...authors, a.id]), touch())}>
+                  <Chip surface="staff" key={a.id} on={on} onClick={() => (setAuthors(on ? authors.filter((x) => x !== a.id) : [...authors, a.id]), touch())}>
                     {a.name}
-                  </button>
+                  </Chip>
                 )
               })}
-            </div>
-          </div>
-          <div className={kit.field}>
-            <span className={kit.label}>قالب</span>
-            <div className={styles.chips}>
+            </ChipRow>
+          </Field>}
+          <Field surface="staff">
+            <FieldLabel surface="staff">قالب</FieldLabel>
+            <ChipRow wrap>
               {LAYOUTS.map((l) => (
-                <button key={l.v} type="button" className={styles.chip} aria-pressed={layout === l.v} onClick={() => (setLayout(l.v), touch())}>
+                <Chip surface="staff" key={l.v} on={layout === l.v} onClick={() => (setLayout(l.v), touch())}>
                   {l.label}
-                </button>
+                </Chip>
               ))}
+            </ChipRow>
+          </Field>
+          <StoryDetails
+            facts={extras}
+            put={putExtras}
+            desk={desk}
+            about={{ title, excerpt, hasCover: Boolean(cover), hasAuthor: Boolean(guest) || authors.length > 0, blocks: snap }}
+          />
+          {guest && status === 'draft' && guest.state !== 'accepted' && (
+            <div className={styles.giveBack}>
+              {guest.state === 'returned' && <Notice>این نوشته پیش نویسنده‌اش است و منتظر ویرایش اوست.</Notice>}
+              <Field surface="staff" label="یادداشت برای نویسنده" hint="در قفسه خودش می‌بیند و همان‌جا ویرایش می‌کند." count={[word.length, 500]}>
+                {(wire) => <Textarea surface="staff" {...wire} rows={3} maxLength={500} value={word} onChange={(e) => setWord(e.target.value)} />}
+              </Field>
+              <Button
+                surface="staff"
+                variant="navy"
+                disabled={busy || !word.trim()}
+                onClick={() =>
+                  start(async () => {
+                    const r = await returnStoryAction(id!, word)
+                    if (!r.ok) return toast.fail(r.error)
+                    toast.say(`برگشت پیش ${guest.name}.`)
+                    onClose(true)
+                  })
+                }
+              >
+                برگردان به نویسنده
+              </Button>
             </div>
-          </div>
-          {id !== null && sheet && (
-            <a className={kit.btnGhost} href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">
+          )}
+          {id !== null && sheet && status === 'published' && (
+            <Button external surface="staff" variant="ghost" href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">
               دیدن روی سایت
-            </a>
+            </Button>
           )}
           {status === 'published' && (
-            <button type="button" className={kit.btnGhost} disabled={busy} onClick={() => save('unpublish')}>
+            <Button surface="staff" variant="ghost" disabled={busy} onClick={() => save('unpublish')}>
               برداشتن از سایت
-            </button>
+            </Button>
           )}
           {id !== null && (
-            <button
-              type="button"
-              className={kit.btnDanger}
+            <Button
+              surface="staff" variant="danger"
               disabled={busy}
               onClick={() =>
                 sure
@@ -476,7 +564,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
               }
             >
               {sure ? 'بله، برای همیشه دور انداخته شود' : 'دور انداختن'}
-            </button>
+            </Button>
           )}
         </aside>
       </div>
@@ -488,16 +576,16 @@ function InsertMenu({ onPick, small }: { onPick: (k: Block['kind']) => void; sma
   const [open, setOpen] = useState(false)
   return (
     <span className={styles.insert} data-small={small || undefined}>
-      <button type="button" className={styles.insertBtn} aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label="افزودن بخش">
+      <Press className={styles.insertBtn} aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label="افزودن بخش">
         +{!small && ' ادامه'}
-      </button>
+      </Press>
       {open && (
         <span className={styles.insertMenu} role="menu">
           {INSERTS.map((i) => (
-            <button key={i.kind} type="button" role="menuitem" onClick={() => (setOpen(false), onPick(i.kind))}>
+            <Press key={i.kind} role="menuitem" onClick={() => (setOpen(false), onPick(i.kind))}>
               <span aria-hidden="true">{i.glyph}</span>
               {i.label}
-            </button>
+            </Press>
           ))}
         </span>
       )}
@@ -576,27 +664,27 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
     case 'pullQuote':
       return (
         <div className={styles.pull}>
-          <textarea className={styles.pullText} value={b.quote} maxLength={600} rows={2} placeholder="جمله‌ای که باید بزرگ دیده شود" aria-label="نقل‌قول برجسته" onChange={(e) => onChange({ ...b, quote: e.target.value })} />
-          <input className={styles.pullBy} value={b.attribution} maxLength={120} placeholder="گوینده (اختیاری)" aria-label="گوینده" onChange={(e) => onChange({ ...b, attribution: e.target.value })} />
+          <Textarea bare className={styles.pullText} value={b.quote} maxLength={600} rows={2} placeholder="جمله‌ای که باید بزرگ دیده شود" aria-label="نقل‌قول برجسته" onChange={(e) => onChange({ ...b, quote: e.target.value })} />
+          <Input bare className={styles.pullBy} value={b.attribution} maxLength={120} placeholder="گوینده (اختیاری)" aria-label="گوینده" onChange={(e) => onChange({ ...b, attribution: e.target.value })} />
         </div>
       )
     case 'figure':
       return (
         <figure className={styles.figure}>
           <PicturePicker image={b.image ? { id: b.image.id, src: b.image.src, thumb: b.image.thumb, width: 800, height: 600, alt: b.caption } : null} onChange={(img) => onChange({ ...b, image: img ? { id: img.id, src: img.src, thumb: img.thumb } : null })} alt={b.caption || 'عکس مقاله'} shape="wide" />
-          <input className={styles.caption} value={b.caption} maxLength={300} placeholder="زیرنویس عکس" aria-label="زیرنویس" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
-          <span className={styles.sizes} role="radiogroup" aria-label="اندازه">
+          <Input bare className={styles.caption} value={b.caption} maxLength={300} placeholder="زیرنویس عکس" aria-label="زیرنویس" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
+          <ChipRow radio wrap label="اندازه">
             {[
               ['inline', 'هم‌عرض متن'],
               ['wide', 'پهن'],
               ['full', 'تمام‌عرض'],
               ['margin', 'کنار متن'],
             ].map(([v, l]) => (
-              <button key={v} type="button" role="radio" aria-checked={b.size === v} onClick={() => onChange({ ...b, size: v! })}>
+              <Chip kind="radio" on={b.size === v} key={v} onClick={() => onChange({ ...b, size: v! })}>
                 {l}
-              </button>
+              </Chip>
             ))}
-          </span>
+          </ChipRow>
         </figure>
       )
     case 'qa':
@@ -604,18 +692,18 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
         <div className={styles.qa}>
           {b.pairs.map((p, k) => (
             <div key={k} className={styles.qaPair}>
-              <textarea value={p.question} rows={1} placeholder="پرسش" aria-label="پرسش" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, question: e.target.value } : x)) })} />
-              <textarea value={p.answer} rows={3} placeholder="پاسخ" aria-label="پاسخ" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, answer: e.target.value } : x)) })} />
+              <Textarea bare value={p.question} rows={1} placeholder="پرسش" aria-label="پرسش" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, question: e.target.value } : x)) })} />
+              <Textarea bare value={p.answer} rows={3} placeholder="پاسخ" aria-label="پاسخ" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, answer: e.target.value } : x)) })} />
               {b.pairs.length > 1 && (
-                <button type="button" className={styles.qaDel} onClick={() => onChange({ ...b, pairs: b.pairs.filter((_, j) => j !== k) })}>
+                <Button surface="staff" variant="textDanger" className={styles.qaKey} onClick={() => onChange({ ...b, pairs: b.pairs.filter((_, j) => j !== k) })}>
                   برداشتن این پرسش
-                </button>
+                </Button>
               )}
             </div>
           ))}
-          <button type="button" className={styles.qaAdd} onClick={() => onChange({ ...b, pairs: [...b.pairs, { question: '', answer: '' }] })}>
+          <Button surface="staff" variant="text" className={styles.qaKey} onClick={() => onChange({ ...b, pairs: [...b.pairs, { question: '', answer: '' }] })}>
             + پرسش و پاسخ
-          </button>
+          </Button>
         </div>
       )
     case 'embed': {
@@ -625,8 +713,8 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
           <span className={styles.embedIcon} aria-hidden="true">
             ▶
           </span>
-          <input dir="ltr" value={b.url} placeholder="https://www.aparat.com/v/…" aria-label="نشانی ویدیو" onChange={(e) => onChange({ ...b, url: e.target.value })} />
-          <input value={b.caption} maxLength={300} placeholder="یک جمله زیر ویدیو" aria-label="زیرنویس ویدیو" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
+          <Input bare dir="ltr" value={b.url} placeholder="https://www.aparat.com/v/…" aria-label="نشانی ویدیو" onChange={(e) => onChange({ ...b, url: e.target.value })} />
+          <Input bare value={b.caption} maxLength={300} placeholder="یک جمله زیر ویدیو" aria-label="زیرنویس ویدیو" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
           {b.url && !ok && <small className={styles.embedErr}>فقط آپارات، یوتیوب، ویمئو یا اینستاگرام.</small>}
         </div>
       )

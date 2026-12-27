@@ -5,15 +5,18 @@ import { toFaDigits } from '@/lib/persian'
 import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
-import c from '../../components/counter.module.css'
+import { Icon } from '@/ui/Icon'
+import { Textarea } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { readOwnShiftOverlapAction } from './actions'
 import { ClockField } from './ClockField'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { AbsenceRepeat, type AbsenceRepeatCallbacks } from './AbsenceRepeat'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './scheduleForms.module.css'
 
 type Props = {
@@ -75,8 +78,8 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     return () => { active = false; window.clearTimeout(timer) }
   }, [editable, valid, timingIssue, outdated, start, end])
 
-  const seriesButton = manageSeries && !outdated && <button type="button" className={c.cBtn} disabled={busy} aria-haspopup="dialog"
-    onClick={manageSeries}>مدیریت تکرار عدم حضور</button>
+  const seriesButton = manageSeries && !outdated && <Button surface="staff" tile disabled={busy} aria-haspopup="dialog"
+    onClick={manageSeries}>مدیریت تکرار عدم حضور</Button>
 
   function mode(allDay: boolean) {
     if (whole === allDay) return
@@ -110,10 +113,10 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
   return <>
     <ShiftSheet open title={editable ? source ? 'ویرایش عدم حضور' : 'اعلام عدم حضور' : 'جزئیات عدم حضور'} tone="night" onClose={close}
       footer={editable && <div className={s.footer}>
-        <button className={c.cBtn} form={form} type="submit" data-solid data-tone="cream" disabled={!canSave}>ثبت عدم حضور</button>
-        {!source && repeat && <button type="button" className={c.cBtn} aria-haspopup="dialog" disabled={!canSave}
-          onClick={() => setRepeating(true)}>تکرار عدم حضور</button>}
-        <button className={c.cBtn} type="button" disabled={busy} onClick={close}>{closeLabel}</button>
+        <Button surface="staff" tile variant="cream" form={form} type="submit" disabled={!canSave}>ثبت عدم حضور</Button>
+        {!source && repeat && <Button surface="staff" tile aria-haspopup="dialog" disabled={!canSave}
+          onClick={() => setRepeating(true)}>تکرار عدم حضور</Button>}
+        <Button surface="staff" tile disabled={busy} onClick={close}>{closeLabel}</Button>
       </div>}>
       {editable ? <form id={form} className={s.stack} onSubmit={e => { e.preventDefault(); if (canSave) save() }}>
         <section className={s.summary} aria-label="خلاصه عدم حضور">
@@ -121,10 +124,10 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           <span>{valid && span.start < span.end ? absencePeriod(span) : 'زمان آغاز و پایان را مشخص کن.'}</span>
         </section>
         {seriesButton}
-        <div className={s.segmented} role="group" aria-label="نوع بازه">
-          <button type="button" aria-pressed={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</button>
-          <button type="button" aria-pressed={whole} disabled={busy} onClick={() => mode(true)}>تمام روز</button>
-        </div>
+        <Segmented label="نوع بازه">
+          <Segment on={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</Segment>
+          <Segment on={whole} disabled={busy} onClick={() => mode(true)}>تمام روز</Segment>
+        </Segmented>
         <fieldset className={s.absenceFields} disabled={busy}>
           <legend>زمان عدم حضور</legend>
           <div className={s.columns}>
@@ -133,11 +136,11 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
               const label = key === 'start' ? 'آغاز' : 'پایان'
               return <div className={s.field} key={key}>
                 <span>{label}</span>
-                <button type="button" className={c.cBtn} aria-label={'انتخاب روز ' + label}
+                <Button surface="staff" tile aria-label={'انتخاب روز ' + label}
                   ref={key === 'start' ? startPicker : undefined}
                   data-selected-date={value} aria-haspopup="dialog" aria-expanded={picker === key} onClick={openDatePicker(() => setPicker(key))}>
-                  {dateLabel(value)} <ShiftChevron direction="down" />
-                </button>
+                  {dateLabel(value)} <Icon name="chevronDown" size={18} stroke={2.2} />
+                </Button>
                 {!whole && <ClockField label={'ساعت ' + label} value={span[key].slice(11)}
                   placeholder={key === 'start' ? '۰۸:۰۰' : '۱۴:۰۰'}
                   onChange={time => change({ ...span, [key]: span[key].slice(0, 10) + 'T' + time }, reason)} />}
@@ -147,10 +150,10 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           {whole && <p className={s.muted}>روز پایان هم کامل در این عدم حضور حساب می‌شود.</p>}
           {timingIssue && <p role="status" className={s.error}>{timingIssue}</p>}
           {wholeDayStarted && <div className={s.choices}>
-            <button type="button" className={c.cBtn} onClick={() => {
+            <Button surface="staff" tile onClick={() => {
               changeStartDay(tomorrow)
               startPicker.current?.focus({ preventScroll: true })
-            }}>شروع از فردا</button>
+            }}>شروع از فردا</Button>
           </div>}
         </fieldset>
         <div aria-live="polite">
@@ -166,28 +169,28 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
         </div>
         <fieldset className={s.absenceFields} disabled={busy}>
           <legend>دلیل عدم حضور</legend>
-          <div className={s.choices} role="group" aria-label="دلیل‌های رایج">
-            {['دانشگاه', 'مرخصی', 'کار شخصی'].map(label => <button key={label} type="button" className={c.cBtn}
-              aria-pressed={reason === label} onClick={() => change(span, label)}>{label}</button>)}
-          </div>
+          <ChipRow label="دلیل‌های رایج" wrap>
+            {['دانشگاه', 'مرخصی', 'کار شخصی'].map(label => <Chip surface="staff" key={label}
+              on={reason === label} onClick={() => change(span, label)}>{label}</Chip>)}
+          </ChipRow>
           <label className={s.field}>دلیل عدم حضور
-            <textarea rows={2} required maxLength={SHIFT_REASON_MAX} value={reason} onChange={e => change(span, e.target.value)}
+            <Textarea bare rows={2} required maxLength={SHIFT_REASON_MAX} value={reason} onChange={e => change(span, e.target.value)}
               placeholder="یک دلیل بالا را انتخاب کن یا کوتاه بنویس." />
           </label>
         </fieldset>
         {error && <p role="alert" className={s.error}>{error}</p>}
         {outdated && (reload
-          ? <button type="button" className={c.cBtn} onClick={() => { askDelete(false); reload() }}>جایگزینی پیش‌نویس با نسخه تازه</button>
+          ? <Button surface="staff" tile onClick={() => { askDelete(false); reload() }}>جایگزینی پیش‌نویس با نسخه تازه</Button>
           : <p role="status" className={s.muted}>این درخواست دیگر در برنامه وجود ندارد.</p>)}
         {source && !outdated && (confirmDelete
           ? <div className={s.summary}>
             <p>این بازه از برنامه برداشته می‌شود.</p>
             <div className={s.choices}>
-              <button type="button" className={c.cBtn} disabled={busy} onClick={remove}>تأیید حذف عدم حضور</button>
-              <button type="button" className={c.cBtn} disabled={busy} onClick={() => askDelete(false)}>نگه داشتن</button>
+              <Button surface="staff" tile disabled={busy} onClick={remove}>تأیید حذف عدم حضور</Button>
+              <Button surface="staff" tile disabled={busy} onClick={() => askDelete(false)}>نگه داشتن</Button>
             </div>
           </div>
-          : <button type="button" className={c.cBtn} disabled={busy} onClick={() => askDelete(true)}>حذف بازه</button>)}
+          : <Button surface="staff" tile disabled={busy} onClick={() => askDelete(true)}>حذف بازه</Button>)}
       </form> : <div className={s.stack}>
         <section className={s.summary}>
           <strong>{name} • {source?.rejection?.partial ? 'بخشی رد شده' : source?.rejection ? 'رد شده' : 'عدم حضور ثبت شده'}</strong>
@@ -205,7 +208,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     {repeating && repeat && <AbsenceRepeat span={span} reason={reason} today={today} close={() => setRepeating(false)} callbacks={repeat} />}
     <ShiftSheet compact open={!!picker} tone="night" title={picker === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}
       onClose={() => setPicker(null)}>
-      {picker && <WeekDatePicker day={picker === 'start' ? first : last} today={today} onPick={pick} />}
+      {picker && <MonthCalendar day={picker === 'start' ? first : last} today={today} onPick={pick} />}
     </ShiftSheet>
   </>
 }

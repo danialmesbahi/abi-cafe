@@ -1,0 +1,22 @@
+/* The other ways to tell the café something (Ways.tsx): a quiet line in the water over the site's own
+   list of places (ui/NavList). */
+.ways {
+  display: grid;
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+.head {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-soft);
+}
+.red {
+  color: var(--red-ink);
+}
+.face {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  border-radius: 50%;
+  object-fit: cover;
+}

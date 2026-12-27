@@ -1,6 +1,6 @@
 /* «هفته و ماه من»: the workbook card of «کارکرد ماه» (attendanceMonth.module.css) with the days inside. */
 .room { display: grid; min-inline-size: 0; gap: .85rem; max-inline-size: 66rem; margin: 1rem auto 5rem; color: var(--cream); }
-.today { padding-inline: .9rem; text-decoration: none; }
+.today:global(.pill--tile) { padding-inline: .9rem; text-decoration: none; }
 .picker { display: inline-flex; }
 .picker[data-busy] { opacity: .7; transition: opacity .2s; }
 

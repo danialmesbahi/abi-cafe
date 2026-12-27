@@ -2,7 +2,7 @@
 
 import { normalizeCardCode } from '@abi/contracts/members'
 import { useEffect, useRef, useState } from 'react'
-import { Sheet } from '../kit'
+import { Sheet } from '@/ui/Sheet'
 import styles from './points.module.css'
 
 /** The till's camera reading the QR on a card's back. The reader loads only when it is opened. */

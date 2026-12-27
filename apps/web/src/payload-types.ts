@@ -87,6 +87,8 @@ export interface Config {
     'journal-categories': JournalCategory;
     tags: Tag;
     authors: Author;
+    'journal-notes': JournalNote;
+    'journal-marks': JournalMark;
     surveys: Survey;
     'survey-responses': SurveyResponse;
     voices: Voice;
@@ -98,6 +100,7 @@ export interface Config {
     'member-photos': MemberPhoto;
     'member-points': MemberPoint;
     'member-print-requests': MemberPrintRequest;
+    'member-notes': MemberNote;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'cafe-tables': CafeTable;
@@ -132,6 +135,8 @@ export interface Config {
     'journal-categories': JournalCategoriesSelect<false> | JournalCategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    'journal-notes': JournalNotesSelect<false> | JournalNotesSelect<true>;
+    'journal-marks': JournalMarksSelect<false> | JournalMarksSelect<true>;
     surveys: SurveysSelect<false> | SurveysSelect<true>;
     'survey-responses': SurveyResponsesSelect<false> | SurveyResponsesSelect<true>;
     voices: VoicesSelect<false> | VoicesSelect<true>;
@@ -143,6 +148,7 @@ export interface Config {
     'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     'member-points': MemberPointsSelect<false> | MemberPointsSelect<true>;
     'member-print-requests': MemberPrintRequestsSelect<false> | MemberPrintRequestsSelect<true>;
+    'member-notes': MemberNotesSelect<false> | MemberNotesSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
@@ -245,6 +251,7 @@ export interface User {
         | 'voices'
         | 'surveys'
         | 'tables'
+        | 'guests'
         | 'points'
         | 'games'
         | 'reports'
@@ -812,6 +819,22 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Three to five complete sentences.
+   */
+  keyPoints?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  sources?:
+    | {
+        title: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   layout?: ('essay' | 'interview' | 'photo' | 'news') | null;
   relatedPosts?: (number | Post)[] | null;
   /**
@@ -823,6 +846,15 @@ export interface Post {
   authors?: (number | Author)[] | null;
   tags?: (number | Tag)[] | null;
   readingTime?: number | null;
+  /**
+   * Leads the journal.
+   */
+  pinned?: boolean | null;
+  notesOpen?: boolean | null;
+  member?: (number | null) | Member;
+  guestState?: ('waiting' | 'returned' | 'accepted') | null;
+  guestNote?: string | null;
+  guestAt?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -885,6 +917,110 @@ export interface Tag {
    * Auto-generated from title when empty.
    */
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  phoneKey: string;
+  phoneSealed: string;
+  phoneMasked?: string | null;
+  name?: string | null;
+  avatar?: string | null;
+  photo?: (number | null) | MemberPhoto;
+  status: 'active' | 'blocked';
+  consentAt?: string | null;
+  consentVersion?: string | null;
+  theme?: ('system' | 'light' | 'dark') | null;
+  marketingOptIn?: boolean | null;
+  lastSeenAt?: string | null;
+  seenTier?: number | null;
+  staffNote?: string | null;
+  tags?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  memberNo?: number | null;
+  codeKey?: string | null;
+  codeSecret?: string | null;
+  rankGifts?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  unlockedTier?: number | null;
+  printedCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-photos".
+ */
+export interface MemberPhoto {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    face?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "journal-notes".
+ */
+export interface JournalNote {
+  id: number;
+  body: string;
+  status: 'pending' | 'approved' | 'rejected';
+  post?: (number | null) | Post;
+  parent?: (number | null) | JournalNote;
+  member?: (number | null) | Member;
+  byCafe?: boolean | null;
+  moderatedBy?: (number | null) | User;
+  moderatedAt?: string | null;
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "journal-marks".
+ */
+export interface JournalMark {
+  id: number;
+  kind: 'like' | 'save';
+  post?: (number | null) | Post;
+  member?: (number | null) | Member;
   updatedAt: string;
   createdAt: string;
 }
@@ -1007,6 +1143,7 @@ export interface SurveyResponse {
     | null;
   source?: string | null;
   elapsedSec?: number | null;
+  member?: (number | null) | Member;
   ipHash?: string | null;
   visitorKey?: string | null;
   updatedAt: string;
@@ -1113,62 +1250,6 @@ export interface VoicePhoto {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "members".
- */
-export interface Member {
-  id: number;
-  phoneKey: string;
-  phoneSealed: string;
-  phoneMasked?: string | null;
-  name?: string | null;
-  avatar?: string | null;
-  photo?: (number | null) | MemberPhoto;
-  status: 'active' | 'blocked';
-  consentAt?: string | null;
-  consentVersion?: string | null;
-  theme?: ('system' | 'light' | 'dark') | null;
-  marketingOptIn?: boolean | null;
-  lastSeenAt?: string | null;
-  seenTier?: number | null;
-  staffNote?: string | null;
-  memberNo?: number | null;
-  codeKey?: string | null;
-  codeSecret?: string | null;
-  unlockedTier?: number | null;
-  printedCode?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "member-photos".
- */
-export interface MemberPhoto {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    face?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "game-passes".
  */
 export interface GamePass {
@@ -1227,8 +1308,11 @@ export interface MemberPoint {
   orderAmount?: number | null;
   reason: 'order' | 'correction' | 'gift';
   staff?: (number | null) | User;
+  note?: string | null;
   day: string;
   daySlot?: string | null;
+  billNo?: string | null;
+  billSlot?: string | null;
   reverses?: (number | null) | MemberPoint;
   reversedBy?: (number | null) | MemberPoint;
   updatedAt: string;
@@ -1243,6 +1327,18 @@ export interface MemberPrintRequest {
   member: number | Member;
   status: 'open' | 'done';
   doneBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-notes".
+ */
+export interface MemberNote {
+  id: number;
+  member: number | Member;
+  text: string;
+  staff?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1345,6 +1441,7 @@ export interface TableCall {
   tableName: string;
   reason: 'order' | 'bill' | 'water' | 'other' | 'urgent';
   status: 'open' | 'coming' | 'canceled';
+  member?: (number | null) | Member;
   ackedBy?: (number | null) | User;
   ackedName?: string | null;
   ackedAt?: string | null;
@@ -1560,6 +1657,14 @@ export interface PayloadLockedDocument {
         value: number | Author;
       } | null)
     | ({
+        relationTo: 'journal-notes';
+        value: number | JournalNote;
+      } | null)
+    | ({
+        relationTo: 'journal-marks';
+        value: number | JournalMark;
+      } | null)
+    | ({
         relationTo: 'surveys';
         value: number | Survey;
       } | null)
@@ -1602,6 +1707,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'member-print-requests';
         value: number | MemberPrintRequest;
+      } | null)
+    | ({
+        relationTo: 'member-notes';
+        value: number | MemberNote;
       } | null)
     | ({
         relationTo: 'tracks';
@@ -2064,6 +2173,19 @@ export interface PostsSelect<T extends boolean = true> {
   excerpt?: T;
   cover?: T;
   content?: T;
+  keyPoints?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  sources?:
+    | T
+    | {
+        title?: T;
+        url?: T;
+        id?: T;
+      };
   layout?: T;
   relatedPosts?: T;
   slug?: T;
@@ -2072,6 +2194,12 @@ export interface PostsSelect<T extends boolean = true> {
   authors?: T;
   tags?: T;
   readingTime?: T;
+  pinned?: T;
+  notesOpen?: T;
+  member?: T;
+  guestState?: T;
+  guestNote?: T;
+  guestAt?: T;
   meta?:
     | T
     | {
@@ -2121,6 +2249,34 @@ export interface AuthorsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "journal-notes_select".
+ */
+export interface JournalNotesSelect<T extends boolean = true> {
+  body?: T;
+  status?: T;
+  post?: T;
+  parent?: T;
+  member?: T;
+  byCafe?: T;
+  moderatedBy?: T;
+  moderatedAt?: T;
+  ipHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "journal-marks_select".
+ */
+export interface JournalMarksSelect<T extends boolean = true> {
+  kind?: T;
+  post?: T;
+  member?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2237,6 +2393,7 @@ export interface SurveyResponsesSelect<T extends boolean = true> {
   answers?: T;
   source?: T;
   elapsedSec?: T;
+  member?: T;
   ipHash?: T;
   visitorKey?: T;
   updatedAt?: T;
@@ -2348,9 +2505,11 @@ export interface MembersSelect<T extends boolean = true> {
   lastSeenAt?: T;
   seenTier?: T;
   staffNote?: T;
+  tags?: T;
   memberNo?: T;
   codeKey?: T;
   codeSecret?: T;
+  rankGifts?: T;
   unlockedTier?: T;
   printedCode?: T;
   updatedAt?: T;
@@ -2423,8 +2582,11 @@ export interface MemberPointsSelect<T extends boolean = true> {
   orderAmount?: T;
   reason?: T;
   staff?: T;
+  note?: T;
   day?: T;
   daySlot?: T;
+  billNo?: T;
+  billSlot?: T;
   reverses?: T;
   reversedBy?: T;
   updatedAt?: T;
@@ -2438,6 +2600,17 @@ export interface MemberPrintRequestsSelect<T extends boolean = true> {
   member?: T;
   status?: T;
   doneBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-notes_select".
+ */
+export interface MemberNotesSelect<T extends boolean = true> {
+  member?: T;
+  text?: T;
+  staff?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2502,6 +2675,7 @@ export interface TableCallsSelect<T extends boolean = true> {
   tableName?: T;
   reason?: T;
   status?: T;
+  member?: T;
   ackedBy?: T;
   ackedName?: T;
   ackedAt?: T;
@@ -2714,7 +2888,17 @@ export interface CardRule {
   omghAt: number;
   nahangSeats: number;
   absenceDays: number;
+  keepPercent: number;
   missions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  perks?:
     | {
         [k: string]: unknown;
       }
@@ -2838,7 +3022,9 @@ export interface CardRulesSelect<T extends boolean = true> {
   omghAt?: T;
   nahangSeats?: T;
   absenceDays?: T;
+  keepPercent?: T;
   missions?: T;
+  perks?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

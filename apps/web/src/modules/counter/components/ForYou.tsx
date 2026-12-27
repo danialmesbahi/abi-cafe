@@ -9,9 +9,14 @@ import type { ForMeItem } from '@/modules/team/notes'
 import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
-import { faNum, useToast } from '../rooms/kit'
+import { Icon } from '@/ui/Icon'
+import { faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
+import { Button } from '@/ui/Button'
+import { Press } from '@/ui/Press'
+import { Card } from '@/ui/Card'
 import { markNoteAction } from '../rooms/tasks/actions'
-import { TaskIcon, VolunteerTaskIcon } from '../rooms/tasks/TaskIcons'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
   raceStateOf, retireConfirmedMarks, withConfirmedMarks, type ConfirmedMark, type RaceState,
@@ -65,16 +70,14 @@ function Mark({ kind, raceState, done }: { kind: ForMeItem['kind']; raceState?: 
   if (raceState) {
     return (
       <span className={styles.raceMark} data-state={raceState} aria-hidden="true">
-        {raceState === 'open' ? <VolunteerTaskIcon /> : <TaskIcon />}
+        <Icon name={raceState === 'open' ? 'people' : 'task'} size={20} />
       </span>
     )
   }
   if (kind === 'task') return <span className={styles.tick} data-on={done || undefined} aria-hidden="true" />
   return (
     <span className={styles.noteMark} data-on={done || undefined} aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 4h9l3 3v13H6zM10 11h5m-5 4h5" />
-      </svg>
+      <Icon name="note" size={18} />
     </span>
   )
 }
@@ -240,7 +243,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
   )
 
   return (
-    <section ref={section} className={styles.box} aria-labelledby="for-you">
+    <Card as="section" ref={section} className={styles.box} aria-labelledby="for-you">
       <div className={styles.head}>
         <h2 id="for-you" className={styles.title} tabIndex={-1}>برای تو</h2>
         <Link href="/counter/me#me-score" className={styles.scoreLink}>امتیازها و سابقه</Link>
@@ -259,7 +262,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
         </TaskGroup>
       )}
       {!tasks.length && !unread.length && (
-        <p className={styles.empty}>فعلا کار باز یا یادداشت تازه‌ای نداری.</p>
+        <Empty surface="staff" line className={styles.empty}>فعلا کار باز یا یادداشت تازه‌ای نداری.</Empty>
       )}
       {outcomes.length > 0 && (
         <TaskGroup id="for-you-race-results" title="کارهای داوطلبانه انجام‌شده" count={outcomes.length} limit={2} noun="کار">
@@ -268,21 +271,19 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
       )}
       {activity.length > 0 && (
         <div className={styles.activity}>
-          <button
-            type="button" className={styles.doneToggle} data-task-activity
+          <Button
+            surface="staff" tile variant="quiet" size="small" className={styles.doneToggle} data-task-activity
             aria-expanded={activityOpen} aria-controls={activityOpen ? 'for-you-activity' : undefined}
             onClick={() => setActivityOpen(!activityOpen)}
           >
             فعالیت امروز <span className={styles.count}>{faNum(activity.length)}</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
+            <Icon name="chevronDown" size={16} />
+          </Button>
           {activityOpen && <ul id="for-you-activity" className={styles.list}>{activity.map((item) => row(item, true))}</ul>}
         </div>
       )}
       {toast.view ?? <div className="sr-only" role="status" />}
-    </section>
+    </Card>
   )
 }
 
@@ -309,15 +310,13 @@ function TaskGroup({ id, title, count, indicator, limit, noun, children }: {
       </h3>
       <ul className={styles.list} id={id + '-list'}>{shown}</ul>
       {folds && (
-        <button
-          type="button" className={styles.moreToggle} aria-expanded={all} aria-controls={id + '-list'}
+        <Button
+          surface="staff" tile variant="dashed" className={styles.moreToggle} aria-expanded={all} aria-controls={id + '-list'}
           onClick={() => setAll(!all)}
         >
           {all ? 'جمع کردن فهرست' : `دیدن ${faNum(hidden)} ${noun} دیگر`}
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
+          <Icon name="chevronDown" size={16} />
+        </Button>
       )}
     </section>
   )
@@ -396,23 +395,22 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
             )}
             <span>{whenFa(item.createdAt, now)}</span>
             {item.detail && item.kind !== 'note' && (
-              <button type="button" className={styles.more} aria-expanded={open} aria-controls={open ? `${titleId}-detail` : undefined}
+              <Button surface="staff" variant="text" className={styles.more} aria-expanded={open} aria-controls={open ? `${titleId}-detail` : undefined}
                 onClick={() => setOpen(!open)}>
                 {open ? 'بستن توضیح' : 'توضیح'}
-              </button>
+              </Button>
             )}
           </div>
           {raceState === 'open' && open && <p className={styles.raceHint}>اگر انجامش دادی، ثبت کن تا همکارها باخبر شوند.</p>}
         </div>
         {!settledRace && (
-          <button
-            type="button" className={styles.action} data-tone={done ? 'quiet' : undefined}
+          <Press className={styles.action} data-tone={done ? 'quiet' : undefined}
             data-task-action={done ? undefined : key} onClick={onAction}
             aria-disabled={busy || unavailable || undefined} aria-busy={busy || unavailable || undefined}
             aria-label={`${action} «${item.text}»`} data-short={short}
           >
             <span className={styles.long}>{action}</span>
-          </button>
+          </Press>
         )}
       </article>
     </li>

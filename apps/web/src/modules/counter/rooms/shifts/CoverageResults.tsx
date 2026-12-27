@@ -3,7 +3,8 @@ import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard } from '@/modules/shifts/contract'
 import { coverageRoleKey, type coveragePlan, type CoverageBand } from '@/modules/shifts/coverage'
 import { overlaps } from '@/modules/shifts/time'
-import c from '../../components/counter.module.css'
+import { Checkbox } from '@/ui/Field'
+import { Button } from '@/ui/Button'
 import { clock, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
 
@@ -59,12 +60,12 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
         پوشش از ساعت <time dateTime={since}>{clock(since)}</time> به بعد
       </p>}
       {(needsAction || canRefresh) && <div className={s.planActions}>
-        {needsAction && <button type="button" className={c.cBtn} disabled={working} onClick={editNeeds}>
+        {needsAction && <Button surface="staff" tile disabled={working} onClick={editNeeds}>
           {needs.length ? 'دیدن نیازهای ثبت‌شده' : 'تعریف نیروی لازم'}
-        </button>}
-        {canRefresh && <button type="button" className={c.cBtn} disabled={working} onClick={refresh}>
+        </Button>}
+        {canRefresh && <Button surface="staff" tile disabled={working} onClick={refresh}>
           {updating ? 'در حال به‌روزرسانی…' : 'به‌روزرسانی پیشنهادها'}
-        </button>}
+        </Button>}
       </div>}
     </header>
 
@@ -72,15 +73,15 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
       <div className={s.proposalHeader}>
         <h3>شیفت‌های پیشنهادی <small>{readOnly ? toFaDigits(proposals.length) + ' بازه'
           : toFaDigits(selected.length) + ' از ' + toFaDigits(proposals.length) + ' انتخاب شده'}</small></h3>
-        {!readOnly && proposals.length > 1 && <button type="button" className={c.cBtn} onClick={toggleAll} disabled={working}>
+        {!readOnly && proposals.length > 1 && <Button surface="staff" tile onClick={toggleAll} disabled={working}>
           {selected.length === proposals.length ? 'برداشتن همه تیک‌ها' : 'انتخاب همه'}
-        </button>}
+        </Button>}
       </div>
       {startsAtConfirmation && <p className={s.muted}>
         بازه‌های «از زمان ثبت» با تأیید تو از همان لحظه شروع می‌شوند. ساعت آغاز بقیه بازه‌ها ثابت است.
       </p>}
       {proposals.map((item, index) => <ProposalRow className={s.proposal} key={item.personId + '/' + item.start}>
-        {!readOnly && <input type="checkbox" checked={selected.includes(index)} disabled={working}
+        {!readOnly && <Checkbox checked={selected.includes(index)} disabled={working}
           onChange={() => toggleProposal(index)} />}
         <span className={s.result}>
           <strong><bdi>{people.get(item.personId)}</bdi></strong>
@@ -114,8 +115,8 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
             {band.unavailable.map((id, index) => <span key={id}>{index > 0 && '، '}<bdi>{people.get(id)}</bdi></span>)}
           </p>}
           {band.missing > 0 && (staffedRoles.has(coverageRoleKey(role))
-            ? !readOnly && <button type="button" className={c.cBtn + ' ' + s.inspectBand} disabled={working}
-              aria-description={role + '، ' + spanLabel(band)} onClick={() => inspect(band)}>دیدن بازه در تقویم</button>
+            ? !readOnly && <Button surface="staff" tile className={s.inspectBand} disabled={working}
+              aria-description={role + '، ' + spanLabel(band)} onClick={() => inspect(band)}>دیدن بازه در تقویم</Button>
             : <p className={s.muted}>برای این نقش همکار ثبت نشده است.</p>)}
         </article>)}
       </section>)}

@@ -65,12 +65,3 @@ export function uploadWithProgress(url: string, body: FormData, onProgress: (f: 
     xhr.send(body)
   })
 }
-
-export async function fetchToken(purpose: 'voice' | 'survey'): Promise<string | null> {
-  try {
-    const r = await fetch(`/api/public/token?for=${purpose}`, { cache: 'no-store' })
-    return r.ok ? ((await r.json()) as { token: string }).token : null
-  } catch {
-    return null
-  }
-}

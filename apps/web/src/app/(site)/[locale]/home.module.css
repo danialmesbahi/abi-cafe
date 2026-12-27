@@ -67,9 +67,7 @@
   margin-block-end: var(--s4);
 }
 .musicKicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--abi-300);
+  --kicker-ink: var(--abi-300);
 }
 .musicTitle {
   font-size: var(--step-5);
@@ -159,9 +157,7 @@
   justify-items: start;
 }
 .wallKicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--saffron);
+  --kicker-ink: var(--saffron);
 }
 .wallTitle {
   font-family: var(--font-display);
@@ -204,24 +200,14 @@
   padding-block: var(--s6);
   background: var(--bg);
 }
-.journalGrid {
-  display: grid;
-  gap: var(--s3);
-}
-@media (min-width: 700px) {
-  .journalGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 
-/* ─── 7 · your say (the napkin itself is modules/surveys/components/homeAsk.module.css) */
+/* ─── 7 · your say: a picture across the page, edge to edge (modules/surveys/components/Sea.tsx) */
 .visit {
-  padding-block: var(--s6);
-  background: var(--bg);
+  overflow: clip;
 }
 
 /* sections on the same paper, one after another (in whatever order «ویترین» sets), share one gap */
-:is(.today, .phone, .journal, .visit) + :is(.today, .phone, .journal, .visit) {
+:is(.today, .phone, .journal) + :is(.today, .phone, .journal) {
   padding-block-start: 0;
 }
 
@@ -231,8 +217,7 @@
   .music,
   .wallSection,
   .phone,
-  .journal,
-  .visit {
+  .journal {
     padding-block: var(--s5);
   }
 }

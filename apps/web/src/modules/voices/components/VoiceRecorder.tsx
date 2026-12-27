@@ -1,13 +1,22 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { MOODS, VOICE_LIMITS, VOICE_THEMES, isAllowedAudioMime, type Mood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
+import { guestName, isGuest, needGuest } from '@/modules/members/gate'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
+import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
+import { Check, Field, Input } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
+import { Press } from '@/ui/Press'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Swatch, Swatches } from '@/ui/Swatches'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
-import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
+import { fetchToken } from '@/lib/fetchToken'
+import { analyse, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
 import { RotaryDial } from './RotaryDial'
 import styles from './recorder.module.css'
 
@@ -45,9 +54,14 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const [take, setTake] = useState<Take | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [level, setLevel] = useState(0)
+  const themesId = useId()
+  const moodsId = useId()
   const [theme, setTheme] = useState<VoiceTheme>(embedded ? 'feedback' : 'experience')
   const [mood, setMood] = useState<Mood | null>(null)
-  const [displayName, setDisplayName] = useState('')
+  // the guest's card's name, until they write another (or none)
+  const [card, setCard] = useState('')
+  const [written, setDisplayName] = useState<string | null>(null)
+  const displayName = written ?? card
   const [title, setTitle] = useState('')
   const [consentTerms, setConsentTerms] = useState(false)
   const [consentPublish, setConsentPublish] = useState(false)
@@ -66,6 +80,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
+    setCard(guestName())
     void fetchToken('voice').then((t) => (tokenRef.current = t))
     const on = () => setOnline(navigator.onLine)
     on()
@@ -95,6 +110,8 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
   const start = async () => {
     const support = recordSupport()
     if (support !== 'ok') return setPhase({ k: 'unsupported', why: support })
+    if (!(await needGuest('voice'))) return
+    setCard(guestName())
     setPhase({ k: 'requesting' })
     let stream: MediaStream
     try {
@@ -187,7 +204,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
     setPhase({ k: 'idle' })
   }
 
-  const submit = async () => {
+  const submit = async (again = false) => {
     setFormError(null)
     if (!take) return
     if (!mood) return setFormError('حالت را انتخاب کن.')
@@ -227,6 +244,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
         return
       }
       const err = (res.json as { error?: string } | null)?.error
+      if (err === 'signed_out' && !again && (await needGuest('voice', { again: true }))) return void submit(true)
       const message =
         err === 'rate_limited'
           ? 'امروز چند صدا از این دستگاه رسیده. کمی بعد دوباره امتحان کن.'
@@ -234,9 +252,11 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             ? 'فایل بزرگ‌تر از حد مجاز است.'
             : err === 'unsupported_type'
               ? 'قالب این فایل صوتی پشتیبانی نمی‌شود.'
-              : err === 'token'
-                ? 'صفحه مدت زیادی باز مانده بود. دوباره بفرست.'
-                : 'فرستادن صدا ناموفق بود. صدا نگه داشته شده؛ دوباره امتحان کن.'
+              : err === 'signed_out'
+                ? 'برای فرستادن باید وارد شوی. صدایت همین‌جا مانده.'
+                : err === 'token'
+                  ? 'صفحه مدت زیادی باز مانده بود. دوباره بفرست.'
+                  : 'فرستادن صدا ناموفق بود. صدا نگه داشته شده؛ دوباره امتحان کن.'
       if (err === 'token') tokenRef.current = await fetchToken('voice')
       setPhase({ k: 'error', message })
     } catch (e) {
@@ -266,12 +286,12 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
         )}
         {!embedded && (
           <div className={styles.row}>
-            <Link href="/voices" className="btn">
+            <Button href="/voices">
               شنیدن صداهای دیگر
-            </Link>
-            <Link href="/menu" className="btn btn--ghost">
+            </Button>
+            <Button href="/menu" variant="ghost">
               برگشت به منو
-            </Link>
+            </Button>
           </div>
         )}
       </div>
@@ -291,27 +311,25 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           ))}
         </ol>
       )}
-      {!online && <p className="notice notice--error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</p>}
+      {!online && <Notice tone="error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</Notice>}
 
       {!take && !embedded && (
         <fieldset className={styles.themes} disabled={recording}>
-          <legend className={styles.legend}>درباره چه می‌خواهی بگویی؟</legend>
-          <div className={styles.chips}>
+          <legend id={themesId} className={styles.legend}>درباره چه می‌خواهی بگویی؟</legend>
+          <ChipRow radio wrap aria-labelledby={themesId}>
             {VOICE_THEMES.map((t) => (
-              <label key={t} className={styles.chip}>
-                <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
-                <span>{THEME_LABELS[t]}</span>
-              </label>
+              <Chip key={t} kind="radio" on={theme === t} onClick={() => setTheme(t)}>
+                {THEME_LABELS[t]}
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
         </fieldset>
       )}
 
       {!take && (
         <div className={styles.stage}>
           <RotaryDial progress={elapsed / MAX} level={level} active={recording} size={embedded ? 180 : 260}>
-            <button
-              type="button"
+            <Press
               className={styles.recBtn}
               data-recording={recording || undefined}
               onClick={recording ? () => void finish() : () => void start()}
@@ -319,7 +337,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               aria-label={recording ? 'پایان ضبط' : 'شروع ضبط'}
             >
               <span className={styles.recIcon} aria-hidden="true" />
-            </button>
+            </Press>
           </RotaryDial>
 
           <div className={styles.status} aria-live="polite">
@@ -333,36 +351,45 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             )}
             {phase.k === 'processing' && <p>در حال آماده کردن صدا…</p>}
             {phase.k === 'denied' && (
-              <div className="notice notice--error">
+              <Notice as="div" tone="error">
                 <p>
                   <strong>اجازه میکروفون داده نشد.</strong> از تنظیمات مرورگر (نماد قفل کنار نشانی) میکروفون را برای این سایت روشن کن و دوباره بزن. می‌توانی به‌جایش یک فایل صوتی هم بفرستی.
                 </p>
-              </div>
+              </Notice>
             )}
-            {phase.k === 'nodevice' && <p className="notice notice--error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</p>}
+            {phase.k === 'nodevice' && <Notice tone="error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</Notice>}
             {phase.k === 'unsupported' && (
-              <p className="notice notice--error">
+              <Notice tone="error">
                 {phase.why === 'insecure' ? 'ضبط صدا فقط روی اتصال امن (https) ممکن است.' : 'این مرورگر ضبط صدا را پشتیبانی نمی‌کند.'} می‌توانی یک فایل صوتی بفرستی.
-              </p>
+              </Notice>
             )}
-            {phase.k === 'error' && <p className="notice notice--error">{phase.message}</p>}
+            {phase.k === 'error' && <Notice tone="error">{phase.message}</Notice>}
           </div>
 
           {!recording && phase.k !== 'processing' && (
-            <label className={styles.fileAlt}>
-              <input type="file" accept="audio/*" onChange={(e) => void onFile(e.target.files?.[0])} />
-              <span>یا یک فایل صوتی انتخاب کن</span>
-            </label>
+            <Button as="label" variant="ghostLight" size="small" className={styles.fileAlt}>
+              <input
+                type="file"
+                accept="audio/*"
+                onClick={(e) => {
+                  if (isGuest()) return
+                  e.preventDefault()
+                  void needGuest('voice').then(() => setCard(guestName()))
+                }}
+                onChange={(e) => void onFile(e.target.files?.[0])}
+              />
+              <Icon name="music" size={20} />
+              یا یک فایل صوتی انتخاب کن
+            </Button>
           )}
-          {formError && !take && <p className="notice notice--error">{formError}</p>}
+          {formError && !take && <Notice tone="error">{formError}</Notice>}
         </div>
       )}
 
       {take && (
         <div className={styles.review}>
           <div className={styles.listen}>
-            <button
-              type="button"
+            <Press
               className={styles.playBtn}
               onClick={() => {
                 const a = audioEl.current
@@ -373,7 +400,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               aria-label="شنیدن ضبط"
             >
               ▶
-            </button>
+            </Press>
             <div className={styles.listenWave} dir="ltr">
               <Waveform peaks={take.peaks} progress={playProgress} color={mood ? MOOD_INK[mood] : 'var(--ink)'} height={56} />
             </div>
@@ -388,59 +415,51 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               controls
             />
           </div>
-          <button type="button" className="btn btn--ghost" onClick={reset} disabled={phase.k === 'uploading'}>
+          <Button variant="ghost" onClick={reset} disabled={phase.k === 'uploading'}>
             دوباره ضبط کن
-          </button>
+          </Button>
 
           <fieldset className={styles.moods} disabled={phase.k === 'uploading'}>
-            <legend className={styles.legend}>حالت را با یک رنگ بگو</legend>
-            <div className={styles.moodGrid}>
+            <legend id={moodsId} className={styles.legend}>حالت را با یک رنگ بگو</legend>
+            <Swatches labelledBy={moodsId} className={styles.moodGrid}>
               {MOODS.map((m) => (
-                <label key={m} className={styles.mood} style={{ '--m': MOOD_INK[m] } as React.CSSProperties}>
-                  <input type="radio" name="mood" value={m} checked={mood === m} onChange={() => setMood(m)} />
-                  <span className={styles.blot} aria-hidden="true" />
-                  <span>{MOOD_LABELS[m]}</span>
-                </label>
+                <Swatch key={m} on={mood === m} label={MOOD_LABELS[m]} named bare className={styles.mood} style={{ '--m': MOOD_INK[m] } as React.CSSProperties} onClick={() => setMood(m)}>
+                  <span className={styles.blot} />
+                </Swatch>
               ))}
-            </div>
+            </Swatches>
           </fieldset>
 
           {!embedded && (
             <div className={styles.fields}>
-              <div className="field">
+              <Field>
                 <label htmlFor="v-title">یک عنوان کوتاه (اختیاری)</label>
-                <input id="v-title" className="input" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً عصر جمعه، کنار پنجره" />
-              </div>
-              <div className="field">
+                <Input id="v-title" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً عصر جمعه، کنار پنجره" />
+              </Field>
+              <Field>
                 <label htmlFor="v-name">اسمی که کنار صدا بیاید (اختیاری)</label>
-                <input id="v-name" className="input" maxLength={40} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
-              </div>
+                <Input id="v-name" maxLength={40} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
+              </Field>
             </div>
           )}
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" defaultValue="" />
+          <Input bare type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" defaultValue="" />
 
           <div className={styles.consent}>
-            <label className="check">
-              <input type="checkbox" checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)} />
-              <span>
+            <Check checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)}>
                 می‌دانم این صدا برای کافه آبی فرستاده می‌شود و{' '}
                 <Link href="/privacy#voices" className="link-ink" target="_blank">
                   شرایط صداها
                 </Link>{' '}
                 را می‌پذیرم.
-              </span>
-            </label>
-            <label className="check">
-                <input type="checkbox" checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)} />
-                <span>
+              </Check>
+            <Check checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)}>
                   اجازه می‌دهم، بعد از شنیدن و تأیید کافه، این صدا در سایت منتشر شود. <small>(اختیاری؛ بدون این اجازه، صدا فقط برای کافه می‌ماند.)</small>
-                </span>
-              </label>
+                </Check>
             <p className={styles.moderation}>هیچ صدایی خودکار منتشر نمی‌شود؛ همه را اول آدم‌های آبی گوش می‌دهند.</p>
           </div>
 
-          {formError && <p className="notice notice--error">{formError}</p>}
-          {phase.k === 'error' && <p className="notice notice--error">{phase.message}</p>}
+          {formError && <Notice tone="error">{formError}</Notice>}
+          {phase.k === 'error' && <Notice tone="error">{phase.message}</Notice>}
 
           {phase.k === 'uploading' ? (
             <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phase.progress * 100)} aria-label="در حال فرستادن">
@@ -448,14 +467,14 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               <p>
                 در حال فرستادن… <span className="num">{toFaDigits(Math.round(phase.progress * 100))}٪</span>
               </p>
-              <button type="button" className="btn btn--ghost" onClick={() => abortRef.current?.abort()}>
+              <Button variant="ghost" onClick={() => abortRef.current?.abort()}>
                 لغو
-              </button>
+              </Button>
             </div>
           ) : (
-            <button type="button" className="btn btn--clay btn--big" onClick={() => void submit()}>
+            <Button variant="clay" size="big" onClick={() => void submit()}>
               {phase.k === 'error' ? 'دوباره بفرست' : 'بفرست برای آبی'}
-            </button>
+            </Button>
           )}
         </div>
       )}

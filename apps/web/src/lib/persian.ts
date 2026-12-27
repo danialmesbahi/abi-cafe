@@ -92,3 +92,11 @@ export function readingMinutes(text: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(words / 200))
 }
+
+/** «۱۲٬۵۰۰»: a number in Persian digits with the Persian thousands mark. */
+export const faNum = (n: number) => n.toLocaleString('fa-IR')
+/** «۸۵٬۰۰۰»: an amount of money, whole tomans. */
+export const faMoney = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 0 })
+/** A sum as it is said: «۲۶٫۸ میلیون تومان» from ten million up, the whole number below that. */
+export const tomanSum = (n: number): { value: string; unit: string } =>
+  n >= 10_000_000 ? { value: (n / 1_000_000).toLocaleString('fa-IR', { maximumFractionDigits: 1 }), unit: 'میلیون تومان' } : { value: faMoney(n), unit: 'تومان' }

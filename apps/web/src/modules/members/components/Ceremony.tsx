@@ -3,6 +3,8 @@
 import type { MemberView } from '@abi/contracts/members'
 import { useEffect, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Notice } from '@/ui/Notice'
 import type { MemberCard } from '../card'
 import { RANKS, memberNoLabel } from '../ranks'
 import { CardFront } from './CardFront'
@@ -99,7 +101,7 @@ export function Ceremony({ member, card, onClose }: { member: MemberView; card: 
   }, [])
   const rank = RANKS[st.tier]!
   const was = RANKS[Math.min(card.seen, st.tier)]!
-  const line = st.seat ? `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست، تا آخر این ماه.` : st.next ? `از ${was.name} گذشتی و حالا ${fa(st.next.left)} امتیاز تا ${RANKS[st.next.tier]!.name} مانده.` : `از ${was.name} گذشتی. بعد از این، میز نهنگ است که اول هر ماه چیده می‌شود.`
+  const line = st.seat ? `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست، تا آخر این ماه.` : st.next ? `از ${was.name} گذشتی و حالا ${fa(st.next.left)} صدف تا ${RANKS[st.next.tier]!.name} مانده.` : `از ${was.name} گذشتی. بعد از این، میز نهنگ است که اول هر ماه چیده می‌شود.`
   async function story() {
     setBusy(true)
     setBad(false)
@@ -125,14 +127,14 @@ export function Ceremony({ member, card, onClose }: { member: MemberView; card: 
           </span>
         </div>
         <p className={s.riteLine}>{line}</p>
-        {bad && <p className="notice notice--error">تصویر ساخته نشد. دوباره امتحان کن.</p>}
+        {bad && <Notice tone="error">تصویر ساخته نشد. دوباره امتحان کن.</Notice>}
         <div className={s.riteKeys}>
-          <button type="button" className="btn" disabled={busy} onClick={() => void story()}>
+          <Button disabled={busy} onClick={() => void story()}>
             {busy ? 'در حال ساختن…' : 'ذخیره برای استوری'}
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          </Button>
+          <Button variant="ghost" onClick={onClose}>
             باشه
-          </button>
+          </Button>
         </div>
       </div>
     </ProfileSheet>

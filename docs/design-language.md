@@ -53,7 +53,7 @@ Four materials, each with one job and one share of a screen:
 | Saffron | ~8% | warmth and light | `--saffron` as a fill or a dot (never text: 1.9:1), `--brass` when it has to be words |
 | The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the «ویژه» stamp, leaving a voice, errors |
 
-- **«شب», the dark theme** (`:root[data-mode='dark']` in `packages/tokens`). It follows the device; a guest with a card can pin it in settings («مثل دستگاهم» / «روشن» / «تاریک», kept on the card, `members.theme`). The script in the `<head>` (`lib/theme.ts`) sets `data-mode` before the first paint; the staff rooms never get it. The page is `--night` (#05070c), the exact opposite of the paper, a black with a breath of the blue. Every colour in it is one the light theme already uses, in the same job. Page furniture goes dark: page, cards and bars in the blue hour (`--abi-950`), words the shell's, navy keys stay navy, light keys stay light (never saffron), a selected key is the light key with navy words. Things on the table are objects and keep every colour they have in the light theme: menu cards and their sheets, the printed card on the cloth, drawings and vectors, their inks absolute (never `--fg`); a drawing standing on the night sits in a desk lamp's pool of cobalt light (the record page's phone), and the shadow a thing casts stays a shadow (`--shade-rgb`, black at night). The harbour is a painting and keeps its hour of the day (sun by day, moon by night) in both themes, with its own inks; the tablecloth and its lace are objects too and stay as drawn. Text fields are the paper's field mirrored (`--field-face` the night, `--field-rim` `--abi-200`, `--field-base` `--abi-700`, `--field-hint` `--abi-300`, a cream rim when focused). Solid navy strips that sit on the page (the menu's «پیشنهاد این ساعت») become the menu's boards: the blue hour with a hairline of the shell.
+- **«شب», the dark theme** (`:root[data-mode='dark']` in `packages/tokens`). It follows the device; anyone can pin it on «کارت من» in «تنظیمات سایت» (a sheet of its own, `members/components/SiteSettings.tsx`: «ظاهر», three keys «روز» / «شب» / «مثل گوشی»), reached from the last row of the card's list, and, signed out, from a link under the sign-in sheet. It is a setting of the site, never of the card, and the card's settings don't show it; a signed-in guest's choice is also kept on the card (`members.theme`) so it follows them to another phone. The script in the `<head>` (`lib/theme.ts`) sets `data-mode` before the first paint; the staff rooms never get it. The page is `--night` (#05070c), the exact opposite of the paper, a black with a breath of the blue. Every colour in it is one the light theme already uses, in the same job. Page furniture goes dark: page, cards and bars in the blue hour (`--abi-950`), words the shell's, navy keys stay navy, light keys stay light (never saffron), a selected key is the light key with navy words. Things on the table are objects and keep every colour they have in the light theme: menu cards and their sheets, the printed card on the cloth, drawings and vectors, their inks absolute (never `--fg`); a drawing standing on the night sits in a desk lamp's pool of cobalt light (the record page's phone), and the shadow a thing casts stays a shadow (`--shade-rgb`, black at night). The harbour is a painting and keeps its hour of the day (sun by day, moon by night) in both themes, with its own inks; the tablecloth and its lace are objects too and stay as drawn. Text fields are the paper's field mirrored (`--field-face` the night, `--field-rim` `--abi-200`, `--field-base` `--abi-700`, `--field-hint` `--abi-300`, a cream rim when focused). Solid navy strips that sit on the page (the menu's «پیشنهاد این ساعت») become the menu's boards: the blue hour with a hairline of the shell.
 - **Colour roles, so both themes work.** The palette is absolute; what a thing *is* decides its token. Words: `--fg` (never `--abi-900` as `color`, unless on a surface that stays light), `--fg-muted`, `--fg-soft`, and `--fg-deep`/`--fg-cobalt`/`--fg-tile` for blue words. Ink outlines: `--ink-line`. Thin ink washes: `rgb(var(--ink-rgb) / 0.1)`. Grounds: `--bg`, `--bg-raised`, `--bg-soft`, `--tint-1`, `--tint-2`. A surface with its own colours that re-maps a palette token must re-map the matching role too (`season.module.css`, `itemSheet.module.css`). Anything else dark-only goes under `:global(:root[data-mode='dark'])` next to the light rule.
 - **Words in ink, meaning in a dot.** Labels stay navy; their meaning sits in a small dot beside
   them: «داغ» a saffron dot, «سرد» a sky dot. Red never decorates and never marks a category.
@@ -114,11 +114,11 @@ Four materials, each with one job and one share of a screen:
   cream signboard with its navy ink outline (the header, the menu's bar).
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
-- **Sheets on a phone** (`ui/SheetSwipe.tsx`, the site and the counter): every sheet that rises
+- **Sheets on a phone** (`ui/Sheet/SheetSwipe.tsx`, the site and the counter): every sheet that rises
   from the bottom goes back down when pulled, as in a phone's own apps: it follows the finger from
   wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
   page behind an open sheet holds still, and the header stays as it was under it.
-- **Arrival and the skeleton** (`ui/SiteMotion.tsx`, `ui/Skeleton.tsx`, global.css → «arrival»):
+- **Arrival and the skeleton** (`ui/SiteMotion`, `ui/Skeleton`, global.css → «arrival»):
   one neutral look for everything on its way, the site and the staff rooms alike (Dani,
   2026-10-28: a true skeleton, no colour of its own, so it sits on every card's own colour). It
   takes the colour of the words around it (`--skel-paper`/`--skel-line` are `currentColor` at
@@ -261,16 +261,16 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`; chosen 2026-11-13 from
-  four structures, `design/mockups/survey-structures.png`, after the jars were dropped as too loud): no card, no
-  frame, no pictures. The head, then the survey's first question as the section's own heading (800 weight, short
-  facts joined with «•» under it) and its answers as the site's `.toggle`s in an even grid (three across on a phone,
-  one row on wide screens; a radio group, on by `aria-checked`). A tap keeps the answer (`surveys/handoff.ts`) and
-  brings up one `.btn`, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
-  the answer first. Below (beside it from 900px) «یا از راه دیگری بگو»: a plain list of rows with hairline rules,
-  each row one link with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's
-  red), a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not
-  listed. Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/HomeAsk`; redrawn 2026-12-24): one
+  picture across the whole page (`SeaPicture`), the hero's harbour seen from the water. The words stand in the sky
+  over the old town, the café's lenj rides the water's edge, and under it, between a school of sardines, a turtle
+  and the reef at the foot, are the survey's first question with the survey's own keys (`Answers`) and beside it
+  (under it on a phone) «یا از راه دیگری بگو». A tap keeps the answer (`surveys/handoff.ts`) and turns the line of
+  facts into one white key, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
+  the answer first. The other ways (`Ways`, shared with «نظر بده») are the site's own framed list (`ui/NavList`),
+  white on the water, each row one link with its drawing, a title and one fact: a voice (the icon in the phone's red),
+  a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not listed.
+  Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
   live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
@@ -547,7 +547,7 @@ Four materials, each with one job and one share of a screen:
   with a long press.
 - **An app, not a document** (site and staff space): a long press or a drag picks nothing up.
   No text selection, no «save image / open link» menu on a touch screen, no dragging pictures
-  or links out, no grey tap flash (`global.css`, `ui/AppFeel.tsx`); a mouse's right click and
+  or links out, no grey tap flash (`global.css`, `ui/AppFeel`); a mouse's right click and
   everything inside form fields (typing, selecting, pasting) still work, and a journal article's
   words (`[data-selectable]`) can be selected and copied (its pictures can't). The raw panel
   `/admin` follows the same rule in CSS: only its fields, rich-text editor and code select. Hover lifts happen
@@ -556,7 +556,7 @@ Four materials, each with one job and one share of a screen:
   flat with a fine edge. Under the mouse a card rises a little on a soft spring and its edge
   takes its section's ink; pressed, it settles. Only the special cards (the seasonal ones,
   `.lift-card--shine`) also have a warm light pass over them once, like over a key; everyday
-  cards you pass over all the time stay quiet. Panels (the voices box, the survey postcard) keep a fine edge too.
+  cards you pass over all the time stay quiet. Panels (the voices box) keep a fine edge too.
   Only keys keep their solid base, which is their depth, not a shadow.
 - **The menu's notes are printed slips** (`.note` in `menu.module.css`): a category's notes (the
   menu room, up to four, like «از ویترین») and the menu's own «خارج از منو» at its foot are one
@@ -589,8 +589,20 @@ Four materials, each with one job and one share of a screen:
 - **The gramophone rests when out of sight**: scrolled away, the music plays on but the record on
   the platter, the horn's waves and the analyser stop; the time ticking on the deck never
   re-renders the crate, and swiping the crate re-renders nothing (phones stay cool).
-- **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
-  while you read, one clear share box, and "read next".
+- **Journal, the gallery wall** (`modules/content/components/Wall.tsx`): the café's own walls. Stories
+  hang from a cobalt rail as framed works of different widths, each on two wires with its label under
+  it; the lead (pinned at the desk, else the newest) hangs large. A story with no cover is framed
+  words. The last frame is empty, dashed: «جای نوشته تو». The home page's section is the same wall.
+- **A story** is a calm reading page: name, standfirst and writer beside the framed cover, «در یک نگاه»,
+  its contents list (beside the text on wide pages, folded on a phone) from three headings on, three
+  keys (به دلم نشست، نگه‌اش دار، دفتر یادبود) that also stand in a small bar within reach, the menu
+  items it speaks of, one share box, «دفتر یادبود» and "read next" on the wall. A reading bar replaces
+  the header while you read.
+- **«دفتر یادبود»**: guests' notes under a story, signed with the card's name and face; the café answers
+  with its seal. A new note shows to its writer alone («منتظر خواندن») until the counter has read it.
+- **«جای نوشته تو»** (`/journal/write`): the empty frame as a page to write on; its dashed edge turns
+  solid when there is enough to hang. Kept on the phone until sent. **«قفسه من»** (`/journal/mine`) holds
+  what the guest kept, wrote and said.
 - **Voices as cassettes** («کاست‌های آبی», `/voices`): a quiet player card (the blue cassette
   radio with the tape in its window, washed in the colour of the tape's feeling; title, «از …»,
   feeling, plays; previous / play / next) beside a plain list to search and narrow (all, the
@@ -607,13 +619,38 @@ Four materials, each with one job and one share of a screen:
   says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
-- **Surveys**: one question a screen (`SurveyRunner`). Top: a thin bar of one step per question (each step a full
-  tap target that jumps to it) and «۲ از ۷». Middle: the question large, its answers as the site's `.toggle`s (a
-  feeling, a choice, several choices; long labels in two columns), a rating or a scale as one row of numbered
-  toggles with its two ends named under it (eleven keys wrap to two rows on a phone), a written answer in the
-  site's `.input` at 16px. A feeling, a choice, a rating or a scale moves on by itself after the tap. Bottom, pushed
-  to the end of the screen for the thumb: «بعدی» (or «رد شو», «بفرست») and «قبلی». The end is a navy tick, the
-  thanks and two keys. No card and no pictures.
+- **Surveys are a dive** (`/surveys`, `SurveyRunner`; from scratch 2026-12-22, one camera since 2026-12-24). The
+  section's layout holds one sea (`SeaScene` in `Sea.tsx`) for the list and every survey, so nothing is ever drawn
+  again and no step jumps: a page only says how deep it is (`useDive`, 0 the surface, 1 the sea floor) and the
+  camera goes there. The surface is the hero's own sky and Gulf at Bushehr's hour (`HarborView`, shared with
+  `HarborHero`), with inked, foamy swells and the café's lenj in front; a long title pushes the horizon down, it never
+  runs through the words. On the way down pass a school of sardines,
+  two angelfish, a turtle, a whale shark, a jellyfish, an eagle ray and two walls of reef, far ones slower and near
+  ones faster (`LIFE`: depth, pace, how far it swims); the end is the sea floor with the humpback over the thanks.
+  What passes behind an answer stays behind it: answers are solid paper, and the words carry a little water of
+  their own. Drawings: `public/brand/dive`, two widths each, from `design/generated/v2/prompt-dive-{a,b}.txt`;
+  they are fetched after the page is quiet, more than half the way ahead. Only transforms and opacity move, what is out of
+  sight rests, and under `prefers-reduced-motion` the camera cuts and everything stands still.
+  - A step is one movement: the answered question goes up with the water, the next rises from below with its
+    answers one after another, the marker slides along the rope. The keys never move. «قبلی» goes back the same
+    way, and from the first question up to the surface.
+  - The way so far is a rope at the side, a knot for each question, the guest on the lit one; every knot goes to its
+    question. A circle on a line is measured, not eyed: line, knots, digits and float share one middle (Lalezar's
+    digits stand high, so a digit in a circle is let down 0.085em). The keys are at the thumb: white «بعدی» or «بفرست», navy «رد شو» while an optional question is empty, and
+    «قبلی» beside it. On wide screens the question stands beside its answers.
+  - Each kind of question has its own instrument (`Answers.tsx`): a feeling is the line of its sea (`MoodWave`: calm
+    is nearly flat, lively is steep), a rating is five bubbles that grow, a scale is the white float drawn along a
+    rope with its number large above it, choices are `OptionRows` (`several` with a box each), a written answer the
+    site's field, a voice the red phone's recorder. A feeling, one choice and a rating move on by
+    themselves after the tap; a scale and several choices wait for the key.
+  - Everything on the water is the site's own components **in their own look** (Danial, 2026-12-27: a component that is
+    recoloured until it no longer looks like the site's does not count as using it). Only words are set for the water
+    (`underwater`). What is pressed or read is the site's paper (`onPaper`, `water.ts`): white with an ink rim on an ink
+    base, navy once chosen, with the white rim a navy key has on the water. The keys are the hero's pair: navy at the
+    surface by day (cream by night), and down in the water white first, navy with a white rim second. The sea is a
+    painting with its own hour, so all of these are the same in the dark theme.
+  - «نظر بده» (`/surveys`) is the same surface: each open survey a paper `Card` with its navy «شروع» and its size («۷ پرسش • حدود ۱ دقیقه»,
+    `askTime.ts`), the other ways under it. A closed survey says so on the same shore.
 - **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
   voices search field); the guest picks a name and one of the menu's drinks as their face; the
   hall lists who is here as `lift-card`s («آزاد» / «در بازی») over a shelf of games (the ones not
@@ -703,8 +740,7 @@ Four materials, each with one job and one share of a screen:
   `surveys/Composer.tsx`) is one night room over the page, never a long form: a bar that never
   scrolls (close, the state of the changes, the one cream «ذخیره»), the survey's outline (its opening,
   every question as a side-panel row, «+ پرسش تازه», its ending and rules) beside the one part in
-  hand, and beside its fields the guest's own question as they will see it (`SurveyRunner`'s
-  `Question`). What is missing is marked on the outline and said under its field; closing with
+  hand, and beside its fields what the guest will see, a patch of the survey's sea (`Sea.tsx`, `Answers`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
 - **«میزها و QR»** (`rooms/tables/TableRoom.tsx`): laid out like «نظرسنجی‌ها», with nothing of
@@ -716,31 +752,78 @@ Four materials, each with one job and one share of a screen:
   runner's teal and the card's address, night keys (`.cBtn`), three quiet cells. Blocking for good is
   its own night box at the foot, red only in its key, and asks for the table's name typed. Cards print
   one per A6 page, portalled into `<body>`. On phones the list is the page and a table opens over it.
-- **«امتیاز»** (`rooms/points/PointsRoom.tsx`): laid out like «امروز». The side that stays put is
+- **«مهر فاکتور»** (`rooms/points/PointsRoom.tsx`; the room was «امتیاز» until 2026-12-23): laid out like «امروز». The side that stays put is
   the day's receipts on a brass spike (one rod through a punched hole in every night box, its point
   on top, its foot below; an undone receipt stays, struck through). Beside it the desk: one big
   night field for the card's eight digits with a camera key; once found, the guest's face and name set large to check against the person, and the member's real card
   (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
-  points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
-  clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
-- **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; مسیرها در `docs/profiles-plan-fa.md` §۱۰): the site's own light page
-  (`--paper`, white cards with a 1.5px `--rule`, Lalezar for titles, the site's `.btn`, `.searchfield` for every text field, `.check`, `.notice`,
-  `.eyebrow-chip`); only the card itself is dark, because it is an object lying on the page. Everything is one thing at a time and in plain
-  words. The tabs (کارت، امتیاز، فعالیت، تنظیمات; `?tab=`, roving arrows, the last tab remembered) are the menu's signboard with its navy track
-  and never move: on a phone they are held under the header, the card follows them on its own tab; from 1024px the card stays in a held side
-  panel inside `.wrap` beside them. Under the card (`Hero`, the rank's art with the guest's face on it, `CardFront`): one sentence of where
-  they stand («۶۱۲ از ۸۰۰ امتیاز تا عمق») and one action, «نشان دادن کد به صندوق», which opens the menu's sheet with a large QR and the eight
-  digits four and four (Wake Lock while it shows). The stamp's moment: the page asks `/members/pulse` every few seconds; the counter's rubber
-  stamp comes down on the card, «مهر خورد» with the points counting up replaces the sentence and the sheet closes, then calm. A new rank is a
-  sheet where the old card turns into the new one, with a 9:16 story picture; a step down is one kind line. **The road** is a plain numbered
-  list: what can be done now first («قدم بعدی», with its one key), then points, then the rest, what is done last and ticked; each with its
-  reward chip («جایزه» until the manager writes it). The percent beside the title counts the points and the missions together, each step the same, and one line says both are needed (a rank asks for both). The risk of a step down is one calm
-  line with a real date and a word in a chip (کم، متوسط، زیاد: a dot in teal, saffron, brass, never red). «کارت آبی چه کار می‌کند» is six tiles with the profile's line icons (`glyphs.tsx`), each a way into its tab: points at the till, the road, the face, the timeline, the printed card, rewards; only what is built, the rest «به‌زودی»; first on a new card, last otherwise. Signing in (`/me`, three steps) is one small centred sheet like any sign-in page, one thing at a time: the card, «مرحله ۱ از ۳», one line on what to do, the field, one key the sheet's width; what the card does folds away under it («کارت آبی چه کار می‌کند؟», the same six as plain rows in one card). Points: the balance, one short
-  explanation, a list by Jalali month, the five cards. Activity: one timeline. Settings save at once with «برگردون»: the name in place, the
-  face from the café's twelve characters (`/brand/avatars/*.svg`: flat, thick-lined, dark lacquer circles, palette only; generated by
+  points live (the points are called «صدف», Danial's choice 2026-12-16), the one cream key «مهر فاکتور». The sum has the keyboard the moment a card is found, with a small field for the number printed
+  on the bill beside it; a bill that already has its stamp is refused in one line. What «دفتر مهمان‌ها» left for the till (the one line, the
+  labels) stands under the name, and a key opens the guest's file. A rank's gift waiting for this
+  card is a cream paper tag with a saffron edge and one key «دادمش»; the rank's perks are a short list under the name. A rubber stamp
+  comes down on the card, then the desk clears for the next guest. Two underlined keys under the desk, only for the «تنظیمات» key:
+  «هدیه و اصلاح دستی» (`ManualSheet.tsx`), a night sheet like the manager's ledger book: find a card by its code or membership
+  number, هدیه or اصلاح (اضافه کن / کم کن) as chips, the count set large, one required line for the guest, and under it the
+  latest manual lines on a ruled page with a saffron margin rule, each with «برگردون»; and «قواعد کارت آبی», a night sheet that
+  also holds each league's gift and up to four perks (empty shows nothing to anyone), the keep line (a percent of the entry line),
+  and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
+  «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
+- **«دفتر مهمان‌ها»** (`rooms/guests/`, 2026-12-23): the café's book of its card holders, and the one idea in it is **the beat** («ضرب آمدن»,
+  `ui/Rhythm`): a bar for each week someone came, a dot for each they did not, so a regular, a gap and a guest who went quiet are read without a
+  number. On top (`PulseBoard`) four `Kpi` tiles of the last 30 days against the 30 before, and twelve weeks as bars, saffron for a first
+  visit and light blue for a return, one week in hand at a time. Then the list (`GuestBook`): a search that also takes a full phone number or a card's
+  code, four `Dropdown` keys, the states as chips with counts, and rows with the face, the name, the state, the league, the beat, the last visit
+  and the money. On a phone each row is a card of three lines, never a table that scrolls sideways. A state is a small shape and a word
+  (`marks.tsx`), never colour alone. A guest's file (`GuestFile`) holds the real card and what the café writes (the line for the till, labels) in
+  the side, and beside it the numbers, 26 weeks of the beat with one sentence said from it («بیشتر پنجشنبه‌ها، حدود ساعت ۱۹ تا ۲۱ می‌آید.»), the
+  league, and one history by month: bills, gifts, voices, games, surveys, table calls and notes. The phone number is masked everywhere.
+- **The quick sign-in** (`members/components/SignInSheet.tsx`, 2026-12-22): the site's own window over the page the guest is on, short enough to
+  share a phone's screen with the keyboard. An icon disc, a title in the words of what they pressed («برای گذاشتن صدا، وارد شو»), one line, one
+  field that already has the keyboard, one key; the same head carries the code and, for a new guest, «اسمت چیه؟». No card art, no steps, no
+  leagues here: those wait on «کارت من». When it goes, the thing they pressed carries on; only the microphone waits for one more tap
+  («سارا، حالا گوشی را بردار»).
+- **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; the plan in `docs/profiles-plan-fa.md` §۸, redesigned 2026-12-18): the site's own
+  light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is dark,
+  because it is an object lying on the page. **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with
+  the guest's face on it (`CardFront`). The five cards (since 2026-12-19, Danial's choice «تیتانیوم»; prompt
+  `design/generated/v2/prompt-member-card-prem-a.txt`; since 2026-12-23 the emblem is very large and runs off the card, redrawn as clean
+  vector line art by GPT Image (prompt `design/generated/v2/prompt-member-card-prem-c.txt`, art in `/brand/cards/v6/`)) are anodised brushed titanium, each league in its
+  own colour with one emblem etched to the raw metal in one even fine line: موج siniz teal (a صدف shell), مد cobalt (a crescent moon), توفان
+  brick (a lenj), عمق night navy (a tail), نهنگ black (a whale of stars). Three corners hold the rest: the rank's name top right in Lalezar,
+  the café's mark top left (`Logo`, made silver), and the holder low on the right, their face in a thin metal ring beside their name
+  (Vazirmatn 800) and number, on the right third the art leaves empty. The words are struck in the same
+  bright metal (`--etch`, a band of light across each letter), with a 1px rim of light; `--plate` per `data-rank` holds the colour while the art
+  loads. Never flat, poster or cartoon art here: premium and quiet. Under it the صدف of the window big in Lalezar, one muted line saying those are what the league counts, a
+  strip of sea (`Waterline.tsx`: a pale sine wave, the sailed part in `--abi-600`, a lenj with a saffron sail moving from this league at the start
+  to the next at the end; a progressbar for screen readers), one sentence («۱۸۰ صدف تا لیگ توفان») and one key, «نشان دادن کد به صندوق», which opens
+  the menu's sheet with a large QR and the eight digits four and four (Wake Lock while it shows; a saffron pill when a gift waits). The stamp's
+  moment: the page asks `/members/pulse` every few seconds; the counter's rubber stamp comes down on the card, «مهر خورد» with the points counting
+  up replaces the sentence, the lenj sails on, then calm. A new league is a sheet where the old card turns into the new one, with a 9:16 story
+  picture; a step down is one kind line. Under the card (`CardHome.tsx`), in this order and only when there is something: each gift waiting at
+  the till as a paper note with saffron tape, the next league's missions (round ticks, one key each; no percent, no «به‌زودی», no reward the
+  manager hasn't written), this league's perks (saffron dots), «آخرین مهر», then **«صدف و لیگت چطور پایین می‌آیند»** (`Down`, facts from
+  `downOf` in `ranks.ts`): one white box in two parts, «صدف‌ها» (the big number is a window; the day the oldest صدف leave it) and «لیگ» (it never
+  drops mid-month; the 1st checks two things, the window against the league's line and a stamp in the `absenceDays` before it, as two round ticks
+  with this card's own numbers; one is enough, both failing drops one league), ending on a tinted verdict. When the 1st would drop the card the
+  box moves to the top with a red rule and the verdict names the days a stamp still counts. A small «چطور کم می‌شود؟» under the big number
+  scrolls to it. Last, one list of four rows: «پنج لیگ آبی» (five bars, the guest's own in saffron), «دفتر کارت», «تنظیمات کارت», and «تنظیمات سایت» (the site's look, apart from the card).
+  A new card gets three plain lines on how it works instead of the last stamp. **«پنج لیگ آبی»** (`Leagues.tsx`, words from `members/club.ts`) is
+  a sheet: three number tiles first (toman per صدف, the window's days, the days one stamp keeps a league), then the five leagues as rows with
+  the whole card (its emblem is large enough to read this small; a league not reached keeps the full art and wears a small lock, never a fade: dark metal under a veil reads as nothing), the name in Lalezar, two small facts «ورود» and «ماندن» (label over value), «اینجایی» on a saffron pill and «… صدف مانده» on an
+  outlined pill for the leagues ahead, gifts in brass and perks under a dashed rule; then «قاعده‌ها» (Lalezar title, one muted line), five short
+  sentences with the manager's numbers on a pale blue panel. Its × is the menu's own close key (`CloseKey` in `menu/components/popFold.tsx`, the one on an item's sheet: a solid navy round key), never a copy; like the menu's sheets, a profile sheet focuses itself when it opens, so the × never sits in its lifted focus look before the mouse reaches it. The sign-in page opens the same sheet from a key beside the sign-in sheet (see below). **«دفتر کارت»** (`CardBook.tsx`) is a sheet:
+  the stamps by Jalali month a page at a time, then voices, games and league changes; each thing once. Settings are a page of their own in
+  place of the card's and hold only the card's own things. Their head is the site's outlined key «برگشت به کارت» (arrow in a
+  tinted disc, pointing right), a large Lalezar title and one muted line; then three boxes, each with an icon disc, its title and one line on
+  what it is for: «روی کارت», «کد کارت» (with the
+  printed card and a new code) and «حساب» (the guest's own number in full, sign out, SMS news, deleting); the site's look is in «تنظیمات سایت», not here. Every action on the card's pages is a site key (`.btn`, small ghost for the quiet ones: «کد تازه بساز», «عکس را بردار», «کد نرسید؟ دوباره بفرست»; «پاک کردن حساب» the same in red ink), never underlined text; only a way to another page is a link. They save at once with
+  «برگردون»: the name in place, the face from the café's twelve
+  characters (`/brand/avatars/*.svg`: flat, thick-lined, dark lacquer circles, palette only; generated by
   `design/generated/v2/avatars/build.cjs`; breath and blink, a special move on the profile and the picker, nothing out of view or with reduced
-  motion), or a photo through a round crop. Signing in is one sheet with three named steps, beside the card on a wide screen. What does not
-  exist yet says «به‌زودی» and shows no sample data.
+  motion), or a photo through a round crop. From 1024px the card and its key stay in a held column at the start, the rest beside it. Signing
+  in is one small sheet with its three steps named on a short rail (شماره، کد، اسم); beside it (under it on a phone, side by side
+  from 960px) three plain lines on what a card gives on the first step, and on every step two keys styled as the card's own list: «پنج لیگ آبی»
+  and «تنظیمات سایت». What does not exist yet shows no sample data.
 - **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
   of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
   bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as

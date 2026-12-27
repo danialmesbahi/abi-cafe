@@ -13,6 +13,8 @@ import { requireStaff } from '@/modules/counter/session'
 import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
 import { onHover } from '@/modules/counter/components/now'
+import { Icon } from '@/ui/Icon'
+import { Steam } from '@/ui/Steam'
 
 export const metadata: Metadata = { title: 'خانه' }
 export const dynamic = 'force-dynamic'
@@ -55,11 +57,7 @@ export default async function TodayPage() {
           {banner && <img src={banner} srcSet={`${banner.replace('.webp', '-900.webp')} 900w, ${banner} 1600w`} sizes="(min-width: 1024px) 1240px, 100vw" alt="" className={styles.bannerArt} />}
           <span className={styles.cone} />
           <span className={styles.bulb} />
-          <svg className={styles.wisps} viewBox="0 0 60 80">
-            {[14, 30, 46].map((x, i) => (
-              <path key={x} d={`M${x} 78 C ${x - 9} 62, ${x + 9} 48, ${x} 32 S ${x - 6} 12, ${x} 2`} style={{ '--i': i } as React.CSSProperties} />
-            ))}
-          </svg>
+          <Steam tall className={styles.wisps} />
           <span className={styles.glints}>
             {Array.from({ length: 9 }, (_, i) => (
               <i key={i} style={{ '--g': i } as React.CSSProperties} />
@@ -117,9 +115,7 @@ export default async function TodayPage() {
                 {d.urgent ? (
                   <span className={styles.flag}>منتظر تو</span>
                 ) : (
-                  <svg className={styles.go} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M14 7l-5 5 5 5" />
-                  </svg>
+                  <Icon name="chevronLeft" size={15} stroke={2.6} className={styles.go} />
                 )}
               </span>
               <span className={styles.doorName}>{d.title}</span>

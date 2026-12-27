@@ -7,7 +7,13 @@ import { pingIndexNow } from './indexnow'
 
 const WARM_DELAY_MS = 1500
 const WARM_TRIES = 25
-const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category/[slug]', '/[locale]/journal/category/[slug]/page/[n]']
+const JOURNAL_LISTS = [
+  '/[locale]/journal/page/[n]',
+  '/[locale]/journal/category/[slug]',
+  '/[locale]/journal/category/[slug]/page/[n]',
+  '/[locale]/journal/author/[slug]',
+  '/[locale]/journal/tag/[slug]',
+]
 const MENU_ITEMS = '/[locale]/menu/[slug]'
 
 /**
@@ -60,6 +66,7 @@ export function revalidateSite(paths: string[], req?: PayloadRequest, { mark = t
   if (paths.includes('/journal')) {
     try {
       for (const route of JOURNAL_LISTS) revalidatePath(route, 'page')
+      revalidatePath('/journal/feed.xml')
     } catch {
       /* outside Next.js runtime */
     }

@@ -119,6 +119,10 @@
   font-size: 1.25rem;
   line-height: 1.4;
 }
+/* with no picture, the stamp stands beside the name */
+.sheetTitle:first-child {
+  padding-inline-end: 4.6rem;
+}
 .sheetExcerpt {
   font-size: 0.86rem;
   line-height: 1.8;
@@ -184,17 +188,7 @@
     top: 0;
   }
 }
-.back {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
+
 .state {
   font-size: 0.82rem;
   font-weight: 800;
@@ -202,6 +196,13 @@
 }
 .state[data-s='published'] {
   color: var(--ok-lit);
+}
+/* a phone keeps the keys on one line; the state is a small line under them */
+@media (max-width: 599px) {
+  .bar .state {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 .barGrow {
   flex: 1;
@@ -227,10 +228,6 @@
   position: sticky;
   top: calc(env(safe-area-inset-top) + 124px);
   z-index: 7;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
   max-width: 820px;
   padding: 6px;
   border-radius: 16px;
@@ -242,35 +239,6 @@
   .tools {
     top: 66px;
   }
-}
-.tool {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.tool:hover {
-  background: rgb(27 37 99 / 0.07);
-}
-.tool[aria-pressed='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.tool:disabled {
-  opacity: 0.35;
-}
-.sep {
-  width: 1.5px;
-  height: 24px;
-  margin: 0 4px;
-  background: rgb(27 37 99 / 0.15);
 }
 .toolHint {
   padding: 0 10px;
@@ -285,7 +253,7 @@
 }
 @media (min-width: 1100px) {
   .workArea {
-    grid-template-columns: minmax(0, 820px) 280px;
+    grid-template-columns: minmax(0, 820px) minmax(300px, 340px);
     align-items: start;
   }
 }
@@ -317,6 +285,7 @@
   color: var(--abi-900);
   resize: none;
   overflow: hidden;
+  field-sizing: content;
 }
 .title {
   font-family: var(--font-display);
@@ -524,27 +493,6 @@
   gap: 8px;
   margin: 10px 0;
 }
-.sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sizes button {
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1.5px solid rgb(27 37 99 / 0.15);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--abi-800);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.sizes button[aria-checked='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
-}
 .qa {
   display: grid;
   gap: 10px;
@@ -560,20 +508,8 @@
 .qaPair textarea:first-child {
   font-weight: 900;
 }
-.qaDel,
-.qaAdd {
+.qaKey {
   justify-self: start;
-  border: 0;
-  background: none;
-  color: var(--abi-700);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.qaDel {
-  color: var(--red-ink);
 }
 .embed {
   display: grid;
@@ -606,11 +542,16 @@
 
 .details {
   display: none;
+  scroll-margin-top: 170px;
   gap: 14px;
   padding: 18px;
   border-radius: 20px;
   background: var(--cream-soft);
   color: var(--abi-900);
+  --chip-ink: var(--abi-900);
+  --chip-edge: rgb(27 37 99 / 0.3);
+  --chip-on: var(--abi-900);
+  --chip-on-ink: var(--cream);
 }
 .details[data-open] {
   display: grid;
@@ -620,26 +561,38 @@
     display: grid;
     position: sticky;
     top: 70px;
+    max-height: calc(100dvh - 86px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
-.chips {
+
+/* a guest's sheet: whose it is, on the pile and at the head of the page */
+.sheetGuest,
+.sender {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+.sheetGuest {
+  font-size: 0.86rem;
+}
+.sender {
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed rgb(27 37 99 / 0.15);
+  font-weight: 600;
+  line-height: 1.9;
+}
+.sheetStats {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-}
-.chip {
-  min-height: 38px;
-  padding: 0 12px;
-  border: 1.5px solid rgb(27 37 99 / 0.18);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 0.84rem;
+  gap: 2px 12px;
+  font-size: 0.8rem;
   font-weight: 800;
-  cursor: pointer;
 }
-.chip[aria-pressed='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
+.giveBack {
+  display: grid;
+  gap: 10px;
 }

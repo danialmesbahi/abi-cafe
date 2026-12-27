@@ -2,13 +2,25 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
-import { Sheet, faMoney, faNum, useToast } from '../kit'
+import { Icon } from '@/ui/Icon'
+import { Sheet } from '@/ui/Sheet'
+import { faMoney, faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
+import { Input, SearchField, Select } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Button } from '@/ui/Button'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { Stepper } from '@/ui/Stepper'
+import { Press } from '@/ui/Press'
+import { Finder } from '@/ui/Finder'
+import { Card, cardClass } from '@/ui/Card'
+import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
 import { isMissing, parseThousands, roundTo, showThousands, type Prices } from './ledger'
 import styles from './ledger.module.css'
-import keys from '../../components/counter.module.css'
 
 type Extras = Record<string, number | null>
 type Filter = 'all' | 'missing' | 'fresh'
@@ -367,19 +379,16 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const empty = q.trim() ? 'قیمتی با این نام نیست.' : filter === 'missing' ? 'همه آیتم‌ها قیمت دارند.' : filter === 'fresh' ? 'امروز قیمتی عوض نشده.' : 'منو هنوز آیتمی ندارد.'
 
   return (
-    <div className={styles.room} data-bulk={bulk ? '' : undefined}>
+    <SideDesk className={styles.room} data-bulk={bulk ? '' : undefined}>
       {/* the counter's side of the page, as in «امروز». Phones: its parts sit in the page's own order
           (see the CSS); wide screens: one column that stays put while only the ledger beside it scrolls */}
-      <div className={styles.side}>
+      <DeskSide>
         {/* the finder: search, the tools and the filters */}
-        <div className={styles.finder}>
+        <Finder className={styles.finder}>
           <div className={styles.searchRow}>
-            <div className={styles.search}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16 16 4.5 4.5" />
-              </svg>
-              <input
+            <SearchField surface="staff" className={styles.search} onClear={q ? () => (setQ(''), search.current?.focus()) : undefined}>
+              <Icon name="search" size={20} />
+              <Input bare
                 ref={search}
                 type="search"
                 aria-label="جستجو در قیمت‌ها"
@@ -396,33 +405,23 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 }}
                 placeholder="کدام؟ لته، latte…"
               />
-              {q && (
-                <button type="button" className={styles.clear} onClick={() => (setQ(''), search.current?.focus())} aria-label="پاک کردن جستجو">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6 6 18" />
-                  </svg>
-                </button>
-              )}
-            </div>
-            <button type="button" className={styles.tool} onClick={(e) => openBulk(null, e.currentTarget)} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
+            </SearchField>
+            <Press className={styles.tool} onClick={(e) => openBulk(null, e.currentTarget)} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
               <b aria-hidden="true">٪</b>
               <span className={styles.toolLabel}>تغییر گروهی</span>
               <small className={styles.toolCap} aria-hidden="true">
                 گروهی
               </small>
-            </button>
-            <button type="button" className={styles.tool} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M12 7.5V12l3 2" />
-              </svg>
+            </Press>
+            <Press className={styles.tool} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
+              <Icon name="clock" size={20} />
               <span className={styles.toolLabel}>دفتر قیمت‌ها</span>
               <small className={styles.toolCap} aria-hidden="true">
                 دفتر
               </small>
-            </button>
+            </Press>
           </div>
-          <div className={styles.seg} role="radiogroup" aria-label="کدام آیتم‌ها" hidden={Boolean(bulk)}>
+          <Segmented radio label="کدام آیتم‌ها" className={styles.seg} hidden={Boolean(bulk)}>
             {(
               [
                 ['all', 'همه', lines.length],
@@ -430,14 +429,13 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 ['fresh', 'تازه‌ها', freshCount],
               ] as const
             ).map(([f, label, n]) => (
-              <button key={f} type="button" role="radio" aria-checked={filter === f} data-warn={f === 'missing' && n ? '' : undefined} disabled={Boolean(bulk)} onClick={() => setFilter(f)}>
+              <Segment on={filter === f} key={f} count={n ? faNum(n) : undefined} alert={f === 'missing' && n > 0} disabled={Boolean(bulk)} onClick={() => setFilter(f)}>
                 {label}
-                {n ? <span className={styles.badge}>{faNum(n)}</span> : null}
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
           {catNav(styles.catsPhone)}
-        </div>
+        </Finder>
 
         {/* the bulk change: where, which way, how much, how to round; its preview is the ledger itself.
             It ends with one of two labelled keys, «انصراف» or «ثبت», never a lone × */}
@@ -450,58 +448,50 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               <h2 id="bulk-title">تغییر گروهی</h2>
               <label className={styles.scope}>
                 <span className="sr-only">کدام دسته</span>
-                <select value={bulk.cat ?? ''} onChange={(e) => setBulk({ ...bulk, cat: e.target.value ? Number(e.target.value) : null })}>
+                <Select bare value={bulk.cat ?? ''} onChange={(e) => setBulk({ ...bulk, cat: e.target.value ? Number(e.target.value) : null })}>
                   <option value="">همه منو</option>
                   {book.sections.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.title}
                     </option>
                   ))}
-                </select>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m7 10 5 5 5-5" />
-                </svg>
+                </Select>
+                <Icon name="chevronDown" size={13.5} stroke={2.9} />
               </label>
             </div>
             <div className={styles.bulkDial}>
-              <div className={styles.way} role="radiogroup" aria-label="جهت تغییر">
+              <Segmented radio inline label="جهت تغییر" className={styles.way}>
                 {([true, false] as const).map((u) => (
-                  <button key={String(u)} type="button" role="radio" aria-checked={up === u} data-way={u ? 'up' : 'down'} onClick={() => turn(u)}>
+                  <Segment on={up === u} key={String(u)} data-way={u ? 'up' : 'down'} onClick={() => turn(u)}>
                     {u ? 'گران‌تر' : 'ارزان‌تر'}
-                  </button>
+                  </Segment>
                 ))}
-              </div>
-              <div className={styles.dial}>
-                <button type="button" className={styles.step} disabled={size <= 1} onClick={() => resize(size - 1)} aria-label="یک درصد کمتر">
-                  −
-                </button>
+              </Segmented>
+              <Stepper className={styles.dial} less={{ label: 'یک درصد کمتر', disabled: size <= 1 }} more={{ label: 'یک درصد بیشتر', disabled: size >= (up ? MOST.up : MOST.down) }} onStep={(d) => resize(size + d)}>
                 <output className={styles.percent} data-way={up ? 'up' : 'down'} aria-live="polite" dir="ltr">
                   {signed(bulk.percent)}
                 </output>
-                <button type="button" className={styles.step} disabled={size >= (up ? MOST.up : MOST.down)} onClick={() => resize(size + 1)} aria-label="یک درصد بیشتر">
-                  +
-                </button>
-              </div>
+              </Stepper>
             </div>
             <div className={styles.bulkRow}>
               <span className={styles.bulkLabel}>درصد</span>
-              <div className={styles.chips}>
+              <ChipRow wrap>
                 {PERCENTS.map((p) => (
-                  <button key={p} type="button" aria-pressed={size === p} onClick={() => resize(p)}>
+                  <Chip surface="staff" key={p} on={size === p} onClick={() => resize(p)}>
                     {faNum(p)}٪
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
-            <div className={styles.bulkRow} role="radiogroup" aria-label="گرد کردن">
-              <span className={styles.bulkLabel}>گرد به</span>
-              <div className={styles.chips}>
+            <div className={styles.bulkRow}>
+              <span className={styles.bulkLabel} aria-hidden="true">گرد به</span>
+              <ChipRow wrap radio label="گرد کردن">
                 {STEPS.map((st) => (
-                  <button key={st} type="button" role="radio" aria-checked={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
+                  <Chip surface="staff" key={st} kind="radio" on={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
                     {faNum(st / 1000)} هزار
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
             <p className={styles.bulkSum} aria-live="polite">
               {preview.size ? (
@@ -515,18 +505,18 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               )}
             </p>
             <div className={styles.bulkKeys}>
-              <button type="button" className={keys.cBtn} onClick={closeBulk}>
+              <Button surface="staff" tile onClick={closeBulk}>
                 انصراف
-              </button>
-              <button type="button" className={keys.cBtn} data-tone="brass" data-solid="" disabled={!preview.size} onClick={applyBulk}>
+              </Button>
+              <Button surface="staff" tile variant="brass" disabled={!preview.size} onClick={applyBulk}>
                 {preview.size ? `ثبت ${faNum(preview.size)} قیمت تازه` : 'ثبت'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
         {/* what is left to do */}
-        <section className={styles.card} data-warn={missing.length ? '' : undefined} aria-labelledby="missing-title">
+        <Card as="section" className={styles.card} data-warn={missing.length ? '' : undefined} aria-labelledby="missing-title">
           <h2 id="missing-title">{missing.length ? `${faNum(missing.length)} آیتم بی‌قیمت` : 'همه آیتم‌ها قیمت دارند'}</h2>
           {missing.length > 0 && (
             <>
@@ -541,15 +531,15 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                     </li>
                   ))}
               </ul>
-              <button type="button" className={styles.fill} onClick={fillMissing}>
+              <Button surface="staff" tile variant="cream" className={styles.fill} onClick={fillMissing}>
                 پر کردن، از اولی
-              </button>
+              </Button>
             </>
           )}
-        </section>
+        </Card>
 
         {/* what just changed */}
-        <section className={`${styles.card} ${styles.recentCard}`} aria-labelledby="recent-title">
+        <section className={`${cardClass('night', styles.card)} ${styles.recentCard}`} aria-labelledby="recent-title">
           <h2 id="recent-title">آخرین تغییرها</h2>
           {log.length ? (
             <ul className={styles.recent}>
@@ -566,11 +556,11 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               ))}
             </ul>
           ) : (
-            <p className={styles.quiet}>هنوز قیمتی عوض نشده.</p>
+            <Empty surface="staff" line className={styles.quiet}>هنوز قیمتی عوض نشده.</Empty>
           )}
-          <button type="button" className={styles.link} onClick={() => setHistory(true)}>
+          <Button surface="staff" tile size="small" className={styles.link} onClick={() => setHistory(true)}>
             همه دفتر قیمت‌ها
-          </button>
+          </Button>
         </section>
         <p className={styles.keys}>
           <span>
@@ -583,7 +573,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
             <kbd>↑</kbd> ردیف قبل، <kbd>Esc</kbd> عدد قبلی
           </span>
         </p>
-      </div>
+      </DeskSide>
 
       {/* the ledger */}
       <div className={styles.main}>
@@ -601,7 +591,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
         {sections.map((s) => {
           const n = s.lines.filter((l) => isMissing(live[l.id]!)).length
           return (
-            <section key={s.id} id={`sec-${s.id}`} data-sec="" data-ink={s.ink} className={styles.group} aria-labelledby={`h-${s.id}`}>
+            <Card as="section" key={s.id} id={`sec-${s.id}`} data-sec="" data-ink={s.ink} className={styles.group} aria-labelledby={`h-${s.id}`}>
               <div className={styles.gHead}>
                 <span className={styles.ink} aria-hidden="true" />
                 <h2 id={`h-${s.id}`}>{s.title}</h2>
@@ -609,12 +599,12 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                   {faNum(s.lines.length)} آیتم{n ? <b> • {faNum(n)} بی‌قیمت</b> : null}
                 </span>
                 {!bulk && (
-                  <button type="button" className={styles.pct} onClick={(e) => openBulk(s.id, e.currentTarget)} aria-label={`تغییر گروهی ${s.title}`}>
+                  <Press className={styles.pct} onClick={(e) => openBulk(s.id, e.currentTarget)} aria-label={`تغییر گروهی ${s.title}`}>
                     <b aria-hidden="true">٪</b>
                     <span className={styles.pctWord} aria-hidden="true">
                       تغییر گروهی
                     </span>
-                  </button>
+                  </Press>
                 )}
               </div>
               <ul className={styles.rows}>
@@ -622,12 +612,12 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                   <Row key={l.id} line={l} prices={live[l.id]!} was={kept.get(l.id)} last={lastChange.get(l.id)} preview={bulk ? (preview.get(l.id) ?? null) : undefined} flash={flash === l.id} onSave={(p) => saveLine(l, p)} />
                 ))}
               </ul>
-            </section>
+            </Card>
           )
         })}
 
         {shelves.length > 0 && (
-          <section id="sec-choices" data-sec="" className={styles.group} aria-labelledby="h-choices">
+          <Card as="section" id="sec-choices" data-sec="" className={styles.group} aria-labelledby="h-choices">
             <div className={styles.gHead}>
               <span className={styles.ink} aria-hidden="true" />
               <h2 id="h-choices">فرق قیمت انتخاب‌ها</h2>
@@ -647,28 +637,28 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                           {(['+', '−'] as const).map((k) => {
                             const on = Boolean(v) && (k === '+') === (v! > 0)
                             return (
-                              <button key={k} type="button" aria-pressed={on} disabled={!v} onClick={() => !on && v && saveShelf(sh, o.id, -v)} aria-label={k === '+' ? 'گران‌تر' : 'ارزان‌تر'}>
+                              <Press key={k} aria-pressed={on} disabled={!v} onClick={() => !on && v && saveShelf(sh, o.id, -v)} aria-label={k === '+' ? 'گران‌تر' : 'ارزان‌تر'}>
                                 {k}
-                              </button>
+                              </Press>
                             )
                           })}
                         </span>
-                        <Field value={v} signed label={`${sh.name}، ${o.label}: فرق قیمت به هزار تومان`} placeholder="همان" onCommit={(x) => saveShelf(sh, o.id, x)} />
+                        <LedgerCell value={v} signed label={`${sh.name}، ${o.label}: فرق قیمت به هزار تومان`} placeholder="همان" onCommit={(x) => saveShelf(sh, o.id, x)} />
                       </li>
                     )
                   })}
                 </ul>
               ))}
             </div>
-          </section>
+          </Card>
         )}
 
-        {!sections.length && !shelves.length && <p className={styles.none}>{empty}</p>}
+        {!sections.length && !shelves.length && <Empty surface="staff" line className={styles.none}>{empty}</Empty>}
       </div>
 
       <LogSheet open={history} log={log} onClose={() => setHistory(false)} />
       {toast.view}
-    </div>
+    </SideDesk>
   )
 }
 
@@ -694,7 +684,7 @@ function Row({ line, prices, was, last, preview, flash, onSave }: { line: PriceL
         {preview !== undefined ? (
           <Preview from={prices.price} to={preview ? preview.price : prices.price} />
         ) : (
-          <Field value={prices.price} item={line.id} label={`قیمت ${line.title}${hasVariants ? '، پایه' : ''} به هزار تومان`} placeholder="بی‌قیمت" warn={isMissing(prices)} onCommit={(v) => onSave({ ...prices, price: v })} />
+          <LedgerCell value={prices.price} item={line.id} label={`قیمت ${line.title}${hasVariants ? '، پایه' : ''} به هزار تومان`} placeholder="بی‌قیمت" warn={isMissing(prices)} onCommit={(v) => onSave({ ...prices, price: v })} />
         )}
       </div>
       {line.variants.map((v) => (
@@ -704,7 +694,7 @@ function Row({ line, prices, was, last, preview, flash, onSave }: { line: PriceL
           {preview !== undefined ? (
             <Preview from={prices.variants[v.id] ?? null} to={preview ? (preview.variants[v.id] ?? null) : (prices.variants[v.id] ?? null)} same="مثل پایه" />
           ) : (
-            <Field value={prices.variants[v.id] ?? null} label={`قیمت ${line.title}، ${v.label} به هزار تومان`} placeholder="مثل پایه" onCommit={(x) => onSave({ ...prices, variants: { ...prices.variants, [v.id]: x } })} />
+            <LedgerCell value={prices.variants[v.id] ?? null} label={`قیمت ${line.title}، ${v.label} به هزار تومان`} placeholder="مثل پایه" onCommit={(x) => onSave({ ...prices, variants: { ...prices.variants, [v.id]: x } })} />
           )}
         </div>
       ))}
@@ -730,7 +720,7 @@ function Preview({ from, to, same = '—' }: { from: number | null; to: number |
  * A price written in thousands. It keeps the shown value until focused; what is typed is read
  * when the field is left (Enter, an arrow, or a tap elsewhere). Esc puts the old number back.
  */
-function Field({ value, item, label, placeholder, warn, signed, onCommit }: { value: number | null; item?: number; label: string; placeholder: string; warn?: boolean; signed?: boolean; onCommit: (v: number | null) => void }) {
+function LedgerCell({ value, item, label, placeholder, warn, signed, onCommit }: { value: number | null; item?: number; label: string; placeholder: string; warn?: boolean; signed?: boolean; onCommit: (v: number | null) => void }) {
   const shown = showThousands(value, signed)
   const [draft, setDraft] = useState<string | null>(null)
   const typed = useRef<string | null>(null)
@@ -750,7 +740,7 @@ function Field({ value, item, label, placeholder, warn, signed, onCommit }: { va
   }
   return (
     <span className={styles.field} data-empty={value === null || undefined} data-warn={warn || undefined} data-bad={bad || undefined}>
-      <input
+      <Input bare
         data-ledger=""
         data-item={item}
         data-empty={warn ? '' : undefined}
@@ -820,7 +810,7 @@ function LogSheet({ open, log, onClose }: { open: boolean; log: PriceLog[]; onCl
           ))}
         </div>
       ) : (
-        <p className={styles.quiet}>هنوز قیمتی عوض نشده. اولین تغییر اینجا نوشته می‌شود.</p>
+        <Empty surface="staff" line className={styles.quiet}>هنوز قیمتی عوض نشده. اولین تغییر اینجا نوشته می‌شود.</Empty>
       )}
     </Sheet>
   )

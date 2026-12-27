@@ -1,4 +1,10 @@
 import * as migration_20261216_230000_v50_locales_parent_index from './20261216_230000_v50_locales_parent_index';
+import * as migration_20261217_000000_v51_card_finish from './20261217_000000_v51_card_finish';
+import * as migration_20261217_120000_v52_card_keep_line from './20261217_120000_v52_card_keep_line';
+import * as migration_20261222_220000_v53_card_lines from './20261222_220000_v53_card_lines';
+import * as migration_20261222_235500_v54_guest_actions from './20261222_235500_v54_guest_actions';
+import * as migration_20261223_010000_v57_guest_book from './20261223_010000_v57_guest_book';
+import * as migration_20261223_010001_v57a_guests_key from './20261223_010001_v57a_guests_key';
 import * as migration_20261212_160000_v47_task_priority from './20261212_160000_v47_task_priority';
 import * as migration_20261212_230000_v48_hold_points_key from './20261212_230000_v48_hold_points_key';
 import * as migration_20261212_231000_v49_points_key_again from './20261212_231000_v49_points_key_again';
@@ -57,6 +63,7 @@ import * as migration_20261109_174616_v37_unlocked_tier from './20261109_174616_
 import * as migration_20261109_175952_member_theme from './20261109_175952_member_theme';
 import * as migration_20261110_105248_v38_tax_percent from './20261110_105248_v38_tax_percent';
 import * as migration_20261110_140000_v39_dinner_items from './20261110_140000_v39_dinner_items';
+import * as migration_20261223_000000_v57_journal_guests from './20261223_000000_v57_journal_guests';
 
 export const migrations = [
   {
@@ -306,4 +313,11 @@ export const migrations = [
   { up: migration_20261212_230000_v48_hold_points_key.up, down: migration_20261212_230000_v48_hold_points_key.down, name: '20261212_230000_v48_hold_points_key' },
   { up: migration_20261212_231000_v49_points_key_again.up, down: migration_20261212_231000_v49_points_key_again.down, name: '20261212_231000_v49_points_key_again' },
   { up: migration_20261216_230000_v50_locales_parent_index.up, down: migration_20261216_230000_v50_locales_parent_index.down, name: '20261216_230000_v50_locales_parent_index' },
+  { up: migration_20261217_000000_v51_card_finish.up, down: migration_20261217_000000_v51_card_finish.down, name: '20261217_000000_v51_card_finish' },
+  { up: migration_20261217_120000_v52_card_keep_line.up, down: migration_20261217_120000_v52_card_keep_line.down, name: '20261217_120000_v52_card_keep_line' },
+  { up: migration_20261222_220000_v53_card_lines.up, down: migration_20261222_220000_v53_card_lines.down, name: '20261222_220000_v53_card_lines' },
+  { up: migration_20261222_235500_v54_guest_actions.up, down: migration_20261222_235500_v54_guest_actions.down, name: '20261222_235500_v54_guest_actions' },
+  { up: migration_20261223_000000_v57_journal_guests.up, down: migration_20261223_000000_v57_journal_guests.down, name: '20261223_000000_v57_journal_guests' },
+  { up: migration_20261223_010000_v57_guest_book.up, down: migration_20261223_010000_v57_guest_book.down, name: '20261223_010000_v57_guest_book' },
+  { up: migration_20261223_010001_v57a_guests_key.up, down: migration_20261223_010001_v57a_guests_key.down, name: '20261223_010001_v57a_guests_key' },
 ];

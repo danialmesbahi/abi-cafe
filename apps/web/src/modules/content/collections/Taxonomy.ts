@@ -23,6 +23,7 @@ export const Tags: CollectionConfig = {
   labels: { singular: { fa: 'برچسب', en: 'Tag' }, plural: { fa: 'برچسب‌ها', en: 'Tags' } },
   admin: { useAsTitle: 'title', group },
   access: { read: () => true, create: allow('journal'), update: allow('journal'), delete: allow('journal') },
+  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/journal'], req), doc)] },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: { fa: 'عنوان', en: 'Title' } },
     slugField('title'),
@@ -34,6 +35,7 @@ export const Authors: CollectionConfig = {
   labels: { singular: { fa: 'نویسنده', en: 'Author' }, plural: { fa: 'نویسندگان', en: 'Authors' } },
   admin: { useAsTitle: 'name', group },
   access: { read: () => true, create: allow('journal'), update: allow('journal'), delete: allow('journal') },
+  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/journal'], req), doc)] },
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: { fa: 'نام', en: 'Name' } },
     slugField('name'),

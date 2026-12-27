@@ -1,7 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
 import { MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { seeVoice } from '../seen'
@@ -157,9 +158,9 @@ export function Tapes({ voices }: { voices: PublicVoice[] }) {
           <h1 className={styles.h1}>صداهای آبی</h1>
           <p className={styles.lede}>صدای مهمان‌های آبی: خاطره، نامه، قصه، یک حس.</p>
         </div>
-        <Link href="/voices/record" className={`btn btn--clay ${styles.recKey}`}>
+        <Button href="/voices/record" variant="clay" className={styles.recKey}>
           نوار خودت را پر کن
-        </Link>
+        </Button>
       </header>
 
       <div className={styles.layout}>
@@ -188,7 +189,7 @@ export function Tapes({ voices }: { voices: PublicVoice[] }) {
               }}
             />
           ) : (
-            <p className={styles.empty}>هنوز نواری در ضبط صوت نیست. شاید اولین نوار مال تو باشد.</p>
+            <Empty line>هنوز نواری در ضبط صوت نیست. شاید اولین نوار مال تو باشد.</Empty>
           )}
         </section>
 

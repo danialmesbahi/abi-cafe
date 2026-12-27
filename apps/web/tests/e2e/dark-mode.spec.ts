@@ -26,7 +26,7 @@ test.describe('device in dark mode', () => {
 
   test('a cassette is an object: its paper label keeps its navy ink at night', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' })
-    const label = page.locator('[class*="__labelText"]').first()
+    const label = page.locator('[class*="labelText"]').first()
     await label.scrollIntoViewIfNeeded()
     expect(await label.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(27, 37, 99)')
   })

@@ -31,6 +31,8 @@ type Props = {
   /** «شام از ساعت ۱۹» for an item of a meal out of its hours (its + is closed, as on the menu) */
   closedOf: (item: MenuItemVM) => string | undefined
   showPrices: boolean
+  /** a drink opened from here lies over the map */
+  covered: boolean
   onOpen: (slug: string) => void
   onAdd: (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => void
   onClose: () => void
@@ -117,7 +119,7 @@ const ART = '/brand/flavor/whale-v1'
  * (sessionStorage). Only CSS motion; the scene loads only with this view.
  */
 export function FlavorMap(props: Props) {
-  const { items, meals, emblemOf, onClose } = props
+  const { items, meals, emblemOf, covered, onClose } = props
   // what you'd like: a drink, or a meal of the kitchen (with its hours)
   const COURSE = useMemo<Question>(
     () => ({
@@ -158,19 +160,28 @@ export function FlavorMap(props: Props) {
 
   // a step in the history (the phone's back closes it), the page behind held still, the focus inside
   // and given back to the key when it closes
+  const over = useRef(covered)
+  useEffect(() => {
+    over.current = covered
+  }, [covered])
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null
     if (!history.state?.abiMap) pushPopupStep({ abiMap: true })
     const onPop = () => {
-      if (!history.state?.abiMap) onClose()
+      if (history.state?.abiMap) return
+      // A live refresh of the page (ui/LiveRefresh) writes the router's own state over this step's
+      // mark. Stepping back from a drink that lay over the map lands here: mark it again and stay.
+      if (over.current) history.replaceState({ ...history.state, abiMap: true }, '')
+      else onClose()
     }
-    addEventListener('popstate', onPop)
+    // captured: heard before the menu's own listener takes the drink down
+    addEventListener('popstate', onPop, true)
     const root = document.documentElement
     const was = root.style.overflow
     root.style.overflow = 'hidden'
     title.current?.focus({ preventScroll: true })
     return () => {
-      removeEventListener('popstate', onPop)
+      removeEventListener('popstate', onPop, true)
       root.style.overflow = was
       from?.focus?.({ preventScroll: true })
     }

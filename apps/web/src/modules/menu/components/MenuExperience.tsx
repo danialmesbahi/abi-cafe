@@ -824,6 +824,7 @@ export function MenuExperience({
             return m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined
           }}
           showPrices={settings.showPrices}
+          covered={openSlug !== null}
           onOpen={(s) => openItem(s, 'map')}
           onAdd={quickAdd}
           onClose={closeMap}

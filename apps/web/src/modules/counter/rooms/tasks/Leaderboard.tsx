@@ -65,12 +65,11 @@ export function Leaderboard({
       </Button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle>
-        <Segmented radio label="بازه امتیازها" className={styles.repeat}>
+        <Segmented radio label="بازه امتیازها">
           {([['month', 'ماه جاری', monthLabel], ['all', 'همه زمان‌ها', 'از نخستین کار']] as const).map(([value, label, hint]) => (
-            <Segment on={period === value} key={value}
+            <Segment on={period === value} key={value} note={hint}
               onClick={() => setPeriod(value)}>
               {label}
-              <small>{hint}</small>
             </Segment>
           ))}
         </Segmented>

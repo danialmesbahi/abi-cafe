@@ -55,6 +55,7 @@
 .views {
   max-inline-size: 100%;
   overflow-x: auto;
+  white-space: nowrap;
   scrollbar-width: none;
 }
 @media (min-width: 1024px) {

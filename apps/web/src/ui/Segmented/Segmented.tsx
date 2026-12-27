@@ -32,14 +32,20 @@ export function Segmented({ label, look = 'well', surface = 'staff', inline, tab
   )
 }
 
-/** One key of a `Segmented`: pressed (in a tab list selected, in a radio group checked) while it is the chosen one; `count` shows how many it holds (`alert`: red, something waits or ran out). */
-export function Segment({ on, count, alert, className, children, ...rest }: { on: boolean; count?: ReactNode; alert?: boolean; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-pressed' | 'aria-selected' | 'aria-checked' | 'role' | 'children'>) {
+/** One key of a `Segmented`: pressed (in a tab list selected, in a radio group checked) while it is the chosen one; `count` shows how many it holds (`alert`: red, something waits or ran out); `note` is a small second line under its words (a meal's hours). */
+export function Segment({ on, count, alert, note, className, children, ...rest }: { on: boolean; count?: ReactNode; alert?: boolean; note?: ReactNode; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-pressed' | 'aria-selected' | 'aria-checked' | 'role' | 'children'>) {
   const mode = useContext(Kind)
   const state =
     mode === 'tabs' ? { role: 'tab', 'aria-selected': on, tabIndex: on ? 0 : -1 } : mode === 'radio' ? { role: 'radio', 'aria-checked': on, tabIndex: on ? 0 : -1 } : { 'aria-pressed': on }
   return (
     <button type="button" {...state} className={className ? `${s.key} ${className}` : s.key} {...rest}>
-      {children}
+      {note === undefined ? (
+        children
+      ) : (
+        <span className={s.words}>
+          {children} <small className={s.note}>{note}</small>
+        </span>
+      )}
       {count !== undefined && <i className={s.count} data-alert={alert || undefined}>{count}</i>}
     </button>
   )

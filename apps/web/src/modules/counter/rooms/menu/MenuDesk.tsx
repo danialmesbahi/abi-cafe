@@ -451,11 +451,10 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               <Icon name="chevronDown" size={16} stroke={2.4} />
             </Press>
           </div>
-          <Segmented radio label="وعده‌ها" className={R.meals}>
+          <Segmented radio label="وعده‌ها">
             {MEAL_TABS.map((m) => (
-              <Segment on={meal === m.k} key={m.k} onClick={() => pickMeal(m.k)}>
+              <Segment on={meal === m.k} key={m.k} note={mealHours(m.k, cats)} onClick={() => pickMeal(m.k)}>
                 {m.label}
-                <small>{mealHours(m.k, cats)}</small>
               </Segment>
             ))}
           </Segmented>

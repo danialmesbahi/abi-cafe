@@ -469,13 +469,12 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                     امتیاز باید عدد صحیح بین ۰ تا {faNum(TASK_POINTS_MAX)} باشد.
                   </p>
                 )}
-                <Segmented radio label="تکرار" className={styles.repeat}>
+                <Segmented radio label="تکرار">
                   <Segment on={!daily} disabled={orderLocked && daily} onClick={() => setDaily(false)}>
                     یک بار
                   </Segment>
-                  <Segment on={daily} disabled={orderLocked && !daily} onClick={() => setDaily(true)}>
+                  <Segment on={daily} disabled={orderLocked && !daily} note="نوبت تازه در نیمه‌شب تهران" onClick={() => setDaily(true)}>
                     هر روز
-                    <small>نوبت تازه در نیمه‌شب تهران</small>
                   </Segment>
                 </Segmented>
               </div>

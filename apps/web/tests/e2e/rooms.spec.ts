@@ -135,7 +135,18 @@ test('the menu room: a side menu like the guest menu, sections beside it, an ite
   await signIn(page)
   await page.goto('/counter/menu', { waitUntil: 'networkidle' })
   // the side: the field, the meals, the sections
-  await expect(page.getByRole('radiogroup', { name: 'وعده‌ها' })).toBeVisible()
+  const meals = page.getByRole('radiogroup', { name: 'وعده‌ها' })
+  await expect(meals).toBeVisible()
+  // each meal's name and hours stay inside their own key, however narrow the side is
+  const spilt = await meals.getByRole('radio').evaluateAll((keys) =>
+    keys.filter((k) => {
+      const box = k.getBoundingClientRect()
+      const words = document.createRange()
+      words.selectNodeContents(k)
+      return [...words.getClientRects()].some((r) => r.left < box.left || r.right > box.right)
+    }).map((k) => k.textContent),
+  )
+  expect(spilt).toEqual([])
   const sections = page.getByRole('navigation', { name: 'بخش‌های منو' })
   await expect(sections).toBeVisible()
   const list = page.getByRole('region', { name: 'آیتم‌ها' })

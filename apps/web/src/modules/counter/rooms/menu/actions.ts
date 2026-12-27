@@ -47,7 +47,7 @@ const first = (e: z.ZodError) => e.issues[0]?.message ?? 'چیزی درست نو
  * belong to the «قیمت‌ها» room, so a change made here keeps the prices on file (a desk opened
  * before a price changed never writes the old number back).
  */
-export async function saveItemAction(id: number | null, input: ItemDraftInput): Promise<Done<{ id: number }>> {
+export async function saveItemAction(id: number | null, input: ItemDraftInput): Promise<Done<{ id: number; variants: string[] }>> {
   try {
     const me = await actor('menu')
     const parsed = ItemDraft.safeParse(input)
@@ -99,7 +99,8 @@ export async function saveItemAction(id: number | null, input: ItemDraftInput): 
       doc = await payload.update({ collection: 'menu-items', id, data: data as never, user: me, overrideAccess: false })
     }
     revalidatePath('/counter/menu')
-    return { ok: true, id: doc.id }
+    // the variants' real ids: a save that follows at once must still find their prices
+    return { ok: true, id: doc.id, variants: (doc.variants ?? []).map((v) => v.id ?? '') }
   } catch (e) {
     return { ok: false, error: say(e) }
   }

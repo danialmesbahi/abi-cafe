@@ -90,9 +90,9 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - The whole site is component-based. Every element is built once in `src/ui/<Component>/` and used everywhere:
   - keys: `Button` (site keys; staff pills and `tile`s), `CloseKey`, `MoveKeys`, `Stepper`, `ThumbKey`; `Press` under every other thing you press (a card, a row, a sleeve); `Toolbar`;
   - choices: `Chip`/`ChipRow`, `Segmented`, `Swatches`, `ChoiceCards`, `OptionRows`, `Toggle`, `MonthCalendar`, `Dropdown`;
-  - fields: `Field`/`Input`/`Check`, `NumberInput`, `ClockInput`, `SearchField` (its own clear key);
+  - fields: `Field`/`Input`/`Check`, `NumberInput`, `PriceInput` (typed in thousands), `ClockInput`, `SearchField` (its own clear key);
   - surfaces: `Card` (every card face, night or paper), `Sheet`/`Dialog`/`useDialog`, `useToast`, `Notice`, `Empty`, `Kicker`, `Skel`, `Icon`, `Face`, `NavList`, `Facts`, `Glyph`, `AddressLine`;
-  - room layouts: `SideDesk` (a room with a held side column), `ListDesk` (a list beside the record in hand), `EditPanel`/`EditSection` (the open record and its parts), `Finder` (the search strip);
+  - room layouts: `SideDesk` (a room with a held side column), `ListDesk` (a list beside the record in hand), `EditPanel`/`EditSection` (the open record and its parts), `Fold` (a part folded until it is wanted), `Finder` (the search strip);
   - links that look like keys: `Button href`, `ChipLink`, `SegmentLink`.
 - Before building anything, find the existing component and use or extend it (a variant, a prop, a glyph in `ui/Icon/glyphs.tsx`). Never make a second version. A part that a second place needs moves into `ui/`.
 - Never write a raw `<button>` or `<dialog>` outside `ui/`, draw a card face by hand, build a choice from native radios, paste an `<svg>` icon, call `showModal()`, write the `btn`/`pill`/`field`/`chip`/`kicker`/`staff-…` classes by hand, draw a `role="radio"`/`"tab"`/`"switch"`/`"toolbar"` yourself, or map Persian digits inline (`lib/persian`). `tests/unit/components.test.ts` fails on these; its exception lists are empty and stay empty.

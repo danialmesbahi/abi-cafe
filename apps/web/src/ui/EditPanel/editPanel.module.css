@@ -65,13 +65,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-}
 
-@keyframes rise {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
   /* a part of the open record: its name, and what it holds in a quiet night box */
   .sec {
     display: grid;
@@ -91,5 +85,12 @@
     font-size: 1.15rem;
     line-height: 1.4;
     color: var(--cream);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
   }
 }

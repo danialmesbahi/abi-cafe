@@ -1,5 +1,5 @@
-/* ═══════════════════ «میز کار منو»: categories as the café's stamps, items as the guest's
-   cards laid on the desk; the editor keeps the guest's view beside every change. */
+/* ═══════════════════ «میز کار منو»: categories as the café's stamps, and the finer inputs of an
+   item's folded parts (ItemParts, SeasonPicker). The card it is written on is itemPanel.module.css. */
 
 /* ─────────── stamps */
 
@@ -21,21 +21,11 @@
   object-fit: cover;
 }
 
-/* ─────────── bar */
-
-/* ─────────── item cards on the desk */
-
 /* ─────────── the editor */
 
 .pane {
   display: grid;
   gap: 14px;
-}
-
-.money {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  text-align: left;
 }
 
 .variantList {
@@ -58,11 +48,6 @@
   color: var(--abi-900);
   font-size: 1.3rem;
   cursor: pointer;
-}
-.tagRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 .words {
   display: flex;
@@ -166,57 +151,21 @@
   min-width: 44px;
   text-align: center;
 }
+/* the cup as it fills, on paper of its own: the drink's colours are drawn for it */
+.glass {
+  max-width: 300px;
+  margin: 10px auto 2px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--abi-50);
+  color: var(--abi-900);
+}
 .layerEmpty {
   justify-content: center;
   color: rgb(27 37 99 / 0.76);
   font-weight: 700;
   font-size: 0.86rem;
 }
-/* the guest's view, beside the form (or over it on a phone) */
-
-.preview {
-  display: grid;
-  gap: 10px;
-}
-.previewLabel {
-  font-size: 0.78rem;
-  font-weight: 900;
-  color: var(--abi-600);
-  text-align: center;
-}
-.miniStage {
-  display: grid;
-  gap: 10px;
-  border-radius: 22px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 14px 30px -18px rgb(27 37 99 / 0.55);
-}
-.miniText {
-  display: grid;
-  gap: 6px;
-  padding: 4px 14px 16px;
-}
-.miniTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.6rem;
-}
-.miniLatin {
-  color: var(--abi-600);
-  font-weight: 700;
-  direction: ltr;
-  text-align: right;
-}
-.miniNote {
-  color: var(--brick);
-  font-weight: 800;
-}
-.miniDesc {
-  line-height: 1.9;
-}
-
-/* phone: the preview slides over the form */
 
 /* ─────────── category editor */
 
@@ -350,15 +299,8 @@
   color: var(--st-soft);
 }
 
-/* ─── «قفسه انتخاب‌ها»: jars on the shelf behind the bar, each a choice drinks share */
-
-/* an option: its name, what it changes in the price, more or less, and × */
-
 /* ─────────── night: the item's form, the category's stamp and the season on the night wall
-   (a scope: `night` on the form's box; the guest's card in the preview keeps the site's paper) */
-.night .previewLabel {
-  color: var(--abi-300);
-}
+   (a scope: `night` on the form's box) */
 .night .x,
 .night .word button {
   border-color: var(--c-line-strong);
@@ -439,19 +381,6 @@
   background: var(--c-tint);
   box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
 }
-/* the guest's card keeps its own paper and ink, whatever the room around it */
-.night .miniStage,
-.night .miniText {
-  color: var(--abi-900);
-}
-/* the card's steam stays inside its picture (it once drifted over the form beside it) */
-.miniStage > * {
-  position: relative;
-  overflow: hidden;
-}
-.miniStage svg {
-  pointer-events: none;
-}
 
 /* the category's stamp on the night: its ink on a night tile, not a white square */
 .night .stampArt {
@@ -461,53 +390,4 @@
 }
 .night .catPreview strong {
   color: var(--cream);
-}
-
-/* the guest's card in the preview: its picture in a frame of its own (the guest sheet is laid out
-   elsewhere; the preview keeps a steady size whatever the picture) */
-.pvStage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 210px;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 60%, var(--abi-100), #fff 70%);
-}
-.pvStage[data-temp='cold'] {
-  background: radial-gradient(circle at 50% 60%, var(--abi-200), #fff 72%);
-}
-.pvArt {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-.pvArt > svg {
-  position: absolute;
-  top: 4%;
-  left: 50%;
-  width: 90px;
-  translate: -50% 0;
-  pointer-events: none;
-  color: var(--abi-300);
-}
-.pvImg {
-  max-width: 78%;
-  max-height: 88%;
-  object-fit: contain;
-}
-.pvEmblem {
-  display: grid;
-  place-items: center;
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: var(--cream-soft);
-  color: var(--abi-900);
-}
-.pvRubber {
-  position: absolute;
-  top: 12px;
-  inset-inline-start: 12px;
 }

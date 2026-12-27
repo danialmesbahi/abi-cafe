@@ -1,0 +1,578 @@
+/* The menu room's open item: the card it is written on (BlankCard), what guests see of it, its finer
+   parts folded beside it (ItemParts), its save bar, and the moment after a new one is added
+   (AddedItem). The page and its column are ui/EditPanel; the room around it is room.module.css.
+   One paper card on the night wall: everything else stays quiet. */
+
+/* named here for the @container rules below */
+.panel {
+  container: panel / inline-size;
+}
+
+/* ─────────── the head */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px 12px;
+}
+.back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 13px;
+  background: var(--c-raise);
+  color: var(--abi-100);
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+/* «۲ از ۱۶» and the two steps through the list you opened it from */
+.walk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.walk small {
+  margin-inline-end: 4px;
+  color: var(--abi-300);
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.walk button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--c-raise);
+  color: var(--cream);
+}
+.walk button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .back:hover,
+  .walk button:not(:disabled):hover {
+    background: var(--c-raise-2);
+  }
+}
+.statusSwitch {
+  flex: none;
+  inline-size: auto;
+  min-block-size: 48px;
+}
+@container panel (max-width: 639px) {
+  .statusSwitch {
+    order: 9;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .backWord {
+    display: none;
+  }
+  .back {
+    padding: 0;
+  }
+}
+@container panel (max-width: 460px) {
+  .walk small {
+    display: none;
+  }
+}
+
+.note {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgb(152 191 226 / 0.1);
+  color: var(--abi-200);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+.out {
+  margin: 0 16px 10px;
+}
+.note a {
+  color: var(--cream);
+  font-weight: 900;
+}
+
+/* ─────────── the desk: the card first, its finer parts after it; two columns on a wide screen */
+
+.mid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 4px 16px 32px;
+}
+.mid::-webkit-scrollbar,
+.desk::-webkit-scrollbar,
+.finer::-webkit-scrollbar {
+  display: none;
+}
+.desk,
+.finer {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.desk {
+  gap: 24px;
+}
+.finer {
+  gap: 12px;
+}
+/* a phone keeps what guests see behind «نمای مهمان», so the card is not followed by its twin */
+.seen {
+  display: none;
+}
+.mid[data-peek] > .finer,
+.mid[data-peek] .card {
+  display: none;
+}
+.mid[data-peek] .seen {
+  display: grid;
+}
+@container panel (min-width: 900px) {
+  .mid {
+    grid-template-columns: minmax(0, 1fr) clamp(344px, 36%, 440px);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
+    border-block-start: 1px solid var(--c-line);
+  }
+  .desk,
+  .finer {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding: 24px 24px 32px;
+  }
+  .desk {
+    justify-items: center;
+  }
+  .desk > * {
+    width: min(100%, 720px);
+  }
+  .finer {
+    border-inline-start: 1px solid var(--c-line);
+    background: rgb(0 0 0 / 0.12);
+  }
+  .seen {
+    display: grid;
+  }
+  .saveBar .peekKey {
+    display: none;
+  }
+}
+
+/* ─────────── the card you write on: paper in its category's frame */
+
+.card {
+  --card-face: var(--sk-frame, #cddff1);
+  --card-edge: transparent;
+  --card-r: 26px;
+  --well: var(--sk-frame, #cddff1);
+  --paper-line: rgb(27 37 99 / 0.5);
+  container: card / inline-size;
+  padding: 0 7px 7px;
+  color: var(--abi-900);
+}
+/* its category, on the frame itself */
+.cardCat {
+  /* the pull-down in the paper's ink */
+  --cream: var(--frame-ink);
+  --c-raise: transparent;
+  --c-raise-2: rgb(27 37 99 / 0.08);
+  --c-line-strong: transparent;
+  --abi-300: var(--frame-ink);
+  --frame-ink: var(--abi-900);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 4px;
+  color: var(--frame-ink);
+}
+.cardCat > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+/* the two dresses with a navy frame carry cream words on it */
+.card:is([style*='--sk-frame: #1b2563'], [style*='--sk-frame: #0e1238'], [style*='--sk-frame:#1b2563'], [style*='--sk-frame:#0e1238']) .cardCat {
+  --frame-ink: #eaf1f9;
+  --c-raise-2: rgb(255 255 255 / 0.13);
+}
+.stamp {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+.catWord {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.face {
+  position: relative;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-areas:
+    'well names'
+    'about about'
+    'foot foot';
+  gap: 18px 16px;
+  padding: 20px 18px 18px;
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--sk-panel, #e8f0f9) 30%, #fff);
+}
+/* «شب بندر» is dark on the menu; the sheet you write on stays paper */
+.well {
+  grid-area: well;
+}
+.ghost {
+  color: var(--ink);
+  opacity: 0.5;
+}
+.names {
+  grid-area: names;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.about {
+  grid-area: about;
+}
+/* a line to write on, not a box */
+.card .line {
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 0;
+  border-block-end: 1.5px solid var(--paper-line);
+  border-radius: 0;
+  background: none;
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.card .line::placeholder {
+  color: rgb(27 37 99 / 0.42);
+}
+.card .line:focus {
+  border-color: var(--abi-900);
+  box-shadow: 0 1.5px 0 var(--abi-900);
+}
+.card [data-bad] .line {
+  border-color: var(--red-ink);
+  box-shadow: 0 1.5px 0 var(--red-ink);
+}
+.card .name {
+  min-height: 52px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+.card .words {
+  min-height: 72px;
+  max-height: 220px;
+  field-sizing: content;
+  resize: none;
+}
+
+/* the foot, under a dashed rule like a bill's: the price */
+.foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-block-start: 16px;
+  border-block-start: 1.5px dashed rgb(27 37 99 / 0.24);
+}
+.priceLine {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.card .price {
+  width: 6.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.3;
+  text-align: center;
+}
+.reads {
+  margin: 0 0 8px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--abi-700);
+  font-variant-numeric: tabular-nums;
+}
+.priceNow {
+  display: grid;
+  margin: 0;
+}
+.priceNow small {
+  color: var(--abi-700);
+  font-weight: 900;
+  font-size: 0.86rem;
+}
+.priceNow b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+.priceLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.priceHint {
+  color: var(--abi-700);
+  font-weight: 700;
+}
+@container card (min-width: 540px) {
+  .face {
+    grid-template-columns: clamp(150px, 27%, 196px) minmax(0, 1fr);
+    grid-template-areas:
+      'well names'
+      'well about'
+      'foot foot';
+    grid-template-rows: auto 1fr auto;
+    gap: 14px 26px;
+    padding: 22px 26px 18px;
+  }
+  .names {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .card .line {
+    min-height: 52px;
+  }
+  .card .name {
+    font-size: 1.75rem;
+  }
+  .foot {
+    padding-block-start: 12px;
+  }
+}
+
+/* ─────────── what guests see of it, drawn by the menu's own card */
+
+.seen {
+  gap: 12px;
+}
+.seenTitle,
+.finerHead h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--cream);
+}
+.guest {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--abi-900);
+}
+.where {
+  --rule-strong: var(--c-line-strong);
+  color: var(--abi-100);
+}
+
+/* ─────────── its finer parts */
+
+.finerHead {
+  display: grid;
+  gap: 2px;
+}
+.finerHead p {
+  margin: 0;
+  color: var(--c-label);
+  font-weight: 600;
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+.like {
+  margin-block-end: 6px;
+}
+.parts {
+  display: grid;
+  gap: 10px;
+}
+.start {
+  justify-self: start;
+}
+.checks {
+  display: grid;
+  gap: 8px;
+}
+.variantLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--abi-200);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.variantLine input {
+  min-width: 0;
+  text-align: center;
+}
+.variantPrice {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--c-raise);
+  color: var(--abi-200);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.delete {
+  justify-self: start;
+  margin-block-start: 8px;
+}
+
+/* ─────────── the save bar */
+
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--c-line);
+  background: inherit;
+}
+.saveState {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--abi-200);
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.saveState[data-warn] {
+  flex-basis: 100%;
+  color: var(--red-lit);
+}
+@media (min-width: 1024px) {
+  .saveBar {
+    padding: 12px 24px;
+  }
+}
+/* a phone's bar keeps to the state and the save; «بعدی» is in the head */
+.saveBar .nextKey {
+  display: none;
+}
+@container panel (min-width: 700px) {
+  .saveBar .nextKey {
+    display: inline-flex;
+  }
+  .saveState[data-warn] {
+    flex-basis: 0;
+  }
+}
+
+/* ─────────── just added: the card lands on the menu */
+
+.added {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.addedTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  line-height: 1.4;
+  text-wrap: balance;
+  outline: none;
+}
+.landing {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  text-align: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing {
+    animation: land 520ms var(--ease-stamp) both;
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-3deg) scale(1.06);
+  }
+}
+.addedNote {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--abi-200);
+  font-weight: 600;
+  line-height: 1.9;
+}
+.addedKeys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-block-start: 6px;
+}
+@media (max-width: 560px) {
+  .addedKeys {
+    display: grid;
+    width: 100%;
+  }
+}

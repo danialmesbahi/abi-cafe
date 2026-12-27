@@ -111,7 +111,7 @@ test('the search and the moods speak for the kitchen too: «گیاهی» and «�
   await expect(hummus).toBeVisible()
   await expect(hummus).toContainText(/شام .*از ساعت/)
   await page.goto('/menu?at=20:00')
-  await expect(page.getByPlaceholder(/املت/).first()).toBeAttached()
+  await expect(page.getByPlaceholder('دلت چی می‌خواد؟').first()).toBeAttached()
   const key = page.getByRole('button', { name: /^حال‌وهوا/ })
   const phone = await key.isVisible()
   if (phone) await key.click()

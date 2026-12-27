@@ -56,7 +56,10 @@ const TITLE = `آزمون گرامافون ${stamp}`
 
 test('a dropped file brings its own words and cover; the record is edited, moved and taken away', async ({ page }, info) => {
   const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
+  // WebKit reports the router's own page fetches (`?_rsc=`) that a reload cuts short as
+  // «… due to access control checks»; they are not the room's errors
+  const cutShort = (m: string) => /\?_rsc=\S* due to access control checks\.$/.test(m)
+  page.on('pageerror', (e) => cutShort(e.message) || errors.push(e.message))
   await signIn(page)
   await page.goto('/counter/music', { waitUntil: 'networkidle' })
   const list = page.getByRole('list', { name: 'صفحه‌های گرامافون' })

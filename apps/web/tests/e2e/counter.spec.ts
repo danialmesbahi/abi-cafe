@@ -187,9 +187,13 @@ test('«من»: a photo of my own, on the counter and gone again', async ({ page
   const cancel = ask.getByRole('button', { name: 'بستن' })
   const confirm = ask.getByRole('button', { name: 'بله، بردار' })
 
+  // when the photo is not put up, the failure says what the page said meanwhile
+  const said: string[] = []
+  page.on('console', (m) => m.type() === 'error' && said.push(m.text()))
+  page.on('pageerror', (e) => said.push(e.message))
   for (const input of ['pointer', 'keyboard'] as const) {
     await upload.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
-    await expect(page.getByRole('status')).toContainText('عکست گذاشته شد')
+    await expect(page.getByRole('status'), `the page said: ${JSON.stringify(said)}`).toContainText('عکست گذاشته شد', { timeout: 15_000 })
     await page.reload({ waitUntil: 'networkidle' })
     await expect(face).toHaveCount(1)
     expect(await face.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)

@@ -376,7 +376,8 @@
 .catCount {
   font-size: 0.72rem;
   font-weight: 800;
-  color: rgb(var(--ink-rgb) / 0.55);
+  /* 0.7, not lighter: a small count must still read at 4.5:1 on the paper (axe, WCAG AA) */
+  color: rgb(var(--ink-rgb) / 0.7);
 }
 .catChip[data-meal] .catDisc {
   color: #85600a;

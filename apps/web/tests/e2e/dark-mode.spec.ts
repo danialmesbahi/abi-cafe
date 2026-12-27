@@ -18,7 +18,9 @@ test.describe('device in dark mode', () => {
   test('the harbour keeps the hour of day, and its painted sign its own ink', async ({ page }) => {
     await page.goto('/?sky=day', { waitUntil: 'load' })
     await expect(page.locator('section[data-daypart]')).toHaveAttribute('data-daypart', 'day')
-    const sign = page.locator('section[data-daypart] span', { hasText: 'کافه آبی' }).first()
+    // The shop sign in the drawing (the scene is aria-hidden). The <h1> chip also says
+    // «کافه آبی، کافه هنری در بوشهر» since 579b3dc, so match the sign's exact text only.
+    const sign = page.locator('section[data-daypart] [aria-hidden="true"] span').filter({ hasText: /^\s*کافه آبی\s*$/ }).last()
     expect(await sign.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(43, 86, 144)')
   })
 

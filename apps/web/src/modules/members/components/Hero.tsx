@@ -8,7 +8,8 @@ import type { MemberCard, Pass } from '../card'
 import { RANKS } from '../ranks'
 import { CardFront } from './CardFront'
 import { CharacterFace } from './CharacterFace'
-import { Count, ProfileSheet, Track } from './ProfileParts'
+import { Count, ProfileSheet } from './ProfileParts'
+import { Waterline } from './Waterline'
 import { fa } from './memberDates'
 import s from './pass.module.css'
 
@@ -58,13 +59,14 @@ export function Digits({ code }: { code: string }) {
   )
 }
 
-function CodeSheet({ pass, onClose }: { pass: Pass; onClose: () => void }) {
+function CodeSheet({ pass, gifts, onClose }: { pass: Pass; gifts: number; onClose: () => void }) {
   useWake(true)
   return (
     <ProfileSheet open title="کد کارت" onClose={onClose}>
       <div className={s.code}>
         <span className={s.qr} aria-hidden="true" dangerouslySetInnerHTML={{ __html: pass.qr }} />
         <Digits code={pass.code} />
+        {gifts > 0 && <p className={s.giftHere}>{gifts > 1 ? `${toFaDigits(gifts)} هدیه هم منتظرت است` : 'یک هدیه هم منتظرت است'}؛ صندوق آن را می‌بیند.</p>}
         <p className={s.hint}>این را به صندوق نشان بده. تا این صفحه باز است گوشی خاموش نمی‌شود.</p>
       </div>
     </ProfileSheet>
@@ -84,50 +86,82 @@ function sentence(card: MemberCard): string {
   if (st.seat != null) return `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست`
   if (st.next && points?.done) {
     const left = card.path.steps.filter((x) => !x.done && !x.soon).length
-    return `صدف‌هایت کافی است؛ ${toFaDigits(left)} کار تا ${RANKS[st.next.tier]!.name} مانده`
+    return `صدف‌هایت برای ${RANKS[st.next.tier]!.name} کافی است؛ ${toFaDigits(left)} کار مانده`
   }
-  if (st.next && points) return st.total ? `${fa(points.value)} از ${fa(points.target)} صدف تا ${RANKS[st.next.tier]!.name}` : 'هنوز صدفی نگرفته‌ای'
-  return `${fa(st.held)} صدف داری؛ اول هر ماه ${fa(card.seats)} نفر نهنگ می‌شوند`
+  if (st.next) return st.total ? `${fa(st.next.left)} صدف تا لیگ ${RANKS[st.next.tier]!.name}` : 'اولین صدفت را از همین خرید بگیر'
+  return `اول هر ماه ${fa(card.seats)} کارت پرصدف سر میز نهنگ می‌نشینند`
 }
 
-/** The card with the guest's face on it, where they stand, and the one thing to do at the till. */
-export function Hero({ member, card, moment }: { member: MemberView; card: MemberCard; moment: Moment | null }) {
+/**
+ * The top of the guest's page: the card in the hand, under it the صدف that count (big), the lenj
+ * on its way to the next league, one sentence, and the one key the till needs.
+ */
+export function Hero({ member, card, moment, explain = false }: { member: MemberView; card: MemberCard; moment: Moment | null; explain?: boolean }) {
   const [codeOpen, setCodeOpen] = useState(false)
   const st = card.standing
   useEffect(() => {
     if (moment) setCodeOpen(false)
   }, [moment])
   const face = member.photo ? <img src={member.photo} alt="" /> : <CharacterFace slug={member.avatar} motion="full" size={72} />
+  const next = st.next ? RANKS[st.next.tier]!.name : null
   return (
     <div className={s.hero}>
       <div className={s.cardSpot} data-stamped={moment ? '' : undefined}>
-        <CardFront tier={st.tier} name={member.name} no={card.no} seat={st.seat} seats={card.seats} hero face={face} sizes="(min-width: 1024px) 380px, (max-width: 560px) calc(100vw - 40px), 420px" />
+        <CardFront tier={st.tier} name={member.name} no={card.no} seat={st.seat} seats={card.seats} hero face={face} sizes="(min-width: 1024px) 400px, (max-width: 560px) calc(100vw - 40px), 520px" />
         {moment && (
           <span key={moment.id} className={s.imprint} dir="ltr" aria-hidden="true">
             +{fa(moment.points)}
           </span>
         )}
       </div>
-      <div className={s.where}>
+      <div className={s.purse}>
+        <p className={s.held}>
+          <b className="display">
+            <Count value={st.held} />
+          </b>
+          <span>صدف</span>
+        </p>
+        <small className={s.heldNote}>
+          صدف‌های {fa(card.windowDays)} روز اخیر؛ لیگت با همین‌ها حساب می‌شود.
+          {explain && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className={`link-ink ${s.whyKey}`}
+                onClick={() => {
+                  const to = document.getElementById('down')
+                  to?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+                  to?.querySelector('h2')?.focus({ preventScroll: true })
+                }}
+              >
+                چطور کم می‌شود؟
+              </button>
+            </>
+          )}
+        </small>
+        {next && <Waterline value={pointsShare(card)} from={moment?.from} label={`راه ${RANKS[st.tier]!.name} تا ${next}`} start={RANKS[st.tier]!.name} end={next} />}
         {moment ? (
-          <div className={s.moment}>
-            <span className={s.label}>مهر خورد</span>
-            <b className={`display ${s.line}`}>
+          <p className={`${s.line} ${s.moment}`}>
+            <span className={s.label}>مهر خورد</span>{' '}
+            <b>
               <span dir="ltr">
                 +<Count value={moment.points} from={0} />
               </span>{' '}
               صدف
             </b>
-            <Track value={pointsShare(card)} from={moment.from} />
-          </div>
+          </p>
         ) : (
-          <p className={`display ${s.line}`}>{sentence(card)}</p>
+          <p className={s.line}>{sentence(card)}</p>
         )}
       </div>
-      <button type="button" className="btn" onClick={() => setCodeOpen(true)}>
+      <button type="button" className={`btn ${s.codeKey}`} onClick={() => setCodeOpen(true)}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
         نشان دادن کد به صندوق
       </button>
-      {codeOpen && <CodeSheet pass={card.pass} onClose={() => setCodeOpen(false)} />}
+      {codeOpen && <CodeSheet pass={card.pass} gifts={card.perks.waiting.length} onClose={() => setCodeOpen(false)} />}
     </div>
   )
 }

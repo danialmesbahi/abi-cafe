@@ -46,3 +46,17 @@ export const closeIcon = (
     <path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 )
+
+/**
+ * The menu's close key, the one on an item's sheet: a solid round key in the sheet's key colour
+ * (the café's navy unless a card's dress says otherwise) with the ×. One component, so every sheet
+ * that closes like the menu (the guest's card sheets too) is this very key; `className` only places
+ * and sizes it.
+ */
+export function CloseKey({ onClick, className = '', label = 'بستن' }: { onClick: () => void; className?: string; label?: string }) {
+  return (
+    <button type="button" className={`btn btn--round ${className}`} onClick={onClick} aria-label={label}>
+      {closeIcon}
+    </button>
+  )
+}

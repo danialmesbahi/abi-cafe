@@ -7,15 +7,59 @@
 .cardSpot {
   position: relative;
 }
-.where {
+/* the صدف that count, big, and the one sentence under the sea */
+.purse {
   display: grid;
-  gap: var(--s0);
+  gap: 0.15rem;
+  padding-inline: 0.2rem;
+}
+.held {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+}
+.held b {
+  font-size: clamp(2.8rem, 13vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.held span {
+  font-size: var(--step-1);
+  font-weight: 800;
+}
+.heldNote {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.8;
+}
+.whyKey {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 .line {
+  margin: 0.2rem 0 0;
+  font-size: var(--step-0);
+  font-weight: 800;
+  line-height: 1.7;
+}
+.codeKey {
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  font-size: var(--step-0);
+}
+.giftHere {
   margin: 0;
-  font-size: var(--step-1);
-  font-weight: 400;
-  line-height: 1.4;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--saffron) 22%, transparent);
+  font-size: var(--step--1);
+  font-weight: 800;
 }
 .label {
   color: var(--fg-muted);
@@ -43,10 +87,18 @@
   gap: var(--s1);
   padding-block-end: var(--s1);
 }
+/* the QR always sits on its own white tile: a scanner needs dark on light, and at night it would vanish */
 .qr {
   display: block;
-  width: min(62vw, 260px);
+  box-sizing: content-box;
+  width: min(56vw, 240px);
   aspect-ratio: 1;
+  padding: 14px;
+  border-radius: var(--r-3);
+  background: #fff;
+}
+:global(html[data-mode='dark']) .qr {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 12px 32px rgb(0 0 0 / 0.45);
 }
 .qr svg {
   display: block;
@@ -104,8 +156,6 @@
   }
 }
 .moment {
-  display: grid;
-  gap: 0.2rem;
   animation: momentIn 240ms var(--ease-slide) both;
 }
 @keyframes momentIn {

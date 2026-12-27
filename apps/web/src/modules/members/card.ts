@@ -9,8 +9,9 @@ import { formatNumber } from '@/lib/persian'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
+import { unsealPhone } from './phoneSeal'
 import type { ClubRules } from './club'
-import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
+import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, downOf, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Down, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -182,6 +183,8 @@ export interface MemberCard {
   path: RankPath
   /** how close the card is to losing a step */
   risk: ReturnType<typeof riskOf>
+  /** how its صدف and its league go down, in this card's own facts */
+  down: Down
   /** the rank the guest was last shown (a higher or lower one now gets its moment) */
   seen: number
   /** the card's own code, ready before anything else is on the page */
@@ -207,7 +210,14 @@ export async function loadClub(): Promise<ClubView> {
   return clubView(rules, perks, missions)
 }
 
-type CardFields = { id: number; rankGifts?: unknown; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null; avatar?: string | null; photo?: unknown }
+type CardFields = { id: number; rankGifts?: unknown; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; phoneSealed?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null; avatar?: string | null; photo?: unknown }
+
+/** The guest's own number in full, as they typed it (0917 123 4567): this card is only ever read by its owner. */
+function phoneOf(fields: CardFields): string {
+  const m = unsealPhone(fields.phoneSealed)
+  if (m && /^9\d{9}$/.test(m)) return `0${m.slice(0, 3)} ${m.slice(3, 6)} ${m.slice(6)}`
+  return fields.phoneMasked ?? ''
+}
 
 async function cardFields(memberId: number): Promise<CardFields> {
   const payload = await getPayloadClient()
@@ -350,7 +360,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
   ].sort((a, b) => b.at.localeCompare(a.at))
   return {
     no: fields.memberNo ?? null,
-    phone: fields.phoneMasked ?? '',
+    phone: phoneOf(fields),
     marketing: Boolean(fields.marketingOptIn),
     printAsked: asked.totalDocs > 0,
     standing,
@@ -366,6 +376,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     keep,
     path,
     risk: riskOf(keep, today),
+    down: downOf(linesOf(live), rules, standing, today),
     months: monthsOf(live),
     seen: fields.seenTier ?? 0,
     pass: await passOf(openCardCode(fields.codeSecret)!),

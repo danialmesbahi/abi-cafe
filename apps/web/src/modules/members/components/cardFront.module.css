@@ -1,13 +1,38 @@
-/* The card itself: metal art with words struck on it. Sized by its holder; 3:2 always. */
+/* The card itself: anodised brushed titanium in the league's own colour, the emblem etched to
+   the raw metal in one clean line, large enough to run off the left and bottom edges; the words are struck in that same bright metal. Sized by its holder; 3:2 always.
+   --plate is the league's titanium (behind the art while it loads); a hairline rim of light keeps
+   the edge from melting into a dark page. */
 .card {
+  --etch: #eef0f2;
+  --plate: #0f4a4d; /* موج: siniz teal */
   position: relative;
   display: block;
   container-type: inline-size;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 4.2% / 6.3%; /* a container's own size can't use its own cqw */
-  background: var(--night);
+  background: var(--plate);
   isolation: isolate;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  pointer-events: none;
+}
+.card[data-rank='madd'] {
+  --plate: #17386a; /* cobalt */
+}
+.card[data-rank='toofan'] {
+  --plate: #7a2a1e; /* brick */
+}
+.card[data-rank='omgh'] {
+  --plate: #111737; /* night navy */
+}
+.card[data-rank='nahang'] {
+  --plate: #0c0c0f; /* black titanium */
 }
 .art {
   display: block;
@@ -15,58 +40,85 @@
   height: 100%;
   object-fit: cover;
 }
-/* struck low on the right, where the art is quiet */
-.words {
+/* The bright raw metal the words are struck in: a band of light across each letter, and a shadow
+   cut under it. (A clipped background, so the shadow is a filter, not a text-shadow.) */
+.rank,
+.name {
+  background: linear-gradient(180deg, #ffffff 0%, var(--etch) 46%, #b9c0c7 54%, #f7f8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.25cqw 0.45cqw rgb(0 0 0 / 0.5));
+}
+/* top right: the league, the card's title */
+.rank {
   position: absolute;
-  inset-block-end: 6.5cqw;
+  inset-block-start: 5.2cqw;
   inset-inline-start: 7cqw;
-  display: grid;
-  justify-items: start;
-  gap: 0.6cqw;
-  max-width: 31cqw;
-  color: var(--saffron);
-  text-align: start;
+  font-size: 11.5cqw;
+  line-height: 1.1;
+}
+/* top left: the café's mark, in the same metal */
+.logo {
+  position: absolute;
+  inset-block-start: 6.4cqw;
+  inset-inline-end: 7cqw;
+  width: auto;
+  height: 10.5cqw;
+  filter: grayscale(1) brightness(1.12) drop-shadow(0 0.25cqw 0.45cqw rgb(0 0 0 / 0.45));
+}
+/* low on the right: whose card it is */
+.holder {
+  position: absolute;
+  inset-block-end: 6.2cqw;
+  inset-inline-start: 7cqw;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  max-width: 62cqw;
 }
 .face {
+  flex: none;
   display: block;
-  width: 15cqw;
-  height: 15cqw;
-  margin-block-end: 0.8cqw;
-  overflow: hidden;
+  width: 14cqw;
+  height: 14cqw;
+  padding: 0.7cqw;
   border-radius: 50%;
-  box-shadow: 0 0 0 0.5cqw var(--saffron);
+  box-shadow: inset 0 0 0 0.3cqw var(--etch), 0 0.8cqw 2cqw rgb(0 0 0 / 0.4);
 }
-.face img {
+.face img,
+.face > :global(*) {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   border-radius: 50%;
   object-fit: cover;
 }
-.rank {
-  font-size: 9.6cqw;
-  line-height: 1.15;
-  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.55);
+.who {
+  display: grid;
+  justify-items: start;
+  gap: 0.4cqw;
+  min-width: 0;
+  text-align: start;
 }
 .name {
   max-width: 100%;
   overflow: hidden;
-  color: var(--cream);
-  font-size: 4.4cqw;
-  font-weight: 700;
-  line-height: 1.4;
+  font-size: 5.6cqw;
+  font-weight: 800;
+  line-height: 1.35;
   white-space: nowrap;
   text-overflow: ellipsis;
-  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.6);
 }
 .name[data-long] {
-  font-size: 3.3cqw;
+  font-size: 4.3cqw;
 }
 .no {
-  color: var(--cream);
-  font-size: 3.2cqw;
-  font-weight: 600;
+  color: var(--etch);
+  font-size: 3.1cqw;
+  font-weight: 500;
   line-height: 1.5;
-  opacity: 0.88;
+  opacity: 0.8;
   text-shadow: 0 0.2cqw 0.5cqw rgb(0 0 0 / 0.6);
 }

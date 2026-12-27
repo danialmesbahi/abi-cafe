@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { faNum } from '@/lib/persian'
 import { slugify } from '@/lib/slugify'
 import { checkup, SEO_DESC_MAX, SEO_TITLE_MAX, SLUG_MAX, type Checkable } from '@/modules/content/checkup'
@@ -8,7 +8,7 @@ import { Button } from '@/ui/Button'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { CloseKey } from '@/ui/CloseKey'
 import { Field, FieldLabel, Input, Textarea } from '@/ui/Field'
-import { Icon } from '@/ui/Icon'
+import { Fold } from '@/ui/Fold'
 import { Toggle } from '@/ui/Toggle'
 import type { Desk, Sheet } from './data'
 import s from './details.module.css'
@@ -24,18 +24,6 @@ export const extrasOf = (x: Sheet | null): Extras => ({
   notesOpen: x?.notesOpen ?? true,
   tags: x?.tags ?? [],
 })
-
-function Part({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
-  return (
-    <details className={s.part} open={open}>
-      <summary>
-        {title}
-        <Icon name="chevronDown" size={18} stroke={2.4} />
-      </summary>
-      <div>{children}</div>
-    </details>
-  )
-}
 
 /** Everything around the words of a story: its tags, its short answers, its sources, how a search result shows it, and what it still needs to be found. */
 export function StoryDetails({ facts, put, about, desk }: { facts: Extras; put: (p: Partial<Extras>) => void; about: Omit<Checkable, 'slug' | 'seoTitle' | 'seoDescription' | 'tags' | 'points' | 'sources'>; desk: Desk }) {
@@ -77,7 +65,7 @@ export function StoryDetails({ facts, put, about, desk }: { facts: Extras; put: 
         )}
       </section>
 
-      <Part title="در یک نگاه و منبع‌ها" open>
+      <Fold tone="paper" title="در یک نگاه و منبع‌ها" open>
         <Field surface="staff" label="در یک نگاه" hint="هر خط یک جمله کامل، تا پنج جمله. بالای نوشته می‌آید و دستیارهای هوش مصنوعی همین‌ها را نقل می‌کنند.">
           {(wire) => <Textarea surface="staff" {...wire} rows={5} value={facts.points.join('\n')} onChange={(e) => put({ points: e.target.value.split('\n').slice(0, 5) })} />}
         </Field>
@@ -99,9 +87,9 @@ export function StoryDetails({ facts, put, about, desk }: { facts: Extras; put: 
             </Button>
           )}
         </Field>
-      </Part>
+      </Fold>
 
-      <Part title="برچسب‌ها" open>
+      <Fold tone="paper" title="برچسب‌ها" open>
         {facts.tags.length > 0 && (
           <ChipRow wrap label="برچسب‌های این نوشته">
             {facts.tags.map((t) => (
@@ -141,9 +129,9 @@ export function StoryDetails({ facts, put, about, desk }: { facts: Extras; put: 
             ))}
           </ChipRow>
         )}
-      </Part>
+      </Fold>
 
-      <Part title="در نتیجه‌های گوگل">
+      <Fold tone="paper" title="در نتیجه‌های گوگل">
         <div className={s.result} aria-label="پیش‌نمایش در گوگل">
           <small dir="ltr">abicafe.com › journal › {slug.slice(0, 40)}</small>
           <b>{facts.seoTitle || about.title || 'عنوان نوشته'}</b>
@@ -158,7 +146,7 @@ export function StoryDetails({ facts, put, about, desk }: { facts: Extras; put: 
         <Field surface="staff" label="نشانی" hint="کوتاه، با خط تیره. بعد از انتشار عوضش نکن؛ پیوندهای قبلی می‌شکنند." count={[facts.slug.length, SLUG_MAX]}>
           {(wire) => <Input surface="staff" dir="auto" {...wire} value={facts.slug} placeholder={slug} maxLength={80} onChange={(e) => put({ slug: e.target.value })} onBlur={() => put({ slug: slugify(facts.slug) })} />}
         </Field>
-      </Part>
+      </Fold>
 
       <Toggle tone="paper" on={facts.pinned} onChange={(pinned) => put({ pinned })} label="قاب بزرگ مجله" hint="بالای مجله، بزرگ‌تر از بقیه" />
       <Toggle tone="paper" on={facts.notesOpen} onChange={(notesOpen) => put({ notesOpen })} label="دفتر یادبود باز است" hint={facts.notesOpen ? 'مهمان‌ها می‌توانند یادداشت بگذارند' : 'یادداشت تازه نمی‌گیرد'} />

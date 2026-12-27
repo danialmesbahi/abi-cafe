@@ -2,60 +2,46 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { haystack, matchScore } from '@/lib/soundsLike'
 import { Emblem } from '@/ui/Emblem'
-import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
-import type { MenuItemVM } from '@/modules/menu/queries'
-import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
-import { MOODS, fits, hasCaffeine } from '@/modules/menu/mood'
+import { DIET_TAGS, EMBLEMS, INKS, MEALS, type Emblem as EmblemKey, type Ink } from '@/modules/menu/constants'
+import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
 import { tehranDate } from '@/lib/tehran'
-import { faMoney, faNum, toFaDigits } from '@/lib/persian'
-import { CupDiagram, TasteMeter } from '@/modules/menu/components/CupArt'
-import { Steam } from '@/ui/Steam'
-import { PicturePicker } from '../Picture'
-import { SeasonPicker } from './SeasonPicker'
+import { faNum, toFaDigits } from '@/lib/persian'
 import { SkinPicker } from './SkinPicker'
-import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
-import type { Ink, Meal } from '@/modules/menu/constants'
+import { FOLLOW_INK, INK_SKIN } from '@/modules/menu/skins'
 import { Icon, type IconName } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Check, Field, FieldCount, FieldHint, FieldLabel, Input, NumberInput, SearchField, Slider, Textarea } from '@/ui/Field'
+import { Check, Field, FieldHint, FieldLabel, Input, SearchField, Textarea } from '@/ui/Field'
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
-import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
-import { Chip, ChipRow } from '@/ui/Chip'
+import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
-import { Stepper } from '@/ui/Stepper'
 import { ThumbKey } from '@/ui/ThumbKey'
-import { ColorDot, Swatch, Swatches } from '@/ui/Swatches'
+import { Swatch, Swatches } from '@/ui/Swatches'
 import { Press } from '@/ui/Press'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from '@/ui/Dropdown'
 import { Finder } from '@/ui/Finder'
-import { EditColumn, EditPanel, EditSection, PanelName } from '@/ui/EditPanel'
+import { EditColumn } from '@/ui/EditPanel'
 import { Card } from '@/ui/Card'
 import { DeskSide, SideDesk } from '@/ui/SideDesk'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
-import kit from '../rooms.module.css'
-import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
-import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
+import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
+import type { Desk, DeskCategory, DeskItem } from './data'
+import { AddedItem } from './AddedItem'
+import { INK_HEX, MEAL_TABS, blank, priceText, type MealKey } from './desk'
+import { ItemPanel } from './ItemPanel'
+import type { Part } from './ItemParts'
+import { NIGHT } from './night'
 import styles from './menudesk.module.css'
-import L from './ledger.module.css'
-import pic from '../picture.module.css'
 import R from './room.module.css'
 import { BadgesView, FlavorView, MealsView, SeasonsView, SignView } from './views'
-
-/** a form on the night wall: the kit's fields, the desk's chips and the picture picker in their night dress */
-const NIGHT = `${kit.night} ${styles.night} ${pic.night}`
-
-/** the site's own category inks (menu/constants.ts), so the room shows what guests will see */
-const INK_HEX: Record<string, string> = Object.fromEntries(INKS.map((i) => [i.value, i.hex]))
-const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.value, i])) as Record<string, (typeof INGREDIENTS)[number]>
 
 /** the list's three pull-down filters; each, or a search, reaches across every meal */
 const STATUS = [
@@ -77,14 +63,6 @@ const GAPS = [
 type Filters = { status: string; tag: string; gap: string }
 const NO_FILTERS: Filters = { status: '', tag: '', gap: '' }
 
-/** the guest menu's own meals, said the way its tabs say them */
-const MEAL_TABS = [
-  { k: 'always', label: 'کافه' },
-  { k: 'breakfast', label: 'صبحانه' },
-  { k: 'lunch', label: 'ناهار' },
-  { k: 'dinner', label: 'شام' },
-] as const
-type MealKey = (typeof MEAL_TABS)[number]['k']
 const hourFa = (h: string) => faNum(Number(h.slice(0, 2))) + (h.slice(3) === '00' ? '' : `:${toFaDigits(h.slice(3))}`)
 function mealHours(meal: MealKey, cats: DeskCategory[]) {
   if (meal === 'always') return 'همه روز'
@@ -94,68 +72,6 @@ function mealHours(meal: MealKey, cats: DeskCategory[]) {
 }
 
 type View = 'items' | 'meals' | 'shelves' | 'flavor' | 'seasons' | 'badges' | 'sign'
-
-const blank = (category: number): DeskItem => ({
-  id: 0,
-  slug: '',
-  title: '',
-  latinName: '',
-  description: '',
-  category,
-  price: null,
-  priceNote: '',
-  variants: [],
-  choices: [],
-  ingredients: [],
-  image: null,
-  strength: null,
-  sweetness: null,
-  layers: [],
-  status: 'available',
-  isSpecial: false,
-  isRecommended: false,
-  isNew: true,
-  specialNote: '',
-  tags: [],
-  cardSkin: FOLLOW_CATEGORY,
-  sortOrder: 9999,
-  seasonal: false,
-  seasonStart: '',
-  seasonEnd: '',
-  seasonLabel: '',
-  seasonNote: '',
-})
-
-/** The guest's own view of an item, built from whatever is on the desk right now. */
-function toVM(d: DeskItem, shelves: DeskShelf[], today: string): MenuItemVM {
-  return {
-    id: String(d.id),
-    slug: d.slug || 'preview',
-    title: d.title || 'نام آیتم',
-    latinName: d.latinName || undefined,
-    description: d.description || undefined,
-    price: d.price,
-    priceNote: d.priceNote || undefined,
-    variants: d.variants.map((v) => ({ label: v.label, price: v.price })),
-    choices: shelves
-      .filter((s) => d.choices.includes(s.id))
-      .map((s) => ({ name: s.name, options: s.options.map((o) => ({ label: o.label, extra: o.extra, out: o.outOn === today })) })),
-    ingredients: d.ingredients,
-    tags: d.tags as MenuItemVM['tags'],
-    status: d.status === 'soldOut' ? 'soldOut' : 'available',
-    isSpecial: d.isSpecial,
-    isRecommended: d.isRecommended,
-    isNew: d.isNew,
-    specialNote: d.specialNote || undefined,
-    image: d.image ? { src: d.image.src, thumb: d.image.thumb, alt: d.image.alt, width: d.image.width, height: d.image.height } : undefined,
-    categorySlug: String(d.category),
-    strength: d.strength,
-    sweetness: d.sweetness,
-    layers: d.layers as MenuItemVM['layers'],
-    temp: d.tags.includes('cold') ? 'cold' : d.tags.includes('hot') ? 'hot' : null,
-    season: d.seasonal && d.seasonStart && d.seasonEnd ? toSeasonVM(d) : undefined,
-  }
-}
 
 /** a wide screen keeps the list and the open item side by side; a phone opens the item over the list */
 const WIDE = '(min-width: 1024px)'
@@ -172,13 +88,6 @@ function useWide() {
 }
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
-
-function priceText(i: DeskItem) {
-  if (i.price !== null) return faMoney(i.price)
-  const priced = i.variants.filter((v) => v.price !== null)
-  if (priced.length) return `از ${faMoney(Math.min(...priced.map((v) => v.price!)))}`
-  return null
-}
 
 /**
  * «منو»: the room that runs the guest menu, laid out the way the guest menu itself is.
@@ -206,8 +115,15 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const [q, setQ] = useState('')
   const [f, setF] = useState<Filters>(NO_FILTERS)
   const [open, setOpen] = useState<DeskItem | null>(null)
+  /** a new item just added: its moment stands in the open item's place */
+  const [added, setAdded] = useState<DeskItem | null>(null)
+  /** the open item's unfolded parts, kept from one item to the next */
+  const [parts, setParts] = useState<Part[]>([])
+  /** each empty card is a fresh sheet */
+  const [sheet, setSheet] = useState(0)
+  const [madeCategory, setMadeCategory] = useState<number | null>(null)
   const [leaving, setLeaving] = useState<{ to: DeskItem | null } | null>(null)
-  const isOpen = Boolean(open)
+  const isOpen = Boolean(open || added)
   const dirty = useRef(false)
   const searchRef = useRef<HTMLInputElement>(null)
   // phones: the categories bar rides just under the field and the meals, whatever their height
@@ -265,15 +181,21 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     (to: DeskItem | null) => {
       if (dirty.current && open && to?.id !== open.id) return setLeaving({ to })
       setLeaving(null)
+      setAdded(null)
+      setMadeCategory(null)
       dirty.current = false
+      // a new card starts with its finer parts folded
+      if (to?.id === 0) (setParts([]), setSheet((n) => n + 1))
+      // the list's «بیرون از نقشه طعم» opens straight on what is missing
+      else if (to && f.gap === 'noTaste') setParts((p) => (p.length ? p : ['taste']))
       setOpen(to)
     },
-    [open],
+    [open, f.gap],
   )
   /** another section (or the list again); an open item asks first if it has unsaved changes */
   const show = (v: View) => {
     setSectionsOpen(false)
-    if (open) {
+    if (isOpen) {
       if (dirty.current) return go(null)
       go(null)
     }
@@ -286,13 +208,13 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       if (e.key === '/' && !typing(e.target) && !document.querySelector('dialog[open]')) {
         e.preventDefault()
         searchRef.current?.focus()
-      } else if (e.key === 'Escape' && open && !document.querySelector('dialog[open]')) {
+      } else if (e.key === 'Escape' && isOpen && !document.querySelector('dialog[open]')) {
         go(null)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, go])
+  }, [isOpen, go])
 
   // wide: the open item fills the screen below wherever its column starts, so its save bar is always in view
   useEffect(() => {
@@ -463,7 +385,8 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     })
   }
 
-  const newItem = () => go(blank(mealCats[0]?.id ?? cats[0]?.id ?? 0))
+  // in the category in view, not always the first
+  const newItem = () => go(blank(mealCats.find((c) => c.id === spy)?.id ?? mealCats[0]?.id ?? cats[0]?.id ?? 0))
   const mealLabel = MEAL_TABS.find((t) => t.k === meal)!.label
   const mapped = items.filter((i) => i.strength !== null && i.sweetness !== null).length
   const seasonsNow = items.filter((i) => i.seasonal && i.seasonStart && i.seasonEnd && seasonPhase(i, today) === 'live').length
@@ -485,7 +408,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           key={s.v}
 
           className={R.navKey}
-          aria-current={(s.v === view && !open) || undefined}
+          aria-current={(s.v === view && !isOpen) || undefined}
           onClick={() => show(s.v)}
         >
           <Icon name={SECTION_GLYPH[s.v]} size={18} className={R.navIcon} />
@@ -497,7 +420,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   )
 
   return (
-    <SideDesk className={R.room} data-open={open ? '' : undefined}>
+    <SideDesk className={R.room} data-open={isOpen ? '' : undefined}>
       {/* the room's own side menu, like the guest menu's: short enough never to scroll */}
       <DeskSide as="aside" className={R.side} aria-label="منوی اتاق">
         <Finder className={R.find} ref={findRef}>
@@ -707,12 +630,18 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       <EditColumn as="aside" className={R.editCol} aria-label="آیتم باز" ref={aside}>
         {open ? (
           <ItemPanel
-            key={open.id || 'new'}
+            key={open.id || `new-${sheet}`}
             item={open}
             wide={wide}
+            items={items}
             categories={cats}
             shelves={shelves}
             canPrices={desk.canPrices}
+            showPrices={desk.showPrices}
+            parts={parts}
+            onParts={setParts}
+            madeCategory={madeCategory}
+            onNewCategory={() => (setNewMeal((catOf.get(open.category)?.meal || 'always') as MealKey), setCatEditing('new'))}
             leaving={Boolean(leaving)}
             onDirty={(v) => (dirty.current = v)}
             onShelves={() => show('shelves')}
@@ -734,6 +663,13 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             onSaved={(saved, isNew, andNext) => {
               dirty.current = false
               setItems((all) => (isNew ? [...all, saved] : all.map((x) => (x.id === saved.id ? saved : x))))
+              setMadeCategory(null)
+              // a new item gets its moment, unless you were on your way somewhere else
+              if (isNew && !leaving) {
+                setOpen(null)
+                setAdded(saved)
+                return router.refresh()
+              }
               toast.say(isNew ? `«${saved.title}» به منو اضافه شد.` : `«${saved.title}» ذخیره شد؛ منوی مهمان‌ها همین حالا عوض شد.`)
               // «ذخیره و بعدی» walks on from where the item stood, even if the save took it off this list
               setOpen(leaving ? leaving.to : andNext && next ? next : wide ? saved : null)
@@ -748,6 +684,27 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               toast.say(`«${title}» از منو حذف شد.`)
             }}
             onError={toast.fail}
+          />
+        ) : added ? (
+          <AddedItem
+            item={added}
+            wide={wide}
+            category={catOf.get(added.category)}
+            shelves={shelves}
+            showPrices={desk.showPrices}
+            onAnother={() => go(blank(added.category))}
+            onFinish={() => go(items.find((x) => x.id === added.id) ?? added)}
+            onClose={() => go(null)}
+            onUndo={async () => {
+              const r = await deleteItemAction(added.id)
+              if (!r.ok) return toast.fail(r.error)
+              setItems((all) => all.filter((x) => x.id !== added.id))
+              // back on its own card, as it was written, ready to be put right
+              setAdded(null)
+              setSheet((n) => n + 1)
+              setOpen({ ...added, id: 0, slug: '' })
+              toast.say(`«${added.title}» از منو برداشته شد؛ کارتش هنوز اینجاست.`)
+            }}
           />
         ) : null}
       </EditColumn>
@@ -769,8 +726,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             (isNew ? [...all, c] : all.map((x) => (x.id === c.id ? c : x))).map((x) => (c.meal !== 'always' && x.meal === c.meal && x.id !== c.id ? { ...x, servedFrom: c.servedFrom, servedTo: c.servedTo } : x)),
           )
           setCatEditing(null)
+          if (isNew && open) setMadeCategory(c.id)
           toast.say(isNew ? `دسته «${c.title}» ساخته شد.` : `دسته «${c.title}» ذخیره شد.`)
-          if (isNew && view === 'items') (setMeal((c.meal || 'always') as MealKey), requestAnimationFrame(() => requestAnimationFrame(() => jump(c.id))))
+          if (isNew && view === 'items' && !open) (setMeal((c.meal || 'always') as MealKey), requestAnimationFrame(() => requestAnimationFrame(() => jump(c.id))))
         }}
         onDeleted={(id, title) => {
           setCats((all) => all.filter((x) => x.id !== id))
@@ -901,570 +859,6 @@ function Row({
         <Toggle bare on={shown} onChange={() => onShown()} label={`«${i.title}» روی منوی مهمان‌ها`} />
       )}
     </li>
-  )
-}
-
-/* ------------------------------------------------------------------ the open item: one page, no tabs */
-
-const SECTIONS = [
-  { id: 'words', label: 'نام و توضیح' },
-  { id: 'price', label: 'قیمت و انتخاب‌ها' },
-  { id: 'card', label: 'روی کارت' },
-  { id: 'picture', label: 'تصویر' },
-  { id: 'taste', label: 'طعم و فنجان' },
-  { id: 'season', label: 'فصلی' },
-] as const
-type Section = (typeof SECTIONS)[number]['id']
-
-function ItemPanel({
-  item,
-  wide,
-  categories,
-  shelves,
-  canPrices,
-  leaving,
-  place,
-  onPrev,
-  onNext,
-  onDirty,
-  onShelves,
-  onClose,
-  onStay,
-  onDiscard,
-  onSaved,
-  status,
-  onShown,
-  onDeleted,
-  onError,
-}: {
-  item: DeskItem
-  wide: boolean
-  categories: DeskCategory[]
-  shelves: DeskShelf[]
-  canPrices: boolean
-  leaving: boolean
-  /** where the item stands in the list as it is filtered, «۲ از ۱۶» */
-  place: string
-  onPrev?: () => void
-  onNext?: () => void
-  onDirty: (v: boolean) => void
-  onShelves: () => void
-  onClose: () => void
-  onStay: () => void
-  onDiscard: () => void
-  onSaved: (i: DeskItem, isNew: boolean, andNext: boolean) => void
-  /** on the guests' menu or not, as it is now (the head's switch changes it at once) */
-  status: DeskItem['status']
-  onShown: () => void
-  onDeleted: (id: number, title: string) => void
-  onError: (t: string) => void
-}) {
-  const [d, setD] = useState<DeskItem>(item)
-  const [base, setBase] = useState<DeskItem>(item)
-  if (item !== base) {
-    setBase(item)
-    setD(item)
-  }
-  const [peek, setPeek] = useState(false)
-  const [sure, setSure] = useState(false)
-  const [at, setAt] = useState<Section>('words')
-  const [busy, start] = useTransition()
-  const body = useRef<HTMLDivElement>(null)
-  const titleId = useId()
-  const isNew = item.id === 0
-  const set = <K extends keyof DeskItem>(k: K, v: DeskItem[K]) => setD((x) => ({ ...x, [k]: v }))
-  const category = categories.find((c) => c.id === d.category)
-  // the status is not part of the form: the head's switch has already saved it
-  const changed = (Object.keys(d) as (keyof DeskItem)[]).filter((k) => k !== 'status' && JSON.stringify(d[k]) !== JSON.stringify(item[k])).length
-  const dirty = isNew ? Boolean(d.title.trim()) || changed > 0 : changed > 0
-  useEffect(() => {
-    onDirty(dirty)
-  }, [dirty, onDirty])
-
-  // on a phone the item covers the list: the page underneath stays still
-  useEffect(() => {
-    if (wide) return
-    const html = document.documentElement
-    const was = html.style.overflow
-    html.style.overflow = 'hidden'
-    return () => {
-      html.style.overflow = was
-    }
-  }, [wide])
-
-  const save = useCallback((andNext = false) => {
-    if (busy || !d.title.trim()) return
-    start(async () => {
-      const r = await saveItemAction(isNew ? null : d.id, {
-        title: d.title,
-        latinName: d.latinName,
-        description: d.description,
-        category: d.category,
-        price: d.price,
-        priceNote: d.priceNote,
-        variants: d.variants.map((v) => ({ id: v.id, label: v.label, price: v.price })),
-        choices: d.choices.filter((id) => shelves.some((s) => s.id === id)),
-        ingredients: d.ingredients,
-        image: d.image?.id ?? null,
-        strength: d.strength,
-        sweetness: d.sweetness,
-        layers: d.layers as { ingredient: Ingredient; share: number }[],
-        status: isNew ? d.status : status,
-        isSpecial: d.isSpecial,
-        isRecommended: d.isRecommended,
-        isNew: d.isNew,
-        specialNote: d.specialNote,
-        tags: d.tags as never,
-        cardSkin: d.cardSkin as never,
-        seasonal: d.seasonal,
-        seasonStart: d.seasonStart,
-        seasonEnd: d.seasonEnd,
-        seasonLabel: d.seasonLabel,
-        seasonNote: d.seasonNote,
-      })
-      if (!r.ok) return onError(r.error)
-      onSaved({ ...d, id: r.id }, isNew, andNext)
-    })
-  }, [busy, d, isNew, status, shelves, onError, onSaved])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault()
-        if (dirty) save()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [dirty, save])
-
-  function remove() {
-    start(async () => {
-      const r = await deleteItemAction(d.id)
-      if (!r.ok) return onError(r.error)
-      onDeleted(d.id, d.title)
-    })
-  }
-
-  /** one part of the item at a time, so the form never asks for more than one thing */
-  function goTo(id: Section) {
-    setPeek(false)
-    setAt(id)
-    body.current?.scrollTo({ top: 0 })
-  }
-  const step = SECTIONS.findIndex((x) => x.id === at)
-  const nextSection = SECTIONS[step + 1]
-
-  const missing: Partial<Record<Section, boolean>> = {
-    words: !d.title.trim() || !d.description.trim(),
-    price: isNew && d.price === null && !d.variants.some((v) => v.price !== null),
-    picture: !d.image,
-    taste: d.strength === null || d.sweetness === null,
-  }
-  const vm = toVM(d, shelves, tehranDate())
-  const price = priceText(d)
-  const lockedPrices = !isNew
-
-  // where on the guest menu this card turns up, said from the same rules the menu uses
-  const phase = vm.season ? seasonPhase(d, tehranDate()) : null
-  const where = [
-    (isNew ? d.status : status) === 'hidden' ? 'پنهان است؛ مهمان‌ها نمی‌بینندش' : null,
-    category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}، دسته «${category.title}»`,
-    ...MOODS.filter((m) => fits({ ...vm, meal: category?.meal && category.meal !== 'always' ? (category.meal as Exclude<Meal, 'always'>) : undefined }, m.value)).map((m) => `زیر «${m.label}»`),
-    (vm.isSpecial || vm.isRecommended) && 'در «پیشنهاد این ساعت»',
-    vm.strength !== null && vm.sweetness !== null ? 'روی نقشه طعم' : 'هنوز روی نقشه طعم نیست',
-    phase === 'live' && 'در «فقط این فصل» و صفحه اول',
-  ].filter(Boolean) as string[]
-
-  const preview = category && (
-    <div className={styles.preview}>
-      <p className={styles.previewLabel}>کارتی که مهمان می‌بیند</p>
-      <div className={styles.miniStage}>
-        <div className={styles.pvStage} data-temp={vm.temp ?? undefined}>
-          <div className={styles.pvArt}>
-            {vm.temp === 'hot' && <Steam />}
-            {vm.image ? <img src={vm.image.src} alt="" className={styles.pvImg} /> : <span className={styles.pvEmblem}>{<Emblem name={category.emblem as EmblemKey} size={110} />}</span>}
-          </div>
-          {vm.isSpecial && <span className={`rubber ${styles.pvRubber}`}>ویژه امروز</span>}
-        </div>
-        <div className={styles.miniText}>
-          <h3 className={styles.miniTitle}>{vm.title}</h3>
-          {vm.latinName && <p className={styles.miniLatin}>{vm.latinName}</p>}
-          {vm.specialNote && (vm.isSpecial || vm.isRecommended) && <p className={styles.miniNote}>«{vm.specialNote}»</p>}
-          {vm.description && <p className={styles.miniDesc}>{vm.description}</p>}
-          {/* the guest's card shows coffee beans only for a caffeinated drink; so does this preview */}
-          <TasteMeter strength={hasCaffeine(vm) ? vm.strength : null} sweetness={vm.sweetness} />
-          {vm.layers.length > 0 && <CupDiagram layers={vm.layers} />}
-        </div>
-      </div>
-      <div className={L.whereBox}>
-        <p className={L.whereTitle}>کجای منو دیده می‌شود</p>
-        <ul className={L.where}>
-          {where.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )
-
-  return (
-    <EditPanel as="div" className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
-      <header className={L.panelTop}>
-        <Press className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
-          <Icon name="arrowRight" size={20} stroke={2.2} />
-          <span className={L.closeWord}>فهرست</span>
-        </Press>
-        <span className={L.panelThumb} style={{ '--ink': INK_HEX[category?.ink ?? 'clay'] } as React.CSSProperties}>
-          {d.image ? <img src={d.image.thumb} alt="" /> : <Emblem name={(category?.emblem ?? 'cup') as EmblemKey} size={26} />}
-        </span>
-        <PanelName
-          noteFirst
-          nameId={titleId}
-          note={[category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}`, category?.title].filter(Boolean).join(' • ')}
-          name={isNew ? d.title || 'آیتم تازه' : d.title || item.title}
-        />
-        {/* on the guests' menu or not: the same switch as on the list's rows */}
-        {!isNew && (
-          <Toggle className={L.statusSwitch} on={status !== 'hidden'} onChange={() => onShown()} label={status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'} hint={status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'} />
-        )}
-        {(onPrev || onNext) && (
-          <span className={L.walk}>
-            {place && <small>{place}</small>}
-            <Press onClick={onPrev} disabled={!onPrev} aria-label="آیتم قبلی">
-              <Icon name="chevronRight" size={18} stroke={2.2} />
-            </Press>
-            <Press onClick={onNext} disabled={!onNext} aria-label="آیتم بعدی">
-              <Icon name="chevronLeft" size={18} stroke={2.2} />
-            </Press>
-          </span>
-        )}
-      </header>
-      {status === 'soldOut' && (
-        <p className={L.note}>
-          امروز «تمام شد» خورده؛ فردا صبح خودش برمی‌گردد یا از <Link href="/counter/today">امروز</Link> برش گردان.
-        </p>
-      )}
-
-      <div className={L.panelMid}>
-        <nav className={L.jump} aria-label="بخش‌های آیتم">
-          {SECTIONS.map((s, n) => (
-            <Press key={s.id} aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
-              <span className={L.jumpNum} aria-hidden="true">
-                {faNum(n + 1)}
-              </span>
-              <span className={L.jumpName}>{s.label}</span>
-              {missing[s.id] && <span className="sr-only">، هنوز کامل نیست</span>}
-            </Press>
-          ))}
-          {!isNew && (
-            <Button surface="staff" tile variant="danger" className={L.jumpDelete} onClick={() => setSure(true)}>
-              حذف این آیتم
-            </Button>
-          )}
-        </nav>
-        <div className={L.body} ref={body} data-peek={peek || undefined}>
-          {at === 'words' && (
-          <EditSection data-sec="words" title="نام و توضیح">
-            <div className={L.pair}>
-            <Field surface="staff" as="label">
-              <FieldLabel surface="staff">نام</FieldLabel>
-              <Input surface="staff" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="مثلاً لته زعفرانی" autoFocus={isNew} />
-            </Field>
-            <Field surface="staff" as="label">
-              <FieldLabel surface="staff">نام لاتین (اختیاری)</FieldLabel>
-              <Input surface="staff" dir="ltr" value={d.latinName} maxLength={80} onChange={(e) => set('latinName', e.target.value)} placeholder="Saffron Latte" />
-            </Field>
-            </div>
-            <Field surface="staff" as="label">
-              <FieldLabel surface="staff">توضیح</FieldLabel>
-              <Textarea surface="staff" value={d.description} maxLength={400} onChange={(e) => set('description', e.target.value)} placeholder="چند کلمه که مهمان را وسوسه کند." />
-              <FieldCount surface="staff">{faNum(d.description.length)} / ۴۰۰</FieldCount>
-            </Field>
-            <Field surface="staff" as="label">
-              <FieldLabel surface="staff">دسته</FieldLabel>
-              <Dropdown label="دسته" value={String(d.category)} options={categories.map((c) => ({ k: String(c.id), label: c.title }))} onChange={(v) => set('category', Number(v))} />
-            </Field>
-            <Field surface="staff">
-              <FieldLabel surface="staff">ترکیبات</FieldLabel>
-              <Words values={d.ingredients} onChange={(v) => set('ingredients', v)} placeholder="مثلاً شیر، زعفران، اسپرسو" />
-            </Field>
-          </EditSection>
-          )}
-
-          {at === 'price' && (
-          <EditSection data-sec="price" title="قیمت و انتخاب‌ها">
-            {lockedPrices ? (
-              <div className={L.priceBox}>
-                <span>
-                  قیمت <b>{price ? `${price} تومان` : 'هنوز ندارد'}</b>
-                </span>
-                {canPrices ? <Link href={`/counter/prices?item=${d.id}`}>عوض کردن در «قیمت‌ها»</Link> : <small>با کلید «قیمت‌ها» عوض می‌شود</small>}
-              </div>
-            ) : (
-              <Field surface="staff" as="label">
-                <FieldLabel surface="staff">قیمت (تومان)</FieldLabel>
-                <NumberInput surface="staff" money max={100_000_000} className={styles.money} aria-label="قیمت به تومان" placeholder="بی‌قیمت" value={d.price} onValue={(v) => set('price', v)} />
-                <FieldHint surface="staff">بعد از ساختن، قیمت در اتاق «قیمت‌ها» عوض می‌شود.</FieldHint>
-              </Field>
-            )}
-            <Field surface="staff" as="label">
-              <FieldLabel surface="staff">یادداشت قیمت (اختیاری)</FieldLabel>
-              <Input surface="staff" value={d.priceNote} maxLength={60} onChange={(e) => set('priceNote', e.target.value)} placeholder="مثلاً هر برش" />
-            </Field>
-            <Field surface="staff">
-              <FieldLabel surface="staff">نسخه‌ها (مثل کلاسیک / سودا؛ هر کدام با قیمت خودش)</FieldLabel>
-              <ul className={styles.variantList}>
-                {d.variants.map((v, n) => (
-                  <li key={v.id}>
-                    <Input surface="staff" value={v.label} maxLength={40} aria-label="نام نسخه" onChange={(e) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, label: e.target.value } : x)))} placeholder="نام نسخه" />
-                    {lockedPrices ? (
-                      <span className={L.variantPrice}>{v.price === null ? 'مثل پایه' : faMoney(v.price)}</span>
-                    ) : (
-                      <NumberInput surface="staff" money max={100_000_000} className={styles.money} aria-label="قیمت به تومان" placeholder="مثل پایه" value={v.price} onValue={(p) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, price: p } : x)))} />
-                    )}
-                    <CloseKey variant="bare" small label={`حذف نسخه ${v.label}`} className={styles.x} onClick={() => set('variants', d.variants.filter((_, k) => k !== n))} />
-                  </li>
-                ))}
-              </ul>
-              {d.variants.length < 8 && (
-                <Button surface="staff" variant="ghost" className={L.small} onClick={() => set('variants', [...d.variants, { id: `new-${Date.now()}`, label: '', price: null }])}>
-                  + نسخه
-                </Button>
-              )}
-              {lockedPrices && d.variants.some((v) => v.id.startsWith('new')) && <FieldHint surface="staff">قیمت نسخه تازه را بعد از ذخیره در «قیمت‌ها» بزن؛ تا آن موقع مثل پایه است.</FieldHint>}
-            </Field>
-            <Field surface="staff">
-              <FieldLabel surface="staff">انتخاب‌ها از قفسه (مهمان کنار دکمه + انتخاب می‌کند)</FieldLabel>
-              <div className={styles.tagRow}>
-                {shelves.map((s) => {
-                  const on = d.choices.includes(s.id)
-                  return (
-                    <Chip key={s.id} surface="staff" on={on} onClick={() => set('choices', on ? d.choices.filter((x) => x !== s.id) : [...d.choices, s.id])}>
-                      {s.name}
-                    </Chip>
-                  )
-                })}
-                <Button surface="staff" variant="ghost" className={L.small} onClick={onShelves}>
-                  {shelves.length ? 'مدیریت قفسه‌ها' : '+ ساختن قفسه'}
-                </Button>
-              </div>
-            </Field>
-          </EditSection>
-          )}
-
-          {at === 'card' && (
-          <EditSection data-sec="card" title="روی کارت">
-            <Check surface="staff" checked={d.isRecommended} onChange={(e) => set('isRecommended', e.target.checked)} hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید">
-              پیشنهاد باریستا
-            </Check>
-            <Check surface="staff" checked={d.isNew} onChange={(e) => set('isNew', e.target.checked)} hint="برچسب «تازه» روی کارت">
-              تازه
-            </Check>
-            {d.seasonal ? (
-              <p className={L.note}>آیتم فصلی در روزهای فصلش طرح ماه خودش را می‌پوشد.</p>
-            ) : (
-              <Field surface="staff">
-                <FieldLabel surface="staff">پوسته کارت</FieldLabel>
-                <SkinPicker label="پوسته کارت" value={d.cardSkin} follow={{ value: FOLLOW_CATEGORY, label: 'مثل دسته‌اش', skin: category ? categorySkin(category) : 'house' }} onChange={(v) => set('cardSkin', v)} />
-              </Field>
-            )}
-            {d.isSpecial && <p className={L.note}>امروز «ویژه» است؛ ویژه‌ها در اتاق «امروز» زده و برداشته می‌شوند.</p>}
-            {(d.isSpecial || d.isRecommended) && (
-              <Field surface="staff" as="label">
-                <FieldLabel surface="staff">یک جمله کوتاه زیر نامش</FieldLabel>
-                <Input surface="staff" value={d.specialNote} maxLength={90} onChange={(e) => set('specialNote', e.target.value)} placeholder="مثلاً با دانه تازه اتیوپی" />
-              </Field>
-            )}
-            <Field surface="staff">
-              <FieldLabel surface="staff">برچسب‌ها</FieldLabel>
-              <div className={styles.tagRow}>
-                {DIET_TAGS.map((t) => {
-                  const on = d.tags.includes(t.value)
-                  return (
-                    <Chip key={t.value} surface="staff" on={on} onClick={() => set('tags', on ? d.tags.filter((x) => x !== t.value) : [...d.tags, t.value])}>
-                      {t.label}
-                    </Chip>
-                  )
-                })}
-              </div>
-            </Field>
-          </EditSection>
-          )}
-
-          {at === 'picture' && (
-          <EditSection data-sec="picture" title="تصویر">
-            <PicturePicker image={d.image} onChange={(img) => set('image', img)} alt={d.title} hint="بهترین نتیجه: نقاشی یا عکس تکی نوشیدنی روی پس‌زمینه شفاف (PNG یا WebP)." />
-          </EditSection>
-          )}
-
-          {at === 'taste' && (
-          <EditSection data-sec="taste" title="طعم و فنجان">
-            <ScaleField label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
-            <ScaleField label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
-            <FieldHint surface="staff" as="p">این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</FieldHint>
-            <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
-          </EditSection>
-          )}
-
-          {at === 'season' && (
-          <EditSection data-sec="season" title="فصلی">
-            <SeasonPicker d={d} onChange={(patch) => setD((x) => ({ ...x, ...patch }))} />
-          </EditSection>
-          )}
-
-          {nextSection && (
-            <Button surface="staff" tile className={L.nextPart} onClick={() => goTo(nextSection.id)}>
-              بخش بعدی: {nextSection.label}
-              <Icon name="arrowLeft" size={18} stroke={2.2} />
-            </Button>
-          )}
-
-        </div>
-        <div className={L.previewCol} data-peek={peek || undefined} tabIndex={0} role="region" aria-label="کارتی که مهمان می‌بیند">
-          {preview}
-        </div>
-      </div>
-
-      <footer className={L.saveBar}>
-        {sure ? (
-          <>
-            <span className={L.saveState} data-warn="">
-              «{item.title}» برای همیشه از منو برداشته شود؟
-            </span>
-            <Button surface="staff" variant="ghost" className={L.small} onClick={() => setSure(false)}>
-              نه
-            </Button>
-            <Button surface="staff" variant="danger" onClick={remove} disabled={busy}>
-              بله، حذف شود
-            </Button>
-          </>
-        ) : leaving ? (
-          <>
-            <span className={L.saveState} data-warn="">
-              تغییرهای این آیتم ذخیره نشده.
-            </span>
-            <Button surface="staff" variant="ghost" className={L.small} onClick={onStay}>
-              بمان
-            </Button>
-            <Button surface="staff" variant="danger" className={L.small} onClick={onDiscard}>
-              رها کن
-            </Button>
-            <Button surface="staff" onClick={() => save()} disabled={busy || !d.title.trim()}>
-              ذخیره
-            </Button>
-          </>
-        ) : (
-          <>
-            <span className={L.saveState} aria-live="polite">
-              {busy ? 'در حال ذخیره…' : dirty ? (isNew ? (d.title.trim() ? 'آماده افزودن' : 'اول نامش را بنویس') : `${faNum(changed)} تغییر`) : isNew ? 'اول نامش را بنویس' : 'همه چیز ذخیره است'}
-            </span>
-            <Button surface="staff" variant="ghost" className={L.peekKey} onClick={() => setPeek((p) => !p)} aria-pressed={peek}>
-              {peek ? 'برگشت به فرم' : 'نمای مهمان'}
-            </Button>
-            {/* wide: walking a list («بی‌عکس»…), one press saves this one and opens the next */}
-            {onNext && !isNew && (
-              <Button surface="staff" variant="ghost" className={L.nextKey} onClick={() => (dirty ? save(true) : onNext())} disabled={busy}>
-                {dirty ? 'ذخیره و بعدی' : 'بعدی'}
-              </Button>
-            )}
-            <Button surface="staff" onClick={() => save()} disabled={busy || !dirty || !d.title.trim()}>
-              {isNew ? 'به منو اضافه کن' : 'ذخیره'}
-            </Button>
-          </>
-        )}
-      </footer>
-    </EditPanel>
-  )
-}
-
-/* ------------------------------------------------------------------ small inputs */
-
-function Words({ values, onChange, placeholder }: { values: string[]; onChange: (v: string[]) => void; placeholder: string }) {
-  const [text, setText] = useState('')
-  const add = () => {
-    const parts = text
-      .split(/[،,]/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-    if (parts.length) onChange([...values, ...parts.filter((p) => !values.includes(p))].slice(0, 12))
-    setText('')
-  }
-  return (
-    <div className={styles.words}>
-      {values.map((w) => (
-        <span key={w} className={styles.word}>
-          {w}
-          <CloseKey variant="bare" small label={`حذف ${w}`} onClick={() => onChange(values.filter((x) => x !== w))} />
-        </span>
-      ))}
-      <Input bare
-        className={styles.wordInput}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ',' || e.key === '،') (e.preventDefault(), add())
-        }}
-        onBlur={add}
-        placeholder={values.length ? 'یکی دیگر…' : placeholder}
-        aria-label="ترکیب تازه"
-      />
-    </div>
-  )
-}
-
-function ScaleField({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number | null; onChange: (v: number | null) => void }) {
-  return (
-    <Field surface="staff">
-      <FieldLabel surface="staff">
-        {label}: <b>{value === null ? 'نامشخص' : faNum(value)}</b>
-        {value !== null && (
-          <Button surface="staff" variant="text" className={styles.unset} onClick={() => onChange(null)}>
-            پاک
-          </Button>
-        )}
-      </FieldLabel>
-      <div className={styles.slider}>
-        <small>{low}</small>
-        <Slider min={0} max={10} step={1} value={value ?? 5} data-unset={value === null || undefined} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
-        <small>{high}</small>
-      </div>
-    </Field>
-  )
-}
-
-/** Build the cup bottom to top: pour a layer, make it bigger or smaller, the glass refills. */
-function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; share: number }[]; onChange: (v: { ingredient: string; share: number }[]) => void }) {
-  const total = layers.reduce((a, l) => a + l.share, 0) || 1
-  const bump = (n: number, by: number) => onChange(layers.map((l, k) => (k === n ? { ...l, share: Math.max(5, Math.min(100, l.share + by)) } : l)))
-  return (
-    <Field surface="staff">
-      <FieldLabel surface="staff">در فنجان (از پایین به بالا)</FieldLabel>
-      <div className={styles.layers}>
-        <ol className={styles.layerList}>
-          {[...layers.entries()].reverse().map(([n, l]) => (
-            <li key={n}>
-              <span className={styles.layerDot} style={{ background: ING[l.ingredient]?.color }} aria-hidden="true" />
-              <span className={styles.layerName}>{ING[l.ingredient]?.label}</span>
-              <span className={styles.layerPct}>{faNum(Math.round((l.share / total) * 100))}٪</span>
-              <Stepper small less={{ label: `${ING[l.ingredient]?.label} کمتر` }} more={{ label: `${ING[l.ingredient]?.label} بیشتر` }} onStep={(d) => bump(n, d * 5)} />
-              <CloseKey variant="bare" small label={`برداشتن ${ING[l.ingredient]?.label}`} onClick={() => onChange(layers.filter((_, k) => k !== n))} />
-            </li>
-          ))}
-          {!layers.length && <li className={styles.layerEmpty}>فنجان خالی است. از رنگ‌های زیر بریز.</li>}
-        </ol>
-      </div>
-      {layers.length < 6 && (
-        <ChipRow wrap label="ریختن لایه">
-          {INGREDIENTS.map((i) => (
-            <Chip key={i.value} surface="staff" onClick={() => onChange([...layers, { ingredient: i.value, share: 20 }])}>
-              <ColorDot color={i.color} />
-              {i.label}
-            </Chip>
-          ))}
-        </ChipRow>
-      )}
-    </Field>
   )
 }
 

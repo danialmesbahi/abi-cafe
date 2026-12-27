@@ -1,8 +1,9 @@
 'use client'
 
-import type { ComponentProps } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { parseClock } from '@/lib/clock'
 import { faMoney, toFaDigits, toLatinDigits } from '@/lib/persian'
+import { parseThousands, showThousands } from '@/lib/thousands'
 import { Input } from './Field'
 
 type InputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type'>
@@ -22,6 +23,34 @@ export function NumberInput({ value, onValue, max, digits, money, ...rest }: Inp
       onChange={(e) => {
         const typed = toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, digits)
         onValue(typed ? Math.min(max ?? Number.MAX_SAFE_INTEGER, Number(typed)) : null)
+      }}
+    />
+  )
+}
+
+/**
+ * A price typed the way the café says it, in thousands of tomans («۸۵» is ۸۵٬۰۰۰, «۸۷٫۵» is ۸۷٬۵۰۰; a
+ * full number is read as it is, lib/thousands.ts). `value` and `onValue` are tomans, null for no
+ * price. The words stay as typed until the field is left, then settle into the thousands.
+ */
+export function PriceInput({ value, onValue, onBlur, ...rest }: InputProps & { value: number | null; onValue: (tomans: number | null) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <Input
+      inputMode="decimal"
+      dir="ltr"
+      autoComplete="off"
+      {...rest}
+      value={draft ?? showThousands(value)}
+      onChange={(e) => {
+        const typed = toFaDigits(e.target.value.replace(/[^\d۰-۹٠-٩.,٫٬/]/g, '').slice(0, 11))
+        setDraft(typed)
+        const n = parseThousands(typed)
+        if (n !== undefined) onValue(n)
+      }}
+      onBlur={(e) => {
+        setDraft(null)
+        onBlur?.(e)
       }}
     />
   )

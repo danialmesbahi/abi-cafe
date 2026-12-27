@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, request, test, type Page } from '@playwright/test'
 import { adminApi, BASE, KEEPER } from './helpers'
 
@@ -75,8 +76,8 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   await find.fill('لته کلاسیک')
   await page.locator('button[class*="rowMain"]', { hasText: 'لته کلاسیک' }).first().click()
   const editor = page.getByRole('region', { name: 'لته کلاسیک' }).or(page.getByRole('dialog', { name: 'لته کلاسیک' }))
-  await editor.getByRole('navigation', { name: 'بخش‌های آیتم' }).getByRole('button', { name: /قیمت و انتخاب‌ها/ }).click()
-  await expect(editor.getByText('انتخاب‌ها از قفسه')).toBeVisible()
+  await editor.locator('summary', { hasText: 'نسخه‌ها و انتخاب‌ها' }).click()
+  await expect(editor.getByRole('group', { name: 'انتخاب‌ها از قفسه' })).toBeVisible()
   // the price of an item already on the menu is changed in «قیمت‌ها», not here
   await expect(editor.getByRole('link', { name: 'عوض کردن در «قیمت‌ها»' })).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/item-shelves.png` })
@@ -89,6 +90,45 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   await expect(back.getByLabel(/^سیروپ، .*فرق قیمت/).first()).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-prices.png` })
 })
+
+for (const [device, size] of [
+  ['phone', { width: 390, height: 844 }],
+  ['desktop', { width: 1360, height: 900 }],
+] as const) {
+  test(`the menu room: a new item is its name, Enter, its price, Enter, and can be taken back (${device})`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await signIn(page)
+    await page.goto('/counter/menu', { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'آیتم تازه' }).first().click()
+    const name = page.getByLabel('نام', { exact: true })
+    const price = page.getByLabel('قیمت', { exact: true })
+    // without a name it says so on the card, and puts you there
+    await page.getByRole('button', { name: 'به منو اضافه کن' }).click()
+    await expect(page.getByText('نامش را بنویس تا روی منو برود.')).toBeVisible()
+    await expect(name).toBeFocused()
+    const title = `آزمایش ${device} ${Date.now() % 100000}`
+    await name.fill(title)
+    await expect((await new AxeBuilder({ page: page as never }).include('[class*="panel"]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([])
+    await name.press('Enter')
+    await expect(price).toBeFocused()
+    // typed in thousands, like «قیمت‌ها»; read back in full before it is added
+    await page.keyboard.type('85')
+    await expect(page.getByText('۸۵٬۰۰۰ تومان').first()).toBeVisible()
+    await price.press('Enter')
+    // the moment after: the card as guests see it, and the ways on
+    await expect(page.getByRole('heading', { name: `«${title}» روی منو نشست` })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^یکی دیگر/ })).toBeVisible()
+    if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/item-added-${device}.png` })
+    // taken back, it is on its card again as it was written, and off the menu
+    await page.getByRole('button', { name: 'برگردون، اشتباه شد' }).click()
+    await expect(name).toHaveValue(title)
+    await expect(price).toHaveValue('۸۵')
+    await page.getByRole('button', { name: 'بستن و برگشت به فهرست' }).click()
+    await page.getByRole('button', { name: 'رها کن' }).click()
+    await page.getByPlaceholder(/^جستجو:/).fill(title)
+    await expect(page.locator('button[class*="rowMain"]', { hasText: title })).toHaveCount(0)
+  })
+}
 
 test('the menu room: a side menu like the guest menu, sections beside it, an item on its own with «بعدی»', async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 900 })
@@ -117,11 +157,15 @@ test('the menu room: a side menu like the guest menu, sections beside it, an ite
   await expect(page.getByRole('region', { name: first })).toBeVisible()
   await expect(list).toBeHidden()
   await expect(page.getByPlaceholder(/^جستجو:/)).toBeHidden()
-  // one part at a time, the next one a press away
-  await page.getByRole('button', { name: /^بخش بعدی/ }).click()
-  await expect(page.getByRole('region', { name: 'قیمت و انتخاب‌ها' })).toBeVisible()
+  // its card is there to write on; the finer parts are folded, and stay open from one item to the next
+  await expect(page.getByLabel('نام', { exact: true })).toHaveValue(first)
+  const taste = page.locator('details', { hasText: 'طعم و فنجان' })
+  await expect(taste).not.toHaveAttribute('open')
+  await taste.locator('summary').click()
+  await expect(page.getByRole('slider', { name: 'قدرت' })).toBeVisible()
   await page.getByRole('button', { name: 'آیتم بعدی' }).click()
   await expect(page.getByRole('region', { name: second })).toBeVisible()
+  await expect(page.getByRole('slider', { name: 'قدرت' })).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/menu-wide-open.png` })
   await page.keyboard.press('Escape')
   await expect(list).toBeVisible()

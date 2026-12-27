@@ -869,6 +869,14 @@ Four materials, each with one job and one share of a screen:
   white pill: `.cBtn` is a flat 44px night tile with a hairline rim (`data-tone="red"` tints it,
   `data-solid` fills it, brass for the final «ثبت», cream for the one key that keeps a change beside other tiles, as the «صداها» deck's «ثبت» and «ذخیره»), and its fields are dark tiles whose
   hairline lights sky when pressed.
+- **«کارت خالی», the menu room's item** (`rooms/menu/BlankCard`, `ItemPanel`): an item is not a form
+  about a card, it is written on the card. One paper sheet on the night wall, framed in its
+  category's own skin, with the drawing's well, the name in the menu's display hand and lines to
+  write on instead of boxes; the price under a dashed rule like a bill's. Everything else is quiet
+  night beside it: five folds (`ui/Fold`), each saying what it holds now, so nothing that is optional
+  asks to be filled in. A new item needs only its name (name, Enter, price, Enter), and what stops a
+  save is said where it is, never by a dead key. Once added, its card lands on the menu as guests
+  see it, with the ways on and «برگردون». An item already on the menu opens on the same card.
 - **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
   every public page is built ahead (static or ISR; the journal's later pages are
   `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next

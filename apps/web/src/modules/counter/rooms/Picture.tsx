@@ -1,9 +1,12 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/ui/Button'
+import { CloseKey } from '@/ui/CloseKey'
 import { FieldHint } from '@/ui/Field'
+import { Icon } from '@/ui/Icon'
+import { Press } from '@/ui/Press'
 import type { DeskImage } from './menu/data'
 import { uploadPictureAction } from './pictures'
 import styles from './picture.module.css'
@@ -28,7 +31,8 @@ export async function shrink(file: File, max = 1800): Promise<File> {
 
 /**
  * Pick a picture: drop it, choose it, or take it with the phone's camera. It goes up at once
- * and the preview shows it; nothing is attached until the room's own save.
+ * and the preview shows it; nothing is attached until the room's own save. `well` is the picture's
+ * place on a card you write on: the place itself is pressed, and holds `empty` until it has one.
  */
 export function PicturePicker({
   image,
@@ -36,12 +40,15 @@ export function PicturePicker({
   alt,
   hint,
   shape = 'round',
+  empty,
 }: {
   image: DeskImage | null
   onChange: (img: DeskImage | null) => void
   alt: string
   hint?: string
-  shape?: 'round' | 'square' | 'wide'
+  shape?: 'round' | 'square' | 'wide' | 'well'
+  /** what a `well` shows before it has a picture */
+  empty?: ReactNode
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -61,21 +68,45 @@ export function PicturePicker({
     onChange(r.image)
   }
 
+  const target = {
+    'data-over': over || undefined,
+    'data-busy': busy || undefined,
+    onDragOver: (e: React.DragEvent) => (e.preventDefault(), setOver(true)),
+    onDragLeave: () => setOver(false),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault()
+      setOver(false)
+      send(e.dataTransfer.files[0])
+    },
+  }
+  const file = <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden onChange={(e) => (send(e.target.files?.[0]), (e.target.value = ''))} />
+  const failed = error && (
+    <p className={styles.error} role="alert">
+      {error}
+    </p>
+  )
+
+  if (shape === 'well')
+    return (
+      <div className={styles.wellWrap}>
+        <div className={styles.well} {...target}>
+          <Press className={styles.wellPress} onClick={() => input.current?.click()} disabled={busy} title={hint}>
+            {image ? <img src={image.src} alt="" width={image.width} height={image.height} className={styles.wellImg} /> : empty}
+            <span className={styles.wellKey}>
+              <Icon name="camera" size={16} stroke={2.2} />
+              {busy ? 'در حال فرستادن…' : image ? 'عوض کردن تصویر' : 'گذاشتن تصویر'}
+            </span>
+          </Press>
+          {image && !busy && <CloseKey variant="soft" label="برداشتن تصویر" className={styles.wellClear} onClick={() => onChange(null)} />}
+        </div>
+        {failed}
+        {file}
+      </div>
+    )
+
   return (
     <div className={styles.wrap}>
-      <div
-        className={styles.drop}
-        data-shape={shape}
-        data-over={over || undefined}
-        data-busy={busy || undefined}
-        onDragOver={(e) => (e.preventDefault(), setOver(true))}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setOver(false)
-          send(e.dataTransfer.files[0])
-        }}
-      >
+      <div className={styles.drop} data-shape={shape} {...target}>
         {image ? <img src={image.thumb || image.src} alt="" className={styles.img} /> : <span className={styles.placeholder}>تصویری نیست</span>}
         {busy && <span className={styles.busy}>در حال فرستادن…</span>}
       </div>
@@ -89,13 +120,9 @@ export function PicturePicker({
           </Button>
         )}
         {hint && <FieldHint surface="staff" as="p">{hint}</FieldHint>}
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {failed}
       </div>
-      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden onChange={(e) => (send(e.target.files?.[0]), (e.target.value = ''))} />
+      {file}
     </div>
   )
 }

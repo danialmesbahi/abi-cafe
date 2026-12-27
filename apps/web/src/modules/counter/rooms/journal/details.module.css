@@ -41,32 +41,6 @@
 .gauge i[data-ok] {
   background: var(--abi-300);
 }
-.part {
-  border-block-end: 1px solid rgb(27 37 99 / 0.15);
-}
-.part summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  font-weight: 900;
-  cursor: pointer;
-  list-style: none;
-}
-.part summary::-webkit-details-marker {
-  display: none;
-}
-.part summary svg {
-  transition: transform var(--t-fast);
-}
-.part[open] summary svg {
-  transform: rotate(180deg);
-}
-.part > div {
-  display: grid;
-  gap: 14px;
-  padding-block: 4px 16px;
-}
 .source {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -251,7 +251,7 @@ export function PointsRoom({ board, opened = null }: { board: PointsBoard; /** a
                           <small>{g.tier === 0 ? 'هدیه خوش‌آمد' : `هدیه رسیدن به ${g.rank}`}</small>
                           <b>{g.gift}</b>
                         </span>
-                        <Button surface="staff" tile size="small" disabled={busy} onClick={() => void giveGift(g.tier)}>
+                        <Button surface="staff" disabled={busy} onClick={() => void giveGift(g.tier)}>
                           دادمش
                         </Button>
                       </div>

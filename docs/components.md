@@ -125,6 +125,7 @@ becomes a `ui/` component the moment a second place needs it.
 | `Kpi`, `Delta` | `@/ui/Kpi` | one number a room is run by on a night tile: `label`, the `value` large with its `unit`, a quiet `hint`; `Delta` inside it says how it moved since the time before (`kind` count, rate, score; `better` up or down; `vs` for a screen reader) | the stats, the guest book and a guest's file |
 | `Rhythm` | `@/ui/Rhythm` | «ضرب آمدن»: a bar for each week someone came and a dot for each they did not; `look` row or wide; ink `--beat`, `--beat-now`, `--beat-off` | the guest book's rows, a guest's file |
 | `Pager` | `@/ui/Pager` | the foot of a long list: which rows these are, and the links before and after (`href(page)`); gone while one page holds everything | the guest book |
+| `PageLinks` | `@/ui/Pager` | the same foot for guests: every page as a chip (the open one pressed) between «تازه‌تر» and «قدیمی‌تر»; `base` is page one's address | the journal's wall |
 | `AddressLine` | `@/ui/AddressLine` | a web address shown to be read or printed: its small label over it, left to right, cut with «…» | a table's card, a survey's poster |
 | `Glyph` | `@/ui/Glyph` | a small tinted tile holding one sign (decoration; the words say the same) | a survey question's kind |
 | `Facts`, `Fact` | `@/ui/Facts` | a row of quiet pill words that only tell (nothing to press; a `Chip` is the one you press). A `Fact` may start with an icon or a muted lead word in a `<span>` | an item's facts and ingredients, on its sheet and its page |

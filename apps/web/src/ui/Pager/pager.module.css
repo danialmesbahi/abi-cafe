@@ -1,5 +1,5 @@
 @layer reset, ui;
-/* The foot of a long list (Pager.tsx). */
+/* The foot of a long list (Pager.tsx, PageLinks.tsx). */
 
 @layer ui {
   .pager {
@@ -11,6 +11,13 @@
     font-size: 0.875rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
   }
   .shut {
     display: grid;

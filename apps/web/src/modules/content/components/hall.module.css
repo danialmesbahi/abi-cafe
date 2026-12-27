@@ -79,11 +79,6 @@
   padding-block-start: var(--s3);
 }
 .pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
   margin-block-start: var(--s3);
 }
 .tagRow {

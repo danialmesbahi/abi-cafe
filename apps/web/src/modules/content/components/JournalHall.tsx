@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { toFaDigits } from '@/lib/persian'
 import type { JournalCategory, Post } from '@/payload-types'
 import { Button } from '@/ui/Button'
 import { ChipLink } from '@/ui/Chip'
 import { Empty } from '@/ui/Empty'
 import { Input, SearchField } from '@/ui/Field'
 import { Icon } from '@/ui/Icon'
+import { PageLinks } from '@/ui/Pager'
 import { LeadWork, Wall } from './Wall'
 import s from './hall.module.css'
 
@@ -86,30 +86,6 @@ export function HallHead({ trail, title, lede, sections, active, q, tools = true
   )
 }
 
-function Pager({ page, total, base }: { page: number; total: number; base: string }) {
-  if (total < 2) return null
-  const at = (n: number) => (n === 1 ? base : `${base}/page/${n}`)
-  return (
-    <nav className={s.pager} aria-label="صفحه‌ها">
-      {page > 1 && (
-        <Button href={at(page - 1)} variant="ghost" rel="prev">
-          تازه‌تر
-        </Button>
-      )}
-      {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
-        <ChipLink key={n} href={at(n)} on={n === page}>
-          {toFaDigits(n)}
-        </ChipLink>
-      ))}
-      {page < total && (
-        <Button href={at(page + 1)} variant="ghost" rel="next">
-          قدیمی‌تر
-        </Button>
-      )}
-    </nav>
-  )
-}
-
 /** The journal's wall and each section's: the lead large on the first page, the rest on the rail, one frame left empty for the guest. */
 export function JournalHall({ posts, sections, active, page, totalPages, base, after }: { posts: Post[]; sections: JournalCategory[]; active?: JournalCategory | null; page: number; totalPages: number; base: string; after?: ReactNode }) {
   const lead = page === 1 ? posts[0] : undefined
@@ -149,7 +125,7 @@ export function JournalHall({ posts, sections, active, page, totalPages, base, a
             <Wall posts={rest} invite={page === totalPages || totalPages === 0} />
           </>
         )}
-        <Pager page={page} total={totalPages} base={base} />
+        <PageLinks page={page} total={totalPages} base={base} className={s.pager} />
       </div>
       {after}
     </div>

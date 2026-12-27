@@ -609,7 +609,8 @@ Four materials, each with one job and one share of a screen:
   café's choices, one theme; newest or most heard; «✓ شنیده‌ای» and a red dot for what this
   device has not heard). No accounts, so nothing pretends to know a guest's taste. A guest's
   photo opens large in one fixed 4:5 print frame. Out of sight, a voice keeps playing in the
-  site's corner key (the mini player) with a little cassette on it in the tape's colour.
+  site's corner key (the mini player) with a little cassette on it in the tape's colour. With no
+  tapes yet there is no list, and on a wide screen the recorder stands alone in the middle.
 - **Twelve feelings, twelve tape colours** (`MOOD_TAPE`): joy, love, grateful, hopeful, playful,
   inspired, amazed, tender, calm, thoughtful, nostalgic, sad; each tape's feeling is always named
   beside its colour.

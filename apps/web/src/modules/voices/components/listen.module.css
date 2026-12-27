@@ -52,6 +52,12 @@
     position: sticky;
     inset-block-start: calc(var(--header-space) + var(--s2));
   }
+  /* no tapes yet, so no list beside it: the recorder stands alone in the middle */
+  .player:only-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 34rem);
+  }
 }
 
 /* the player: one quiet card, washed in the colour of the tape's feeling */

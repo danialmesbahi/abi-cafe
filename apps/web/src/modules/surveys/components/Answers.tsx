@@ -6,12 +6,13 @@ import { toFaDigits } from '@/lib/persian'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Chip, ChipRow } from '@/ui/Chip'
-import { Slider, Textarea } from '@/ui/Field'
+import { FieldCount, Slider, Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { OptionRow, OptionRows } from '@/ui/OptionRows'
 import { Swatch, Swatches } from '@/ui/Swatches'
 import type { PublicQuestion } from '../queries'
 import { MoodWave } from './MoodWave'
+import { onPaper } from './water'
 import s from './answers.module.css'
 
 /**
@@ -27,7 +28,7 @@ export function Answers({ q, value, onChange, surveySlug, labelledBy: by = `q-${
     case 'mood': {
       const options = q.options.length ? q.options : MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] }))
       return (
-        <ChipRow grid radio moves aria-labelledby={by} className={s.moods}>
+        <ChipRow grid radio moves aria-labelledby={by} className={`${onPaper} ${s.moods}`}>
           {options.map((o) => (
             <Chip key={o.value} kind="radio" on={value === o.value} onClick={() => onChange(o.value, true)}>
               <MoodWave mood={o.value} />
@@ -39,7 +40,7 @@ export function Answers({ q, value, onChange, surveySlug, labelledBy: by = `q-${
     }
     case 'single':
       return (
-        <OptionRows moves aria-labelledby={by} className={s.rows} data-many={q.options.length > 6 || undefined}>
+        <OptionRows moves aria-labelledby={by} className={`${onPaper} ${s.rows}`} data-many={q.options.length > 6 || undefined}>
           {q.options.map((o) => (
             <OptionRow key={o.value} on={value === o.value} name={o.label} onChoose={() => onChange(o.value, true)} />
           ))}
@@ -48,7 +49,7 @@ export function Answers({ q, value, onChange, surveySlug, labelledBy: by = `q-${
     case 'multiple': {
       const picked = Array.isArray(value) ? value : []
       return (
-        <OptionRows several aria-labelledby={by} className={s.rows} data-many={q.options.length > 6 || undefined}>
+        <OptionRows several aria-labelledby={by} className={`${onPaper} ${s.rows}`} data-many={q.options.length > 6 || undefined}>
           {q.options.map((o) => {
             const on = picked.includes(o.value)
             return <OptionRow key={o.value} box on={on} name={o.label} onChoose={() => onChange(on ? picked.filter((x) => x !== o.value) : [...picked, o.value])} />
@@ -65,10 +66,10 @@ export function Answers({ q, value, onChange, surveySlug, labelledBy: by = `q-${
       const room = q.maxLength ?? 600
       return (
         <div className={s.text}>
-          <Textarea aria-labelledby={by} className={s.textarea} maxLength={room} rows={5} value={words} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
-          <span className={s.counter}>
+          <Textarea aria-labelledby={by} className={`${onPaper} ${s.textarea}`} maxLength={room} rows={5} value={words} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
+          <FieldCount className={s.counter}>
             {toFaDigits(words.length)} از {toFaDigits(room)}
-          </span>
+          </FieldCount>
         </div>
       )
     }

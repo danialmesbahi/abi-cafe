@@ -5,7 +5,8 @@ import type { AnswerValue } from '@abi/contracts/constants'
 import { tehranDate } from '@/lib/tehran'
 import { askFacts } from '@/modules/surveys/askTime'
 import { Answers } from '@/modules/surveys/components/Answers'
-import { seaTones, underwater, Water } from '@/modules/surveys/components/Sea'
+import { Water } from '@/modules/surveys/components/Sea'
+import { seaTones, underwater } from '@/modules/surveys/components/water'
 import type { PublicQuestion } from '@/modules/surveys/queries'
 import guest from '@/modules/surveys/components/survey.module.css'
 import { Icon } from '@/ui/Icon'
@@ -337,7 +338,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
               <GuestPreview>
                 <h4 className={`display ${guest.prompt}`}>{w.title.trim() || 'عنوان نظرسنجی'}</h4>
                 {w.intro.trim() && <p className={guest.help}>{w.intro}</p>}
-                <Button as="span" variant="cream" size="big" aria-hidden="true">
+                <Button as="span" size="big" aria-hidden="true">
                   شروع
                 </Button>
                 <p className={guest.facts}>{askFacts(w.questions)}</p>

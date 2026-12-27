@@ -46,7 +46,7 @@ export function FirstAsk({ surveyId, slug, count, facts, question, promptId }: {
       {question && <Answers q={question} value={picked} onChange={answer} surveySlug={slug} labelledBy={promptId} />}
       <div className={styles.next} aria-live="polite">
         {picked !== null || !question ? (
-          <Button href={`/surveys/${slug}`} variant="cream" size="big">
+          <Button href={`/surveys/${slug}`} variant="ghost" size="big">
             {!question ? 'شروع' : rest > 0 ? `${toFaDigits(rest)} پرسش دیگر` : 'فرستادن'}
             <Icon name="arrowDown" size={20} stroke={2.6} />
           </Button>

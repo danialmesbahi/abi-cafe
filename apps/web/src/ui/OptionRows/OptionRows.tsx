@@ -13,7 +13,7 @@ import s from './optionRows.module.css'
  * heading. Arrows walk; `moves` when choosing carries the guest on (arrows then only move).
  * `several` when any number of rows may be on: a group of boxes to tick, no walk.
  * Colours: --option-ink, --option-face, --option-rule, --option-base, --option-on (the chosen
- * face), --option-on-ink, --option-on-base, --option-note.
+ * face), --option-on-rule, --option-on-ink, --option-on-base, --option-note.
  */
 export function OptionRows({ label, moves, several, className, children, onKeyDown, ...rest }: { label?: string; moves?: boolean; several?: boolean; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
   return (

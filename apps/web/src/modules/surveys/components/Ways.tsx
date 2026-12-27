@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
-import Link from 'next/link'
-import type { ReactNode } from 'react'
 import { VOICE_LIMITS } from '@abi/contracts/constants'
 import { toFaDigits } from '@/lib/persian'
 import type { SiteSetting } from '@/payload-types'
 import { Icon } from '@/ui/Icon'
+import { NavList, NavRow } from '@/ui/NavList'
 import { googleMapsReview, instagramDm } from '../ways'
+import { onPaper } from './water'
 import s from './ways.module.css'
 
 export type Way = { key: 'voice'; minutes: number } | { key: 'map'; href: string; city: string } | { key: 'insta'; handle: string; href: string }
@@ -24,61 +24,40 @@ export function waysOf(site: SiteSetting, voices: boolean): Way[] {
   ]
 }
 
-/** The list of them, each row one link: on paper (the home page) or on the water (`/surveys`). */
+/** The list of them, on the site's own card (ui/NavList), wherever in the water it hangs. */
 export function Ways({ ways, title, label }: { ways: Way[]; title?: string; label: string }) {
   if (!ways.length) return null
   return (
-    <nav className={s.ways} aria-label={label}>
+    <div className={s.ways}>
       {title && <p className={s.head}>{title}</p>}
-      <ul className={s.list}>
+      <NavList label={label} className={onPaper}>
         {ways.map((w) => (
-          <li key={w.key}>
-            <WayRow way={w} />
-          </li>
+          <WayRow key={w.key} way={w} />
         ))}
-      </ul>
-    </nav>
+      </NavList>
+    </div>
   )
 }
 
 function WayRow({ way }: { way: Way }) {
-  const row = (icon: ReactNode, title: string, fact: ReactNode, tone?: 'red') => (
-    <>
-      <span className={s.icon} data-tone={tone} aria-hidden="true">
-        {icon}
-      </span>
-      <span className={s.words}>
-        <span className={s.title}>{title}</span>
-        <span className={s.fact}>{fact}</span>
-      </span>
-      <span className={`arrow arrow--fwd ${s.go}`} aria-hidden="true" />
-    </>
-  )
   switch (way.key) {
     case 'voice':
-      return (
-        <Link href="/voices/record" className={s.row}>
-          {row(<Icon name="mic" />, 'با صدای خودت بگو', `تا ${toFaDigits(way.minutes)} دقیقه • روی تلفن قرمز`, 'red')}
-        </Link>
-      )
+      return <NavRow href="/voices/record" art={<Icon name="mic" size={22} className={s.red} />} name="با صدای خودت بگو" note={`تا ${toFaDigits(way.minutes)} دقیقه • روی تلفن قرمز`} />
     case 'insta':
       return (
-        <a href={way.href} className={s.row} rel="noopener" target="_blank">
-          {/* the café's picture through our own origin, which falls back to the last saved copy */}
-          {row(
-            <img src="/api/public/instagram/avatar" alt="" width={96} height={96} loading="lazy" decoding="async" />,
-            'در دایرکت اینستاگرام بپرس',
+        <NavRow
+          href={way.href}
+          // the café's picture through our own origin, which falls back to the last saved copy
+          art={<img className={s.face} src="/api/public/instagram/avatar" alt="" width={96} height={96} loading="lazy" decoding="async" />}
+          name="در دایرکت اینستاگرام بپرس"
+          note={
             <span className="latin" dir="ltr">
               @{way.handle}
-            </span>,
-          )}
-        </a>
+            </span>
+          }
+        />
       )
     case 'map':
-      return (
-        <a href={way.href} className={s.row} rel="noopener" target="_blank">
-          {row(<Icon name="star" stroke={1.8} />, 'در گوگل مپ نظر بنویس', `تا کافه‌گردهای ${way.city} هم ما را پیدا کنند`)}
-        </a>
-      )
+      return <NavRow href={way.href} art={<Icon name="star" size={22} stroke={1.9} />} name="در گوگل مپ نظر بنویس" note={`تا کافه‌گردهای ${way.city} هم ما را پیدا کنند`} />
   }
 }

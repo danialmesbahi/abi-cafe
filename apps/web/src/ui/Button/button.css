@@ -15,10 +15,10 @@
   /* every button is a key, like the hero's (src/ui/HeroLinks): a face on a darker base that
      lifts on hover, sinks onto the base when pressed, lets a warm light pass over it, and leans
      toward the mouse (--mx/--my from ui/KeyMagnet). */
-  --btn-bg: var(--abi-900);
-  --btn-fg: #fff;
+  --btn-bg: var(--key-face, var(--abi-900));
+  --btn-fg: var(--key-ink, #fff);
   --btn-face: var(--btn-bg);
-  --btn-base: var(--abi-950);
+  --btn-base: var(--key-base, var(--abi-950));
   --depth: 4px;
   position: relative;
   display: inline-flex;
@@ -83,17 +83,19 @@
   --btn-fg: var(--abi-900);
   --btn-base: var(--cream-edge);
 }
-/* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key) */
+/* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key). On a
+   painting, which keeps its own hour in both themes, --ghost-ink and --ghost-face hold it as drawn. */
 .btn--ghost {
-  --btn-face: var(--bg-soft);
+  --btn-bg: var(--ghost-ink, var(--abi-900));
+  --btn-face: var(--ghost-face, var(--bg-soft));
   --btn-base: var(--btn-bg);
   color: var(--btn-bg);
 }
 .btn--ghost-light {
   --btn-bg: #fff;
-  /* a place whose picture moves behind its keys sets --glass, one glass for all of them */
+  /* a place whose picture moves behind its keys makes the glass solid: --glass, on --glass-base */
   --btn-face: var(--glass, rgb(255 255 255 / 0.1));
-  --btn-base: rgb(255 255 255 / 0.55);
+  --btn-base: var(--glass-base, rgb(255 255 255 / 0.55));
   color: #fff;
 }
 .btn--big {
@@ -155,9 +157,9 @@
 
 /* «شب», the dark theme */
 :root[data-mode='dark'] .btn--ghost {
-  --btn-bg: var(--cream);
-  --btn-base: var(--abi-800);
-  border-color: var(--ink-line);
+  --btn-bg: var(--ghost-ink, var(--cream));
+  --btn-base: var(--ghost-ink, var(--abi-800));
+  border-color: var(--ghost-ink, var(--ink-line));
 }
 
 /* ------------------------------------------------------- the staff space's pill

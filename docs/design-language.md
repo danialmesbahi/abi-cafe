@@ -266,9 +266,9 @@ Four materials, each with one job and one share of a screen:
   over the old town, the café's lenj rides the water's edge, and under it, between a school of sardines, a turtle
   and the reef at the foot, are the survey's first question with the survey's own keys (`Answers`) and beside it
   (under it on a phone) «یا از راه دیگری بگو». A tap keeps the answer (`surveys/handoff.ts`) and turns the line of
-  facts into one cream key, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
-  the answer first. The other ways (`Ways`, shared with «نظر بده») are a plain list of rows with hairline rules, each
-  row one link with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's red),
+  facts into one white key, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
+  the answer first. The other ways (`Ways`, shared with «نظر بده») are the site's own framed list (`ui/NavList`),
+  white on the water, each row one link with its drawing, a title and one fact: a voice (the icon in the phone's red),
   a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not listed.
   Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
   live in the footer and schema.
@@ -627,7 +627,7 @@ Four materials, each with one job and one share of a screen:
   runs through the words. On the way down pass a school of sardines,
   two angelfish, a turtle, a whale shark, a jellyfish, an eagle ray and two walls of reef, far ones slower and near
   ones faster (`LIFE`: depth, pace, how far it swims); the end is the sea floor with the humpback over the thanks.
-  What passes behind an answer stays behind it: answers are smoked glass, and the words carry a little water of
+  What passes behind an answer stays behind it: answers are solid paper, and the words carry a little water of
   their own. Drawings: `public/brand/dive`, two widths each, from `design/generated/v2/prompt-dive-{a,b}.txt`;
   they are fetched after the page is quiet, more than half the way ahead. Only transforms and opacity move, what is out of
   sight rests, and under `prefers-reduced-motion` the camera cuts and everything stands still.
@@ -636,15 +636,20 @@ Four materials, each with one job and one share of a screen:
     way, and from the first question up to the surface.
   - The way so far is a rope at the side, a knot for each question, the guest on the lit one; every knot goes to its
     question. A circle on a line is measured, not eyed: line, knots, digits and float share one middle (Lalezar's
-    digits stand high, so a digit in a circle is let down 0.085em). The keys are at the thumb: cream «بعدی» or «بفرست», «رد شو» while an optional question is empty, and
+    digits stand high, so a digit in a circle is let down 0.085em). The keys are at the thumb: white «بعدی» or «بفرست», navy «رد شو» while an optional question is empty, and
     «قبلی» beside it. On wide screens the question stands beside its answers.
   - Each kind of question has its own instrument (`Answers.tsx`): a feeling is the line of its sea (`MoodWave`: calm
-    is nearly flat, lively is steep), a rating is five bubbles that grow, a scale is the saffron float drawn along a
+    is nearly flat, lively is steep), a rating is five bubbles that grow, a scale is the white float drawn along a
     rope with its number large above it, choices are `OptionRows` (`several` with a box each), a written answer the
-    site's field on dark glass, a voice the red phone's recorder. A feeling, one choice and a rating move on by
+    site's field, a voice the red phone's recorder. A feeling, one choice and a rating move on by
     themselves after the tap; a scale and several choices wait for the key.
-  - Everything on the water is the site's own components, recoloured by one class (`underwater`), never a copy.
-  - «نظر بده» (`/surveys`) is the same surface: each open survey a cream door with its size («۷ پرسش • حدود ۱ دقیقه»,
+  - Everything on the water is the site's own components **in their own look** (Danial, 2026-12-27: a component that is
+    recoloured until it no longer looks like the site's does not count as using it). Only words are set for the water
+    (`underwater`). What is pressed or read is the site's paper (`onPaper`, `water.ts`): white with an ink rim on an ink
+    base, navy once chosen, with the white rim a navy key has on the water. The keys are the hero's pair: navy at the
+    surface by day (cream by night), and down in the water white first, navy with a white rim second. The sea is a
+    painting with its own hour, so all of these are the same in the dark theme.
+  - «نظر بده» (`/surveys`) is the same surface: each open survey a paper `Card` with its navy «شروع» and its size («۷ پرسش • حدود ۱ دقیقه»,
     `askTime.ts`), the other ways under it. A closed survey says so on the same shore.
 - **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
   voices search field); the guest picks a name and one of the menu's drinks as their face; the

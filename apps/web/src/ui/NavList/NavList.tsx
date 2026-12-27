@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Press } from '@/ui/Press'
 import s from './navList.module.css'
@@ -15,16 +16,36 @@ export function NavList({ label, className, children }: { label: string; classNa
   )
 }
 
-/** One place: `art` (an Icon, or any small drawing), its name and the line that says what is there. */
-export function NavRow({ art, name, note, onClick }: { art: ReactNode; name: string; note?: string; onClick: () => void }) {
-  return (
-    <Press className={s.row} onClick={onClick}>
+type Row = { art: ReactNode; name: string; note?: ReactNode }
+
+/**
+ * One place: `art` (an Icon, or any small drawing), its name and the line that says what is there.
+ * `onClick` opens it here, `href` is a link to it; an address of another site opens in its own tab.
+ */
+export function NavRow({ art, name, note, ...to }: Row & ({ onClick: () => void; href?: undefined } | { href: string; onClick?: undefined })) {
+  const row = (
+    <>
       <span className={s.art}>{art}</span>
       <span className={s.name}>{name}</span>
       {note && <small className={s.note}>{note}</small>}
       <span className={s.go} aria-hidden="true">
         ‹
       </span>
-    </Press>
+    </>
+  )
+  if (to.href === undefined)
+    return (
+      <Press className={s.row} onClick={to.onClick}>
+        {row}
+      </Press>
+    )
+  return /^https?:/.test(to.href) ? (
+    <a className={s.row} href={to.href} target="_blank" rel="noopener">
+      {row}
+    </a>
+  ) : (
+    <Link className={s.row} href={to.href}>
+      {row}
+    </Link>
   )
 }

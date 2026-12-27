@@ -28,7 +28,7 @@
       color var(--t-fast);
   }
   @media (hover: hover) {
-    .row:not(:disabled):hover {
+    .row:not(:disabled, [aria-checked='true']):hover {
       border-color: var(--option-ink, var(--fg));
       box-shadow: 0 3px 0 var(--option-ink, var(--fg));
     }
@@ -42,7 +42,7 @@
     outline-offset: 2px;
   }
   .row[aria-checked='true'] {
-    border-color: var(--option-on, var(--abi-900));
+    border-color: var(--option-on-rule, var(--option-on, var(--abi-900)));
     background: var(--option-on, var(--abi-900));
     color: var(--option-on-ink, var(--cream));
     box-shadow: 0 3px 0 var(--option-on-base, var(--abi-950));

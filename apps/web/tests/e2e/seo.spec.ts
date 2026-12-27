@@ -4,7 +4,8 @@ import { isOn } from './helpers'
 const ld = async (page: import('@playwright/test').Page) =>
   (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => {
     const v = JSON.parse(t)
-    return Array.isArray(v) ? v : [v]
+    // one document per script; several entities share one @graph
+    return v['@graph'] ?? (Array.isArray(v) ? v : [v])
   })
 
 test('home: café entity, canonical, social preview, security headers', async ({ page }) => {

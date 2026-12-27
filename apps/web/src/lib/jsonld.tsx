@@ -87,8 +87,23 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   }
 }
 
+/**
+ * One JSON-LD document per script: several entities go into one `@graph` under one `@context`.
+ * A bare top-level array is valid JSON-LD, but readers that expect an object (a script injected
+ * into Safari did) read `doc['@context']` off the array and throw on every page.
+ */
+export function ldDocument(data: unknown): unknown {
+  if (!Array.isArray(data)) return data
+  const graph = data.map((d) => {
+    if (!d || typeof d !== 'object') return d
+    const { '@context': _context, ...rest } = d as Record<string, unknown>
+    return rest
+  })
+  return { '@context': 'https://schema.org', '@graph': graph }
+}
+
 /** Safe inline JSON-LD (escapes </script>). */
 export function JsonLd({ data }: { data: unknown }) {
-  const json = JSON.stringify(data).replace(/</g, '\\u003c')
+  const json = JSON.stringify(ldDocument(data)).replace(/</g, '\\u003c')
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
 }

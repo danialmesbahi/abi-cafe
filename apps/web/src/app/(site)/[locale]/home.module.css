@@ -210,14 +210,13 @@
   }
 }
 
-/* ─── 7 · your say (the napkin itself is modules/surveys/components/homeAsk.module.css) */
+/* ─── 7 · your say: a picture across the page, edge to edge (modules/surveys/components/Sea.tsx) */
 .visit {
-  padding-block: var(--s6);
-  background: var(--bg);
+  overflow: clip;
 }
 
 /* sections on the same paper, one after another (in whatever order «ویترین» sets), share one gap */
-:is(.today, .phone, .journal, .visit) + :is(.today, .phone, .journal, .visit) {
+:is(.today, .phone, .journal) + :is(.today, .phone, .journal) {
   padding-block-start: 0;
 }
 
@@ -227,8 +226,7 @@
   .music,
   .wallSection,
   .phone,
-  .journal,
-  .visit {
+  .journal {
     padding-block: var(--s5);
   }
 }

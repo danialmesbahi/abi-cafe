@@ -1,0 +1,288 @@
+/* What a guest touches to answer (Answers.tsx). Everything is set for the water: the ink is the
+   cream around it, the chosen one turns cream with navy words. */
+
+/* ─────────── a feeling: six lines of sea */
+.moods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.moods :global(.chip) {
+  --tg-depth: 4px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.55rem;
+  min-block-size: 92px;
+  padding: 0.9rem 0.9rem 0.7rem;
+  border-radius: 20px;
+  font-size: 1rem;
+  white-space: normal;
+}
+.moods :global(.chip) svg {
+  max-inline-size: 6.4rem;
+}
+
+/* three across where there is room (the home page's patch of sea, a desktop) */
+@container (min-width: 30rem) {
+  .moods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ─────────── one choice, or several */
+.rows {
+  gap: 0.7rem;
+}
+@media (min-width: 560px) {
+  .rows[data-many] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ─────────── a rating: bubbles */
+.rating {
+  display: grid;
+  gap: 0.9rem;
+}
+.bubbles {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), auto);
+  justify-content: space-between;
+  align-items: end;
+  gap: 14px 5px;
+}
+.bubble {
+  align-content: end;
+  min-block-size: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+}
+.bubble i {
+  /* five always fit across, on the narrowest phone too */
+  --d: calc(min(46px, 14.4cqi) + var(--grow) * min(24px, 7cqi));
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: var(--d);
+  block-size: var(--d);
+  box-sizing: border-box;
+  /* Lalezar's digits stand 0.085em above the middle of their line */
+  padding-block-start: 0.17em;
+  border: 1.5px solid rgb(234 241 249 / 0.5);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 27% 21%, rgb(255 255 255 / 0.65) 0 4%, transparent 9%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgb(234 241 249 / 0.22) 100%);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: calc(1.15rem + var(--grow) * 0.5rem);
+  font-style: normal;
+  line-height: 1;
+  transition:
+    transform 260ms var(--ease-stamp),
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.bubble[data-lit] i {
+  border-color: var(--cream);
+  background-color: var(--cream);
+  color: var(--abi-900);
+}
+.bubble[aria-checked='true'] i {
+  transform: scale(1.1);
+}
+@media (hover: hover) {
+  .bubble:hover i {
+    transform: translateY(-3px);
+  }
+}
+.bubble:active i {
+  transform: scale(0.94);
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--fg-soft);
+}
+
+/* ─────────── a scale: the float on its rope */
+.scale {
+  /* the float's radius: its middle meets the first and the last mark */
+  --half: 20px;
+  display: grid;
+  gap: 0.6rem;
+}
+.number {
+  display: grid;
+  place-items: center;
+  block-size: 6.5rem;
+  font-size: 5.6rem;
+  line-height: 1;
+  color: var(--cream);
+}
+/* a new number surfaces */
+.number b {
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .number b {
+    animation: surface 320ms var(--ease-stamp) both;
+  }
+}
+@keyframes surface {
+  from {
+    opacity: 0.2;
+    transform: translateY(14px) scale(0.8);
+  }
+}
+.number small {
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.rope {
+  position: relative;
+  display: grid;
+  align-items: center;
+  block-size: 56px;
+}
+.marks {
+  position: absolute;
+  inset-inline: var(--half);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 100%;
+  pointer-events: none;
+}
+.marks::before,
+.marks::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  block-size: 4px;
+  border-radius: 4px;
+  background: rgb(234 241 249 / 0.32);
+}
+.marks::after {
+  background: var(--cream);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+[dir='ltr'] .marks::after {
+  transform-origin: 0 50%;
+}
+.scale[data-set] .marks::after {
+  transform: scaleX(var(--at));
+}
+.marks i {
+  position: relative;
+  z-index: 1;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline: -5px;
+  border-radius: 50%;
+  /* solid, so the rope never shows through a mark at any depth of the water */
+  background: color-mix(in srgb, var(--cream) 58%, var(--abi-800));
+}
+.marks i[data-lit] {
+  background: var(--cream);
+}
+.float {
+  position: relative;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 56px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.float:active {
+  cursor: grabbing;
+}
+.float::-webkit-slider-runnable-track {
+  block-size: 56px;
+  background: none;
+}
+.float::-moz-range-track {
+  block-size: 56px;
+  background: none;
+}
+.float::-webkit-slider-thumb {
+  box-sizing: border-box;
+  inline-size: calc(2 * var(--half));
+  block-size: calc(2 * var(--half));
+  margin-block-start: calc(28px - var(--half));
+  border: 4px solid var(--cream);
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: 0 4px 0 rgb(14 18 56 / 0.35);
+  appearance: none;
+}
+.float::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: calc(2 * var(--half));
+  block-size: calc(2 * var(--half));
+  border: 4px solid var(--cream);
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: 0 4px 0 rgb(14 18 56 / 0.35);
+}
+/* the ring goes round the float itself: round the whole rope it would run into the knots beside it */
+.float:focus-visible {
+  outline: 0;
+}
+.float:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.float:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* its two ends are named from the first mark to the last */
+.scale .ends {
+  padding-inline: calc(var(--half) - 5px);
+}
+
+/* ─────────── words */
+.text {
+  display: grid;
+  gap: 0.4rem;
+}
+.textarea {
+  min-block-size: 11rem;
+  padding: 1rem 1.1rem;
+  border-color: var(--field-rim);
+  border-radius: 20px;
+  background: var(--field-face);
+  color: var(--fg);
+  font-size: 1.06rem;
+  line-height: 1.9;
+  resize: none;
+}
+.textarea:focus {
+  border-color: var(--cream);
+}
+.textarea::placeholder {
+  color: var(--field-hint);
+  opacity: 1;
+}
+.counter {
+  justify-self: end;
+  font-size: var(--step--1);
+  color: var(--fg-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble i {
+    transition: none;
+  }
+}

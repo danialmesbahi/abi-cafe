@@ -222,7 +222,7 @@ async function run() {
   // --- a first survey (draft unless demo, so nothing goes live unreviewed)
   await upsert(payload, 'surveys', 'one-minute', {
     title: 'یک دقیقه با آبی',
-    intro: 'چند پرسش کوتاه؛ کمتر از یک دقیقه.',
+    intro: 'چند پرسش کوتاه درباره امروزت در آبی.',
     outro: 'ممنون که وقت گذاشتی. نظرت به دست ما رسید.',
     status: DEMO ? 'open' : 'draft',
     oncePerVisitor: true,

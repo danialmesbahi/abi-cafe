@@ -7,9 +7,9 @@ import s from './swatches.module.css'
 /**
  * A labelled radio group of things chosen by sight, not by words: an ink, a stamp's emblem, a
  * card's dress. Arrows move and choose (as in every radio group), and only the chosen one sits in
- * the tab order. The ring colour follows the text colour around it (`--swatch-ring` to set it).
+ * the tab order; `moves` when choosing carries the guest on (arrows then only move). The ring colour follows the text colour around it (`--swatch-ring` to set it).
  */
-export function Swatches({ label, labelledBy, className, children, onKeyDown, ...rest }: { label?: string; labelledBy?: string; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
+export function Swatches({ label, labelledBy, moves, className, children, onKeyDown, ...rest }: { label?: string; labelledBy?: string; moves?: boolean; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
   const ref = useRef<HTMLDivElement>(null)
   // nothing chosen yet: the first one takes the tab stop, so the group can still be reached
   useLayoutEffect(() => {
@@ -17,7 +17,7 @@ export function Swatches({ label, labelledBy, className, children, onKeyDown, ..
     if (radios.length && !radios.some((r) => r.tabIndex === 0)) radios[0]!.tabIndex = 0
   })
   return (
-    <div ref={ref} role="radiogroup" aria-label={label} aria-labelledby={labelledBy} className={className ? `${s.set} ${className}` : s.set} onKeyDown={(e) => (roam(e), onKeyDown?.(e))} {...rest}>
+    <div ref={ref} role="radiogroup" aria-label={label} aria-labelledby={labelledBy} className={className ? `${s.set} ${className}` : s.set} onKeyDown={(e) => (roam(e, !moves), onKeyDown?.(e))} {...rest}>
       {children}
     </div>
   )

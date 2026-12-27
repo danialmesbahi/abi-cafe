@@ -220,13 +220,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 8 · Your say: «صندوق نظر آبی», a slip for each way to tell the café something (the
+      {/* 8 · Your say: «به آبی بگو», the survey's first question and the other ways to tell the café something (the
           address and hours live in the footer and the café's schema on every page) */}
       {(invitedSurvey || isOn('voices') || site.instagram || site.mapUrl || site.profiles?.length) && (
         <section data-slot="visit" className={styles.visit} aria-labelledby="ask-title">
-          <div className="wrap" data-reveal>
-            <HomeAsk survey={invitedSurvey} voices={isOn('voices')} site={site} titleId="ask-title" />
-          </div>
+          <HomeAsk survey={invitedSurvey} voices={isOn('voices')} site={site} titleId="ask-title" initialPart={daypartNow()} />
         </section>
       )}
       </HomeFlow>

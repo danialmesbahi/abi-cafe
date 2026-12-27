@@ -3,7 +3,9 @@
 import { useEffect, useId, useMemo, useState, useTransition } from 'react'
 import type { AnswerValue } from '@abi/contracts/constants'
 import { tehranDate } from '@/lib/tehran'
-import { Question } from '@/modules/surveys/components/SurveyRunner'
+import { askFacts } from '@/modules/surveys/askTime'
+import { Answers } from '@/modules/surveys/components/Answers'
+import { seaTones, underwater, Water } from '@/modules/surveys/components/Sea'
 import type { PublicQuestion } from '@/modules/surveys/queries'
 import guest from '@/modules/surveys/components/survey.module.css'
 import { Icon } from '@/ui/Icon'
@@ -16,7 +18,6 @@ import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { MoveKeys } from '@/ui/MoveKeys'
-import { Kicker } from '@/ui/Kicker'
 import { Press } from '@/ui/Press'
 import { Dropdown } from '@/ui/Dropdown'
 import { Glyph } from '@/ui/Glyph'
@@ -26,11 +27,11 @@ import type { DraftQuestion, NoteSurvey, QType } from './data'
 import styles from './composer.module.css'
 
 export const TYPES: { v: QType; label: string; hint: string; glyph: string }[] = [
-  { v: 'rating', label: 'امتیاز', hint: 'فنجان‌ها، از ۱ تا ۵', glyph: '★' },
+  { v: 'rating', label: 'امتیاز', hint: 'حباب‌هایی که بزرگ می‌شوند، از ۱ تا ۵', glyph: '★' },
   { v: 'single', label: 'یک انتخاب', hint: 'از چند گزینه یکی', glyph: '◉' },
   { v: 'multiple', label: 'چند انتخاب', hint: 'هر چند گزینه که خواست', glyph: '☑' },
   { v: 'scale', label: 'طیف', hint: 'عددی روی یک خط، مثلاً ۰ تا ۱۰', glyph: '↔' },
-  { v: 'mood', label: 'حال و هوا', hint: 'شش حال آبی', glyph: '☺' },
+  { v: 'mood', label: 'حال و هوا', hint: 'شش حال، هر کدام با موج خودش', glyph: '☺' },
   { v: 'text', label: 'نوشتن', hint: 'جواب آزاد', glyph: '✎' },
   { v: 'voice', label: 'صدا', hint: 'جواب با صدای خودش', glyph: '◎' },
 ]
@@ -90,7 +91,7 @@ function problemsOf(w: Words) {
 /**
  * Writing a survey: one night room over the page. On a wide screen the survey's outline (its
  * opening, every question, its ending and rules, «+ پرسش تازه») stays beside the one part in hand,
- * and each part shows beside its fields as the guest's own postcard. On a phone the outline is the
+ * and each part shows beside its fields as the guest's own screen. On a phone the outline is the
  * screen and a part opens over it. «ذخیره» is always in the bar; what is missing is marked on the
  * outline and said under its field; closing with changes asks first; a removed question comes back
  * with «برگردون».
@@ -330,16 +331,16 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   {(p) => <Input {...p} surface="staff" value={w.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} placeholder="مثلاً: یک دقیقه با آبی" />}
                 </Field>
                 <Field surface="staff" label="جمله آغاز" hint="اختیاری؛ زیر عنوان، پیش از دکمه «شروع»." count={[w.intro.length, 600]}>
-                  {(p) => <Textarea {...p} surface="staff" rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه؛ کمتر از یک دقیقه." />}
+                  {(p) => <Textarea {...p} surface="staff" rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه درباره امروزت در آبی." />}
                 </Field>
               </div>
               <GuestPreview>
-                <Kicker>{faNum(w.questions.length)} پرسش، کمتر از یک دقیقه</Kicker>
-                <h4 className={`display ${guest.title}`}>{w.title.trim() || 'عنوان نظرسنجی'}</h4>
-                {w.intro.trim() && <p className={guest.intro}>{w.intro}</p>}
-                <Button as="span" variant="clay" size="big" aria-hidden="true">
+                <h4 className={`display ${guest.prompt}`}>{w.title.trim() || 'عنوان نظرسنجی'}</h4>
+                {w.intro.trim() && <p className={guest.help}>{w.intro}</p>}
+                <Button as="span" variant="cream" size="big" aria-hidden="true">
                   شروع
                 </Button>
+                <p className={guest.facts}>{askFacts(w.questions)}</p>
               </GuestPreview>
             </div>
           )}
@@ -430,8 +431,8 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 {isChoice(q.type) && <Options q={q} error={tried && q.prompt.trim() ? problems.get(q.k) : undefined} onChange={(options) => setQ(q.k, { options })} answered={answeredOf(q) > 0} />}
                 {q.type === 'rating' && (
                   <Field surface="staff">
-                    <FieldLabel surface="staff">چند فنجان</FieldLabel>
-                    <Dropdown label="چند فنجان" value={String(q.max ?? 5)} options={[3, 4, 5, 7, 10].map((v) => ({ k: String(v), label: `از ۱ تا ${faNum(v)}` }))} onChange={(v) => setQ(q.k, { max: Number(v) })} />
+                    <FieldLabel surface="staff">چند حباب</FieldLabel>
+                    <Dropdown label="چند حباب" value={String(q.max ?? 5)} options={[3, 4, 5, 7, 10].map((v) => ({ k: String(v), label: `از ۱ تا ${faNum(v)}` }))} onChange={(v) => setQ(q.k, { max: Number(v) })} />
                   </Field>
                 )}
                 {q.type === 'scale' && (
@@ -509,7 +510,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                     onChange={(k) => k !== 'kept' && set({ closesAt: k === '' ? null : endOfDay(Number(k)) })}
                   />
                 </Field>
-                <Toggle tone="paper" on={w.oncePerVisitor} onChange={() => set({ oncePerVisitor: !w.oncePerVisitor })} label="هر نفر یک بار" hint="جلوی پاسخ تکراری از یک گوشی را می‌گیرد." />
+                <Toggle tone="paper" on={w.oncePerVisitor} onChange={() => set({ oncePerVisitor: !w.oncePerVisitor })} label="هر نفر یک بار" hint="از هر کارت آبی فقط یک پاسخ گرفته می‌شود." />
                 {editing && (
                   <div className={styles.danger}>
                     <p>
@@ -521,8 +522,8 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 )}
               </div>
               <GuestPreview>
-                <h4 className={`display ${guest.title}`}>رسید. ممنون!</h4>
-                <p className={guest.intro}>{w.outro.trim() || 'نظرت به دست ما رسید.'}</p>
+                <h4 className={`display ${guest.prompt}`}>رسید. ممنون!</h4>
+                <p className={guest.help}>{w.outro.trim() || 'نظرت به دست ما رسید.'}</p>
               </GuestPreview>
             </div>
           )}
@@ -607,13 +608,14 @@ function DeleteSurvey({ id, disabled, onDeleted, onError }: { id: number; disabl
 }
 
 
-/** the guest's postcard, in the site's own paper, beside the fields */
+/** the part in hand as a guest meets it: a patch of the survey's own sea, beside the fields */
 function GuestPreview({ children }: { children: React.ReactNode }) {
   return (
     <figure className={styles.preview}>
       <figcaption>مهمان این‌طور می‌بیند</figcaption>
-      <div className={styles.paper}>
-        <div className={guest.q}>{children}</div>
+      <div className={`${seaTones} ${underwater} ${styles.sea}`}>
+        <Water still />
+        {children}
       </div>
     </figure>
   )
@@ -637,19 +639,21 @@ function QuestionPreview({ q, n, count }: { q: Q; n: number; count: number }) {
   }
   return (
     <GuestPreview>
-      <p className={guest.count}>
-        {faNum(n)} / {faNum(count)} {!q.required && <span>(اختیاری)</span>}
+      <p className={guest.facts}>
+        پرسش {faNum(n)} از {faNum(count)}
       </p>
       <h4 className={`display ${guest.prompt}`} id={`q-${pq.id}`}>
         {pq.prompt}
       </h4>
-      {pq.help && <p className={guest.help}>{pq.help}</p>}
+      {(pq.help || !q.required) && <p className={guest.help}>{[pq.help, !q.required && !pq.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
       {q.type === 'voice' ? (
         <p className={styles.voiceNote}>این‌جا ضبط‌کننده صدای مهمان می‌آید.</p>
       ) : isChoice(q.type) && !pq.options.length ? (
         <p className={styles.voiceNote}>گزینه‌ها این‌جا می‌آیند.</p>
       ) : (
-        <Question q={pq} value={value} onChange={(v) => setValue(v)} surveySlug="preview" />
+        <div className={guest.answers}>
+          <Answers q={pq} value={value} onChange={(v) => setValue(v)} surveySlug="preview" />
+        </div>
       )}
     </GuestPreview>
   )

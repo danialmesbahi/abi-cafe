@@ -15,7 +15,9 @@ export const displayFa = localFont({
   display: 'swap',
   variable: '--font-display-fa',
   preload: true,
-  fallback: ['Tahoma', 'sans-serif'],
+  // no fallback here: it would come before the Latin half, and «!» and «.» in a headline would be
+  // drawn in the phone's own thin font. The last resort is at the end of --font-display (global.css).
+  adjustFontFallback: false,
 })
 
 export const displayLatin = localFont({

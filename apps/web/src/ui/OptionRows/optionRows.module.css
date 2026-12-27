@@ -16,9 +16,10 @@
     padding: 0.5rem 0.95rem;
     border: 2px solid var(--option-rule, var(--rule-strong));
     border-radius: 14px;
+    background: var(--option-face, none);
     color: var(--option-ink, var(--fg));
     text-align: start;
-    box-shadow: 0 3px 0 var(--option-rule, var(--rule-strong));
+    box-shadow: 0 3px 0 var(--option-base, var(--option-rule, var(--rule-strong)));
     transition:
       transform var(--t-fast) var(--ease-light),
       box-shadow var(--t-fast) var(--ease-light),
@@ -67,6 +68,28 @@
       inset 0 0 0 4px var(--option-on, var(--abi-900)),
       inset 0 0 0 12px var(--option-on-ink, var(--cream));
   }
+  /* a box, where several may be on: chosen, the row's own tick */
+  .box {
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+  }
+  .box svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      opacity var(--t-fast),
+      transform var(--t-fast) var(--ease-stamp);
+  }
+  .row[aria-checked='true'] .box {
+    background: var(--option-on-ink, var(--cream));
+    color: var(--option-on, var(--abi-900));
+    box-shadow: none;
+  }
+  .row[aria-checked='true'] .box svg {
+    opacity: 1;
+    transform: none;
+  }
   .name {
     font-size: 1rem;
     font-weight: 700;
@@ -86,7 +109,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .row,
-    .ring {
+    .ring,
+    .box svg {
       transition: none;
     }
   }

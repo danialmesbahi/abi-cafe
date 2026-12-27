@@ -74,12 +74,12 @@ becomes a `ui/` component the moment a second place needs it.
 
 | Component | Import | What it is | Use it for |
 |---|---|---|---|
-| `Chip`, `ChipRow`, `ChipLink` | `@/ui/Chip` | the small key that stays down. `on` (leave out for a chip that only acts), `kind` press, radio, check; `surface="staff"` for the counter. `ChipRow` labels a group: one scrolling line, `wrap`, or `grid` (its context sets the columns); `radio` makes it a radio group (arrows move and choose; `moves` when an answer moves the page on: arrows only move). `ChipLink` is a chip that is a link (`on` = the open page, drawn pressed) | filters, tags, a survey's answers, a few words to pick from |
+| `Chip`, `ChipRow`, `ChipLink` | `@/ui/Chip` | the small key that stays down. `on` (leave out for a chip that only acts), `kind` press, radio, check; `surface="staff"` for the counter. `ChipRow` labels a group: one scrolling line, `wrap`, or `grid` (its context sets the columns); `radio` makes it a radio group (arrows move and choose; `moves` when an answer moves the page on: arrows only move). `ChipLink` is a chip that is a link (`on` = the open page, drawn pressed). Colours `--chip-ink`, `--chip-face`, `--chip-rim`, `--chip-base`, `--chip-on-ink`. | filters, tags, a survey's answers, a few words to pick from |
 | `Segmented`, `Segment`, `SegmentLink` | `@/ui/Segmented` | two or more keys in a well, one chosen (`nav`: links to the views of a page, each a `SegmentLink`, the open one current, as the numbers' range). `look` well or track (a list's rail with `count`, `alert`), `inline`; `tabs` (a tab list) or `radio` (one answer of a form), both with arrows | views, a sheet's tabs, a two- or three-way choice |
-| `Swatches`, `Swatch` | `@/ui/Swatches` | a radio group chosen by sight: a colour dot (`color`, `size`), a picture in a tile (children), or `bare` (the picture is its own face); `named` shows the name under it. Ring colour `--swatch-ring`, gap `--swatch-gap`, tile `--swatch-tile` | inks, emblems, a card's dress, a name tag's colour |
+| `Swatches`, `Swatch` | `@/ui/Swatches` | a radio group chosen by sight: a colour dot (`color`, `size`), a picture in a tile (children), or `bare` (the picture is its own face); `named` shows the name under it. Ring colour `--swatch-ring`, gap `--swatch-gap`, tile `--swatch-tile`. `moves` for arrows that only move. | inks, emblems, a card's dress, a name tag's colour |
 | `ColorDot` | `@/ui/Swatches` | a small dot of a colour beside words (decoration) | a chip's colour (a label's tone, a cup's ingredient) |
 | `ChoiceCards`, `ChoiceCard` | `@/ui/ChoiceCards` | a few big choices side by side, each an icon, a word and a line (`tone` colours the chosen one) | a task or a note; done by each or by the first |
-| `OptionRows`, `OptionRow` | `@/ui/OptionRows` | one answer of a group as a column of rows, each with its ring, a drawing (`art`), a name and a `note` (a price); `moves` for arrows that only move. Colours `--option-ink`, `--option-rule`, `--option-on`… | the item sheet's options (milk, size, shots) |
+| `OptionRows`, `OptionRow` | `@/ui/OptionRows` | one answer of a group as a column of rows, each with its ring, a drawing (`art`), a name and a `note` (a price); `moves` for arrows that only move; `several` with a `box` on each row when more than one may be chosen. Colours `--option-ink`, `--option-face`, `--option-rule`, `--option-base`, `--option-on`… | the item sheet's options (milk, size, shots), a survey's choices |
 | `Toggle` | `@/ui/Toggle` | the one on/off switch that acts at once (`tone` night or paper, `bare` for the lever alone, `hint`, `art`) | anything switched on the spot (no «ذخیره») |
 | `MonthCalendar`, `openDatePicker` | `@/ui/MonthCalendar` | the staff's month calendar for a sheet's body (Jalali month, Tehran days, `earliest`/`latest`, a key back to today); `openDatePicker(open)` wraps the key that opens it (Safari focus) | picking a day |
 | `roam(event, choose?)` | `@/ui/Segmented` | the one keyboard walk (arrows, Home, End) of every radio group and tab list | a new group component, never a room |
@@ -134,7 +134,7 @@ becomes a `ui/` component the moment a second place needs it.
 |---|---|
 | `Logo`, `Emblem`, `Whale`, `Waveform` | the café's marks (`MediaImage` for CMS pictures with their skeleton) |
 | `MenuKey`, `PhoneKey` (`ui/HeroLinks`) | the hero's two big keys, the model for every key |
-| `BackToTop`, `InstallApp` (+ `useInstall`), `ThemeMode` | site-wide controls |
+| `BackToTop`, `InstallApp` (+ `useInstall`), `ThemeMode` | site-wide controls. `BackToTop` steps aside while a block marked `data-clear-corner` (one with its own things to press in that corner, e.g. the surveys' sea) is under it |
 | `AppFeel`, `KeyMagnet`, `SiteMotion`, `LiveRefresh`, `ServiceWorker` | behaviours mounted once in a root layout |
 
 ## How to add or change a component

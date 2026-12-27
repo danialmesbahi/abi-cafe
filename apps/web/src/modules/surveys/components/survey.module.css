@@ -1,258 +1,489 @@
-/* The survey, one question at a time (the home page asks the first one: FirstAsk).
-   Top: a thin bar of one step per question (each step a full tap target) and «۲ از ۷».
-   Middle: the question large, its answers as the site's chips or field.
-   Bottom: «بعدی» and «قبلی», pushed to the end of the screen so the thumb finds them.
-   No card, no frame, no pictures: paper, the abi blues, the site's keys. */
-.runner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-  min-height: calc(100svh - var(--header-space) - var(--s5) - var(--s3));
-}
-@media (min-width: 900px) {
-  .runner {
-    min-height: min(36rem, calc(100svh - var(--header-space) - var(--s5)));
-  }
-}
+/* The survey's own screens, set on the sea (Sea.tsx): the words on the surface, one question a
+   step with the rope at its side, and the bottom with the humpback. Phones: the question over its
+   answers, the keys at the thumb. Wide screens: the question beside its answers. */
 
-/* ─── progress */
-.top {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-.steps {
-  flex: 1;
-  display: flex;
-  gap: 5px;
+/* ─────────── the surface */
+.title {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.steps li {
-  flex: 1;
-  min-width: 0;
-}
-.steps button {
-  display: block;
-  width: 100%;
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.steps button::before {
-  content: '';
-  display: block;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--tint-2);
-  transition: background-color var(--t-fast);
-}
-.steps [data-state='done'] button::before,
-.steps [data-state='current'] button::before {
-  background: var(--fg);
-}
-.count {
-  flex: none;
-  margin: 0;
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--fg-soft);
-}
-
-/* ─── the question */
-.q {
-  display: grid;
-  gap: var(--s2);
-  outline: none;
-  animation: q-in 260ms var(--ease-light) both;
-}
-.q[data-dir='-1'] {
-  animation-name: q-back;
-}
-@keyframes q-in {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-}
-@keyframes q-back {
-  from {
-    opacity: 0;
-    transform: translateX(14px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .q {
-    animation: none;
-  }
-}
-.prompt {
-  margin: var(--s2) 0 0;
-  font-size: clamp(1.45rem, 5.6vw, 1.95rem);
-  font-weight: 800;
-  line-height: 1.55;
+  font-size: clamp(2.9rem, 13vw, 6rem);
+  line-height: 1.12;
   color: var(--fg);
   text-wrap: balance;
 }
-.help {
-  margin: -0.4rem 0 0;
-  font-size: var(--step--1);
-  color: var(--fg-soft);
-}
-
-/* answers: chips in an even grid; long labels get two columns, then one */
-.choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 8px;
-  margin-top: 0.3rem;
-}
-.choices[data-long] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.choices :global(.chip),
-.row :global(.chip) {
-  min-height: var(--tap);
-  font-size: 0.92rem;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.5;
-}
-@media (min-width: 640px) {
-  .choices {
-    max-width: 34rem;
-  }
-  .choices:not([data-long]) {
-    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  }
-}
-@media (max-width: 380px) {
-  .choices[data-long] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* a rating or a scale: one row of numbered chips, ends named below */
-.row {
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 0.3rem;
-}
-@media (min-width: 640px) {
-  .row:not(.scale) {
-    max-width: 24rem;
-  }
-}
-.scale {
-  gap: 4px;
-}
-.scale :global(.chip) {
-  padding-inline: 0;
-  border-radius: 10px;
-}
-@media (max-width: 420px) {
-  /* eleven keys on a phone: two rows (۰–۵, ۶–۱۰) so each is still a full tap */
-  .scale {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px 6px;
-  }
-}
-.ends {
-  display: flex;
-  justify-content: space-between;
-  margin: 0.55rem 0 0;
-  padding-inline: 0.2rem;
-  font-size: var(--step--1);
-  color: var(--fg-soft);
-}
-.row:not(.scale) + .ends {
-  max-width: 24rem;
-}
-
-/* a written answer: the site's field, 16px so a phone never zooms */
-.text {
-  display: grid;
-  gap: 0.35rem;
-}
-.textarea {
-  min-height: 8.5rem;
-  font-size: 16px;
-  line-height: 1.85;
-  resize: vertical;
-}
-.textarea:focus {
-  box-shadow: none;
-}
-.counter {
-  justify-self: end;
-  font-size: var(--step--1);
-  color: var(--fg-soft);
-}
-
-/* ─── the keys, at the end of the screen */
-.nav {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: auto;
-  padding-top: var(--s2);
-}
-.nav :global(.btn):first-child {
-  flex: 1;
-}
-@media (min-width: 640px) {
-  .nav :global(.btn):first-child {
-    flex: 0 1 14rem;
-  }
-}
-
-/* ─── the intro (a guest who came without the home page's first answer) and the end */
-.intro,
-.final {
-  display: grid;
-  justify-items: start;
-  gap: var(--s2);
-  padding-block: var(--s3);
-}
-.title {
-  margin: 0;
-  font-size: clamp(1.9rem, 6.5vw, 2.6rem);
-  line-height: 1.25;
-  color: var(--fg);
+.title[data-long] {
+  font-size: clamp(2.1rem, 8.4vw, 3.8rem);
 }
 .lede {
   margin: 0;
-  max-width: 46ch;
-  color: var(--fg-muted);
+  max-inline-size: 46ch;
+  font-size: var(--step-1);
+  line-height: 1.8;
+  color: var(--fg-deep);
+  text-wrap: pretty;
+}
+.start {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
 }
 .begin {
-  margin-top: var(--s1);
+  min-inline-size: 12rem;
+  margin-block-end: 0.8rem;
+}
+.facts {
+  margin: 0;
+  font-weight: 800;
+  color: var(--fg);
 }
 .fine {
   margin: 0;
   font-size: var(--step--1);
   color: var(--fg-soft);
 }
-.tick {
+@media (max-width: 639px) {
+  .begin {
+    inline-size: 100%;
+  }
+  .start {
+    justify-items: stretch;
+    text-align: center;
+  }
+}
+
+/* ─────────── a question */
+.dive {
+  --knots: 40px;
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--knots);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 0.7rem;
+  row-gap: var(--s2);
+  inline-size: min(100%, 76rem);
+  min-block-size: 100svh;
+  margin-inline: auto;
+  padding-block: calc(var(--header-space) + 0.9rem) calc(1.1rem + env(safe-area-inset-bottom));
+  padding-inline: var(--gutter) calc(var(--gutter) - 0.35rem);
+}
+/* the rope: a knot for each question, and the guest on it */
+.way {
+  position: relative;
+  grid-area: 1 / 2 / -1 / 3;
+  align-self: center;
+  block-size: min(100%, 34rem, var(--n) * 76px);
+}
+.rope {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rope li {
+  position: relative;
+  flex: 1 1 0;
+  display: grid;
+  min-block-size: 24px;
+}
+/* from the edge of one knot to the edge of the next: never behind a knot */
+.rope li + li::before,
+.rope li + li::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(50% - 2px);
+  inset-block-start: calc(-50% + 6px);
+  block-size: calc(100% - 12px);
+  inline-size: 4px;
+  background: rgb(234 241 249 / 0.26);
+}
+/* the way already gone lights up from above as the guest passes */
+.rope li + li::after {
+  background: rgb(234 241 249 / 0.85);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 700ms var(--ease-slide);
+}
+.rope li[data-behind]::after {
+  transform: none;
+}
+.rope button {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--fg);
-  color: var(--bg);
+  inline-size: 100%;
+  padding: 0;
 }
-.tick svg {
-  width: 26px;
-  height: 26px;
+.rope span {
+  box-sizing: border-box;
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2.5px solid rgb(234 241 249 / 0.6);
+  border-radius: 50%;
+  transition:
+    border-color 300ms,
+    background-color 300ms;
+}
+.rope [data-state='done'] span,
+.rope [data-state='current'] span {
+  border-color: var(--cream);
+  background: var(--cream);
+}
+@media (hover: hover) {
+  .rope button:hover span {
+    border-color: var(--cream);
+  }
+}
+/* one knot's length tall, moved by whole knots: always exactly on one */
+.diver {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: calc(100% / var(--n));
+  display: grid;
+  place-items: center;
+  transform: translate3d(0, calc(var(--i) * 100%), 0);
+  transition: transform 900ms var(--ease-slide);
+  pointer-events: none;
+}
+.diver b {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 38px;
+  block-size: 38px;
+  /* Lalezar's digits stand 0.085em above the middle of their line */
+  padding-block-start: 0.17em;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 3px 0 var(--cream-edge);
+  color: var(--abi-900);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.q {
+  grid-area: 1 / 1;
+  align-self: center;
+  display: grid;
+  gap: clamp(1.4rem, 4svh, 2.4rem);
+  min-inline-size: 0;
+  outline: none;
+}
+.ask {
+  display: grid;
+  gap: 0.6rem;
+}
+.prompt {
+  margin: 0;
+  font-size: clamp(2.05rem, 9vw, 3.7rem);
+  line-height: 1.28;
+  color: var(--fg);
+  text-wrap: balance;
+  /* the water is a little thicker right behind the words */
+  text-shadow:
+    0 0 3px var(--w-2),
+    0 0 22px var(--w-2);
+}
+.prompt[data-long] {
+  font-size: clamp(1.6rem, 6.6vw, 2.6rem);
+  line-height: 1.4;
+}
+.help {
+  margin: 0;
+  font-size: var(--step-0);
+  color: var(--fg-muted);
+  text-shadow:
+    0 0 3px var(--w-3),
+    0 0 14px var(--w-3);
+}
+.answers {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s2);
+  min-inline-size: 0;
+}
+.nav {
+  grid-area: 2 / 1;
+  position: sticky;
+  inset-block-end: calc(1.1rem + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+/* on a short screen the answers run on under the keys: they blur away before they reach them */
+.nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: -1.4rem calc(-1.1rem - env(safe-area-inset-bottom));
+  inset-inline: calc(-1 * var(--gutter)) -0.35rem;
+  backdrop-filter: blur(12px);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 1.4rem);
+  mask: linear-gradient(180deg, transparent, #000 1.4rem);
+  pointer-events: none;
+}
+.nav .onward {
+  flex: 1;
+}
+/* «رد شو» turning into «بعدی» is the same key filling with light */
+.onward {
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    background-color 260ms,
+    color 260ms;
+}
+.nav .back {
+  flex: none;
+  padding-inline: 1.1em;
+}
+@media (min-width: 900px) {
+  .nav::before {
+    content: none;
+  }
+  /* the question has one fixed room and the keys stand under it: they never move between questions */
+  .dive {
+    align-content: center;
+    grid-template-rows: minmax(min(27rem, 58svh), auto) auto;
+    column-gap: 3rem;
+    row-gap: 1.6rem;
+    padding-inline: var(--gutter);
+  }
+  .q {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+  }
+  .nav {
+    position: static;
+  }
+  .nav .onward {
+    flex: 0 1 13rem;
+  }
+}
+
+/* ─────────── moving: the question goes with the water. Down: the old one leaves upwards while the next
+   rises from below, its answers one after another; back: the other way round. */
+@media (prefers-reduced-motion: no-preference) {
+  .q {
+    --from: 26svh;
+    animation: arrive 900ms var(--ease-slide) 140ms both;
+  }
+  .q[data-dir='-1'] {
+    --from: -26svh;
+  }
+  .q[data-out] {
+    --to: -30svh;
+    animation: leave 460ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+  .q[data-out][data-dir='-1'] {
+    --to: 30svh;
+  }
+  .answers :is([role='radio'], [role='checkbox']) {
+    animation: rise 620ms var(--ease-slide) calc(260ms + var(--k, 0) * 55ms) both;
+  }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(2) { --k: 1; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(3) { --k: 2; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(4) { --k: 3; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(5) { --k: 4; }
+  .answers :is([role='radio'], [role='checkbox']):nth-child(n + 6) { --k: 5; }
+  .q[data-out] .answers :is([role='radio'], [role='checkbox']) {
+    animation: none;
+  }
+  .way,
+  .nav {
+    animation: arrive 900ms var(--ease-slide) 260ms both;
+    --from: 40svh;
+  }
+  /* down from the surface the water is empty first: the harbour passes, then the question comes */
+  .dive[data-first] :is(.q, .way, .nav) {
+    animation-delay: 620ms;
+  }
+  .dive[data-first] .answers :is([role='radio'], [role='checkbox']) {
+    animation-delay: calc(760ms + var(--k, 0) * 55ms);
+  }
+  .dive[data-out] {
+    position: absolute;
+    inset: 0;
+    animation: leave 460ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+    --to: -40svh;
+  }
+  .dive[data-out='up'] {
+    --to: 60svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q[data-out],
+  .dive[data-out] {
+    display: none;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--from), 0);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translate3d(0, var(--to), 0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 34px;
+  }
+}
+
+/* ─────────── the bottom */
+.final {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--s4);
+  inline-size: min(100% - 2 * var(--gutter), 76rem);
+  min-block-size: 100svh;
+  margin-inline: auto;
+  padding-block: calc(var(--header-space) + var(--s2)) var(--s4);
+}
+.whale {
+  justify-self: center;
+  inline-size: 104%;
+  max-inline-size: none;
+  block-size: auto;
+}
+.finalWords {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
 }
 .finalLinks {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: var(--s1);
+  margin-block-start: var(--s1);
+}
+@media (min-width: 900px) {
+  .final {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+  }
+  .whale {
+    order: 1;
+    inline-size: 104%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .whale {
+    animation:
+      whale-in 2300ms var(--ease-slide) 250ms both,
+      whale-rest 11s ease-in-out 2550ms infinite;
+  }
+  .finalWords {
+    --from: 40svh;
+    animation: arrive 1100ms var(--ease-slide) 700ms both;
+  }
+}
+@keyframes whale-in {
+  from {
+    opacity: 0;
+    transform: translate3d(70%, 34%, 0) rotate(7deg);
+  }
+}
+@keyframes whale-rest {
+  50% {
+    transform: translate3d(-1.6%, -3%, 0) rotate(-1.4deg);
+  }
+}
+.other {
+  justify-self: start;
+}
+
+/* ─────────── «نظر بده»: the ways down, and the other ways */
+.offer {
+  display: grid;
+  gap: var(--s4);
+  align-items: start;
+}
+.doors {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.door {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem 1.2rem;
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: 0 5px 0 var(--cream-edge);
+  text-decoration: none;
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .door:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--cream-edge);
+  }
+}
+.door:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--cream-edge);
+}
+.doorWords {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+.doorTitle {
+  font-size: clamp(1.7rem, 6.8vw, 2.3rem);
+  line-height: 1.3;
+}
+.doorFacts {
+  font-weight: 700;
+  color: var(--abi-700);
+}
+.doorKey {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.door[data-done] {
+  background: var(--tint-1);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+}
+.door[data-done] .doorFacts {
+  color: var(--fg-soft);
+}
+.door[data-done] .doorKey {
+  background: var(--tint-2);
+}
+@media (min-width: 900px) {
+  .offer[data-both] {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 6vw, 5rem);
+  }
 }

@@ -2,22 +2,23 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { MOODS, type AnswerValue } from '@abi/contracts/constants'
+import type { AnswerValue } from '@abi/contracts/constants'
 import { toFaDigits } from '@/lib/persian'
-import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Button } from '@/ui/Button'
-import { Chip, ChipRow } from '@/ui/Chip'
+import { Icon } from '@/ui/Icon'
 import { handOffFirstAnswer, surveyDoneKey } from '../handoff'
 import type { PublicQuestion } from '../queries'
+import { Answers } from './Answers'
 import styles from './firstAsk.module.css'
 
 /**
- * The survey's first question, answered in place on the home page with the site's toggles.
- * A tap keeps the answer (handoff.ts) and brings up the key to the rest of the survey, which opens
- * on its second question; the guest can still change their answer before going on. A guest who
- * has already sent the survey sees a thank-you instead.
+ * The survey's first question, answered in place on the home page with the survey's own keys.
+ * A tap keeps the answer (handoff.ts) and turns the line under it into the key to the rest of the
+ * survey, which opens on its second question; the guest can still change their answer before going
+ * on. A first question that needs more than a tap (`question` missing) leaves only the way in. A
+ * guest who has already sent the survey sees a thank-you instead.
  */
-export function FirstAsk({ surveyId, slug, count, question, promptId }: { surveyId: string; slug: string; count: number; question: PublicQuestion; promptId: string }) {
+export function FirstAsk({ surveyId, slug, count, facts, question, promptId }: { surveyId: string; slug: string; count: number; facts: string; question?: PublicQuestion; promptId: string }) {
   const router = useRouter()
   const [picked, setPicked] = useState<AnswerValue>(null)
   const [done, setDone] = useState(false)
@@ -32,42 +33,25 @@ export function FirstAsk({ surveyId, slug, count, question, promptId }: { survey
 
   if (done) return <p className={styles.thanks}>پاسخت رسیده. ممنون که گفتی.</p>
 
-  const answer = (v: string | number) => {
+  const answer = (v: AnswerValue) => {
+    if (!question) return
     setPicked(v)
     handOffFirstAnswer(surveyId, question.id, v)
     router.prefetch(`/surveys/${slug}`)
   }
 
-  const keys: { value: string | number; label: string }[] =
-    question.type === 'mood'
-      ? question.options.length
-        ? question.options.map((o) => ({ value: o.value, label: o.label }))
-        : MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] }))
-      : question.type === 'rating'
-        ? Array.from({ length: question.max ?? 5 }, (_, k) => ({ value: k + 1, label: toFaDigits(k + 1) }))
-        : question.options.map((o) => ({ value: o.value, label: o.label }))
-
   const rest = count - 1
   return (
     <div className={styles.ask}>
-      <ChipRow grid radio aria-labelledby={promptId} className={styles.keys} data-type={question.type}>
-        {keys.map((k) => (
-          <Chip
-            key={k.value}
-            kind="radio"
-            on={picked === k.value}
-            aria-label={question.type === 'rating' ? `${k.label} از ${toFaDigits(question.max ?? 5)}` : undefined}
-            onClick={() => answer(k.value)}
-          >
-            {k.label}
-          </Chip>
-        ))}
-      </ChipRow>
+      {question && <Answers q={question} value={picked} onChange={answer} surveySlug={slug} labelledBy={promptId} />}
       <div className={styles.next} aria-live="polite">
-        {picked !== null && (
-          <Button href={`/surveys/${slug}`}>
-            {rest > 0 ? `${toFaDigits(rest)} پرسش دیگر` : 'فرستادن'} <span className="arrow arrow--fwd" aria-hidden="true" />
+        {picked !== null || !question ? (
+          <Button href={`/surveys/${slug}`} variant="cream" size="big">
+            {!question ? 'شروع' : rest > 0 ? `${toFaDigits(rest)} پرسش دیگر` : 'فرستادن'}
+            <Icon name="arrowDown" size={20} stroke={2.6} />
           </Button>
+        ) : (
+          <p className={styles.facts}>{facts}</p>
         )}
       </div>
     </div>

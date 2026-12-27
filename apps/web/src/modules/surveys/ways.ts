@@ -1,12 +1,10 @@
 /**
- * The ways a guest can tell the café something, for «صندوق نظر» on the home page. Each one is
- * shown only when it really exists: an open survey, voices switched on, the café's Instagram;
- * a review on Google Maps is always there (its page from «سر در», else a search). All are shown
+ * The ways a guest can tell the café something, for «به آبی بگو» on the home page and on
+ * «نظر بده» (components/Ways.tsx). Each one is shown only when it really
+ * exists: voices switched on, the café's Instagram; a review on Google Maps is always there (its page from «سر در», else a search). All are shown
  * side by side: reviews on the maps are never offered only to happy guests (Google forbids
  * review gating), and they are what lifts the café in local search. Plain module.
  */
-
-export type WayKey = 'survey' | 'voice' | 'map' | 'insta'
 
 export interface MapPlace {
   label: string

@@ -350,11 +350,6 @@
   line-height: 1.7;
 }
 
-.repeat small {
-  font-size: 0.68rem;
-  font-weight: 600;
-  opacity: 0.85;
-}
 .send {
   inline-size: 100%;
   min-height: 52px;

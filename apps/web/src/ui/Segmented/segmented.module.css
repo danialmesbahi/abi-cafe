@@ -45,6 +45,23 @@
     background: var(--c-panel);
     color: var(--cream);
   }
+  /* a key with a second line (`note`): the words over it, both centred. The line takes the key's own
+     colour, so it reads on every look, chosen or not; a long one wraps inside its key. */
+  .words {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 0;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .key:has(> .words) {
+    min-block-size: 48px;
+    padding-inline: 4px;
+  }
+  .note {
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
   .key:focus-visible {
     outline: 2px solid var(--abi-300);
     outline-offset: 1px;

@@ -103,20 +103,6 @@
   }
 }
 
-/* the meals: the guest menu's own tabs, each with its hours */
-.meals small {
-  display: block;
-}
-.meals small {
-  font-weight: 600;
-  font-size: 0.68rem;
-  color: var(--abi-300);
-  white-space: nowrap;
-}
-.meals [aria-checked='true'] small {
-  color: var(--abi-700);
-}
-
 /* ─────────── the side's sections and categories */
 
 .box {

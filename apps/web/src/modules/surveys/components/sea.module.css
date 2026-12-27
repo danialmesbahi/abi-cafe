@@ -199,7 +199,7 @@
 }
 .jelly {
   left: 8%;
-  inline-size: 26vw;
+  inline-size: min(26vw, 9rem);
   margin-block-start: -34svh;
 }
 .ray {
@@ -278,9 +278,9 @@
     margin-block-start: -44svh;
   }
   .jelly {
-    left: 91%;
+    left: 45%;
     inline-size: 8.5vw;
-    margin-block-start: -42svh;
+    margin-block-start: -58svh;
   }
   .ray {
     left: 44%;
@@ -720,24 +720,59 @@
   --tint-2: rgb(255 255 255 / 0.16);
   --red-ink: #ffb4a6;
   --kicker-ink: var(--abi-100);
-  --field-face: rgb(14 18 56 / 0.28);
-  --field-rim: rgb(234 241 249 / 0.55);
-  --field-base: rgb(234 241 249 / 0.24);
-  --field-hint: var(--abi-200);
-  --field-halo: rgb(234 241 249 / 0.2);
-  --chip-ink: var(--cream);
-  /* smoked glass: what swims behind an answer or a key stays behind it */
-  --glass: rgb(38 66 128 / 0.74);
-  --chip-face: var(--glass);
-  --chip-rim: rgb(234 241 249 / 0.42);
-  --chip-base: rgb(234 241 249 / 0.24);
-  --chip-on-ink: var(--abi-900);
-  --option-ink: var(--cream);
-  --option-face: var(--glass);
-  --option-rule: rgb(234 241 249 / 0.42);
-  --option-base: rgb(234 241 249 / 0.24);
-  --option-on: var(--cream);
-  --option-on-ink: var(--abi-900);
-  --option-on-base: var(--cream-edge);
+  /* the keys are the hero's (ui/HeroLinks): white with an ink rim on an ink base, and navy with a white rim.
+     The sea is a painting with its own hour, so they stay as drawn in the dark theme too. */
+  --ghost-ink: var(--abi-900);
+  --ghost-face: var(--cream-soft);
+  --glass: var(--abi-900);
+  --glass-base: var(--abi-950);
   color: var(--fg);
+}
+
+/* what a guest reads or presses on the water is the site's own paper: the same faces, rims and inks as on a
+   page by day. Put on the thing itself (a card, a group of answers, a field). */
+.paper {
+  color-scheme: light;
+  --fg: var(--abi-900);
+  --fg-muted: #46507d;
+  --fg-soft: #5b628a;
+  --fg-deep: var(--abi-800);
+  --fg-cobalt: var(--abi-700);
+  --fg-tile: var(--abi-600);
+  --accent: var(--abi-600);
+  --rule: rgb(27 37 99 / 0.12);
+  --rule-strong: rgb(27 37 99 / 0.28);
+  --ink-line: var(--abi-900);
+  --ink-rgb: 27 37 99;
+  --bg-raised: #fff;
+  --bg-soft: var(--cream-soft);
+  --tint-1: var(--abi-50);
+  --tint-2: var(--abi-100);
+  --red-ink: #b8321f;
+  --field-face: #fff;
+  --field-rim: var(--abi-900);
+  --field-base: var(--abi-900);
+  --field-hint: #646b90;
+  --field-halo: rgb(234 241 249 / 0.3);
+  /* chosen: navy, with the white rim a navy key has on the water */
+  --chip-ink: var(--abi-900);
+  --chip-face: var(--cream-soft);
+  --chip-on-ink: var(--cream);
+  --chip-on-rim: var(--cream);
+  --option-ink: var(--abi-900);
+  --option-face: var(--cream-soft);
+  --option-rule: var(--abi-900);
+  --option-on: var(--abi-900);
+  --option-on-ink: var(--cream);
+  --option-on-rule: var(--cream);
+  --option-on-base: var(--abi-950);
+  --key-face: initial;
+  --key-ink: initial;
+  --key-base: initial;
+}
+/* at night the first key on the water is lit, like the hero's */
+.scene[data-daypart='night'] .under {
+  --key-face: var(--cream);
+  --key-ink: var(--abi-900);
+  --key-base: var(--cream-edge);
 }

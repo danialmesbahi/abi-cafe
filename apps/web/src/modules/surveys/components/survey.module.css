@@ -157,9 +157,10 @@
   block-size: 38px;
   /* Lalezar's digits stand 0.085em above the middle of their line */
   padding-block-start: 0.17em;
+  border: 2px solid var(--abi-900);
   border-radius: 50%;
-  background: var(--cream);
-  box-shadow: 0 3px 0 var(--cream-edge);
+  background: var(--cream-soft);
+  box-shadow: 0 3px 0 var(--abi-900);
   color: var(--abi-900);
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -216,16 +217,18 @@
   align-items: stretch;
   gap: 0.75rem;
 }
-/* on a short screen the answers run on under the keys: they blur away before they reach them */
+/* on a short screen the answers run on under the keys: they sink away before they reach them */
 .nav::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset-block: -1.4rem calc(-1.1rem - env(safe-area-inset-bottom));
-  inset-inline: calc(-1 * var(--gutter)) -0.35rem;
+  inset-inline: calc(-1 * var(--gutter)) -0.7rem;
+  background: color-mix(in srgb, var(--w-2) 78%, transparent);
   backdrop-filter: blur(12px);
-  -webkit-mask: linear-gradient(180deg, transparent, #000 1.4rem);
-  mask: linear-gradient(180deg, transparent, #000 1.4rem);
+  mask:
+    linear-gradient(180deg, transparent, #000 1.4rem) intersect,
+    linear-gradient(90deg, transparent, #000 1rem calc(100% - 1rem), transparent);
   pointer-events: none;
 }
 .nav .onward {
@@ -422,64 +425,20 @@
   list-style: none;
 }
 .door {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.1rem 1.3rem 1.2rem;
-  border-radius: 24px;
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: 0 5px 0 var(--cream-edge);
-  text-decoration: none;
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light);
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) {
-  .door:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 0 var(--cream-edge);
-  }
-}
-.door:active {
-  transform: translateY(5px);
-  box-shadow: 0 0 0 var(--cream-edge);
-}
-.doorWords {
   display: grid;
-  gap: 0.15rem;
-  min-inline-size: 0;
+  gap: 0.3rem;
+  padding: 1.3rem 1.3rem 1.5rem;
 }
 .doorTitle {
+  margin: 0;
   font-size: clamp(1.7rem, 6.8vw, 2.3rem);
   line-height: 1.3;
+  color: var(--fg);
 }
 .doorFacts {
+  margin: 0 0 0.9rem;
   font-weight: 700;
-  color: var(--abi-700);
-}
-.doorKey {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 52px;
-  block-size: 52px;
-  border-radius: 50%;
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.door[data-done] {
-  background: var(--tint-1);
-  color: var(--fg);
-  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
-}
-.door[data-done] .doorFacts {
-  color: var(--fg-soft);
-}
-.door[data-done] .doorKey {
-  background: var(--tint-2);
+  color: var(--fg-muted);
 }
 @media (min-width: 900px) {
   .offer[data-both] {

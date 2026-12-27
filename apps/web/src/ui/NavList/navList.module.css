@@ -18,6 +18,8 @@
     padding: 0.55rem var(--s2);
     color: var(--nav-ink, var(--fg));
     text-align: start;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .row + .row {
     border-block-start: 1px solid var(--nav-rule, var(--rule));

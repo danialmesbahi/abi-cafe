@@ -1,5 +1,7 @@
-/* What a guest touches to answer (Answers.tsx). Everything is set for the water: the ink is the
-   cream around it, the chosen one turns cream with navy words. */
+/* What a guest touches to answer (Answers.tsx). Every one is the site's own (ui/Chip, ui/OptionRows,
+   ui/Swatches, ui/Field) in its own colours, white with an ink rim on an ink base and navy once chosen
+   (`onPaper`, water.ts); here they only get their places, and the two drawn ones, the bubbles and the
+   float, the same face. */
 
 /* ─────────── a feeling: six lines of sea */
 .moods {
@@ -68,25 +70,26 @@
   box-sizing: border-box;
   /* Lalezar's digits stand 0.085em above the middle of their line */
   padding-block-start: 0.17em;
-  border: 1.5px solid rgb(234 241 249 / 0.5);
+  border: 2px solid var(--abi-900);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 27% 21%, rgb(255 255 255 / 0.65) 0 4%, transparent 9%),
-    radial-gradient(circle at 50% 50%, transparent 52%, rgb(234 241 249 / 0.22) 100%);
-  color: var(--cream);
+  background: var(--cream-soft);
+  box-shadow: 0 3px 0 var(--abi-900);
+  color: var(--abi-900);
   font-family: var(--font-display);
   font-size: calc(1.15rem + var(--grow) * 0.5rem);
   font-style: normal;
   line-height: 1;
   transition:
     transform 260ms var(--ease-stamp),
+    box-shadow var(--t-fast),
     background-color var(--t-fast),
     color var(--t-fast);
 }
 .bubble[data-lit] i {
   border-color: var(--cream);
-  background-color: var(--cream);
-  color: var(--abi-900);
+  background: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-950);
+  color: var(--cream);
 }
 .bubble[aria-checked='true'] i {
   transform: scale(1.1);
@@ -97,7 +100,8 @@
   }
 }
 .bubble:active i {
-  transform: scale(0.94);
+  transform: translateY(3px);
+  box-shadow: none;
 }
 .ends {
   display: flex;
@@ -220,20 +224,20 @@
   inline-size: calc(2 * var(--half));
   block-size: calc(2 * var(--half));
   margin-block-start: calc(28px - var(--half));
-  border: 4px solid var(--cream);
+  border: 2px solid var(--abi-900);
   border-radius: 50%;
-  background: var(--saffron);
-  box-shadow: 0 4px 0 rgb(14 18 56 / 0.35);
+  background: var(--cream-soft);
+  box-shadow: 0 4px 0 var(--abi-900);
   appearance: none;
 }
 .float::-moz-range-thumb {
   box-sizing: border-box;
   inline-size: calc(2 * var(--half));
   block-size: calc(2 * var(--half));
-  border: 4px solid var(--cream);
+  border: 2px solid var(--abi-900);
   border-radius: 50%;
-  background: var(--saffron);
-  box-shadow: 0 4px 0 rgb(14 18 56 / 0.35);
+  background: var(--cream-soft);
+  box-shadow: 0 4px 0 var(--abi-900);
 }
 /* the ring goes round the float itself: round the whole rope it would run into the knots beside it */
 .float:focus-visible {
@@ -261,16 +265,19 @@
 .textarea {
   min-block-size: 11rem;
   padding: 1rem 1.1rem;
-  border-color: var(--field-rim);
+  border: 2px solid var(--field-rim);
   border-radius: 20px;
   background: var(--field-face);
-  color: var(--fg);
+  box-shadow: 0 3px 0 var(--field-base);
   font-size: 1.06rem;
   line-height: 1.9;
   resize: none;
 }
 .textarea:focus {
-  border-color: var(--cream);
+  border-color: var(--field-rim);
+  box-shadow:
+    0 3px 0 var(--field-base),
+    0 0 0 5px var(--field-halo);
 }
 .textarea::placeholder {
   color: var(--field-hint);
@@ -278,7 +285,6 @@
 }
 .counter {
   justify-self: end;
-  font-size: var(--step--1);
   color: var(--fg-soft);
 }
 @media (prefers-reduced-motion: reduce) {

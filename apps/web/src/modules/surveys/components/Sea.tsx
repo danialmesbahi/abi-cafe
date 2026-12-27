@@ -5,11 +5,6 @@ import { HarborSea, HarborSky, harborView, useDaypart, useHarborDrift } from '@/
 import type { Daypart } from '@/modules/site/daypart'
 import s from './sea.module.css'
 
-/** The class that sets everything inside it for the water: cream words, glass faces, cream when chosen. */
-export const underwater = s.under
-/** The sea's blues, for a patch of it outside a scene (the counter's preview). */
-export const seaTones = s.tones
-
 /** The drawings in the water (public/brand/dive), each in two widths: [small, large], and the large one's height. */
 const ART = {
   whaleshark: [800, 1600, 677],
@@ -47,11 +42,11 @@ function Art({ name, sizes: [phone, wide], className, lazy }: { name: keyof type
  *  bottom); `rate`: how fast it passes as the camera goes (far things slower, near things faster); `swim`:
  *  how far it swims ahead meanwhile, in screens. Their size and place across are in sea.module.css. */
 const LIFE = [
-  { k: 'shark', name: 'whaleshark', sizes: [104, 56], at: 0.57, rate: 0.5, swim: 0.9 },
+  { k: 'shark', name: 'whaleshark', sizes: [104, 56], at: 0.55, rate: 0.85, swim: 0.9 },
   { k: 'ray', name: 'ray', sizes: [58, 24], at: 0.78, rate: 0.7, swim: 1.1 },
   { k: 'school', name: 'school', sizes: [74, 38], at: 0.22, rate: 0.95, swim: 1.6 },
   { k: 'turtle', name: 'turtle', sizes: [46, 19], at: 0.45, rate: 0.9, swim: 0.8 },
-  { k: 'jelly', name: 'jelly', sizes: [26, 9], at: 0.68, rate: 0.85, swim: 0.1 },
+  { k: 'jelly', name: 'jelly', sizes: [26, 9], at: 0.73, rate: 0.85, swim: 0.1 },
   { k: 'angels', name: 'angelfish', sizes: [40, 15], at: 0.33, rate: 1, swim: 0.7 },
   { k: 'reefStart', name: 'reef-right', sizes: [56, 23], at: 0.62, rate: 2, swim: 0 },
   { k: 'reefEnd', name: 'reef-left', sizes: [56, 23], at: 0.85, rate: 2, swim: 0 },

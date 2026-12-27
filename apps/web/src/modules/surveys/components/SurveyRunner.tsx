@@ -15,7 +15,8 @@ import { askFacts } from '../askTime'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import { Answers as AnswerKeys } from './Answers'
-import { Bubbles, Shore, underwater, useDive } from './Sea'
+import { Bubbles, Shore, useDive } from './Sea'
+import { underwater } from './water'
 import styles from './survey.module.css'
 
 type Answers = Record<string, AnswerValue>
@@ -247,7 +248,7 @@ export function SurveyRunner({ survey, cards }: { survey: PublicSurvey; cards: b
           }
         >
           <div className={styles.start}>
-            <Button variant="cream" size="big" className={styles.begin} onClick={() => void begin()}>
+            <Button size="big" className={styles.begin} onClick={() => void begin()}>
               {answeredCount > 0 ? 'ادامه' : 'شروع'}
               <Icon name="arrowDown" size={22} stroke={2.6} />
             </Button>
@@ -286,11 +287,11 @@ export function SurveyRunner({ survey, cards }: { survey: PublicSurvey; cards: b
 
           <div className={styles.nav}>
             {i === qs.length - 1 ? (
-              <Button variant="cream" size="big" className={styles.onward} onClick={() => void send()} disabled={stage === 'sending'}>
+              <Button variant="ghost" size="big" className={styles.onward} onClick={() => void send()} disabled={stage === 'sending'}>
                 {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
               </Button>
             ) : (
-              <Button variant={!isAnswered(q) && !q.required ? 'ghostLight' : 'cream'} size="big" className={styles.onward} onClick={() => go(1)}>
+              <Button variant={!isAnswered(q) && !q.required ? 'ghostLight' : 'ghost'} size="big" className={styles.onward} onClick={() => go(1)}>
                 {!isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'}
                 <Icon name="arrowDown" size={20} stroke={2.6} />
               </Button>
@@ -329,7 +330,7 @@ export function Final({ title, body }: { title: string; body: string }) {
         <h1 className={`display ${styles.title}`}>{title}</h1>
         <p className={styles.lede}>{body}</p>
         <div className={styles.finalLinks}>
-          <Button href="/menu" variant="cream" size="big">
+          <Button href="/menu" variant="ghost" size="big">
             منو
           </Button>
           <Button href="/voices" variant="ghostLight" size="big">
